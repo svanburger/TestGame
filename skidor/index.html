@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <!-- Gör att spelet fyller skärmen på iPad/telefon och inte går att zooma -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <!-- Gör att spelet startar i helskärm när man lagt det på hemskärmen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Det går utför med Morfar" data-en-content="Grandpa's Going Downhill">
+  <meta name="theme-color" content="#1b2a4a">
+  <title data-en="Grandpa's Going Downhill">Det går utför med Morfar</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../spel.css">
+  <style>
+    /* Styrspaken nere till vänster – samma som i Bajsbyn */
+    #joystick {
+      position: fixed;
+      left: calc(var(--sakert-vanster) + 28px);
+      bottom: calc(var(--sakert-botten) + 28px);
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(20, 40, 70, 0.22);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 2px rgba(20, 40, 70, 0.25);
+    }
+    #pinne {
+      position: absolute;
+      left: 45px;
+      top: 45px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 2px rgba(20, 40, 70, 0.3);
+      pointer-events: none;
+    }
+    @media (max-width: 700px), (max-height: 500px) {
+      #joystick { width: 120px; height: 120px; left: calc(var(--sakert-vanster) + 16px); bottom: calc(var(--sakert-botten) + 20px); }
+      #pinne { left: 32px; top: 32px; width: 50px; height: 50px; }
+    }
+    #joystick[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="spel"></canvas>
+  <div class="knappar">
+    <a id="hem" class="rund-knapp" href="../" aria-label="Till menyn" data-en-aria-label="Back to the menu">🏠</a>
+    <button id="paus" class="rund-knapp" type="button" aria-label="Pausa" data-en-aria-label="Pause" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+    </button>
+  </div>
+  <div id="joystick" hidden><div id="pinne"></div></div>
+  <div id="pausmeny" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="paustitel">
+      <h2 id="paustitel" data-en="Paused">Paus</h2>
+      <button id="fortsatt" class="menyknapp" type="button" data-en="▶ Continue">▶ Fortsätt</button>
+      <button id="borjaOm" class="menyknapp sekundar" type="button" data-en="↻ Start over">↻ Börja om</button>
+      <button id="backarna" class="menyknapp sekundar" type="button" data-en="⛷️ The slopes">⛷️ Backarna</button>
+      <button id="musikKnapp" class="menyknapp sekundar" type="button">♪ Musik: på</button>
+      <button class="menyknapp sekundar" type="button" data-topplista="skidor" data-en="🏆 High scores">🏆 Topplista</button>
+      <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
+    </div>
+  </div>
+  <script src="../sprak.js"></script>
+  <script src="../offline.js"></script>
+  <script src="../topplista.js"></script>
+  <!-- musik.js behövs för att ljudet ska höras på iPad och för Musik på/av. Själva musiken finns i game.js. -->
+  <script src="../musik.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

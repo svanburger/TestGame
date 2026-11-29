@@ -22,6 +22,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `godis/`     | Spelet "Bus eller godis".                                 |
 | `aventyr/`   | Äventyret "Ensamma hemma på lördag", i 3D (kapitel 1–3). Storyn finns i `aventyr/STORY.md`. |
 | `bajsbyn/`   | Spelet "Bajsbyn", i 3D: banor, jakten, kedjan och lugnt läge. |
+| `skidor/`    | Skidspelet "Det går utför med Morfar": fyra backar och en oändlig. |
 | `matte/`     | Mattespelet "Katten Görans matteresa". Specifikationen finns i `matte/SPEC.md`. |
 | `test3d/`    | Testsida för 3D (inte i menyn): visar vad iPad/Xbox klarar. |
 | `three.min.js` | Three.js r159, som 3D-spelen använder (MIT-licens, se `three-LICENSE.txt`). |
@@ -673,6 +674,39 @@ närmaste bajs.
 Styrning: joystick + HOPP på iPad, piltangenter/WASD + mellanslag på
 datorn, och vänster spak + A på Xbox-handkontrollen (höger spak vrider
 kameran, menyknappen pausar).
+
+## Det går utför med Morfar ⛷️
+
+Morfar från Bajsbyn har åkt på skidsemester. Man ser backen framifrån,
+som en åskådare: Morfar kommer uppifrån och åker nedåt på skärmen. Han
+åker av sig själv, och man styr bara höger och vänster. Rakt ner går
+fortast, och en skarp sväng bromsar.
+
+| Backe | Vad som finns där |
+|---|---|
+| 🟢 Barnbacken | Bred och långsam. Plocka guldbajsarna som Morfar har tappat. Kör man på något reser han sig bara igen. |
+| 🔵 Slalombacken | Portar. Åk mellan pinnarna. Flera portar i rad ger en serie (×2, ×3 … upp till ×5). En miss börjar om serien. |
+| 🔴 Hoppbacken | Hopp, stenar, stubbar och isfläckar. Sväng i luften för att snurra, men släpp spaken före landningen. |
+| ⚫ Skogsbacken | Smal och snabb: portar, hopp över bäcken, pistmaskiner, andra åkare och snöfall. Morfar tål tre vurpor. I full fart ger allt dubbla poäng. |
+| ♾️ Oändliga backen | Öppnas när man har klarat Skogsbacken. Ny varje gång, och det går fortare och fortare. Egen topplista. |
+
+Varje backe ger 1–3 ⭐ efter hur många av backens poäng man tog. Nästa
+backe låses upp när man klarar den förra. När alla fyra är klarade kommer
+summan av de bästa åken med på topplistan. Stjärnorna och rekorden sparas
+på enheten.
+
+🟡 Guldbajs = 10 poäng, 💎 diamantbajs = 50, port = 50 × serien, hopp =
+20–100 (mer i hög fart), ett varv i luften = 100. I backe 2–4 får man
+också tidsbonus i mål. Poängen finns i `INSTALLNINGAR` och backarna i
+`BANOR` högst upp i `skidor/game.js`. De fyra backarna ser likadana ut
+varje gång, så att man kan lära sig dem.
+
+Spelet har en egen sportig trudelutt med bas och trummor. Noterna finns i
+`MUSIK` i `skidor/game.js`.
+
+Styrning: spaken nere till vänster på iPad (samma som i Bajsbyn),
+piltangenterna eller A/D på datorn, och vänster spak eller styrkorset på
+Xbox-handkontrollen (A väljer i menyerna, menyknappen pausar).
 
 ## Katten Görans matteresa 🐱🎓
 
