@@ -26,9 +26,9 @@ const INSTALLNINGAR = {
   lasUppTill: 8,          // Frågan läses upp av sig själv för barn upp till den här åldern
 };
 
-// Kartan: en ny plats för varje nivå. Har en ålder färre nivåer än 10
-// hoppar kartan över några platser i mitten, men bröllopet och stolen
-// är alltid sist.
+// Kartan: en ny plats för varje nivå, tio platser per karta. Har en ålder
+// färre nivåer än platserna hoppar kartan över några i mitten, men
+// bröllopet och stolen är alltid sist.
 const PLATSER = [
   { ikon: "🍽️", namn: t("Matskålen", "The food bowl"), sager: t("Jag börjar där jag oftast är.", "I'll start where I usually am."), farg: ["#fff6e5", "#ffe7c2"] },
   { ikon: "🧊", namn: t("Kylskåpet", "The fridge"), sager: t("Bjällran kan ha gömt sig bakom laxen. Jag måste kontrollera laxen. Noga.", "The bell might be hiding behind the salmon. I must check the salmon. Carefully."), farg: ["#eaf6ff", "#cfe9ff"] },
@@ -38,6 +38,17 @@ const PLATSER = [
   { ikon: "🐟", namn: t("Fisktorget", "The fish market"), sager: t("Jag letar bara efter bjällran. Att det luktar fisk är en slump.", "I'm only looking for the bell. The smell of fish is a coincidence."), farg: ["#e9fbf7", "#c7efe6"] },
   { ikon: "⚓", namn: t("Hamnen", "The harbour"), sager: t("Båtarna har mycket fisk. Det har inget med saken att göra.", "The boats have lots of fish. That has nothing to do with it."), farg: ["#e9f2ff", "#d3e4ff"] },
   { ikon: "📚", namn: t("Biblioteket", "The library"), sager: t("Här är det tyst. Perfekt för att tänka. Med ögonen stängda.", "It's quiet here. Perfect for thinking. With my eyes closed."), farg: ["#fbf3e6", "#f0dfc0"] },
+  // Andra kartan (nivå 11–20): Göran letar längre bort
+  { ikon: "🚂", namn: t("Tågstationen", "The train station"), sager: t("Tågen går fort. Jag går långsamt. Med flit.", "The trains go fast. I walk slowly. On purpose."), farg: ["#f3f0ea", "#e2dccf"] },
+  { ikon: "🎪", namn: t("Cirkusen", "The circus"), sager: t("En katt som jonglerar? Jag kan. Jag vill bara inte.", "A juggling cat? I can. I just don't want to."), farg: ["#fff0ee", "#ffd5cf"] },
+  { ikon: "🌲", namn: t("Skogen", "The forest"), sager: t("Det prasslar. Det är säkert en ekorre. Eller en mycket liten björn.", "Something rustles. It's surely a squirrel. Or a very small bear."), farg: ["#ecf8ea", "#cdebc6"] },
+  { ikon: "🏔️", namn: t("Berget", "The mountain"), sager: t("Högt upp ser man långt. Man ser också hur långt det är ner.", "High up you can see far. You can also see how far down it is."), farg: ["#eef3fb", "#d5e0f2"] },
+  { ikon: "🏖️", namn: t("Stranden", "The beach"), sager: t("Sand mellan tassarna. Det här stod inte i planen.", "Sand between my paws. This was not in the plan."), farg: ["#fff9e6", "#ffecb8"] },
+  { ikon: "🎡", namn: t("Tivolit", "The fair"), sager: t("Karusellen snurrar. Jag snurrar inte. Jag är en seriös katt.", "The carousel spins. I don't spin. I'm a serious cat."), farg: ["#fdeefa", "#f6d3ee"] },
+  { ikon: "🏰", namn: t("Slottet", "The castle"), sager: t("Kungen har säkert en bjällra. Kanske är det min.", "The king surely has a bell. Maybe it's mine."), farg: ["#f1eefb", "#ddd5f5"] },
+  { ikon: "🍦", namn: t("Glasskiosken", "The ice cream stand"), sager: t("Glass är kallt. Som laxen i kylskåpet. Jag saknar laxen.", "Ice cream is cold. Like the salmon in the fridge. I miss the salmon."), farg: ["#eefbfb", "#cff0f0"] },
+  { ikon: "🏥", namn: t("Veterinären", "The vet"), sager: t("Jag är bara här för att leta. Ingen spruta. Inga frågor.", "I'm only here to look. No injections. No questions."), farg: ["#eef8f3", "#d3ede0"] },
+  { ikon: "🌙", namn: t("Taket i månsken", "The roof in moonlight"), sager: t("På natten blänker bjällror. Och katter ser allt. Nästan allt.", "At night bells shine. And cats see everything. Almost everything."), farg: ["#e6e9f7", "#c9cfee"] },
   { ikon: "💒", namn: t("Bröllopsfesten", "The wedding party"), sager: t("Här var jag tärna. Kanske tappade jag den i tårtan. Jag måste kontrollera tårtan. Noga.", "I was a bridesmaid here. Maybe I dropped it in the cake. I must check the cake. Carefully."), farg: ["#fff0f4", "#ffd6e2"] },
   { ikon: "🪑", namn: t("Görans egen stol", "Gerald's own chair"), sager: t("Min egen stol. Här har jag inte letat. Jag har bara suttit.", "My own chair. I haven't looked here. I've only sat on it."), farg: ["#fff6e5", "#ffd9a0"] },
 ];
@@ -709,7 +720,8 @@ let senastTryck = Date.now();
 const antalNivaer = () => F.NIVAER[S.alder].length;
 // Vilka platser på kartan en ålder använder (bröllopet och stolen är alltid sist)
 function platserFor(antal) {
-  return [...Array.from({ length: antal - 2 }, (_, i) => i), 8, 9];
+  const n = PLATSER.length;
+  return [...Array.from({ length: antal - 2 }, (_, i) => i), n - 2, n - 1];
 }
 const platsFor = (niva) => PLATSER[platserFor(antalNivaer())[niva - 1]];
 
@@ -772,20 +784,23 @@ function visaKarta(gick = false) {
     const [x, y] = POS[i];
     return staende ? [Math.round(x * 0.75 + 60), Math.round(y * 1.2 + 10)] : [x, y];
   };
-  const punkter = index.map(pos);
+  // Tio platser per karta: nivå 1–10 på första kartan, 11–20 på den andra
+  const forsta = Math.floor((S.niva - 1) / 10) * 10;
+  const visas = index.slice(forsta, forsta + 10);
+  const punkter = visas.map((_, i) => pos(i));
   const vag = "M" + punkter.map((p) => p.join(" ")).join(" L");
   let svg = `<path d="${vag}" stroke="#e8d3a7" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   svg += `<path d="${vag}" stroke="#d8bd86" stroke-width="4" stroke-dasharray="2 14" fill="none"/>`;
-  index.forEach((pi, i) => {
+  visas.forEach((pi, i) => {
     const [x, y] = punkter[i];
-    const klar = i < S.niva - 1, nu = i === S.niva - 1;
+    const klar = forsta + i < S.niva - 1, nu = forsta + i === S.niva - 1;
     svg += `<circle cx="${x}" cy="${y}" r="${nu ? 50 : 42}" fill="${klar ? "#fff" : nu ? "#ffd95e" : "#d6d6d6"}" stroke="#2b1d0e" stroke-width="${nu ? 6 : 3}"/>`;
     svg += `<text x="${x}" y="${y + 14}" font-size="40" text-anchor="middle" ${!klar && !nu ? 'opacity=".35"' : ""}>${PLATSER[pi].ikon}</text>`;
     if (klar) svg += `<text x="${x + 32}" y="${y - 26}" font-size="26">✅</text>`;
     if (!klar && !nu) svg += `<text x="${x + 24}" y="${y - 22}" font-size="22">🔒</text>`;
     if (nu) svg += `<text x="${x}" y="${y + 80}" font-size="22" font-weight="800" text-anchor="middle">${esc(PLATSER[pi].namn)}</text>`;
   });
-  const [gx, gy] = punkter[S.niva - 1];
+  const [gx, gy] = punkter[S.niva - 1 - forsta];
   const plats = platsFor(S.niva);
   const bubblaVanster = gx > (staende ? 384 : 512);
   const el = visa(`

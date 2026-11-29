@@ -16,7 +16,7 @@ const problem = (text) => {
 };
 
 const flyttalsfel = (x) => typeof x === "number" && /\d{7,}/.test(String(x).split(".")[1] || "");
-const forvantadeNivaer = { 5: 10, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10 };
+const forvantadeNivaer = { 5: 20, 6: 20, 7: 20, 8: 20, 9: 20, 10: 20, 11: 20, 12: 20 };
 
 for (const alder of Object.keys(F.NIVAER).map(Number)) {
   const nivaer = F.NIVAER[alder];

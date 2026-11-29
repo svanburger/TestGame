@@ -157,10 +157,11 @@ Ett barn som är 6 år i oktober går ofta i förskoleklass, så trappan för
 6 år börjar lätt.
 
 ### 2.2 Så läser man tabellerna
-- **Antal nivåer:** alla åldrar har 10 nivåer (Andreas beslut, nov 2026;
-  tidigare hade de yngre färre). De sista nivåerna för 5–8 år är en mjuk
-  bro till nästa ålder, så att steget uppåt inte blir för stort. Bjällran
-  hittas på sista nivån. Fler nivåer kan komma senare.
+- **Antal nivåer:** alla åldrar har 20 nivåer (Andreas beslut, nov 2026;
+  först hade de yngre färre, sedan hade alla 10). Nivå 1–10 står i
+  tabellerna nedan, och nivå 11–20 i 2.12. Kartan visar tio platser åt
+  gången: nivå 11–20 ligger på en andra karta med nya platser. Bjällran
+  hittas på sista nivån.
 - **Sluta och spara:** när en nivå är klar kan man trycka "🏆 Sluta och
   spara" i stället för "Vidare". Poängen och den klarade nivån skrivs då
   in på topplistan.
@@ -172,7 +173,7 @@ Ett barn som är 6 år i oktober går ofta i förskoleklass, så trappan för
 - Exakt samma recept står i `NIVAER` i `fragor.js`. Ändrar man där ska
   tabellerna här ändras också.
 
-### 2.3 Fem år, 10 nivåer (K-FK, BS)
+### 2.3 Fem år, nivå 1–10 (K-FK, BS)
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -191,7 +192,7 @@ Ett barn som är 6 år i oktober går ofta i förskoleklass, så trappan för
 förskoleklassen. Därför visas `+` och `−` för 5 år alltid med bilder
 under, och talen hålls inom 5.
 
-### 2.4 Sex år, 10 nivåer
+### 2.4 Sex år, nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -206,7 +207,7 @@ under, och talen hålls inom 5.
 | 9 | `tiotalEntal` (en tiobunt och lösa pinnar) | 11–20 | ⌨ | K13-T |
 | 10 | `plus` + `minus` utan tiotalsövergång (14 + 3) | ≤ 20 | ⌨ | K13-T |
 
-### 2.5 Sju år (åk 1), 10 nivåer
+### 2.5 Sju år (åk 1), nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -221,7 +222,7 @@ under, och talen hålls inom 5.
 | 9 | `plus` + `minus` med hela tiotal (40 + 30), bro till 8 år | ≤ 100 | ⌨ | K13-T |
 | 10 | `gangerGrupp` (2:ans och 10:ans tabell) | ≤ 100 | ⌨ | K13-T |
 
-### 2.6 Åtta år (åk 2), 10 nivåer
+### 2.6 Åtta år (åk 2), nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -238,7 +239,7 @@ under, och talen hålls inom 5.
 
 Inga lästal för 8 år (Andreas beslut).
 
-### 2.7 Nio år (åk 3), 10 nivåer
+### 2.7 Nio år (åk 3), nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -256,7 +257,7 @@ Inga lästal för 8 år (Andreas beslut).
 *Tolkning:* Nivå 3 är satt efter "0–200", som är talet i Skolverkets
 material för åk 3 (Lgr11). Det ska stämmas av mot KR3.
 
-### 2.8 Tio år (åk 4), 10 nivåer
+### 2.8 Tio år (åk 4), nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -271,7 +272,7 @@ material för åk 3 (Lgr11). Det ska stämmas av mot KR3.
 | 9 | `vag` (3x + 2 = 14) | x ≤ 10 | ⌨ | K46-A |
 | 10 | `lastal` (ett steg) | ≤ 100 | ⌨ | K46-P |
 
-### 2.9 Elva år (åk 5), 10 nivåer
+### 2.9 Elva år (åk 5), nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -286,7 +287,7 @@ material för åk 3 (Lgr11). Det ska stämmas av mot KR3.
 | 9 | `proportion` (recept: fiskar till katter) | ≤ 100 | ⌨ | K46-S |
 | 10 | `lastal` (ett eller två steg) | ≤ 100 | ⌨ | K46-P |
 
-### 2.10 Tolv år (åk 6), 10 nivåer
+### 2.10 Tolv år (åk 6), nivå 1–10
 
 | Nivå | Frågetyp(er) | Talområde | Svar | Källa |
 |---|---|---|---|---|
@@ -322,6 +323,26 @@ Andreas bad oss kolla vad Skolverket säger och göra en egen bedömning.
   - **11–12 år:** lästal med två eller tre steg på sista nivån.
 - Alla lästal handlar om Göran och mat och går att läsa högt för en
   sjuåring.
+
+### 2.12 Nivå 11–20 (andra kartan)
+Exakta recept står i `NIVAER` i `fragor.js`. I korthet:
+- **5 år:** fortfarande bara svarsknappar och uppläsning. Räkna upp till
+  14, flest av tre grupper, talrader upp till 30 och tiotal upp till 100,
+  plus och minus med bilder upp till 10, tiokamrater, dubbelt, 3 + ? = 7.
+- **6 år:** plus och minus med tiotalsövergång upp till 20, talrader och
+  jämförelser upp till 50, mönster med 2, 5 och 10, tiobuntar upp till 50.
+- **7 år:** tvåsiffrigt plus och minus med och utan växling, tallinje
+  0–100, 2:ans, 5:ans och 10:ans tabell, delat, ½ ⅓ ¼.
+- **8 år:** hundratal, plus och minus upp till 600, tabellerna 3 och 4,
+  delat, tallinje 0–1 000, del av antal. Inga lästal.
+- **9 år:** tusental, tabellerna 6–9, gånger tvåsiffrigt · ensiffrigt,
+  negativa tal på termometern, bråk. Inga lästal.
+- **10 år:** decimaltal, större multiplikationer, negativa tal, ekvationer,
+  procent och lästal med ett steg.
+- **11 år:** decimaltal med tre decimaler, procent av antal, bråk på
+  tallinjen, medelvärde, proportioner, lästal med två steg.
+- **12 år:** procent av stora tal, negativa tal upp till ±100, medelvärde,
+  median och typvärde, chans, ekvationer, lästal med tre steg.
 
 ---
 
@@ -428,7 +449,7 @@ Exempel:
 |---|---|---|---|
 | Klarade nivå 1–6 och fick 3 rätt i sista försöket på nivå 7 | 50 · 6 · 7 + 3 · 70 = 2 100 + 210 | **2 310** | 6 |
 | Klarade nivå 1–3, misslyckades två gånger på nivå 4, och fick 2 rätt i sista försöket | 50 · 3 · 4 + 2 · 40 = 600 + 80 | **680** | 3 |
-| Klarade alla 10 nivåer (alla åldrar) | 50 · 10 · 11 | **5 500** (högst möjliga) | 10 |
+| Klarade alla 20 nivåer (alla åldrar) | 50 · 20 · 21 | **21 000** (högst möjliga) | 20 |
 | Klarade nivå 1–4 och tryckte "Sluta och spara" | 50 · 4 · 5 | **1 000** | 4 |
 | Fick 3 rätt på nivå 1 och skrev sedan in sig | 3 · 10 | **30** | 0 |
 
