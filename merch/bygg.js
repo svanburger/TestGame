@@ -115,7 +115,8 @@ const ARK = [
   },
 ];
 
-function arkHtml(ark) {
+// medFot = false ger ett ark utan rubrik och linjal, för skärmaskin (se ark/skarmaskin/)
+function arkHtml(ark, medFot = true) {
   const platser = ark.platser();
   // Kontroll: inget märke får hamna utanför marginalen eller ovanpå ett annat
   platser.forEach((p, i) => {
@@ -140,11 +141,12 @@ function arkHtml(ark) {
   return `<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>${ark.titel} – Bajskorv Studios</title>
 <style>
   @page { size: 210mm 297mm; margin: 0; }
-  html, body { margin: 0; padding: 0; background: #ffffff; }
+  /* Genomskinlig bakgrund: bara märkena själva är vita. Då kan en skärmaskin hitta kanterna. */
+  html, body { margin: 0; padding: 0; background: transparent; }
   .ark { position: relative; width: 210mm; height: 297mm; overflow: hidden; }
   .ark > div { position: absolute; }
   .ark > div > svg { display: block; width: 100%; height: 100%; }
-</style></head><body><div class="ark">${fot}${marken}</div></body></html>`;
+</style></head><body><div class="ark">${medFot ? fot : ""}${marken}</div></body></html>`;
 }
 
 async function bygg() {
@@ -165,11 +167,15 @@ async function bygg() {
   // 2 och 3. Arken som PDF och PNG
   const webblasare = await chromium.launch();
   const sida = await webblasare.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
+  // Varje ark byggs två gånger: det vanliga, och ett utan rubrik och linjal för skärmaskin
+  fs.mkdirSync(path.join(har, "ark", "skarmaskin"), { recursive: true });
   for (const ark of ARK) {
-    await sida.setContent(arkHtml(ark));
-    await sida.pdf({ path: path.join(har, "ark", `${ark.fil}.pdf`), preferCSSPageSize: true, printBackground: true });
-    await sida.screenshot({ path: path.join(har, "ark", `${ark.fil}.png`), clip: { x: 0, y: 0, width: 794, height: 1123 } });
-    console.log(`ark/${ark.fil}.pdf och .png klara.`);
+    for (const [mapp, medFot] of [["ark", true], [path.join("ark", "skarmaskin"), false]]) {
+      await sida.setContent(arkHtml(ark, medFot));
+      await sida.pdf({ path: path.join(har, mapp, `${ark.fil}.pdf`), preferCSSPageSize: true, printBackground: true });
+      await sida.screenshot({ path: path.join(har, mapp, `${ark.fil}.png`), clip: { x: 0, y: 0, width: 794, height: 1123 }, omitBackground: true });
+    }
+    console.log(`ark/${ark.fil}.pdf och .png klara (även i ark/skarmaskin/).`);
   }
   await webblasare.close();
 }

@@ -87,3 +87,20 @@ utanför arket eller ovanpå ett annat.
   att använda, se `typsnitt/OFL.txt`.
 - `verktyg/opentype.min.js` gör om text till former och
   `verktyg/qrcode.js` gör QR-koden. Båda har MIT-licens.
+
+## Skärmaskin (Silhouette Studio) ✂️
+
+Alla ark har genomskinlig bakgrund. Bara märkena själva är ifyllda, med
+sin vita kant. Då kan skärmaskinens program hitta kanterna av sig självt.
+
+I mappen `ark/skarmaskin/` finns samma ark en gång till, men utan rubrik
+och linjal längst ner. Använd dem till skärmaskinen, så försöker den inte
+skära ut texten.
+
+- `.png` fungerar i alla versioner av Silhouette Studio. Öppna bilden och
+  använd Trace (kalkera) på ytterkanten.
+- `.pdf` går att öppna i de versioner av programmet som läser PDF.
+
+Bilden är ett helt A4 (210 × 297 mm). Kolla att den är så stor i
+programmet innan du skriver ut. Märkena ligger 8 mm från kanten, så
+kolla också att programmets passmärken inte hamnar ovanpå något märke.
