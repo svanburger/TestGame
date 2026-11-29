@@ -56,6 +56,8 @@
     { id: "bajsbanor", ikon: "🗺️", namn: t("Bajsbyn – Banor", "Poop Village – Levels"), enhet: "⭐" },
     { id: "bajsjakt", ikon: "⏱️", namn: t("Bajsbyn – Jakten", "Poop Village – The Hunt") },
     { id: "bajskedja", ikon: "🔗", namn: t("Bajsbyn – Kedjan", "Poop Village – The Chain"), enhet: "🔗" },
+    { id: "skidor", ikon: "⛷️", namn: t("Det går utför med Morfar – Backarna", "Grandpa's Going Downhill – The Slopes") },
+    { id: "skidoandlig", ikon: "♾️", namn: t("Det går utför med Morfar – Oändliga backen", "Grandpa's Going Downhill – The Endless Slope") },
     // Katten Görans matteresa: en lista per ålder. Raderna visar också nivån.
     // Spel-id får bara ha bokstäver (se supabase.sql), därför "mattefem" och inte "matte5".
     ...[[5, "fem"], [6, "sex"], [7, "sju"], [8, "atta"], [9, "nio"], [10, "tio"], [11, "elva"], [12, "tolv"]].map(([alder, ord]) => ({
