@@ -102,5 +102,8 @@ skära ut texten.
 - `.pdf` går att öppna i de versioner av programmet som läser PDF.
 
 Bilden är ett helt A4 (210 × 297 mm). Kolla att den är så stor i
-programmet innan du skriver ut. Märkena ligger 8 mm från kanten, så
-kolla också att programmets passmärken inte hamnar ovanpå något märke.
+programmet innan du skriver ut.
+
+På de här arken är märkena ungefär 15 % mindre än på de vanliga arken.
+De ligger en bit in från kanterna och hörnen, så att de inte krockar med
+programmets passmärken. Ytan står som `SKARYTA` högst upp i `bygg.js`.

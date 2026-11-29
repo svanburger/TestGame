@@ -19,6 +19,8 @@ const { MARKEN, RUNDA, QRMARKEN, svg, txt } = require("./design.js");
 const A4 = { b: 210, h: 297 };
 const MARGINAL = 8;      // Skrivare kan inte skriva ända ut i kanten
 const FOT = 7;           // Plats längst ner för linjalen
+// Ytan som är fri från skärmaskinens passmärken (Silhouette Studio, A4), i mm
+const SKARYTA = { x1: 12, x2: 198, y1: 30, y2: 265 };
 const hitta = (id) => MARKEN.concat(RUNDA, QRMARKEN).find((m) => m.id === id);
 
 // Lägger ut rader av märken. Varje rad centreras och raderna sprids ut jämnt på höjden.
@@ -127,8 +129,21 @@ function arkHtml(ark, medFot = true) {
       if (p.x < q.x + q.b && q.x < p.x + p.b && p.y < q.y + q.h && q.y < p.y + p.h) throw new Error(`${ark.fil}: ${p.m.id} och ${q.m.id} ligger ovanpå varandra.`);
     }
   });
+  // Skärmaskinens passmärken sitter i hörnen. Där får inga märken ligga, så
+  // till skärmaskinen krymps hela arket in i den fria ytan (SKARYTA).
+  let k = 1, fx = 0, fy = 0, x0 = 0, y0 = 0;
+  if (!medFot) {
+    x0 = Math.min(...platser.map((p) => p.x));
+    y0 = Math.min(...platser.map((p) => p.y));
+    const b = Math.max(...platser.map((p) => p.x + p.b)) - x0;
+    const h = Math.max(...platser.map((p) => p.y + p.h)) - y0;
+    k = Math.min(1, (SKARYTA.x2 - SKARYTA.x1) / b, (SKARYTA.y2 - SKARYTA.y1) / h);
+    fx = SKARYTA.x1 + (SKARYTA.x2 - SKARYTA.x1 - b * k) / 2;
+    fy = SKARYTA.y1 + (SKARYTA.y2 - SKARYTA.y1 - h * k) / 2;
+  }
+  const mm = (v) => v.toFixed(2) + "mm";
   const marken = platser
-    .map((p) => `<div style="left:${p.x.toFixed(2)}mm;top:${p.y.toFixed(2)}mm;width:${p.b.toFixed(2)}mm;height:${p.h.toFixed(2)}mm">${svg(p.m, p.linje, false)}</div>`)
+    .map((p) => `<div style="left:${mm(medFot ? p.x : fx + (p.x - x0) * k)};top:${mm(medFot ? p.y : fy + (p.y - y0) * k)};width:${mm(p.b * k)};height:${mm(p.h * k)}">${svg(p.m, p.linje, false)}</div>`)
     .join("\n");
   // Linjalen längst ner: mät den efter utskrift. Är den 50 mm är skalan rätt.
   const fotY = A4.h - MARGINAL - 4.5;
