@@ -13,6 +13,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 const { chromium } = require("playwright");
 const { MARKEN, RUNDA, QRMARKEN, svg, txt } = require("./design.js");
 
@@ -164,6 +165,20 @@ function arkHtml(ark, medFot = true) {
 </style></head><body><div class="ark">${medFot ? fot : ""}${marken}</div></body></html>`;
 }
 
+// Skriver in upplösningen (punkter per tum) i en PNG-bild, i biten som heter pHYs
+function medUpplosning(png, dpi) {
+  const perMeter = Math.round(dpi / 0.0254);
+  const bit = Buffer.alloc(21);
+  bit.writeUInt32BE(9, 0);
+  bit.write("pHYs", 4, "ascii");
+  bit.writeUInt32BE(perMeter, 8);
+  bit.writeUInt32BE(perMeter, 12);
+  bit.writeUInt8(1, 16);
+  bit.writeUInt32BE(zlib.crc32(bit.subarray(4, 17)), 17);
+  // De första 33 byten är PNG-huvudet och biten IHDR. pHYs ska ligga direkt efter.
+  return Buffer.concat([png.subarray(0, 33), bit, png.subarray(33)]);
+}
+
 async function bygg() {
   const har = __dirname;
   // 1. En SVG per märke
@@ -182,13 +197,23 @@ async function bygg() {
   // 2 och 3. Arken som PDF och PNG
   const webblasare = await chromium.launch();
   const sida = await webblasare.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
+  const skarp = await webblasare.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 3.125 });
   // Varje ark byggs två gånger: det vanliga, och ett utan rubrik och linjal för skärmaskin
   fs.mkdirSync(path.join(har, "ark", "skarmaskin"), { recursive: true });
   for (const ark of ARK) {
     for (const [mapp, medFot] of [["ark", true], [path.join("ark", "skarmaskin"), false]]) {
       await sida.setContent(arkHtml(ark, medFot));
       await sida.pdf({ path: path.join(har, mapp, `${ark.fil}.pdf`), preferCSSPageSize: true, printBackground: true });
-      await sida.screenshot({ path: path.join(har, mapp, `${ark.fil}.png`), clip: { x: 0, y: 0, width: 794, height: 1123 }, omitBackground: true });
+      const bild = path.join(har, mapp, `${ark.fil}.png`);
+      if (medFot) {
+        await sida.screenshot({ path: bild, clip: { x: 0, y: 0, width: 794, height: 1123 }, omitBackground: true });
+      } else {
+        // Skärmaskinens program räknar med 300 punkter per tum. Bilden görs därför
+        // i den upplösningen, så att den blir ett A4 (210 mm bred) när man öppnar den.
+        await skarp.setContent(arkHtml(ark, false));
+        const png = await skarp.screenshot({ clip: { x: 0, y: 0, width: 793.7, height: 1122.5 }, omitBackground: true });
+        fs.writeFileSync(bild, medUpplosning(png, 300));
+      }
     }
     console.log(`ark/${ark.fil}.pdf och .png klara (även i ark/skarmaskin/).`);
   }

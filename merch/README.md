@@ -101,8 +101,10 @@ skära ut texten.
   använd Trace (kalkera) på ytterkanten.
 - `.pdf` går att öppna i de versioner av programmet som läser PDF.
 
-Bilden är ett helt A4 (210 × 297 mm). Kolla att den är så stor i
-programmet innan du skriver ut.
+PNG-bilderna är gjorda för 300 punkter per tum, som programmet räknar
+med. Kolla måttet när du har öppnat bilden: märkena på QR-arket ska
+tillsammans vara 174 mm breda och 235 mm höga. Blir de mindre, dra i
+bilden tills måttet stämmer.
 
 På de här arken är märkena ungefär 15 % mindre än på de vanliga arken.
 De ligger en bit in från kanterna och hörnen, så att de inte krockar med
