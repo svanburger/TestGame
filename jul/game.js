@@ -311,6 +311,7 @@ try {
 } catch (e) { /* då är allt på */ }
 
 function startaLjud() {
+  const forstaGangen = !ctx;
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -330,6 +331,11 @@ function startaLjud() {
   }
   if (window.Musik) Musik.lasUpp(ctx);
   else if (ctx.state !== "running") ctx.resume();
+  // Ljud får inte spelas förrän man har tryckt en gång. Pratade Tomten redan då? Säg det igen.
+  if (forstaGangen && !panel.hidden && TUTORIAL[S.tutorial]) {
+    const steg = TUTORIAL[S.tutorial];
+    prata(steg.vem, steg.text, steg.id);
+  }
 }
 
 function ton(typ, frekvens, start, langd, volym, ut = effektUt, attack = 0.005) {
