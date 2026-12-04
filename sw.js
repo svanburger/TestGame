@@ -29,7 +29,12 @@ const FILER = [
   "apple-touch-icon.png",
   "ikon-192.png",
   "ikon-512.png",
-  ...["stjarnor", "parkour", "pappa", "hund", "fis", "bord", "godis", "aventyr", "bajsbyn", "matte", "skidor"].flatMap((spel) => [spel + "/", spel + "/game.js"]),
+  ...["stjarnor", "parkour", "pappa", "hund", "fis", "bord", "godis", "aventyr", "bajsbyn", "matte", "skidor", "jul"].flatMap((spel) => [spel + "/", spel + "/game.js"]),
+  // Tomtens verkstad har fyra filer till (ljudfilerna med röster sparas när de spelas)
+  "jul/texter.js",
+  "jul/grafik.js",
+  "jul/jul.css",
+  "jul/ljud/finns.js",
   // Katten Görans matteresa har två filer till
   "matte/fragor.js",
   "matte/matte.css",

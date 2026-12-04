@@ -45,6 +45,7 @@
   //  niva: raderna visar nivån man klarade, t.ex. "Elsa · nivå 7 · 640 poäng"
   // Bordsplaceringen räknar stjärnor: alla man har samlat, när man har spelat klart en fest.
   const SPELEN = [
+    { id: "jul", ikon: "🎅", namn: t("Tomtens verkstad AB", "Santa's Workshop Inc."), enhet: "⭐" },
     { id: "stjarnor", ikon: "⭐", namn: t("Fånga stjärnorna", "Catch the Stars") },
     { id: "parkour", ikon: "🐱", namn: t("Parkourkatten", "Parkour Cat") },
     { id: "pappa", ikon: "🛋️", namn: t("Låt pappa vila", "Let Dad Rest") },

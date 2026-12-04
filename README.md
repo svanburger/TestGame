@@ -13,6 +13,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `offline.js`, `sw.js` | Sparar spelen på enheten så att de fungerar utan internet. |
 | `manifest.webmanifest` | Gör att menyn kan installeras som en app. `ikon-192.png` och `ikon-512.png` är appens ikon. |
 | `favicon.svg` | Ikonen med bajshögen som syns i webbläsarens flik. `favicon.png` och `apple-touch-icon.png` (hemskärmen på iPad) är samma bild som PNG. |
+| `jul/`       | Julspelet "Tomtens verkstad AB": texterna i `texter.js`, grafiken i `grafik.js`, rösterna i `ljud/` (görs med `roster/skapa-roster.mjs`). Skisserna finns i `jul/skisser/`. |
 | `stjarnor/`  | Spelet "Fånga stjärnorna".                                |
 | `parkour/`   | Spelet "Parkourkatten".                                   |
 | `pappa/`     | Spelet "Låt pappa vila".                                  |
@@ -772,6 +773,81 @@ Med två spelare har man en handkontroll var på Xboxen (den första är
 spelare 1 🔵). På iPaden har spelare 1 joysticken till vänster och
 spelare 2 den till höger. Flyttar spaken en muspekare på Xboxen ska
 handkontrollen ställas in som spelkontroll i Edge.
+
+## Tomtens verkstad AB 🎅
+
+Tomten är sjukskriven (”akut julutmattning”), så nu är det du som är chef
+för verkstaden. Spelet är gjort för att räcka hela december: man spelar en
+stund varje dag, och nissarna jobbar vidare när man inte spelar.
+
+- **Tryck på våningarna** så blir det klappar 🎁. Siffran högst upp är alla
+  klappar man har, och under den står hur många nissarna gör i sekunden.
+- **Uppgradera** med den gröna knappen på varje våning (grå = inte råd än).
+  Vid nivå 10, 25, 50, 100 ... går våningen **dubbelt så fort** och en ny
+  nisse börjar. Stapeln på skylten visar hur långt det är kvar.
+  Knappen **×1** nere till höger byter till ×10 och Max.
+- **Nya våningar** öppnas längst ner, där byggnadsställningen står:
+  Inslagningen, Pepparkaksfabriken, Strumpstickeriet, Renstallet,
+  Black Friday-lagret, IT-avdelningen, Konsultfirman, Poddstudion och
+  Rymdbasen.
+- **Dagens order** 📦 är ett mål i taget. Är den klar blir kortet gult, och
+  man trycker på det för att få belöningen.
+- **Julkalendern** 📅: varje dag i december öppnas en ny lucka (de man har
+  missat går att öppna i efterhand, och resten av året är alla öppna). I
+  varje lucka händer något, till exempel att Nissefacket strejkar för gröt,
+  att konsulten vill ”effektivisera julglädjen” eller att renarna kräver
+  friskvårdsbidrag. Man väljer mellan två saker, och det man väljer gör att
+  det går fortare eller långsammare en stund, eller ger något för alltid.
+- **Nisseposten** 🧝: i brev från ordrar, luckor och guldrenen finns nissar
+  att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
+  legendariska), och var och en ger en bonus. Får man samma nisse igen går
+  den upp i nivå (högst 5). Alla nissar finns i **nisseregistret**.
+- **Guldrenen** 🦌 flyger förbi ibland. Fångar man den blir det guldrush
+  (allt går 5 gånger fortare), klappar eller nissepost.
+- **När man kommer tillbaka** står det vad nissarna har gjort medan man var
+  borta (högst 8 timmar, fler med vissa nissar), och lite nyheter från
+  verkstaden.
+- **Julmålet** 🎄: när man har gjort tillräckligt många klappar kan släden
+  åka. Då får man **julstjärnor** ⭐ (fler ju mer man har gjort), och varje
+  stjärna gör allt 5 % fortare för alltid. Våningarna börjar om, men
+  nissarna, stjärnorna och kalendern finns kvar. Nästa julmål är större.
+  Julstjärnorna kommer med på topplistan.
+
+Spelet sparas på enheten (`localStorage`, nyckeln `jul`). Siffrorna för
+våningarna står högst upp i `jul/game.js`, och alla texter (luckor,
+nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
+`jul/grafik.js`.
+
+Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
+av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
+låtsas att man har varit borta i två timmar och `?guldren` gör att
+guldrenen kommer var tionde sekund.
+
+### Riktiga röster 🗣️
+
+Utan ljudfiler pratar figurerna nissebabbel. Med ElevenLabs gratiskonto
+kan man göra riktiga röster på datorn (det går inte från molnet):
+
+1. Skapa ett konto på elevenlabs.io och en API-nyckel med behörigheten
+   *Text to Speech* (och *Voices: read* om du vill lista rösterna).
+2. Öppna Terminalen i mappen `TestGame` och skriv (nyckeln syns inte när
+   du klistrar in den, tryck sedan Enter):
+
+   ```bash
+   read -s ELEVENLABS_API_KEY && export ELEVENLABS_API_KEY
+   ```
+
+3. Gör rösterna:
+
+   ```bash
+   node jul/roster/skapa-roster.mjs
+   ```
+
+Ljudfilerna hamnar i `jul/ljud/sv/` och listan i `jul/ljud/finns.js`.
+Gratiskvoten räcker till ungefär all svenska på en månad. Tar den slut kan
+man köra skriptet igen senare, så fortsätter det där det slutade. Engelska
+gör man med `--sprak en`. Vem som har vilken röst står i `ROSTER` högst
+upp i skriptet (`--roster` listar rösterna man kan välja).
 
 ## Lägga till ett nytt spel
 
