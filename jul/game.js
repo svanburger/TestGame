@@ -1,0 +1,1851 @@
+// =====================================================================
+//  TOMTENS VERKSTAD AB – ett julspel som håller hela december
+//
+//  Tomten är sjukskriven, så nu är det du som är chef för verkstaden.
+//  Nissarna gör klappar av sig själva (även när man inte spelar). Man
+//  uppgraderar våningarna, öppnar nya, klarar dagens order, öppnar en
+//  lucka i julkalendern varje dag, samlar nissar och fångar guldrenen.
+//  När julmålet är nått kan man skicka iväg släden: då börjar en ny jul,
+//  och man får julstjärnor som gör att allt går fortare nästa gång.
+//
+//  Texterna finns i texter.js och grafiken i grafik.js.
+//
+//  Testa saker med adressen:
+//    ?nollstall      börja om från början
+//    ?alla           massor av klappar och alla våningar öppna
+//    ?dag=12         låtsas att det är 12 december
+//    ?borta=7200     låtsas att man har varit borta i två timmar
+//    ?guldren        guldrenen kommer var tionde sekund
+// =====================================================================
+
+const INSTALLNINGAR = {
+  kostnadsokning: 1.17,     // varje nivå kostar så här många gånger mer än förra
+  milstolpar: [10, 25, 50, 100, 150, 200, 250, 300, 400, 500],  // dubbelt så fort vid de här nivåerna (sedan var 100:e)
+  tryckAndel: 0.05,         // ett tryck ger 1 klapp + så här stor del av klapparna i sekunden
+  bortaTimmar: 8,           // så länge nissarna jobbar när man är borta (nissekort kan ge fler timmar)
+  guldrenMin: 90,           // guldrenen kommer efter mellan så här många ...
+  guldrenMax: 240,          // ... och så här många sekunder
+  guldrenFlygtid: 9,        // sekunder som guldrenen syns
+  guldrush: { x: 5, sek: 45 },  // guldrenen kan göra att allt går 5 gånger fortare i 45 sekunder
+  guldrenKlappar: 5,        // ... eller ge lika många klappar som verkstaden gör på 5 minuter
+  julmal: 1e10,             // klappar till första julen
+  julmalOkning: 8,          // varje jul är julmålet så här många gånger större
+  stjarnBonus: 5,           // procent fortare för varje julstjärna
+  kortNivaer: [1, 3, 6, 10, 15],  // så många av samma nisse behövs för nivå 1, 2, 3, 4 och 5
+  musikVolym: 0.15,
+  ljudVolym: 0.45,
+  rostVolym: 0.5,
+  musikTempo: 104,
+};
+
+// Våningarna: oppna = vad det kostar att öppna, bas = första uppgraderingen,
+// prod = klappar i sekunden för varje nivå
+const AVD = [
+  { oppna: 0, bas: 5, prod: 1 },
+  { oppna: 150, bas: 60, prod: 8 },
+  { oppna: 4500, bas: 1800, prod: 64 },
+  { oppna: 135000, bas: 54000, prod: 500 },
+  { oppna: 4e6, bas: 1.6e6, prod: 4000 },
+  { oppna: 1.2e8, bas: 4.8e7, prod: 32000 },
+  { oppna: 3.6e9, bas: 1.44e9, prod: 260000 },
+  { oppna: 1.1e11, bas: 4.4e10, prod: 2.1e6 },
+  { oppna: 3.3e12, bas: 1.32e12, prod: 1.7e7 },
+  { oppna: 1e14, bas: 4e13, prod: 1.35e8 },
+];
+
+// ---------------------------------------------------------------------
+//  Små hjälpare
+// ---------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (n) => Math.floor(Math.random() * n);
+const valj = (lista) => lista[randInt(lista.length)];
+const SV = SPRAK === "sv";
+const PARAM = new URLSearchParams(location.search);
+
+const STORA = SV
+  ? [[1e27, "kvadriljard", "kvadriljarder"], [1e24, "kvadriljon", "kvadriljoner"], [1e21, "triljard", "triljarder"], [1e18, "triljon", "triljoner"],
+     [1e15, "biljard", "biljarder"], [1e12, "biljon", "biljoner"], [1e9, "miljard", "miljarder"], [1e6, "miljon", "miljoner"]]
+  : [[1e27, "octillion"], [1e24, "septillion"], [1e21, "sextillion"], [1e18, "quintillion"], [1e15, "quadrillion"],
+     [1e12, "trillion"], [1e9, "billion"], [1e6, "million"]];
+
+// Ett tal som går att läsa: 12 480, 3,4 miljoner, 120 miljarder ...
+function fmt(n, decimaler = false) {
+  if (!isFinite(n)) return "∞";
+  if (n < 0) return "−" + fmt(-n);
+  if (decimaler && n < 10 && n % 1 !== 0) return (Math.floor(n * 10) / 10).toLocaleString(SV ? "sv-SE" : "en-GB");
+  if (n < 1e6) return Math.floor(n).toLocaleString(SV ? "sv-SE" : "en-GB");
+  for (const [grans, en, flera] of STORA) {
+    if (n >= grans) {
+      const v = n / grans;
+      if (v >= 1000) break;
+      let s = v < 10 ? (Math.floor(v * 100) / 100).toFixed(2) : v < 100 ? (Math.floor(v * 10) / 10).toFixed(1) : Math.floor(v).toString();
+      s = s.replace(/\.?0+$/, "");
+      if (SV) s = s.replace(".", ",");
+      return s + " " + (s === "1" || !flera ? en : flera);
+    }
+  }
+  return n.toExponential(2).replace("e+", "e");
+}
+
+// Rundar av till två värdesiffror (till belöningar och mål)
+function rund(n) {
+  if (n < 10) return Math.max(1, Math.round(n));
+  const p = Math.pow(10, Math.floor(Math.log10(n)) - 1);
+  return Math.round(n / p) * p;
+}
+
+function tidText(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sek = s % 60;
+  if (h > 0) return `${h} h ${m} min`;
+  return `${m}:${String(sek).padStart(2, "0")}`;
+}
+
+function minuterText(min) {
+  if (min >= 60) {
+    const h = min / 60;
+    return (h % 1 === 0 ? h : h.toFixed(1).replace(".", SV ? "," : ".")) + " h";
+  }
+  return min + " min";
+}
+
+function escape(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// Dagens datum (går att låtsas med ?dag=12)
+function idag() {
+  const d = new Date();
+  if (PARAM.has("dag")) return { ar: d.getFullYear(), manad: 11, dag: Number(PARAM.get("dag")) || 1 };
+  return { ar: d.getFullYear(), manad: d.getMonth(), dag: d.getDate() };
+}
+
+// ---------------------------------------------------------------------
+//  Sparat spel
+// ---------------------------------------------------------------------
+function nyttSpel() {
+  return {
+    v: 1,
+    klappar: 0,           // klappar man har att använda
+    totalt: 0,            // klappar som gjorts den här julen (julmålet)
+    allaTider: 0,
+    jul: 1,
+    stjarnor: 0,
+    nivaer: AVD.map((_, i) => (i === 0 ? 1 : 0)),
+    tryck: 0,
+    guldrenFangade: 0,
+    order: null,
+    orderNr: 0,
+    kort: {},             // nissekort: id → antal
+    post: 0,              // oöppnad nissepost
+    luckor: {},           // år → { lucka: valet }
+    perm: { alla: 0, avd: AVD.map(() => 0) },
+    boosts: [],           // { x, avd, start, slut, namn }
+    guldrush: null,       // { x, slut }
+    guldrenBoost: null,   // { x, slut }
+    tutorial: 0,
+    kopLage: 1,
+    senast: Date.now(),
+  };
+}
+
+let S = nyttSpel();
+
+function ladda() {
+  if (PARAM.has("nollstall")) {
+    try { localStorage.removeItem("jul"); } catch (e) { /* inget att ta bort */ }
+  }
+  try {
+    const sparat = JSON.parse(localStorage.getItem("jul"));
+    if (sparat && sparat.v === 1) {
+      S = Object.assign(nyttSpel(), sparat);
+      S.perm = Object.assign({ alla: 0, avd: AVD.map(() => 0) }, S.perm);
+    }
+  } catch (e) {
+    // Trasigt sparat spel – börja om
+  }
+  if (PARAM.has("alla")) {
+    S.tutorial = 99;
+    S.nivaer = AVD.map(() => 30);
+    S.klappar = 1e13;
+    S.totalt = 9e5;
+    S.post = 3;
+  }
+  if (PARAM.has("borta")) S.senast = Date.now() - Number(PARAM.get("borta")) * 1000;
+}
+
+function spara() {
+  S.senast = Date.now();
+  try { localStorage.setItem("jul", JSON.stringify(S)); } catch (e) { /* fullt eller privat läge */ }
+}
+
+// ---------------------------------------------------------------------
+//  Ekonomin
+// ---------------------------------------------------------------------
+function milstolpar(niva) {
+  const M = INSTALLNINGAR.milstolpar;
+  let n = M.filter((m) => niva >= m).length;
+  const sista = M[M.length - 1];
+  if (niva > sista) n += Math.floor((niva - sista) / 100);
+  return n;
+}
+
+function nastaMilstolpe(niva) {
+  const M = INSTALLNINGAR.milstolpar;
+  const m = M.find((x) => x > niva);
+  if (m) return m;
+  const sista = M[M.length - 1];
+  return sista + (Math.floor((niva - sista) / 100) + 1) * 100;
+}
+
+function forraMilstolpe(niva) {
+  const M = INSTALLNINGAR.milstolpar;
+  let f = 0;
+  for (const m of M) if (m <= niva) f = m;
+  const sista = M[M.length - 1];
+  if (niva > sista) f = sista + Math.floor((niva - sista) / 100) * 100;
+  return f;
+}
+
+// Vad det kostar att höja våning i med antal nivåer
+function kostnad(i, antal = 1) {
+  const r = INSTALLNINGAR.kostnadsokning;
+  const n = S.nivaer[i];
+  return Math.ceil(AVD[i].bas * Math.pow(r, n - 1) * (Math.pow(r, antal) - 1) / (r - 1));
+}
+
+// Hur många nivåer man har råd med
+function harRadMed(i) {
+  const r = INSTALLNINGAR.kostnadsokning;
+  const forsta = AVD[i].bas * Math.pow(r, S.nivaer[i] - 1);
+  let k = Math.floor(Math.log(1 + S.klappar * (r - 1) / forsta) / Math.log(r));
+  k = Math.max(0, Math.min(k, 1000));
+  while (k > 0 && kostnad(i, k) > S.klappar) k--;
+  return k;
+}
+
+function kortNiva(id) {
+  const antal = S.kort[id] || 0;
+  return INSTALLNINGAR.kortNivaer.filter((n) => antal >= n).length;
+}
+
+let BONUS = null;
+function raknaBonus() {
+  const b = { avd: AVD.map((_, i) => S.perm.avd[i] || 0), alla: S.perm.alla || 0, tryck: 0, borta: 0, guldren: 0 };
+  for (const n of NISSAR) {
+    const niva = kortNiva(n.id);
+    if (!niva) continue;
+    const bo = n.bonus;
+    if (bo.avd != null) b.avd[bo.avd] += bo.procent * niva;
+    else if (bo.alla) b.alla += bo.alla * niva;
+    else if (bo.tryck) b.tryck += bo.tryck * niva;
+    else if (bo.borta) b.borta += bo.borta * niva;
+    else if (bo.guldren) b.guldren += bo.guldren * niva;
+  }
+  BONUS = b;
+}
+
+function boostX(avd, nu) {
+  let x = 1;
+  for (const b of S.boosts) if (nu >= b.start && nu < b.slut && (b.avd == null || b.avd === avd)) x *= b.x;
+  if (S.guldrush && nu < S.guldrush.slut) x *= S.guldrush.x;
+  return x;
+}
+
+function perSek(i, medBoost = true) {
+  const n = S.nivaer[i];
+  if (!n) return 0;
+  return AVD[i].prod * n * Math.pow(2, milstolpar(n))
+    * (1 + BONUS.avd[i] / 100)
+    * (1 + BONUS.alla / 100)
+    * (1 + INSTALLNINGAR.stjarnBonus * S.stjarnor / 100)
+    * (medBoost ? boostX(i, Date.now()) : 1);
+}
+
+function perSekTotal(medBoost = true) {
+  let s = 0;
+  for (let i = 0; i < AVD.length; i++) s += perSek(i, medBoost);
+  return s;
+}
+
+function tryckVarde() {
+  const rush = S.guldrush && Date.now() < S.guldrush.slut ? S.guldrush.x : 1;
+  return (1 + INSTALLNINGAR.tryckAndel * perSekTotal(false)) * (1 + BONUS.tryck / 100) * rush;
+}
+
+function julmal() {
+  return INSTALLNINGAR.julmal * Math.pow(INSTALLNINGAR.julmalOkning, S.jul - 1);
+}
+
+// Julstjärnorna man får när släden åker: 10 när julmålet är nått, fler ju mer man gör
+function stjarnorNu() {
+  if (S.totalt < julmal()) return 0;
+  return Math.floor(10 * Math.sqrt(S.totalt / julmal()));
+}
+
+function geKlappar(n) {
+  S.klappar += n;
+  S.totalt += n;
+  S.allaTider += n;
+}
+
+// Lika många klappar som verkstaden gör på så här många minuter (minst lite grann i början)
+function minuterKlappar(min) {
+  return Math.max(perSekTotal(false) * 60 * min, 20 * min);
+}
+
+// Det en lucka kostar: lika mycket som verkstaden gör på så här många minuter (men aldrig mer än man har)
+function minuterKostnad(min) {
+  return Math.min(S.klappar, Math.ceil(perSekTotal(false) * 60 * min));
+}
+
+// ---------------------------------------------------------------------
+//  Ljud: effekter, musik (Bjällerklang) och röster
+// ---------------------------------------------------------------------
+let ctx = null, effektUt = null, musikUt = null, rostUt = null;
+let musikPa = true, rosterPa = true;
+try {
+  musikPa = localStorage.getItem("musik") !== "av";
+  rosterPa = localStorage.getItem("jul-roster") !== "av";
+} catch (e) { /* då är allt på */ }
+
+function startaLjud() {
+  const forstaGangen = !ctx;
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const kompressor = ctx.createDynamicsCompressor();
+    kompressor.connect(ctx.destination);
+    effektUt = ctx.createGain();
+    effektUt.gain.value = INSTALLNINGAR.ljudVolym;
+    effektUt.connect(kompressor);
+    musikUt = ctx.createGain();
+    musikUt.gain.value = musikPa ? INSTALLNINGAR.musikVolym : 0;
+    musikUt.connect(kompressor);
+    rostUt = ctx.createGain();
+    rostUt.gain.value = INSTALLNINGAR.rostVolym;
+    rostUt.connect(kompressor);
+    setInterval(schemalaggMusik, 100);
+  }
+  if (window.Musik) Musik.lasUpp(ctx);
+  else if (ctx.state !== "running") ctx.resume();
+  // Ljud får inte spelas förrän man har tryckt en gång. Pratade Tomten redan då? Säg det igen.
+  if (forstaGangen && !panel.hidden && TUTORIAL[S.tutorial]) {
+    const steg = TUTORIAL[S.tutorial];
+    prata(steg.vem, steg.text, steg.id);
+  }
+}
+
+function ton(typ, frekvens, start, langd, volym, ut = effektUt, attack = 0.005) {
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = typ;
+  o.frequency.setValueAtTime(frekvens, start);
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(volym, start + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + langd);
+  o.connect(g);
+  g.connect(ut);
+  o.start(start);
+  o.stop(start + langd + 0.05);
+}
+
+// En liten klocka (glockenspiel): grundton plus två klingande övertoner
+function klocka(frekvens, start, langd, volym, ut = effektUt) {
+  ton("sine", frekvens, start, langd, volym, ut);
+  ton("sine", frekvens * 2.76, start, langd * 0.5, volym * 0.3, ut);
+  ton("sine", frekvens * 5.4, start, langd * 0.25, volym * 0.1, ut);
+}
+
+function brus(start, langd, volym, frekvens = 7000, ut = effektUt) {
+  if (!ctx) return;
+  const n = Math.floor(ctx.sampleRate * langd);
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const k = ctx.createBufferSource();
+  k.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = "highpass";
+  f.frequency.value = frekvens;
+  const g = ctx.createGain();
+  g.gain.value = volym;
+  k.connect(f);
+  f.connect(g);
+  g.connect(ut);
+  k.start(start);
+}
+
+const hz = (ton) => 440 * Math.pow(2, (ton - 69) / 12);
+
+const LJUD = {
+  tryck() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const f = rand(520, 760);
+    ton("sine", f, t0, 0.09, 0.25);
+    ton("triangle", f * 1.5, t0 + 0.02, 0.07, 0.08);
+  },
+  kop() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    [84, 88, 91].forEach((n, i) => klocka(hz(n), t0 + i * 0.05, 0.35, 0.18));
+  },
+  nej() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    ton("triangle", 220, t0, 0.12, 0.15);
+    ton("triangle", 185, t0 + 0.1, 0.16, 0.15);
+  },
+  fanfar() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    [72, 76, 79, 84].forEach((n, i) => {
+      ton("triangle", hz(n), t0 + i * 0.11, i === 3 ? 0.7 : 0.2, 0.22);
+      klocka(hz(n + 12), t0 + i * 0.11, 0.5, 0.08);
+    });
+    brus(t0 + 0.33, 0.4, 0.12);
+  },
+  pling() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    klocka(hz(88), t0, 0.6, 0.2);
+    klocka(hz(95), t0 + 0.09, 0.8, 0.18);
+  },
+  glitter() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const skala = [79, 81, 84, 86, 88, 91, 93, 96];
+    for (let i = 0; i < 10; i++) klocka(hz(skala[i % skala.length]), t0 + i * 0.05, 0.4, 0.1);
+  },
+  virvel() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < 16; i++) brus(t0 + i * 0.045, 0.05, 0.05 + i * 0.012, 2500);
+  },
+  bjallror() {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < 8; i++) brus(t0 + i * 0.09 + rand(0, 0.02), 0.08, 0.15, 6000);
+  },
+  papper() {
+    if (!ctx) return;
+    brus(ctx.currentTime, 0.25, 0.25, 3000);
+  },
+};
+
+// ---------- Musiken: Bjällerklang (Jingle Bells, 1857, fri att använda) ----------
+// Varje takt: [ton, slag] ... (ton = MIDI-nummer, 0 = paus). Ackordet står först.
+const C = [48, 52, 55], F = [41, 45, 48], G = [43, 47, 50], D = [38, 42, 45];
+const LATEN = [
+  // Vers
+  [C, [67, 1], [76, 1], [74, 1], [72, 1]], [C, [67, 3], [67, .5], [67, .5]],
+  [C, [67, 1], [76, 1], [74, 1], [72, 1]], [F, [69, 4]],
+  [F, [69, 1], [77, 1], [76, 1], [74, 1]], [G, [71, 4]],
+  [G, [79, 1], [79, 1], [77, 1], [74, 1]], [C, [76, 4]],
+  [C, [67, 1], [76, 1], [74, 1], [72, 1]], [C, [67, 4]],
+  [C, [67, 1], [76, 1], [74, 1], [72, 1]], [F, [69, 3], [69, 1]],
+  [F, [69, 1], [77, 1], [76, 1], [74, 1]], [G, [79, 1], [79, 1], [79, 1], [79, 1]],
+  [G, [81, 1], [79, 1], [77, 1], [74, 1]], [C, [72, 2], [79, 2]],
+  // Refräng
+  [C, [76, 1], [76, 1], [76, 2]], [C, [76, 1], [76, 1], [76, 2]],
+  [C, [76, 1], [79, 1], [72, 1.5], [74, .5]], [C, [76, 4]],
+  [F, [77, 1], [77, 1], [77, 1.5], [77, .5]], [C, [77, 1], [76, 1], [76, 1], [76, .5], [76, .5]],
+  [D, [76, 1], [74, 1], [74, 1], [76, 1]], [G, [74, 2], [79, 2]],
+  [C, [76, 1], [76, 1], [76, 2]], [C, [76, 1], [76, 1], [76, 2]],
+  [C, [76, 1], [79, 1], [72, 1.5], [74, .5]], [C, [76, 4]],
+  [F, [77, 1], [77, 1], [77, 1], [77, 1]], [C, [77, 1], [76, 1], [76, 1], [76, .5], [76, .5]],
+  [G, [79, 1], [79, 1], [77, 1], [74, 1]], [C, [72, 4]],
+  [C, [0, 4]], [C, [0, 4]],
+];
+let musikTakt = 0, musikTid = 0;
+
+function schemalaggMusik() {
+  if (!ctx || !musikPa || ctx.state !== "running" || document.hidden) {
+    if (ctx) musikTid = ctx.currentTime + 0.1;
+    return;
+  }
+  const slag = 60 / INSTALLNINGAR.musikTempo;
+  if (musikTid < ctx.currentTime) musikTid = ctx.currentTime + 0.1;
+  while (musikTid < ctx.currentTime + 0.5) {
+    const [ackord, ...toner] = LATEN[musikTakt];
+    let t0 = musikTid;
+    for (const [n, langd] of toner) {
+      if (n) klocka(hz(n), t0, Math.min(1.2, langd * slag * 1.3), 0.22, musikUt);
+      t0 += langd * slag;
+    }
+    // Bas (um-pa) och ett mjukt ackord
+    ton("triangle", hz(ackord[0]), musikTid, slag * 0.9, 0.3, musikUt, 0.01);
+    ton("triangle", hz(ackord[0] + 7), musikTid + slag * 2, slag * 0.9, 0.24, musikUt, 0.01);
+    for (const n of ackord) {
+      ton("sine", hz(n + 12), musikTid + slag, slag * 0.5, 0.05, musikUt, 0.02);
+      ton("sine", hz(n + 12), musikTid + slag * 3, slag * 0.5, 0.05, musikUt, 0.02);
+    }
+    // Bjällrorna
+    for (let s = 0; s < 4; s++) brus(musikTid + s * slag, 0.06, s % 2 ? 0.05 : 0.08, 7500, musikUt);
+    musikTid += 4 * slag;
+    musikTakt = (musikTakt + 1) % LATEN.length;
+  }
+}
+
+// ---------- Röster ----------
+//  Finns det en riktig inspelning (jul/ljud/sv/lucka-4.mp3, se roster/) spelas den.
+//  Annars pratar figuren nissebabbel.
+let rostLjud = null, rostBuss = null;
+
+function tystaRost() {
+  if (rostLjud) { rostLjud.pause(); rostLjud = null; }
+  if (rostBuss && ctx) {
+    const g = rostBuss;
+    g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    setTimeout(() => g.disconnect(), 300);
+  }
+  rostBuss = null;
+}
+
+// Pratar och svarar med ungefär hur länge (sekunder) det tar
+function prata(vem, text, id) {
+  tystaRost();
+  if (!rosterPa || !ctx) return 0;
+  const fil = id && SPRAK + "/" + id;
+  if (fil && window.ROSTFILER && window.ROSTFILER.includes(fil)) {
+    rostLjud = new Audio("ljud/" + fil + ".mp3");
+    rostLjud.volume = 1;
+    rostLjud.play().catch(() => {});
+    return Math.min(8, text.length * 0.06);
+  }
+  return babbla(vem, text);
+}
+
+function babbla(vem, text) {
+  const f = (FIGURER[vem] || FIGURER.nisse).babbel;
+  const buss = ctx.createGain();
+  buss.connect(rostUt);
+  rostBuss = buss;
+  const formanter = [500, 750, 1100, 1600, 2300];
+  const start = ctx.currentTime + 0.03;
+  const slut = start + Math.min(4.5, 0.5 + text.length * 0.03);
+  let t0 = start;
+  for (const ord of text.split(/\s+/)) {
+    const bokstaver = ord.replace(/[^a-zåäöéü]/gi, "").length;
+    const stavelser = Math.max(1, Math.round(bokstaver / 3));
+    for (let s = 0; s < stavelser && t0 < slut; s++) {
+      const d = (1 / f.tempo) * rand(0.75, 1.25);
+      stavelse(buss, f, t0, d, valj(formanter));
+      t0 += d;
+    }
+    if (t0 >= slut) break;
+    t0 += /[.!?…]$/.test(ord) ? 0.24 : /[,:;]$/.test(ord) ? 0.12 : 0.03;
+  }
+  return t0 - ctx.currentTime;
+}
+
+function stavelse(buss, f, t, d, formant) {
+  const o = ctx.createOscillator();
+  o.type = f.typ;
+  const bas = f.bas * (1 + f.spann * (Math.random() - 0.45));
+  o.frequency.setValueAtTime(bas, t);
+  o.frequency.linearRampToValueAtTime(bas * rand(0.88, 1.12), t + d);
+  const vokal = ctx.createBiquadFilter();
+  vokal.type = "bandpass";
+  vokal.frequency.value = formant;
+  vokal.Q.value = 2.5;
+  const mjuk = ctx.createBiquadFilter();
+  mjuk.type = "lowpass";
+  mjuk.frequency.value = 1800;
+  const g = ctx.createGain();
+  const topp = f.typ === "square" || f.typ === "sawtooth" ? 0.16 : 0.32;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(topp, t + 0.02);
+  g.gain.setValueAtTime(topp, t + d * 0.55);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.95);
+  o.connect(vokal);
+  o.connect(mjuk);
+  vokal.connect(g);
+  mjuk.connect(g);
+  g.connect(buss);
+  o.start(t);
+  o.stop(t + d);
+}
+
+// Skriver fram texten bokstav för bokstav medan figuren pratar
+let skrivTimer = null;
+function skrivFram(el, text, sek) {
+  clearInterval(skrivTimer);
+  const tid = Math.max(text.length * 0.018, Math.min(sek || 0, text.length * 0.06));
+  let i = 0;
+  const steg = Math.max(1, Math.ceil(text.length / (tid * 33)));
+  el.textContent = "";
+  skrivTimer = setInterval(() => {
+    i = Math.min(text.length, i + steg);
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) clearInterval(skrivTimer);
+  }, 30);
+}
+
+function saga(el, vem, text, id) {
+  const sek = prata(vem, text, id);
+  skrivFram(el, text, sek);
+}
+
+// ---------------------------------------------------------------------
+//  Byggnaden
+// ---------------------------------------------------------------------
+const svg = $("byggnad");
+const varld = $("varld");
+const VY = 180;          // där första våningen börjar
+const VH = 174;          // våningshöjd med bjälke
+const BX = 52;           // våningarnas vänsterkant
+const BB = 746;          // våningarnas bredd
+let staende = false, uiSkala = 1;
+let ritat = [];          // det som är ritat på varje våning: { nissar, ui }
+
+function antalOppna() {
+  return S.nivaer.filter((n) => n > 0).length;
+}
+
+function nastaLast() {
+  const i = S.nivaer.indexOf(0);
+  return i;
+}
+
+function nissarPa(i) {
+  return Math.min(5, 1 + milstolpar(S.nivaer[i]));
+}
+
+function ritaByggnad() {
+  const oppna = antalOppna();
+  const last = nastaLast();
+  const yMark = VY + (oppna + (last >= 0 ? 1 : 0)) * VH;
+  const hojd = yMark + 150;
+  staende = innerWidth < innerHeight;
+  svg.setAttribute("viewBox", staende ? `28 0 794 ${hojd}` : `0 0 1024 ${hojd}`);
+
+  const himmel = staende ? "" : `
+    <circle cx="935" cy="80" r="38" fill="#f4ecc8"/><circle cx="950" cy="70" r="34" fill="#1b2a4a"/>
+    <g fill="#fff">${[[870, 40], [990, 150], [900, 260], [960, 380], [880, 520]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join("")}</g>`;
+
+  let vaningar = "";
+  for (let i = 0; i < oppna; i++) {
+    vaningar += `<g id="v${i}" transform="translate(${BX} ${VY + i * VH})">
+      <g class="konst" data-vaning="${i}" clip-path="url(#klippVaning)"></g>
+      <g class="ui"></g></g>`;
+  }
+  const lastY = VY + oppna * VH;
+  const stallning = last >= 0 ? `<g id="last" transform="translate(${BX} ${lastY})" data-oppna="${last}"></g>` : "";
+
+  svg.innerHTML = `
+    <defs><clipPath id="klippVaning"><rect width="${BB}" height="160"/></clipPath>
+      <linearGradient id="g-mark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd0e8"/></linearGradient></defs>
+    ${himmel}
+    <!-- Taket -->
+    <rect x="590" y="30" width="56" height="110" fill="#7a3a2a"/><rect x="582" y="22" width="72" height="16" rx="4" fill="#f4f1ea"/>
+    <g fill="#d8e0ea"><circle class="rok" cx="618" cy="10" r="12"/><circle class="rok" cx="618" cy="10" r="12" style="animation-delay:1.3s"/><circle class="rok" cx="618" cy="10" r="12" style="animation-delay:2.6s"/></g>
+    <path d="M 18 ${VY - 2} L 425 24 L 832 ${VY - 2} Z" fill="url(#g-tak)"/>
+    <path d="M 10 ${VY - 2} L 425 18 L 840 ${VY - 2}" fill="none" stroke="url(#g-sno)" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(425 112)" id="takskylt"></g>
+    <!-- Väggarna -->
+    <rect x="40" y="${VY - 6}" width="770" height="${yMark - VY + 8}" fill="#3a2212"/>
+    ${vaningar}
+    ${stallning}
+    <!-- Marken -->
+    <path d="M -40 ${yMark} Q 300 ${yMark - 16} 520 ${yMark - 4} T 1100 ${yMark - 10} L 1100 ${hojd + 20} L -40 ${hojd + 20} Z" fill="url(#g-mark)"/>
+    ${[[-6, 0.9], [818, 1.1], [990, 0.8]].map(([x, s]) => `<g transform="translate(${x} ${yMark + 6}) scale(${s})"><path d="M 0 -120 L 34 -40 L 18 -40 L 44 0 L -44 0 L -18 -40 L -34 -40 Z" fill="#2f6b3a"/><path d="M 0 -120 L 34 -40 L 18 -40 L 44 0 L -44 0 L -18 -40 L -34 -40 Z" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="20 40" opacity=".8"/><rect x="-6" y="0" width="12" height="14" fill="#5a3a20"/></g>`).join("")}
+    <g transform="translate(${staende ? 520 : 640} ${yMark + 96})">
+      <use href="#slade" x="-90" y="-80" width="180" height="84" transform="scale(1.1)"/>
+      ${GRAFIK.klapp(-40, -64, 1.1, 0)}${GRAFIK.klapp(-6, -66, 1, 2)}${GRAFIK.klapp(-24, -92, 0.9, 1)}
+      <g transform="translate(170 4)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g>
+      <path d="M 96 -24 L 150 -40" stroke="#6b4428" stroke-width="3"/>
+    </g>`;
+
+  ritat = [];
+  for (let i = 0; i < oppna; i++) ritat[i] = { nissar: -1, ui: "" };
+  ritaTakskylt();
+  beraknaUiSkala();
+  uppdateraVaningar(true);
+}
+
+function beraknaUiSkala() {
+  const vb = svg.viewBox.baseVal;
+  const pxPerEnhet = svg.clientWidth / (vb.width || 1024);
+  uiSkala = Math.max(1, Math.min(1.5, 46 / (70 * pxPerEnhet)));
+}
+
+function ritaTakskylt() {
+  const el = $("takskylt");
+  if (!el) return;
+  const namn = t("TOMTENS VERKSTAD AB", "SANTA'S WORKSHOP INC.");
+  const extra = S.jul > 1 || S.stjarnor > 0
+    ? `<rect x="-90" y="34" width="180" height="32" rx="10" fill="#1b2a4a" stroke="#ffd23f" stroke-width="2"/>
+       <text x="0" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#ffe680">${t("JUL", "XMAS")} ${S.jul} · ⭐ ${S.stjarnor}</text>` : "";
+  el.innerHTML = `<rect x="-180" y="-30" width="360" height="58" rx="14" fill="#3a2212" stroke="#ffd23f" stroke-width="4" filter="url(#f-skugga)"/>
+    <text x="0" y="12" text-anchor="middle" font-size="30" font-weight="900" fill="url(#g-guld)" textLength="324" lengthAdjust="spacingAndGlyphs">${namn}</text>${extra}`;
+}
+
+// Skylten, knappen och farten på en våning
+function vaningUi(i) {
+  const s = uiSkala;
+  const txt = VANINGAR_TEXT[i];
+  const niva = S.nivaer[i];
+  const lage = S.kopLage;
+  let antal = lage === "max" ? Math.max(1, harRadMed(i)) : lage;
+  const kost = kostnad(i, antal);
+  const kan = S.klappar >= kost;
+  const etikett = lage === 1 || (lage === "max" && antal === 1)
+    ? t("⬆ Uppgradera", "⬆ Upgrade")
+    : t(`⬆ +${antal} nivåer`, `⬆ +${antal} levels`);
+  const kostText = fmt(kost) + " 🎁";
+  const nissar = 1 + milstolpar(niva);
+  const nasta = nastaMilstolpe(niva), forra = forraMilstolpe(niva);
+  const andel = (niva - forra) / (nasta - forra);
+  const namn = txt.namn.toUpperCase();
+  const sw = Math.max(270, 70 + namn.length * 16);
+  const ps = perSek(i);
+  const bw = 166;
+  return `
+    <g transform="translate(14 12) scale(${s})" filter="url(#f-skugga)">
+      <rect width="${sw}" height="86" rx="12" fill="#fff8ec"/>
+      <text x="14" y="33" font-size="24" font-weight="900" fill="#2b1d0e">${txt.ikon} ${escape(namn)}</text>
+      <text x="14" y="57" font-size="17" font-weight="700" fill="#6a5a4a">${t(`nivå ${niva} · ${nissar} ${nissar === 1 ? "nisse" : "nissar"}`, `level ${niva} · ${nissar} ${nissar === 1 ? "elf" : "elves"}`)}</text>
+      <rect x="14" y="67" width="${sw - 124}" height="8" rx="4" fill="#e8dccb"/>
+      <rect x="14" y="67" width="${Math.max(6, (sw - 124) * andel)}" height="8" rx="4" fill="#ffb020"/>
+      <text x="${sw - 14}" y="76" text-anchor="end" font-size="14" font-weight="900" fill="#c07a10">${t(`vid ${nasta}: ×2`, `at ${nasta}: ×2`)}</text>
+    </g>
+    <g transform="translate(${BB - 14} 12) scale(${s})">
+      <g class="knapp${kan ? " kan" : ""}" data-knapp="${i}">
+        <rect x="${-bw}" y="0" width="${bw}" height="72" rx="18" fill="${kan ? "url(#g-knappGron)" : "url(#g-knappGra)"}" filter="url(#f-skugga)"/>
+        <rect x="${-bw + 4}" y="4" width="${bw - 8}" height="30" rx="14" fill="#fff" opacity=".18"/>
+        <text x="${-bw / 2}" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${etikett}</text>
+        <text x="${-bw / 2}" y="58" text-anchor="middle" font-size="${kostText.length > 14 ? 15 : 21}" font-weight="900" fill="#fff">${kostText}</text>
+      </g>
+      <rect x="${-bw + 18}" y="80" width="${bw - 36}" height="28" rx="14" fill="#000" opacity=".45"/>
+      <text x="${-bw / 2}" y="100" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">+${fmt(ps, true)}/s</text>
+    </g>`;
+}
+
+function stallningUi(i) {
+  const txt = VANINGAR_TEXT[i];
+  const kost = AVD[i].oppna;
+  const kan = S.klappar >= kost;
+  const s = Math.min(uiSkala, 1.3);
+  return `
+    <rect x="2" y="2" width="${BB - 4}" height="156" rx="6" fill="#1d2c50" opacity=".55" stroke="#9fb3d6" stroke-width="4" stroke-dasharray="14 10"/>
+    <g fill="#8a5a34"><rect x="24" y="6" width="10" height="154"/><rect x="${BB - 34}" y="6" width="10" height="154"/>
+      <rect x="10" y="48" width="${BB - 20}" height="9"/><rect x="10" y="112" width="${BB - 20}" height="9"/></g>
+    <path d="M 34 57 L 140 112 M ${BB - 34} 57 L ${BB - 140} 112" stroke="#8a5a34" stroke-width="7"/>
+    <g transform="translate(${BB / 2} 80) scale(${s})" filter="url(#f-skugga)">
+      <rect x="-215" y="-66" width="430" height="132" rx="16" fill="#fff8ec"/>
+      <text x="0" y="-32" text-anchor="middle" font-size="25" font-weight="900" fill="#2b1d0e">🔒 ${txt.ikon} ${escape(txt.namn.toUpperCase())}</text>
+      <text x="0" y="-8" text-anchor="middle" font-size="15" font-weight="600" fill="#6a5a4a">${escape(txt.om)}</text>
+      <g class="knapp${kan ? " kan" : ""}">
+        <rect x="-150" y="6" width="300" height="50" rx="16" fill="${kan ? "url(#g-knappGron)" : "url(#g-knappGra)"}"/>
+        <text x="0" y="39" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">${t("Öppna", "Open")} · ${fmt(kost)} 🎁</text>
+      </g>
+    </g>`;
+}
+
+function uppdateraVaningar(allt = false) {
+  const oppna = antalOppna();
+  for (let i = 0; i < oppna; i++) {
+    const g = $("v" + i);
+    if (!g) continue;
+    const r = ritat[i];
+    const n = nissarPa(i);
+    if (r.nissar !== n) {
+      g.querySelector(".konst").innerHTML = GRAFIK.vaning(i, n);
+      r.nissar = n;
+    }
+    const ui = vaningUi(i);
+    if (allt || ui !== r.ui) {
+      g.querySelector(".ui").innerHTML = ui;
+      r.ui = ui;
+    }
+  }
+  const last = $("last");
+  if (last) {
+    const ui = stallningUi(Number(last.dataset.oppna));
+    if (allt || ui !== last._ui) {
+      last.innerHTML = ui;
+      last._ui = ui;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+//  Trycka, uppgradera och öppna
+// ---------------------------------------------------------------------
+const flygande = $("flygande");
+let antalFlygande = 0;
+
+function plusText(x, y, text, stor) {
+  const el = document.createElement("div");
+  el.className = "plus" + (stor ? " stor" : "");
+  el.textContent = text;
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  flygande.appendChild(el);
+  setTimeout(() => el.remove(), 950);
+}
+
+function flygKlapp(x, y) {
+  if (antalFlygande > 10) return;
+  antalFlygande++;
+  const el = document.createElement("div");
+  el.className = "flygklapp";
+  el.textContent = "🎁";
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  flygande.appendChild(el);
+  const mal = document.querySelector("#raknare .ikon").getBoundingClientRect();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.style.left = mal.left + mal.width / 2 + "px";
+    el.style.top = mal.top + mal.height / 2 + "px";
+    el.style.opacity = ".4";
+    el.style.transform = "translate(-50%, -50%) scale(.6)";
+  }));
+  setTimeout(() => { el.remove(); antalFlygande--; }, 650);
+}
+
+function konfetti(x, y, antal = 36) {
+  const farger = ["#ff5a5a", "#ffd23f", "#3fe07a", "#6ad1ff", "#ff8ad8", "#fff"];
+  for (let i = 0; i < antal; i++) {
+    const el = document.createElement("div");
+    el.className = "konfetti";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.background = valj(farger);
+    const v = rand(0, Math.PI * 2), d = rand(80, 260);
+    el.style.setProperty("--dx", Math.cos(v) * d + "px");
+    el.style.setProperty("--dy", Math.sin(v) * d + rand(60, 160) + "px");
+    el.style.setProperty("--rot", rand(-720, 720) + "deg");
+    flygande.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+
+function hopp() {
+  const el = document.querySelector("#raknare .antal");
+  el.classList.remove("hopp");
+  void el.offsetWidth;
+  el.classList.add("hopp");
+}
+
+function tryckPaVaning(e) {
+  const n = tryckVarde();
+  geKlappar(n);
+  S.tryck++;
+  LJUD.tryck();
+  plusText(e.clientX, e.clientY - 10, "+" + fmt(n));
+  flygKlapp(e.clientX, e.clientY);
+  tutorialHande("tryck");
+}
+
+function trycktKnapp(el) {
+  el.classList.add("tryckt");
+  setTimeout(() => el.classList.remove("tryckt"), 120);
+}
+
+function uppgradera(i, el) {
+  const lage = S.kopLage;
+  const antal = lage === "max" ? Math.max(1, harRadMed(i)) : lage;
+  const kost = kostnad(i, antal);
+  if (S.klappar < kost) {
+    LJUD.nej();
+    if (el) trycktKnapp(el);
+    return;
+  }
+  const fore = S.nivaer[i];
+  S.klappar -= kost;
+  S.nivaer[i] += antal;
+  if (el) trycktKnapp(el);
+  LJUD.kop();
+  const r = el ? el.getBoundingClientRect() : null;
+  if (milstolpar(S.nivaer[i]) > milstolpar(fore)) {
+    LJUD.fanfar();
+    toast(`${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} ${t("nivå", "level")} ${forraMilstolpe(S.nivaer[i])}! ${valj(REPLIKER.milstolpe)}`);
+    if (r) konfetti(r.left + r.width / 2, r.top + r.height / 2);
+  }
+  uppdateraVaningar();
+  tutorialHande("uppgradera", i);
+  spara();
+}
+
+function oppnaVaning(i) {
+  const kost = AVD[i].oppna;
+  if (S.klappar < kost) {
+    LJUD.nej();
+    toast(t(`Du behöver ${fmt(kost)} 🎁 för att öppna ${VANINGAR_TEXT[i].namn}.`, `You need ${fmt(kost)} 🎁 to open ${VANINGAR_TEXT[i].namn}.`));
+    return;
+  }
+  S.klappar -= kost;
+  S.nivaer[i] = 1;
+  LJUD.fanfar();
+  ritaByggnad();
+  const g = $("v" + i);
+  if (g) {
+    g.querySelector(".konst").classList.add("vaning-ny");
+    const r = g.getBoundingClientRect();
+    konfetti(r.left + r.width / 2, r.top + r.height / 2, 60);
+  }
+  toast(`${VANINGAR_TEXT[i].ikon} ${REPLIKER.nyVaning}`);
+  spara();
+}
+
+svg.addEventListener("click", (e) => {
+  const knapp = e.target.closest("[data-knapp]");
+  if (knapp) { uppgradera(Number(knapp.dataset.knapp), knapp); return; }
+  const oppna = e.target.closest("[data-oppna]");
+  if (oppna) { oppnaVaning(Number(oppna.dataset.oppna)); return; }
+  const vaning = e.target.closest("[data-vaning]");
+  if (vaning) tryckPaVaning(e);
+});
+
+const kopKnapp = $("kopLage");
+function visaKopLage() {
+  kopKnapp.textContent = S.kopLage === "max" ? "Max" : "×" + S.kopLage;
+}
+kopKnapp.addEventListener("click", () => {
+  S.kopLage = S.kopLage === 1 ? 10 : S.kopLage === 10 ? "max" : 1;
+  visaKopLage();
+  LJUD.tryck();
+  uppdateraVaningar();
+});
+
+// ---------------------------------------------------------------------
+//  Ordrarna
+// ---------------------------------------------------------------------
+function antalLuckorOppnade() {
+  let n = 0;
+  for (const ar in S.luckor) n += Object.keys(S.luckor[ar]).length;
+  return n;
+}
+
+function unikaNissar() {
+  return NISSAR.filter((n) => S.kort[n.id]).length;
+}
+
+function startVarde(typ) {
+  return { tryck: S.tryck, klappar: S.totalt, guldren: S.guldrenFangade, lucka: antalLuckorOppnade() }[typ] || 0;
+}
+
+function slumpOrder() {
+  const ps = Math.max(1, perSekTotal(false));
+  const oppna = [];
+  S.nivaer.forEach((n, i) => { if (n > 0) oppna.push(i); });
+  const val = [
+    () => ({ typ: "klappar", mal: rund(ps * rand(150, 300)), ort: randInt(ORTER.length) }),
+    () => {
+      const avd = valj(oppna);
+      const n = S.nivaer[avd], m = nastaMilstolpe(n);
+      return { typ: "niva", avd, mal: m - n <= 15 ? m : n + 5 + randInt(6) };
+    },
+    () => ({ typ: "tryck", mal: 20 + 5 * randInt(9) }),
+  ];
+  if (S.orderNr % 4 === 2) val.push(() => ({ typ: "guldren", mal: 1 }));
+  const last = nastaLast();
+  if (last > 0 && AVD[last].oppna < ps * 1200) val.push(() => ({ typ: "oppna", avd: last }), () => ({ typ: "oppna", avd: last }));
+  let o = valj(val)();
+  if (S.order && o.typ === S.order.typ) o = valj(val)();
+  o.beloning = S.orderNr % 3 === 2 ? { post: 1 } : { klappar: rund(ps * rand(60, 150)) };
+  return o;
+}
+
+function nyOrder() {
+  let o;
+  if (S.jul === 1 && S.orderNr < ORDER_FORST.length) {
+    const f = ORDER_FORST[S.orderNr];
+    o = { forst: S.orderNr, typ: f.typ, mal: f.mal, avd: f.avd, beloning: { ...f.beloning } };
+  } else {
+    o = slumpOrder();
+  }
+  o.start = startVarde(o.typ);
+  S.order = o;
+}
+
+function orderText(o) {
+  if (o.forst != null) return ORDER_FORST[o.forst].text;
+  const namn = o.avd != null ? VANINGAR_TEXT[o.avd].namn : "";
+  switch (o.typ) {
+    case "klappar": return t(`${fmt(o.mal)} klappar till ${ORTER[o.ort]}`, `${fmt(o.mal)} presents for ${ORTER[o.ort]}`);
+    case "niva": return t(`${namn} till nivå ${o.mal}`, `${namn} to level ${o.mal}`);
+    case "tryck": return t(`Tryck ${o.mal} gånger på verkstaden`, `Tap the workshop ${o.mal} times`);
+    case "guldren": return t("Fånga en guldren", "Catch a golden reindeer");
+    case "oppna": return t(`Öppna ${namn}`, `Open ${namn}`);
+    default: return "";
+  }
+}
+
+function orderAndel(o) {
+  switch (o.typ) {
+    case "tryck": return (S.tryck - o.start) / o.mal;
+    case "klappar": return (S.totalt - o.start) / o.mal;
+    case "guldren": return (S.guldrenFangade - o.start) / (o.mal || 1);
+    case "lucka": return antalLuckorOppnade() > o.start ? 1 : 0;
+    case "niva": return S.nivaer[o.avd] / o.mal;
+    case "oppna": return S.nivaer[o.avd] > 0 ? 1 : 0;
+    case "persek": return perSekTotal(false) / o.mal;
+    case "nissar": return unikaNissar() / o.mal;
+    default: return 0;
+  }
+}
+
+function beloningText(b) {
+  if (b.post) return t(`${b.post} nissepost 📬`, `${b.post} elf mail 📬`);
+  return `+${fmt(b.klappar)} 🎁`;
+}
+
+function hamtaOrder() {
+  const o = S.order;
+  if (!o || orderAndel(o) < 1) {
+    // Inte klar än: visa vad som gäller
+    if (o) toast(`${orderText(o)} → ${beloningText(o.beloning)}`);
+    return;
+  }
+  const r = $("order").getBoundingClientRect();
+  LJUD.fanfar();
+  konfetti(r.left + r.width / 2, r.top + r.height / 2);
+  if (o.beloning.klappar) {
+    geKlappar(o.beloning.klappar);
+    plusText(r.left + r.width / 2, r.bottom + 20, "+" + fmt(o.beloning.klappar), true);
+  }
+  if (o.beloning.post) {
+    S.post += o.beloning.post;
+    toast(t("Nissepost! Tryck på 🧝 för att öppna.", "Elf mail! Tap 🧝 to open it."));
+  }
+  S.orderNr++;
+  nyOrder();
+  spara();
+}
+$("order").addEventListener("click", hamtaOrder);
+
+// ---------------------------------------------------------------------
+//  Rutor (modal), toast och kö
+// ---------------------------------------------------------------------
+const modal = $("modal");
+const ruta = modal.querySelector(".ruta");
+const ko = [];
+let modalStangd = null;
+
+function oppnaModal(html, { bred = false, stangbar = true, vidStangning = null } = {}) {
+  ruta.className = "ruta" + (bred ? " bred" : "");
+  ruta.innerHTML = (stangbar ? `<button class="stang" type="button" data-stang aria-label="${t("Stäng", "Close")}">✕</button>` : "") + html;
+  ruta.dataset.stangbar = stangbar ? "1" : "";
+  modal.hidden = false;
+  modalStangd = vidStangning;
+  ruta.scrollTop = 0;
+}
+
+function stangModal() {
+  modal.hidden = true;
+  ruta.innerHTML = "";
+  tystaRost();
+  clearInterval(skrivTimer);
+  const f = modalStangd;
+  modalStangd = null;
+  if (f) f();
+  setTimeout(nastaIKo, 250);
+}
+
+function iKo(f) {
+  ko.push(f);
+  if (modal.hidden) nastaIKo();
+}
+
+function nastaIKo() {
+  if (!modal.hidden || !ko.length) return;
+  ko.shift()();
+}
+
+modal.addEventListener("click", (e) => {
+  if (e.target.closest("[data-stang]")) { stangModal(); return; }
+  if (e.target === modal && ruta.dataset.stangbar) stangModal();
+});
+
+let toastTimer = null;
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.hidden = false;
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+// ---------------------------------------------------------------------
+//  Julkalendern
+// ---------------------------------------------------------------------
+function arNyckel() {
+  return String(idag().ar);
+}
+
+function luckaOppnad(nr) {
+  const ar = S.luckor[arNyckel()];
+  return ar && ar[nr] != null;
+}
+
+function luckaTillganglig(nr) {
+  const d = idag();
+  if (d.manad !== 11) return true;
+  return nr <= d.dag;
+}
+
+function oppnaBaraLuckor() {
+  const lista = [];
+  for (let nr = 1; nr <= 24; nr++) if (luckaTillganglig(nr) && !luckaOppnad(nr)) lista.push(nr);
+  return lista;
+}
+
+const LUCKORDNING = [7, 15, 1, 22, 10, 18, 3, 13, 24, 5, 20, 9, 16, 2, 12, 21, 6, 17, 11, 4, 23, 14, 8, 19];
+
+function visaKalender() {
+  const d = idag();
+  const html = LUCKORDNING.map((nr) => {
+    const oppnad = luckaOppnad(nr), kan = luckaTillganglig(nr);
+    const klass = oppnad ? "oppnad" : !kan ? "last" : d.manad === 11 && nr === Math.min(d.dag, 24) ? "idag" : "";
+    return `<button class="lucka ${klass}" type="button" data-lucka="${nr}">${oppnad ? "✓" : nr}${oppnad ? `<small>${nr}</small>` : !kan ? `<small>${nr} dec</small>` : ""}</button>`;
+  }).join("");
+  oppnaModal(`<h2>${t("📅 Julkalendern", "📅 Advent calendar")}</h2>
+    <p class="liten">${d.manad === 11 ? t("En ny lucka varje dag fram till julafton.", "A new door every day until Christmas Eve.") : t("Alla luckor går att öppna. Varje lucka ger ett val.", "Every door can be opened. Each door gives you a choice.")}</p>
+    <div class="kalender">${html}</div>`, { bred: true });
+}
+
+ruta.addEventListener("click", (e) => {
+  const l = e.target.closest("[data-lucka]");
+  if (l) {
+    const nr = Number(l.dataset.lucka);
+    if (!luckaTillganglig(nr)) {
+      LJUD.nej();
+      toast(t(`Lucka ${nr} öppnas den ${nr} december.`, `Door ${nr} opens on December ${nr}.`));
+      return;
+    }
+    LJUD.papper();
+    visaLucka(nr);
+    return;
+  }
+  const v = e.target.closest("[data-val]");
+  if (v) { valjLucka(Number(v.dataset.nr), Number(v.dataset.val)); return; }
+  const k = e.target.closest("[data-nkort]");
+  if (k) { visaNisse(k.dataset.nkort, { tillbaka: true }); return; }
+  const p = e.target.closest("[data-post]");
+  if (p) { visaPost(); return; }
+  const reg = e.target.closest("[data-register]");
+  if (reg) { visaRegister(); return; }
+  const kal = e.target.closest("[data-kalender]");
+  if (kal) { visaKalender(); return; }
+  const ny = e.target.closest("[data-nyjul]");
+  if (ny) { skickaSladen(); return; }
+  const hamta = e.target.closest("[data-hamta]");
+  if (hamta) { hamtaBorta(); return; }
+  const tut = e.target.closest("[data-oppnakuvert]");
+  if (tut) { oppnaKuvert(); return; }
+});
+
+function effektRader(e) {
+  const rader = [];
+  if (e.klappar) rader.push({ text: `+${fmt(minuterKlappar(e.klappar))} 🎁` });
+  if (e.kostar) rader.push({ text: `−${fmt(minuterKostnad(e.kostar))} 🎁`, dalig: true });
+  if (e.boost) {
+    for (const b of [].concat(e.boost)) {
+      const var_ = b.avd != null ? t(` i ${VANINGAR_TEXT[b.avd].namn}`, ` in ${VANINGAR_TEXT[b.avd].namn}`) : "";
+      const nar = b.efter ? t(`, om ${minuterText(b.efter)}`, `, in ${minuterText(b.efter)}`) : "";
+      rader.push({ text: `${b.x >= 1 ? "⚡" : "🐌"} ×${String(b.x).replace(".", SV ? "," : ".")}${var_} · ${minuterText(b.min)}${nar}`, dalig: b.x < 1 });
+    }
+  }
+  if (e.guldren) rader.push({ text: t(`🦌 Guldrenen ×${e.guldren.x} så ofta · ${minuterText(e.guldren.min)}`, `🦌 Golden reindeer ×${e.guldren.x} as often · ${minuterText(e.guldren.min)}`) });
+  if (e.perm) {
+    if (e.perm.alla) rader.push({ text: t(`⭐ +${e.perm.alla} % på allt, för alltid`, `⭐ +${e.perm.alla}% on everything, forever`) });
+    if (e.perm.avd) rader.push({ text: t(`⭐ +${e.perm.avd[1]} % i ${VANINGAR_TEXT[e.perm.avd[0]].namn}, för alltid`, `⭐ +${e.perm.avd[1]}% in ${VANINGAR_TEXT[e.perm.avd[0]].namn}, forever`) });
+  }
+  if (e.kort) {
+    const n = NISSAR.find((x) => x.id === e.kort);
+    rader.push({ text: t(`🃏 Nissekort: ${n ? n.namn : e.kort}`, `🃏 Elf card: ${n ? n.namn : e.kort}`) });
+  }
+  if (e.post) rader.push({ text: t(`📬 ${e.post} nissepost`, `📬 ${e.post} elf mail`) });
+  return rader;
+}
+
+function chips(rader) {
+  return rader.map((r) => `<span class="chip${r.dalig ? " dalig" : ""}">${escape(r.text)}</span>`).join("");
+}
+
+function luckBildSvg(nr) {
+  return `<svg class="bild" viewBox="0 0 660 230" aria-hidden="true">${GRAFIK.luckBild({ ...LUCKOR[nr - 1], nr })}</svg>`;
+}
+
+function visaLucka(nr) {
+  const l = LUCKOR[nr - 1];
+  const fig = FIGURER[l.vem] || FIGURER.nisse;
+  const valt = luckaOppnad(nr) ? S.luckor[arNyckel()][nr] : null;
+  const valHtml = valt == null
+    ? `<div class="knapprad">${l.val.map((v, i) => `<button class="val${i ? " andra" : ""}" type="button" data-nr="${nr}" data-val="${i}">${escape(v.text)}<span class="effekt">${effektRader(v.effekt).map((r) => escape(r.text)).join(" · ")}</span></button>`).join("")}</div>`
+    : `<p class="liten">${t("Du valde:", "You chose:")} <b>${escape(l.val[valt].text)}</b></p><p>”${escape(l.val[valt].svar)}”</p>
+       <div class="knapprad"><button class="menyknapp sekundar" type="button" data-kalender>${t("📅 Till kalendern", "📅 Back to calendar")}</button></div>`;
+  oppnaModal(`${luckBildSvg(nr)}
+    <div class="vem">${t("Lucka", "Door")} ${nr} · ${escape(fig.namn)}</div>
+    <h2>${escape(l.rubrik)}</h2>
+    <p class="repl" id="luckText"></p>
+    <div id="luckVal">${valHtml}</div>`);
+  if (valt == null) saga($("luckText"), l.vem, l.text, `lucka-${nr}`);
+  else $("luckText").textContent = l.text;
+}
+
+function valjLucka(nr, i) {
+  if (luckaOppnad(nr)) return;
+  const l = LUCKOR[nr - 1];
+  const v = l.val[i];
+  const ar = arNyckel();
+  S.luckor[ar] = S.luckor[ar] || {};
+  S.luckor[ar][nr] = i;
+  const rader = effektRader(v.effekt);
+  const kort = tillampaEffekt(v.effekt);
+  LJUD.pling();
+  $("luckVal").innerHTML = `<p class="liten">${t("Du valde:", "You chose:")} <b>${escape(v.text)}</b></p>
+    <p class="repl" id="luckSvar"></p><div>${chips(rader)}</div>
+    <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Toppen!", "Great!")}</button></div>`;
+  saga($("luckSvar"), l.vem, v.svar, `lucka-${nr}-${i + 1}`);
+  if (kort) iKo(() => visaKortAvslojande(kort));
+  uppdateraLuckKnapp();
+  spara();
+}
+
+function tillampaEffekt(e) {
+  const nu = Date.now();
+  if (e.klappar) geKlappar(minuterKlappar(e.klappar));
+  if (e.kostar) S.klappar = Math.max(0, S.klappar - minuterKostnad(e.kostar));
+  if (e.boost) {
+    for (const b of [].concat(e.boost)) {
+      const start = nu + (b.efter || 0) * 60000;
+      S.boosts.push({ x: b.x, avd: b.avd, start, slut: start + b.min * 60000, namn: b.namn });
+    }
+  }
+  if (e.guldren) {
+    S.guldrenBoost = { x: e.guldren.x, slut: nu + e.guldren.min * 60000 };
+    planeraGuldren();
+  }
+  if (e.perm) {
+    if (e.perm.alla) S.perm.alla += e.perm.alla;
+    if (e.perm.avd) S.perm.avd[e.perm.avd[0]] += e.perm.avd[1];
+  }
+  let kort = null;
+  if (e.kort) kort = geKort(e.kort);
+  if (e.post) S.post += e.post;
+  raknaBonus();
+  return kort;
+}
+
+function uppdateraLuckKnapp() {
+  const d = idag();
+  const kvar = oppnaBaraLuckor();
+  let nr;
+  if (d.manad === 11) nr = Math.min(d.dag, 24);
+  else nr = kvar.length ? kvar[0] : 24;
+  $("luckNr").textContent = nr;
+  $("luckUtrop").hidden = !kvar.length;
+  $("luckKnapp").classList.toggle("ny", kvar.length > 0);
+}
+
+$("luckKnapp").addEventListener("click", () => {
+  LJUD.papper();
+  const kvar = oppnaBaraLuckor();
+  const d = idag();
+  const idagNr = d.manad === 11 ? Math.min(d.dag, 24) : null;
+  if (idagNr && kvar.includes(idagNr)) visaLucka(idagNr);
+  else visaKalender();
+});
+
+// ---------------------------------------------------------------------
+//  Nissarna: kort, nissepost och registret
+// ---------------------------------------------------------------------
+const SALLSYNT = {
+  vanlig: { namn: t("Vanlig", "Common"), vikt: 60 },
+  ovanlig: { namn: t("Ovanlig", "Uncommon"), vikt: 28 },
+  sallsynt: { namn: t("Sällsynt", "Rare"), vikt: 10 },
+  legendarisk: { namn: t("Legendarisk", "Legendary"), vikt: 2 },
+};
+
+function slumpaNisse() {
+  let r = Math.random() * 100;
+  let grupp = "vanlig";
+  for (const [k, v] of Object.entries(SALLSYNT)) {
+    if (r < v.vikt) { grupp = k; break; }
+    r -= v.vikt;
+  }
+  const lista = NISSAR.filter((n) => n.sallsynt === grupp);
+  return valj(lista.length ? lista : NISSAR);
+}
+
+function geKort(id) {
+  const fore = kortNiva(id);
+  S.kort[id] = (S.kort[id] || 0) + 1;
+  raknaBonus();
+  return { id, ny: S.kort[id] === 1, hojd: kortNiva(id) > fore && fore > 0 };
+}
+
+function bonusText(n, niva) {
+  const b = n.bonus, k = Math.max(1, niva);
+  if (b.avd != null) return t(`+${b.procent * k} % i ${VANINGAR_TEXT[b.avd].namn}`, `+${b.procent * k}% in ${VANINGAR_TEXT[b.avd].namn}`);
+  if (b.alla) return t(`+${b.alla * k} % på alla våningar`, `+${b.alla * k}% on every floor`);
+  if (b.tryck) return t(`+${b.tryck * k} % för varje tryck`, `+${b.tryck * k}% per tap`);
+  if (b.borta) return t(`Nissarna jobbar ${b.borta * k} h till när du är borta`, `Elves work ${b.borta * k} more hours while you're away`);
+  if (b.guldren) return t(`Guldrenen kommer ${b.guldren * k} % oftare`, `Golden reindeer comes ${b.guldren * k}% more often`);
+  return "";
+}
+
+function figurSvg(n, klass = "figur", stil = "") {
+  return `<svg class="${klass}" viewBox="-78 -132 156 140" aria-hidden="true" style="${stil}">${GRAFIK.nisseFigur(n)}</svg>`;
+}
+
+function kortHtml(n, { ny = false } = {}) {
+  const antal = S.kort[n.id] || 0, niva = kortNiva(n.id);
+  const nasta = INSTALLNINGAR.kortNivaer[niva];
+  const stjarnor = "★".repeat(niva) + "☆".repeat(5 - niva);
+  return `<div class="stortkort ${n.sallsynt}${ny ? " nyttkort" : ""}">
+    ${ny && (n.sallsynt === "legendarisk" || n.sallsynt === "sallsynt") ? `<div class="stralar"></div>` : ""}
+    ${figurSvg(n)}
+    <span class="sallsynthet">${SALLSYNT[n.sallsynt].namn}</span>
+    <h2>${escape(n.namn)}, ${n.alder} ${t("år", "")}</h2>
+    <div class="nkort-niva" style="color:#e8961a;font-weight:900">${stjarnor} ${t("nivå", "level")} ${niva}${nasta ? ` · ${antal}/${nasta} ${t("kort", "cards")}` : ""}</div>
+    <div class="bonus">${escape(bonusText(n, niva))}</div>
+    <p>${escape(n.spec)}</p>
+    <dl><dt>${t("Gillar", "Likes")}</dt><dd>${escape(n.gillar)}</dd><dt>${t("Ogillar", "Dislikes")}</dt><dd>${escape(n.ogillar)}</dd></dl>
+    <p class="citat" id="kortCitat">”${escape(n.citat)}”</p>
+  </div>`;
+}
+
+function visaKortAvslojande(res) {
+  const n = NISSAR.find((x) => x.id === res.id);
+  if (!n) return;
+  const rubrik = res.ny ? t("Ny nisse!", "New elf!") : res.hojd ? t("Nivå upp!", "Level up!") : t("En till!", "Another one!");
+  oppnaModal(`<h2>${rubrik}</h2>${kortHtml(n, { ny: true })}
+    <div class="knapprad">${S.post > 0 ? `<button class="menyknapp" type="button" data-post>📬 ${t("Öppna nästa", "Open the next")} (${S.post})</button>` : ""}
+      <button class="menyknapp${S.post > 0 ? " sekundar" : ""}" type="button" data-stang>${t("Välkommen till jobbet!", "Welcome aboard!")}</button></div>`);
+  LJUD.fanfar();
+  if (n.sallsynt === "legendarisk" || n.sallsynt === "sallsynt") setTimeout(LJUD.glitter, 300);
+  const r = ruta.getBoundingClientRect();
+  konfetti(r.left + r.width / 2, r.top + 120, n.sallsynt === "legendarisk" ? 90 : 40);
+  setTimeout(() => prata(FIGURER[n.id] ? n.id : "nisse", n.citat, `nisse-${n.id}`), 700);
+  uppdateraPostKnapp();
+}
+
+function visaPost() {
+  if (S.post <= 0) { visaRegister(); return; }
+  oppnaModal(`<h2>${t("📬 Nissepost!", "📬 Elf mail!")}</h2>
+    <p>${t("Någon har sökt jobb i verkstaden.", "Someone has applied for a job at the workshop.")}</p>
+    <button class="kuvert" type="button" data-oppnakuvert aria-label="${t("Öppna", "Open")}">✉️</button>
+    <p class="liten">${t("Tryck på kuvertet", "Tap the envelope")}${S.post > 1 ? ` · ${S.post} ${t("brev", "letters")}` : ""}</p>`);
+}
+
+function oppnaKuvert() {
+  if (S.post <= 0) return;
+  S.post--;
+  const n = slumpaNisse();
+  const res = geKort(n.id);
+  spara();
+  LJUD.virvel();
+  const k = ruta.querySelector(".kuvert");
+  if (k) k.style.animation = "skaka .15s linear infinite";
+  setTimeout(() => visaKortAvslojande(res), 800);
+}
+
+function visaNisse(id, { tillbaka = false } = {}) {
+  const n = NISSAR.find((x) => x.id === id);
+  if (!n) return;
+  oppnaModal(`${kortHtml(n)}<div class="knapprad">${tillbaka ? `<button class="menyknapp sekundar" type="button" data-register>${t("← Tillbaka", "← Back")}</button>` : ""}</div>`);
+  prata(FIGURER[n.id] ? n.id : "nisse", n.citat, `nisse-${n.id}`);
+}
+
+function visaRegister() {
+  const kort = NISSAR.map((n) => {
+    const har = S.kort[n.id];
+    if (!har) return `<div class="nkort saknas ${n.sallsynt}">${figurSvg(n, "", "filter:brightness(0);opacity:.22")}<b>?</b><span class="stjarnor">${SALLSYNT[n.sallsynt].namn}</span></div>`;
+    const niva = kortNiva(n.id);
+    return `<button class="nkort ${n.sallsynt}" type="button" data-nkort="${n.id}">${figurSvg(n, "")}<b>${escape(n.namn)}</b><span class="stjarnor">${"★".repeat(niva)}${"☆".repeat(5 - niva)}</span></button>`;
+  }).join("");
+  oppnaModal(`<h2>${t("🧝 Nisseregistret", "🧝 Elf register")}</h2>
+    <p class="liten">${unikaNissar()} ${t("av", "of")} ${NISSAR.length} ${t("nissar. Fler av samma nisse ger högre nivå och större bonus.", "elves. More of the same elf means a higher level and a bigger bonus.")}</p>
+    ${S.post > 0 ? `<div class="knapprad"><button class="menyknapp" type="button" data-post>📬 ${t("Öppna nissepost", "Open elf mail")} (${S.post})</button></div>` : ""}
+    <div class="register">${kort}</div>`, { bred: true });
+}
+
+function uppdateraPostKnapp() {
+  $("postAntal").hidden = S.post <= 0;
+  $("postAntal").textContent = S.post;
+  $("nisseKnapp").classList.toggle("ny", S.post > 0);
+}
+
+$("nisseKnapp").addEventListener("click", () => {
+  LJUD.papper();
+  if (S.post > 0) visaPost();
+  else visaRegister();
+});
+
+// ---------------------------------------------------------------------
+//  Guldrenen
+// ---------------------------------------------------------------------
+const guldren = $("guldren");
+let nastaGuldren = 0, guldrenFlyger = null;
+
+guldren.innerHTML = `<svg viewBox="-80 -125 165 135">
+  <g style="--renkropp:#ffd23f;--renmork:#e8961a;--horn:#fff3a8;--nos:#ff5a5a">
+    <circle cx="0" cy="-50" r="70" fill="url(#g-guldsken)"/>
+    <use href="#ren" x="-60" y="-110" width="130" height="112"/>
+  </g>
+  <g class="glitter" fill="#fff"><path d="M -60 -90 l 4 10 l 10 4 l -10 4 l -4 10 l -4 -10 l -10 -4 l 10 -4 z"/><path d="M 70 -20 l 3 7 l 7 3 l -7 3 l -3 7 l -3 -7 l -7 -3 l 7 -3 z"/></g>
+</svg>`;
+
+function guldrenFaktor() {
+  const boost = S.guldrenBoost && Date.now() < S.guldrenBoost.slut ? S.guldrenBoost.x : 1;
+  return (1 + BONUS.guldren / 100) * boost;
+}
+
+function planeraGuldren() {
+  const sek = PARAM.has("guldren") ? 10 : rand(INSTALLNINGAR.guldrenMin, INSTALLNINGAR.guldrenMax) / guldrenFaktor();
+  nastaGuldren = performance.now() + sek * 1000;
+}
+
+function skickaGuldren() {
+  if (guldrenFlyger) return;
+  const fran = Math.random() < 0.5;
+  guldrenFlyger = { start: performance.now(), fran, y: rand(0.25, 0.55) };
+  guldren.hidden = false;
+  guldren.style.transform = `scaleX(${fran ? 1 : -1})`;
+  LJUD.bjallror();
+}
+
+function flygGuldren(nu) {
+  const g = guldrenFlyger;
+  const p = (nu - g.start) / (INSTALLNINGAR.guldrenFlygtid * 1000);
+  if (p >= 1) {
+    guldren.hidden = true;
+    guldrenFlyger = null;
+    planeraGuldren();
+    return;
+  }
+  const w = innerWidth + 300;
+  const x = (g.fran ? p : 1 - p) * w - 150;
+  const y = innerHeight * g.y + Math.sin(p * Math.PI * 4) * 40;
+  guldren.style.left = x - 75 + "px";
+  guldren.style.top = y - 65 + "px";
+}
+
+guldren.addEventListener("click", (e) => {
+  if (!guldrenFlyger) return;
+  guldren.hidden = true;
+  guldrenFlyger = null;
+  planeraGuldren();
+  S.guldrenFangade++;
+  LJUD.glitter();
+  konfetti(e.clientX, e.clientY, 50);
+  const r = Math.random();
+  let text;
+  if (r < 0.5) {
+    S.guldrush = { x: INSTALLNINGAR.guldrush.x, slut: Date.now() + INSTALLNINGAR.guldrush.sek * 1000 };
+    text = t(`✨ Guldrush! Allt går ${INSTALLNINGAR.guldrush.x} gånger fortare!`, `✨ Gold rush! Everything is ${INSTALLNINGAR.guldrush.x} times faster!`);
+  } else if (r < 0.8) {
+    const n = minuterKlappar(INSTALLNINGAR.guldrenKlappar);
+    geKlappar(n);
+    plusText(e.clientX, e.clientY, "+" + fmt(n), true);
+    text = t(`🎁 Guldrenen tappade ${fmt(n)} klappar!`, `🎁 The golden reindeer dropped ${fmt(n)} presents!`);
+  } else {
+    S.post++;
+    text = t("📬 Guldrenen hade nissepost med sig!", "📬 The golden reindeer brought elf mail!");
+  }
+  toast(valj(REPLIKER.guldren) + " " + text);
+  spara();
+});
+
+// ---------------------------------------------------------------------
+//  Välkommen tillbaka
+// ---------------------------------------------------------------------
+let bortaKlappar = 0;
+
+function komTillbaka(sek) {
+  if (S.tutorial < TUTORIAL.length) return;
+  const tak = (INSTALLNINGAR.bortaTimmar + BONUS.borta) * 3600;
+  const tid = Math.min(sek, tak);
+  const n = perSekTotal(false) * tid;
+  if (sek < 60 || n < 1) { geKlappar(n); return; }
+  bortaKlappar = n;
+  const timme = new Date().getHours();
+  const halsNr = timme < 10 ? 0 : 1 + randInt(REPLIKER.valkommen.length - 1);
+  const halsning = REPLIKER.valkommen[halsNr];
+  const nyheter = [...NYHETER].sort(() => Math.random() - 0.5).slice(0, 2);
+  const h = Math.floor(tid / 3600), m = Math.floor((tid % 3600) / 60);
+  const tidText_ = h ? t(`${h} h ${m} min`, `${h} h ${m} min`) : t(`${m} minuter`, `${m} minutes`);
+  iKo(() => {
+    oppnaModal(`<svg viewBox="-80 -125 160 130" style="width:150px;height:auto" aria-hidden="true">${GRAFIK.figur("gunnel")}</svg>
+      <h2>${escape(halsning)}</h2>
+      <p>${t(`Medan du var borta (${tidText_}) packade nissarna`, `While you were away (${tidText_}) the elves packed`)}</p>
+      <div class="storsiffra">${fmt(n)} 🎁</div>
+      ${sek > tak ? `<p class="liten">${t(`Nissarna orkar jobba ${tak / 3600} timmar utan chefen.`, `The elves can work ${tak / 3600} hours without the boss.`)}</p>` : ""}
+      <h3>${t("Nytt i verkstaden", "News from the workshop")}</h3>
+      ${nyheter.map((x) => `<p class="liten">${escape(x)}</p>`).join("")}
+      <div class="knapprad"><button class="menyknapp" type="button" data-hamta>${t("Hämta klapparna", "Collect the presents")}</button></div>`, { stangbar: false });
+    prata("gunnel", halsning, `valkommen-${halsNr + 1}`);
+  });
+}
+
+function hamtaBorta() {
+  const r = ruta.querySelector("[data-hamta]").getBoundingClientRect();
+  geKlappar(bortaKlappar);
+  for (let i = 0; i < 8; i++) setTimeout(() => flygKlapp(r.left + rand(0, r.width), r.top), i * 60);
+  LJUD.kop();
+  bortaKlappar = 0;
+  stangModal();
+  spara();
+}
+
+// ---------------------------------------------------------------------
+//  Julmålet och en ny jul
+// ---------------------------------------------------------------------
+function dagarKvar() {
+  const d = idag();
+  if (d.manad !== 11 || d.dag > 24) return null;
+  return 24 - d.dag;
+}
+
+function visaNyJul() {
+  const mal = julmal();
+  if (S.totalt < mal) {
+    const kvar = mal - S.totalt;
+    oppnaModal(`<h2>${t("🎄 Julmålet", "🎄 The Christmas goal")}</h2>
+      <p>${t(`Gör ${fmt(mal)} klappar den här julen, så kan släden åka.`, `Make ${fmt(mal)} presents this Christmas and the sleigh can go.`)}</p>
+      <div class="storsiffra">${fmt(S.totalt)} / ${fmt(mal)}</div>
+      <p class="liten">${t(`${fmt(kvar)} kvar. När släden åker får du julstjärnor ⭐. Varje stjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare, för alltid.`, `${fmt(kvar)} to go. When the sleigh leaves you get Christmas stars ⭐. Each star makes everything ${INSTALLNINGAR.stjarnBonus}% faster, forever.`)}</p>
+      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Då kör vi!", "Let's go!")}</button></div>`);
+    return;
+  }
+  const nya = stjarnorNu();
+  oppnaModal(`<svg viewBox="-110 -110 300 120" style="width:260px;height:auto" aria-hidden="true"><use href="#slade" x="-90" y="-80" width="180" height="84"/>${GRAFIK.klapp(-30, -50, 1.1, 0)}${GRAFIK.klapp(4, -52, 1, 2)}<g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></svg>
+    <h2>${t("🛷 Släden är redo!", "🛷 The sleigh is ready!")}</h2>
+    <p>${t("Skicka iväg släden med alla klapparna. Då får du", "Send off the sleigh with all the presents. You get")}</p>
+    <div class="storsiffra">+${nya} ⭐</div>
+    <p class="liten">${t(`Varje stjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare. Våningarna börjar om från början, men nissarna, stjärnorna och kalendern finns kvar. Ju fler klappar du gör innan släden åker, desto fler stjärnor.`, `Each star makes everything ${INSTALLNINGAR.stjarnBonus}% faster. The floors start over, but your elves, stars and calendar stay. The more presents before the sleigh leaves, the more stars.`)}</p>
+    <div class="knapprad"><button class="menyknapp" type="button" data-nyjul>${t("🛷 Skicka släden!", "🛷 Send the sleigh!")}</button>
+      <button class="menyknapp sekundar" type="button" data-stang>${t("Vänta lite till", "Wait a bit longer")}</button></div>`);
+}
+
+function skickaSladen() {
+  const nya = stjarnorNu();
+  if (!nya) return;
+  S.stjarnor += nya;
+  S.jul++;
+  S.klappar = 0;
+  S.totalt = 0;
+  S.nivaer = AVD.map((_, i) => (i === 0 ? 1 : 0));
+  S.boosts = S.boosts.filter((b) => b.slut > Date.now());
+  S.order = null;
+  nyOrder();
+  spara();
+  LJUD.bjallror();
+  LJUD.fanfar();
+  oppnaModal(`<svg viewBox="-110 -110 300 120" style="width:300px;height:auto" aria-hidden="true"><g style="animation:raket .2s infinite alternate"><use href="#slade" x="-90" y="-80" width="180" height="84"/><g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></g></svg>
+    <h2>${t("God jul!", "Merry Christmas!")}</h2>
+    <p class="repl" id="sladText"></p>
+    <div class="storsiffra">⭐ ${S.stjarnor}</div>
+    <p class="liten">${t(`Allt går nu ${INSTALLNINGAR.stjarnBonus * S.stjarnor} % fortare. Nästa julmål: ${fmt(julmal())} 🎁`, `Everything is now ${INSTALLNINGAR.stjarnBonus * S.stjarnor}% faster. Next goal: ${fmt(julmal())} 🎁`)}</p>
+    <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Nästa jul!", "Next Christmas!")}</button></div>`,
+  { stangbar: false, vidStangning: () => { if (window.Topplista) Topplista.nyttResultat("jul", S.stjarnor); } });
+  saga($("sladText"), "tomten", REPLIKER.slade, "slade");
+  konfetti(innerWidth / 2, innerHeight / 3, 120);
+  ritaByggnad();
+  varld.scrollTop = 0;
+}
+
+$("julmal").addEventListener("click", visaNyJul);
+
+// ---------------------------------------------------------------------
+//  Tomtens genomgång i början
+// ---------------------------------------------------------------------
+const panel = $("tomtepanel");
+const spot = $("spot");
+let tutTryckStart = 0;
+panel.querySelector(".tomtebild").innerHTML = GRAFIK.tomten();
+
+function tutorialMal(mal) {
+  if (mal === "bank") return $("v0") && $("v0").querySelector(".konst > rect");
+  if (mal === "uppgradera") return document.querySelector('[data-knapp="0"]');
+  if (mal === "persek") return $("raknare");
+  if (mal === "order") return $("order");
+  if (mal === "lucka") return $("luckKnapp");
+  return null;
+}
+
+function visaTutorial() {
+  const steg = TUTORIAL[S.tutorial];
+  if (!steg) { slutaTutorial(); return; }
+  panel.hidden = false;
+  panel.querySelector(".namn").textContent = FIGURER.tomten.namn;
+  const knapp = panel.querySelector(".menyknapp");
+  knapp.hidden = !steg.knapp;
+  knapp.textContent = steg.knapp || "";
+  if (steg.mal === "bank") tutTryckStart = S.tryck;
+  if (steg.mal === "bank" || steg.mal === "uppgradera") varld.scrollTop = 0;
+  saga(panel.querySelector(".repl"), "tomten", steg.text, steg.id);
+  placeraSpot();
+}
+
+function placeraSpot() {
+  const steg = TUTORIAL[S.tutorial];
+  const el = steg && tutorialMal(steg.mal);
+  if (!el || panel.hidden) { spot.hidden = true; return; }
+  const r = el.getBoundingClientRect();
+  const m = 8;
+  spot.hidden = false;
+  spot.style.left = r.left - m + "px";
+  spot.style.top = r.top - m + "px";
+  spot.style.width = r.width + m * 2 + "px";
+  spot.style.height = r.height + m * 2 + "px";
+  panel.classList.toggle("uppe", r.top > innerHeight * 0.5);
+}
+
+function nastaTutorial() {
+  S.tutorial++;
+  spara();
+  LJUD.pling();
+  visaTutorial();
+}
+
+function tutorialHande(vad, i) {
+  const steg = TUTORIAL[S.tutorial];
+  if (!steg || panel.hidden) return;
+  if (steg.mal === "bank" && vad === "tryck" && S.tryck - tutTryckStart >= 5) nastaTutorial();
+  if (steg.mal === "uppgradera" && vad === "uppgradera" && i === 0) nastaTutorial();
+}
+
+panel.querySelector(".menyknapp").addEventListener("click", () => {
+  startaLjud();
+  nastaTutorial();
+});
+
+function slutaTutorial() {
+  panel.hidden = true;
+  spot.hidden = true;
+  tystaRost();
+  if (S.tutorial === TUTORIAL.length) {
+    S.tutorial++;
+    S.post += 1;
+    uppdateraPostKnapp();
+    toast(t("📬 Tomten har skickat nissepost till dig! Tryck på 🧝.", "📬 Santa sent you elf mail! Tap 🧝."));
+    planeraGuldren();
+    spara();
+  }
+}
+
+// ---------------------------------------------------------------------
+//  HUD:en
+// ---------------------------------------------------------------------
+const el = {
+  antal: $("antal"), persek: $("persek"), orderText: $("orderText"), orderProcent: $("orderProcent"), orderStapel: $("orderStapel"),
+  order: $("order"), julmal: $("julmal"), julmalRubrik: $("julmalRubrik"), julmalText: $("julmalText"), julmalProcent: $("julmalProcent"),
+  julmalStapel: $("julmalStapel"), boostrad: $("boostrad"),
+};
+const senast = {};
+function satt(nyckel, element, text, html = false) {
+  if (senast[nyckel] === text) return;
+  senast[nyckel] = text;
+  if (html) element.innerHTML = text;
+  else element.textContent = text;
+}
+
+function uppdateraHud() {
+  satt("antal", el.antal, fmt(S.klappar));
+  const ps = perSekTotal();
+  const boostad = ps > perSekTotal(false) * 1.001;
+  satt("persek", el.persek, t(`+${fmt(ps, true)} klappar i sekunden`, `+${fmt(ps, true)} presents per second`));
+  el.persek.classList.toggle("boostad", boostad);
+
+  const o = S.order;
+  if (o) {
+    const andel = Math.max(0, Math.min(1, orderAndel(o)));
+    satt("orderText", el.orderText, andel >= 1 ? t(`Klar! Tryck här: ${beloningText(o.beloning)}`, `Done! Tap here: ${beloningText(o.beloning)}`) : orderText(o));
+    satt("orderProcent", el.orderProcent, Math.floor(andel * 100) + " %");
+    el.orderStapel.style.width = andel * 100 + "%";
+    el.order.classList.toggle("klar", andel >= 1);
+  }
+
+  const mal = julmal();
+  const dk = dagarKvar();
+  const redo = S.totalt >= mal;
+  satt("julmalRubrik", el.julmalRubrik, redo ? t("🛷 SLÄDEN ÄR REDO", "🛷 THE SLEIGH IS READY")
+    : dk == null ? t(`🎄 JUL ${S.jul}`, `🎄 CHRISTMAS ${S.jul}`)
+      : dk === 0 ? t("🎄 JULAFTON!", "🎄 CHRISTMAS EVE!")
+        : t(`🎄 ${dk} ${dk === 1 ? "DAG" : "DAGAR"} KVAR`, `🎄 ${dk} ${dk === 1 ? "DAY" : "DAYS"} LEFT`));
+  satt("julmalText", el.julmalText, redo ? t(`Tryck för +${stjarnorNu()} ⭐`, `Tap for +${stjarnorNu()} ⭐`) : t(`Julmålet: ${fmt(mal)} 🎁`, `Christmas goal: ${fmt(mal)} 🎁`));
+  const ja = Math.min(1, S.totalt / mal);
+  satt("julmalProcent", el.julmalProcent, Math.floor(ja * 100) + " %");
+  el.julmalStapel.style.width = ja * 100 + "%";
+  el.julmal.classList.toggle("redo", redo);
+
+  // Brickorna med det som går fortare (eller långsammare) just nu
+  const nu = Date.now();
+  let b = "";
+  if (S.guldrush && nu < S.guldrush.slut) b += `<span class="boost guld">✨ ${t("Guldrush", "Gold rush")} ×${S.guldrush.x} · ${tidText(S.guldrush.slut - nu)}</span>`;
+  if (S.guldrenBoost && nu < S.guldrenBoost.slut) b += `<span class="boost guld">🦌 ${t("Guldren", "Golden reindeer")} ×${S.guldrenBoost.x} · ${tidText(S.guldrenBoost.slut - nu)}</span>`;
+  for (const x of S.boosts) {
+    if (nu >= x.slut) continue;
+    const snart = nu < x.start;
+    const var_ = x.avd != null ? " " + VANINGAR_TEXT[x.avd].ikon : "";
+    b += `<span class="boost${x.x < 1 ? " dalig" : ""}${snart ? " snart" : ""}">${escape(x.namn)}${var_} ×${String(x.x).replace(".", SV ? "," : ".")} · ${snart ? t("om ", "in ") + tidText(x.start - nu) : tidText(x.slut - nu)}</span>`;
+  }
+  satt("boost", el.boostrad, b, true);
+}
+
+// HUD:ens höjd styr var byggnaden börjar
+const hud = $("hud");
+function matHud() {
+  document.documentElement.style.setProperty("--hud-hojd", hud.offsetHeight + "px");
+}
+if (window.ResizeObserver) new ResizeObserver(matHud).observe(hud);
+
+// ---------------------------------------------------------------------
+//  Snön
+// ---------------------------------------------------------------------
+const sno = $("sno");
+const snoCtx = sno.getContext("2d");
+let flingor = [];
+function storlekSno() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  sno.width = innerWidth * dpr;
+  sno.height = innerHeight * dpr;
+  snoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const antal = Math.round(Math.min(110, innerWidth * innerHeight / 9000));
+  flingor = Array.from({ length: antal }, () => ({ x: rand(0, innerWidth), y: rand(0, innerHeight), r: rand(1, 3.2), v: rand(18, 50), s: rand(0, 6) }));
+}
+function ritaSno(dt, tid) {
+  snoCtx.clearRect(0, 0, innerWidth, innerHeight);
+  snoCtx.fillStyle = "rgba(255,255,255,.85)";
+  snoCtx.beginPath();
+  for (const f of flingor) {
+    f.y += f.v * dt;
+    f.x += Math.sin(tid / 1000 + f.s) * 12 * dt;
+    if (f.y > innerHeight + 5) { f.y = -5; f.x = rand(0, innerWidth); }
+    snoCtx.moveTo(f.x + f.r, f.y);
+    snoCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+  }
+  snoCtx.fill();
+}
+
+// ---------------------------------------------------------------------
+//  Pausmenyn
+// ---------------------------------------------------------------------
+const pausmeny = $("pausmeny");
+function visaPausKnappar() {
+  $("musikKnapp").textContent = musikPa ? t("♪ Musik: på", "♪ Music: on") : t("♪ Musik: av", "♪ Music: off");
+  $("rostKnapp").textContent = rosterPa ? t("🗣️ Röster: på", "🗣️ Voices: on") : t("🗣️ Röster: av", "🗣️ Voices: off");
+}
+$("paus").addEventListener("click", () => {
+  visaPausKnappar();
+  pausmeny.hidden = false;
+  $("fortsatt").focus();
+});
+$("fortsatt").addEventListener("click", () => { pausmeny.hidden = true; });
+$("musikKnapp").addEventListener("click", () => {
+  musikPa = !musikPa;
+  try { localStorage.setItem("musik", musikPa ? "pa" : "av"); } catch (e) { /* gäller tills sidan laddas om */ }
+  if (musikUt) musikUt.gain.setTargetAtTime(musikPa ? INSTALLNINGAR.musikVolym : 0, ctx.currentTime, 0.1);
+  visaPausKnappar();
+});
+$("rostKnapp").addEventListener("click", () => {
+  rosterPa = !rosterPa;
+  try { localStorage.setItem("jul-roster", rosterPa ? "pa" : "av"); } catch (e) { /* gäller tills sidan laddas om */ }
+  if (!rosterPa) tystaRost();
+  visaPausKnappar();
+});
+
+// ---------------------------------------------------------------------
+//  Huvudloopen
+// ---------------------------------------------------------------------
+let forraTid = performance.now(), sparTimer = 0, uiTimer = 0, rensTimer = 0;
+
+function loop(nu) {
+  let dt = (nu - forraTid) / 1000;
+  forraTid = nu;
+  if (dt > 2) {
+    // Fliken har varit gömd: räkna det som att man var borta
+    komTillbaka(dt);
+    dt = 0;
+  }
+  dt = Math.max(0, Math.min(dt, 1));
+  geKlappar(perSekTotal() * dt);
+
+  uppdateraHud();
+  uiTimer += dt;
+  if (uiTimer > 0.25) {
+    uiTimer = 0;
+    uppdateraVaningar();
+  }
+  rensTimer += dt;
+  if (rensTimer > 5) {
+    rensTimer = 0;
+    const tid = Date.now();
+    S.boosts = S.boosts.filter((b) => b.slut > tid);
+    if (S.guldrush && S.guldrush.slut < tid) S.guldrush = null;
+    if (S.guldrenBoost && S.guldrenBoost.slut < tid) S.guldrenBoost = null;
+    uppdateraLuckKnapp();
+  }
+  sparTimer += dt;
+  if (sparTimer > 5) {
+    sparTimer = 0;
+    spara();
+  }
+
+  // Guldrenen kommer inte under genomgången eller när en ruta är uppe
+  if (guldrenFlyger) flygGuldren(nu);
+  else if (nastaGuldren && nu > nastaGuldren) {
+    if (S.tutorial > TUTORIAL.length && modal.hidden && pausmeny.hidden) skickaGuldren();
+    else nastaGuldren = nu + 5000;
+  }
+
+  if (!panel.hidden) placeraSpot();
+  ritaSno(dt, nu);
+  requestAnimationFrame(loop);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    spara();
+    if (ctx) ctx.suspend();
+  } else if (ctx) {
+    ctx.resume();
+  }
+});
+addEventListener("pagehide", spara);
+addEventListener("pointerdown", startaLjud, { capture: true });
+addEventListener("resize", () => {
+  const var_ = staende;
+  storlekSno();
+  if ((innerWidth < innerHeight) !== var_) ritaByggnad();
+  else { beraknaUiSkala(); uppdateraVaningar(true); }
+  matHud();
+});
+
+// ---------------------------------------------------------------------
+//  Start
+// ---------------------------------------------------------------------
+$("defs").querySelector("defs").innerHTML = GRAFIK.DEFS;
+ladda();
+raknaBonus();
+if (!S.order) nyOrder();
+visaKopLage();
+ritaByggnad();
+storlekSno();
+matHud();
+uppdateraHud();
+uppdateraLuckKnapp();
+uppdateraPostKnapp();
+const bortaSek = (Date.now() - S.senast) / 1000;
+if (S.tutorial < TUTORIAL.length) {
+  setTimeout(visaTutorial, 600);
+} else {
+  if (S.tutorial === TUTORIAL.length) slutaTutorial();
+  komTillbaka(bortaSek);
+  planeraGuldren();
+}
+spara();
+requestAnimationFrame(loop);

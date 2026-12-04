@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <!-- Gör att spelet fyller skärmen på iPad/telefon och inte går att zooma -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <!-- Gör att spelet startar i helskärm när man lagt det på hemskärmen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tomtens verkstad" data-en-content="Santa's Workshop">
+  <meta name="theme-color" content="#0b1633">
+  <title data-en="Santa's Workshop Inc.">Tomtens verkstad AB</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../spel.css">
+  <link rel="stylesheet" href="jul.css">
+</head>
+<body>
+  <!-- Figurer och färgtoningar som alla bilder använder (fylls i av game.js) -->
+  <svg id="defs" width="0" height="0" aria-hidden="true" style="position:absolute"><defs></defs></svg>
+
+  <!-- Verkstaden. Den går att scrolla upp och ner. -->
+  <div id="varld">
+    <svg id="byggnad" role="img" aria-label="Tomtens verkstad" data-en-aria-label="Santa's workshop"></svg>
+  </div>
+
+  <canvas id="sno" aria-hidden="true"></canvas>
+  <div id="flygande" aria-hidden="true"></div>
+
+  <!-- Det som alltid syns högst upp -->
+  <div id="hud">
+    <div id="raknare">
+      <div class="antal"><span class="ikon">🎁</span><span id="antal">0</span></div>
+      <div id="persek" class="persek">+0</div>
+    </div>
+    <div id="kortrad">
+      <button id="order" class="hudkort" type="button">
+        <div class="rubrik"><span data-en="📦 TODAY'S ORDER">📦 DAGENS ORDER</span><span id="orderProcent" class="procent"></span></div>
+        <div id="orderText" class="text"></div>
+        <div class="stapel"><div id="orderStapel"></div></div>
+      </button>
+      <button id="julmal" class="hudkort" type="button">
+        <div class="rubrik"><span id="julmalRubrik"></span><span id="julmalProcent" class="procent"></span></div>
+        <div id="julmalText" class="text"></div>
+        <div class="stapel"><div id="julmalStapel"></div></div>
+      </button>
+    </div>
+    <div id="hogerknappar">
+      <button id="luckKnapp" type="button" aria-label="Julkalendern" data-en-aria-label="Advent calendar">
+        <span id="luckNr">1</span><span id="luckUtrop" class="utrop" hidden>!</span>
+      </button>
+      <button id="nisseKnapp" type="button" aria-label="Nisseregistret" data-en-aria-label="Elf register">
+        <span>🧝</span><span id="postAntal" class="utrop" hidden>1</span>
+      </button>
+    </div>
+    <div id="boostrad"></div>
+  </div>
+
+  <button id="kopLage" type="button" aria-label="Hur många nivåer man köper" data-en-aria-label="How many levels to buy">×1</button>
+
+  <!-- Guldrenen som flyger förbi ibland -->
+  <button id="guldren" type="button" hidden aria-label="Guldren!" data-en-aria-label="Golden reindeer!"></button>
+
+  <div id="toast" hidden></div>
+
+  <!-- Tomten som förklarar i början -->
+  <div id="spot" hidden></div>
+  <div id="tomtepanel" hidden>
+    <svg class="tomtebild" viewBox="-130 -345 260 355" aria-hidden="true"></svg>
+    <div class="bubbla">
+      <b class="namn"></b>
+      <p class="repl"></p>
+      <button class="menyknapp" type="button"></button>
+    </div>
+  </div>
+
+  <!-- Rutor som kommer upp: luckor, nissepost, registret ... -->
+  <div id="modal" class="modal" hidden>
+    <div class="ruta" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="knappar">
+    <a id="hem" class="rund-knapp" href="../" aria-label="Till menyn" data-en-aria-label="Back to the menu">🏠</a>
+    <button id="paus" class="rund-knapp" type="button" aria-label="Pausa" data-en-aria-label="Pause">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+    </button>
+  </div>
+  <div id="pausmeny" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="paustitel">
+      <h2 id="paustitel" data-en="Paused">Paus</h2>
+      <p class="paustext" data-en="The elves keep working while you're away.">Nissarna jobbar vidare medan du är borta.</p>
+      <button id="fortsatt" class="menyknapp" type="button" data-en="▶ Continue">▶ Fortsätt</button>
+      <button id="musikKnapp" class="menyknapp sekundar" type="button">♪ Musik: på</button>
+      <button id="rostKnapp" class="menyknapp sekundar" type="button">🗣️ Röster: på</button>
+      <button class="menyknapp sekundar" type="button" data-topplista="jul" data-en="🏆 High scores">🏆 Topplista</button>
+      <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
+    </div>
+  </div>
+
+  <script src="../sprak.js"></script>
+  <script src="../offline.js"></script>
+  <script src="../topplista.js"></script>
+  <script src="../musik.js"></script>
+  <script src="texter.js"></script>
+  <script src="grafik.js"></script>
+  <script src="ljud/finns.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
