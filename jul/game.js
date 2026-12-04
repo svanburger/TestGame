@@ -329,8 +329,12 @@ function startaLjud() {
     rostUt.connect(kompressor);
     setInterval(schemalaggMusik, 100);
   }
-  if (window.Musik) Musik.lasUpp(ctx);
-  else if (ctx.state !== "running") ctx.resume();
+  try {
+    if (ctx.state !== "running") ctx.resume();
+    if (window.Musik) Musik.lasUpp(ctx);
+  } catch (e) {
+    // Går inte just nu – nästa tryck provar igen
+  }
   // Ljud får inte spelas förrän man har tryckt en gång. Pratade Tomten redan då? Säg det igen.
   if (forstaGangen && !panel.hidden && TUTORIAL[S.tutorial]) {
     const steg = TUTORIAL[S.tutorial];
@@ -1816,7 +1820,8 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 addEventListener("pagehide", spara);
-addEventListener("pointerdown", startaLjud, { capture: true });
+// iPad räknar inte alltid "pointerdown" som ett tryck som får starta ljud, så vi provar vid alla
+for (const typ of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(typ, startaLjud, { capture: true });
 addEventListener("resize", () => {
   const var_ = staende;
   storlekSno();
