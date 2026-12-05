@@ -2141,3 +2141,18 @@ if (S.tutorial < TUTORIAL.length) {
 }
 spara();
 requestAnimationFrame(loop);
+
+// ?sladtur: prova slädturen direkt (det sparade spelet ändras inte)
+if (PARAM.has("sladtur")) {
+  sladenIgang = true;
+  Sladtur.starta({
+    ljud: { slapp: () => LJUD.papper(), traff: () => LJUD.pling(), stjarna: () => LJUD.glitter(), miss: () => LJUD.tryck() },
+    klar: (r) => {
+      sladenIgang = false;
+      oppnaModal(`<h2>${t("🛷 Bra kört!", "🛷 Nice driving!")}</h2>
+        <div class="storsiffra">🎁 ${r.traffar} · ✨ ${r.guldstjarnor}</div>
+        <p class="liten">${t("Det här var en provtur. På riktigt ger träffarna julstjärnor.", "This was a test ride. For real, hits give Christmas stars.")}</p>
+        <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK", "OK")}</button></div>`);
+    },
+  });
+}

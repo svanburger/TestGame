@@ -831,7 +831,8 @@ nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
 låtsas att man har varit borta i två timmar och `?guldren` gör att
-guldrenen kommer var tionde sekund.
+guldrenen kommer var tionde sekund. `?sladtur` startar en provtur med
+släden direkt (det sparade spelet ändras inte).
 
 ### Riktiga röster 🗣️
 
