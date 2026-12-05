@@ -1416,6 +1416,7 @@ ruta.addEventListener("click", (e) => {
   if (kal) { visaKalender(); return; }
   const ny = e.target.closest("[data-nyjul]");
   if (ny) { skickaSladen(); return; }
+  if (e.target.closest("[data-ova]")) { const tur = S.senasteTur || dagensLeverans(); ovningstur(tur.tema, tur.ort); return; }
   const hamta = e.target.closest("[data-hamta]");
   if (hamta) { hamtaBorta(); return; }
   const tut = e.target.closest("[data-oppnakuvert]");
@@ -1799,7 +1800,8 @@ function visaLeverans() {
       <p>${t(`Alla klappar har kommit fram till ${L.ort}.`, `All the presents reached ${L.ort}.`)}</p>
       <p class="repl">${escape(imorgonText())}</p>
       <p class="liten">${t("Nissarna jobbar vidare. Allt du bygger i dag gör det lättare i morgon.", "The elves keep working. Everything you build today makes tomorrow easier.")}</p>
-      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK!", "OK!")}</button></div>`);
+      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK!", "OK!")}</button>
+        <button class="menyknapp sekundar" type="button" data-ova>${t("🛷 Kör turen igen", "🛷 Fly it again")}</button></div>`);
     sagHogt("tomten", REPLIKER.leveransKlar, "leverans-klar");
     return;
   }
@@ -1854,6 +1856,25 @@ function leveransTick() {
       sagHogt("tomten", REPLIKER.leveransRedo, "leverans-redo");
     }
   }
+}
+
+// En tur bara på skoj (ger inga stjärnor): senaste turen igen, eller ?sladtur=stad
+function ovningstur(tema, ort) {
+  if (sladenIgang) return;
+  sladenIgang = true;
+  stangModal();
+  Sladtur.starta({
+    tema, ort, ova: true,
+    ljud: { slapp: () => LJUD.papper(), traff: () => LJUD.pling(), stjarna: () => LJUD.glitter(), miss: () => LJUD.tryck() },
+    klar: (r) => {
+      sladenIgang = false;
+      oppnaModal(`<h2>${t("🛷 Bra kört!", "🛷 Nice driving!")}</h2>
+        <div class="storsiffra">🎁 ${r.traffar} · ✨ ${r.guldstjarnor}</div>
+        <p class="liten">${t(`Bästa hittills: ${Math.max(S.basta || 0, r.traffar)} klappar i skorstenarna. Det här var en övningstur, så den ger inga stjärnor.`, `Best so far: ${Math.max(S.basta || 0, r.traffar)} presents down chimneys. This was a practice ride, so it gives no stars.`)}</p>
+        <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK", "OK")}</button></div>`);
+      S.basta = Math.max(S.basta || 0, r.traffar);
+    },
+  });
 }
 
 // Först får man köra släden själv över hustaken (sladtur.js). Varje träff ger extra stjärnor.
@@ -2460,17 +2481,5 @@ if (S.tutorial < TUTORIAL.length) {
 spara();
 requestAnimationFrame(loop);
 
-// ?sladtur: prova slädturen direkt (det sparade spelet ändras inte)
-if (PARAM.has("sladtur")) {
-  sladenIgang = true;
-  Sladtur.starta({
-    ljud: { slapp: () => LJUD.papper(), traff: () => LJUD.pling(), stjarna: () => LJUD.glitter(), miss: () => LJUD.tryck() },
-    klar: (r) => {
-      sladenIgang = false;
-      oppnaModal(`<h2>${t("🛷 Bra kört!", "🛷 Nice driving!")}</h2>
-        <div class="storsiffra">🎁 ${r.traffar} · ✨ ${r.guldstjarnor}</div>
-        <p class="liten">${t("Det här var en provtur. På riktigt ger träffarna julstjärnor.", "This was a test ride. For real, hits give Christmas stars.")}</p>
-        <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK", "OK")}</button></div>`);
-    },
-  });  prata("tomten", REPLIKER.sladtur, "sladtur-start");
-}
+// ?sladtur: prova slädturen direkt (det sparade spelet ändras inte), ?sladtur=rymd för en annan bana
+if (PARAM.has("sladtur")) ovningstur(PARAM.get("sladtur") || dagensLeverans().tema, dagensLeverans().ort);

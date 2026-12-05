@@ -418,7 +418,7 @@ const ORTER = [
 
 // ---------- Dagens leverans: dit släden åker varje dag i december ----------
 //  En leverans per dag (1–24 december). tema = hur slädturen ser ut:
-//  by, stad, strand, oken, nordpol eller rymd.
+//  by, stad, strand, oken, nordpol, rymd eller alla (lite av varje).
 const LEVERANSER = [
   { ort: t("Kiruna", "Kiruna"), tema: "nordpol", om: t("Där är det mörkt redan klockan två. Renarna har pannlampa.", "It's dark there by two o'clock. The reindeer wear head torches.") },
   { ort: t("Göteborg", "Gothenburg"), tema: "stad", om: t("Det regnar. Det har regnat sedan 1987.", "It's raining. It has been raining since 1987.") },
@@ -443,7 +443,7 @@ const LEVERANSER = [
   { ort: t("Reykjavik", "Reykjavik"), tema: "nordpol", om: t("Vulkanerna värmer skorstenarna. Akta byxorna.", "The volcanoes heat the chimneys. Mind your trousers.") },
   { ort: t("Bajsbyn", "Poop Village"), tema: "by", om: t("Ingen vet riktigt var den ligger. Men man känner när man är nära.", "Nobody knows exactly where it is. But you can tell when you're close.") },
   { ort: t("Månen", "The Moon"), tema: "rymd", om: t("Där bor inga barn. Men astronauterna har varit väldigt snälla.", "No children live there. But the astronauts have been very good.") },
-  { ort: t("hela världen", "the whole world"), tema: "nordpol", om: t("Julafton! Nu åker vi överallt på en gång. Håll i mössan!", "Christmas Eve! Now we go everywhere at once. Hold on to your hat!") },
+  { ort: t("hela världen", "the whole world"), tema: "alla", om: t("Julafton! Nu åker vi överallt på en gång. Håll i mössan!", "Christmas Eve! Now we go everywhere at once. Hold on to your hat!") },
 ];
 
 // Våningar som inte får öppnas än (de öppnar senare i december)
@@ -496,7 +496,7 @@ const REPLIKER = {
     t("Dubbelt! En ny nisse har börjat.", "Doubled! A new elf has started."),
   ],
   nyVaning: t("En ny våning! Nissarna flyttar in.", "A new floor! The elves are moving in."),
-  sladtur: t("Nu är det du som kör släden! Dra upp och ner för att styra. Tryck för att släppa en klapp i skorstenen. Och flyg igenom guldstjärnorna!", "Now you're driving the sleigh! Drag up and down to steer. Tap to drop a present down the chimney. And fly through the gold stars!"),
+  sladtur: t("Nu är det du som kör släden! Tryck när en skorsten är under släden, så faller klappen rakt ner. Guldskorstenarna ger guldstjärnor!", "Now you're driving the sleigh! Tap when a chimney is under the sleigh and the present drops straight down. Gold chimneys give gold stars!"),
   brevKom: t("Ett önskebrev har kommit! Tryck på brevlådan uppe till höger.", "A wish letter has arrived! Tap the mailbox at the top right."),
   byggHjalp: t("Bygg leksaken som på teckningen! Först vad det är, sedan färgen och sist något extra.", "Build the toy like in the drawing! First what it is, then the colour, and last something extra."),
   jobbTips: t("Tryck på den gula knappen på en våning, så får du göra ett jobb där!", "Tap the yellow button on a floor to do a job there!"),
