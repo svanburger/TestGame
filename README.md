@@ -780,8 +780,24 @@ Tomten är sjukskriven (”akut julutmattning”), så nu är det du som är che
 för verkstaden. Spelet är gjort för att räcka hela december: man spelar en
 stund varje dag, och nissarna jobbar vidare när man inte spelar.
 
-- **Tryck på våningarna** så blir det klappar 🎁. Siffran högst upp är alla
-  klappar man har, och under den står hur många nissarna gör i sekunden.
+- **Tryck på klappmaskinen** (den stora röda knappen mitt på varje våning)
+  så blir det klappar 🎁. Siffran högst upp är alla klappar man har, och
+  under den står hur många nissarna gör i sekunden.
+- **Dagens leverans** 🛷: varje dag i december ska släden till ett nytt
+  ställe (Kiruna, Göteborg, London, Kairo, Rio, Månen ... och hela världen
+  på julafton). Kortet högst upp visar dagen, stället och hur många klappar
+  som behövs. Målet är ungefär en kvarts klappar, och bara det man gör
+  medan man spelar räknas. När målet är nått hoppar släden nere vid marken:
+  tryck på den och **kör släden själv** över hustaken. Släden flyger av sig
+  själv, och man trycker när en skorsten är under den. Banan ser ut som
+  stället man åker till (by, stad, strand, öken, nordpol eller månen).
+  Guldskorstenar ger guldstjärnor. Sedan flyger släden över verkstaden,
+  dagen får en stämpel och man ser vart släden ska i morgon. Man får
+  **julstjärnor** ⭐ (10 för leveransen, 25 på julafton, en för var tredje
+  klapp i en skorsten och en för varje guldskorsten), och varje stjärna gör
+  allt 5 % fortare för alltid. Släden åker en gång per dag, men verkstaden
+  börjar aldrig om. Turen går att köra igen på skoj. Julstjärnorna kommer
+  med på topplistan.
 - **Uppgradera** med den gröna knappen på varje våning (grå = inte råd än).
   Vid nivå 10, 25, 50, 100 ... går våningen **dubbelt så fort** och en ny
   nisse börjar. Stapeln på skylten visar hur långt det är kvar.
@@ -789,7 +805,9 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **Nya våningar** öppnas längst ner, där byggnadsställningen står:
   Inslagningen, Pepparkaksfabriken, Strumpstickeriet, Renstallet,
   Black Friday-lagret, IT-avdelningen, Konsultfirman, Poddstudion och
-  Rymdbasen.
+  Rymdbasen. De får öppnas efter hand i december (1, 1, 2, 3, 5, 7, 10, 13,
+  16 och 19 december, `oppnarDag` i `game.js`). Innan dess väntar de på
+  bygglov.
 - **Dagens order** 📦 är ett mål i taget. Är den klar blir kortet gult, och
   man trycker på det för att få belöningen.
 - **Julkalendern** 📅: varje dag i december öppnas en ny lucka (de man har
@@ -802,11 +820,12 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
   legendariska), och var och en ger en bonus. Får man samma nisse igen går
   den upp i nivå (högst 5). Alla nissar finns i **nisseregistret**.
-- **Jobb på våningarna** ⭐: på varje våning finns en gul knapp. Trycker man
-  på den får man göra ett kort jobb (ungefär 15 sekunder): hamra spikar,
-  knyta rosetter, ta ut pepparkakor i rätt sekund, fånga garn, mata renarna,
-  fånga paket, laga buggar, fånga idéer, starta podden eller skjuta upp
-  raketen. Man får 1–3 stjärnor, och våningen går 2–4 gånger fortare i tre
+- **Jobb på våningarna** ⭐: bredvid klappmaskinen finns ibland en gul knapp.
+  Trycker man på den får man göra ett kort jobb (15–20 sekunder): hamra
+  spikar, slå in paket med papper, snöre, etikett och rosett, baka
+  pepparkakor tills de är gyllene, fånga garn, mata renarna, fånga paket,
+  laga buggar, fånga idéer, pipa bort svordomarna i podden eller styra
+  raketen mellan stjärnor och meteoriter. Man får 1–3 stjärnor, och våningen går 2–4 gånger fortare i tre
   minuter. Sedan dröjer det fyra minuter innan våningen har ett nytt jobb.
 - **Önskebrev** 📮: var fjärde minut kommer ett brev från ett barn (högst tre
   väntar i brevlådan, också när man inte spelar). Barnet har ritat vad hen
@@ -826,26 +845,22 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **När man kommer tillbaka** står det vad nissarna har gjort medan man var
   borta (högst 8 timmar, fler med vissa nissar), och lite nyheter från
   verkstaden.
-- **Julmålet** 🎄: när man har gjort tillräckligt många klappar kan släden
-  åka. Då kör man **släden själv över hustaken på julafton** 🛷: dra upp och
-  ner för att styra, och tryck för att släppa en klapp. Varje tredje klapp
-  som hamnar i en skorsten ger en extra stjärna, och guldstjärnorna man
-  flyger igenom ger en var. Sedan får man **julstjärnor** ⭐ (fler ju mer man
-  har gjort), och varje stjärna gör allt 5 % fortare för alltid. Våningarna börjar om, men
-  nissarna, stjärnorna och kalendern finns kvar. Nästa julmål är större.
-  Julstjärnorna kommer med på topplistan.
+- **Nya nissar**: när en våning får en ny nisse säger Gunnel något om den
+  nyanställda (”Hon har många paket i luften”), och när det går dubbelt så
+  fort har Kenneth en förklaring (”Synergierna har slagit in”).
 
 Spelet sparas på enheten (`localStorage`, nyckeln `jul`). Siffrorna för
 våningarna står högst upp i `jul/game.js`, och alla texter (luckor,
 nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
-`jul/grafik.js`, slädturen på julafton i `jul/sladtur.js`, jobben på
+`jul/grafik.js`, slädturen i `jul/sladtur.js`, jobben på
 våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
 
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
 låtsas att man har varit borta i två timmar och `?guldren` gör att
 guldrenen kommer var tionde sekund. `?sladtur` startar en provtur med
-släden direkt (det sparade spelet ändras inte).
+släden direkt (det sparade spelet ändras inte), och `?sladtur=rymd` provar
+en viss bana (`by`, `stad`, `strand`, `oken`, `nordpol`, `rymd` eller `alla`).
 
 ### Riktiga röster 🗣️
 
@@ -872,6 +887,14 @@ Gratiskvoten räcker till ungefär all svenska på en månad. Tar den slut kan
 man köra skriptet igen senare, så fortsätter det där det slutade. Engelska
 gör man med `--sprak en`. Vem som har vilken röst står i `ROSTER` högst
 upp i skriptet (`--roster` listar rösterna man kan välja).
+
+Skriptet tar med jobben, händelserna, slädturen, dagens leverans, de nya
+nissarna och önskebreven också. Ändrar man en replik i texterna gör
+skriptet om den nästa gång (det sparar vad varje fil säger i
+`jul/ljud/sv/texter.json`).
+Önskebreven är flest (en fil per önskan, 96 stycken), så de görs sist. Tar
+kvoten slut innan dess babblar barnen i de brev som saknar fil. Med
+`--prova` ser man vad som saknas och hur många tecken det blir.
 
 ## Lägga till ett nytt spel
 

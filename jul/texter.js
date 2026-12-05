@@ -54,8 +54,8 @@ const TUTORIAL = [
     text: t("Hej. Jag är Tomten. Jag är sjukskriven. Utbränd. Läkaren säger att jag måste vila till efter jul. Så nu är det du som är chef.",
             "Hi. I'm Santa. I'm on sick leave. Burnt out. The doctor says I have to rest until after Christmas. So now you're the boss.") },
   { id: "tutorial-2", vem: "tomten", mal: "bank",
-    text: t("Tryck på verktygsbänken. Varje tryck blir en klapp. Tryck fem gånger.",
-            "Tap the workbench. Every tap makes a present. Tap it five times.") },
+    text: t("Det här är klappmaskinen. Tryck på den röda knappen, så blir det en klapp. Tryck fem gånger.",
+            "This is the present machine. Press the red button and out comes a present. Press it five times.") },
   { id: "tutorial-3", vem: "tomten", mal: "uppgradera",
     text: t("Bra. Nu har du råd att uppgradera verkstan. Tryck på den gröna knappen.",
             "Good. Now you can afford to upgrade the workshop. Tap the green button.") },
@@ -391,7 +391,7 @@ const NISSAR = [
 //  typ: tryck (tryck N gånger), niva (våning avd till nivå N), klappar (gör N klappar),
 //       oppna (öppna våning avd), persek (N klappar i sekunden), guldren, lucka, nissar (ha N nissar)
 const ORDER_FORST = [
-  { typ: "tryck", mal: 10, beloning: { klappar: 20 }, text: t("Tryck 10 gånger på verktygsbänken", "Tap the workbench 10 times") },
+  { typ: "tryck", mal: 10, beloning: { klappar: 20 }, text: t("Tryck 10 gånger på klappmaskinen", "Press the present machine 10 times") },
   { typ: "niva", avd: 0, mal: 5, beloning: { klappar: 60 }, text: t("Uppgradera Verkstan till nivå 5", "Upgrade the Workshop to level 5") },
   { typ: "klappar", mal: 250, beloning: { klappar: 100 }, text: t("Gör 250 klappar till Skellefteå", "Make 250 presents for Skellefteå") },
   { typ: "oppna", avd: 1, beloning: { post: 1 }, text: t("Öppna Inslagningen", "Open Wrapping") },
@@ -414,6 +414,46 @@ const ORTER = [
   t("Tomtebo", "Tomtebo"), t("en fyr utanför Smögen", "a lighthouse off Smögen"), t("Rut på skattekontoret", "Ruth at the tax office"),
   t("hela Gotland", "all of Gotland"), t("Kenneths kontor (han har varit snäll)", "Kenneth's office (he's been good)"), t("Lappland", "Lapland"),
   t("Bullerbyn", "Noisy Village"), t("en igloo i Abisko", "an igloo in Abisko"), t("Pappa, som sover i soffan", "Dad, asleep on the sofa"),
+];
+
+// ---------- Dagens leverans: dit släden åker varje dag i december ----------
+//  En leverans per dag (1–24 december). tema = hur slädturen ser ut:
+//  by, stad, strand, oken, nordpol, rymd eller alla (lite av varje).
+const LEVERANSER = [
+  { ort: t("Kiruna", "Kiruna"), tema: "nordpol", om: t("Där är det mörkt redan klockan två. Renarna har pannlampa.", "It's dark there by two o'clock. The reindeer wear head torches.") },
+  { ort: t("Göteborg", "Gothenburg"), tema: "stad", om: t("Det regnar. Det har regnat sedan 1987.", "It's raining. It has been raining since 1987.") },
+  { ort: t("Oslo", "Oslo"), tema: "by", om: t("Norrmännen vill ha klapparna i ullstrumpor. Och lite brunost.", "The Norwegians want their presents in wool socks. And some brown cheese.") },
+  { ort: t("Köpenhamn", "Copenhagen"), tema: "stad", om: t("Danskarna säger att de är mysigast i världen. Vi orkar inte bråka.", "The Danes say they're the cosiest in the world. We can't be bothered to argue.") },
+  { ort: t("Helsingfors", "Helsinki"), tema: "by", om: t("Finländarna säger ingenting. Det betyder tack.", "The Finns say nothing. That means thank you.") },
+  { ort: t("London", "London"), tema: "stad", om: t("Släden måste köra på vänster sida. Ingen vet varför.", "The sleigh has to drive on the left. Nobody knows why.") },
+  { ort: t("Paris", "Paris"), tema: "stad", om: t("Varje klapp ska ha en liten baguette. Det står i avtalet.", "Every present needs a little baguette. It's in the contract.") },
+  { ort: t("Rom", "Rome"), tema: "stad", om: t("Alla vägar leder hit. Det gör det lätt att hitta.", "All roads lead here. That makes it easy to find.") },
+  { ort: t("Madrid", "Madrid"), tema: "strand", om: t("Här äter man middag klockan tio på kvällen. Släden får vänta.", "Dinner is at ten at night here. The sleigh will have to wait.") },
+  { ort: t("Berlin", "Berlin"), tema: "stad", om: t("Klapparna måste vara inslagna i exakt nittio graders vinkel.", "The presents must be wrapped at exactly ninety degrees.") },
+  { ort: t("Kairo", "Cairo"), tema: "oken", om: t("Pyramiderna har inga skorstenar. Vi släpper klapparna på toppen.", "The pyramids have no chimneys. We drop the presents on top.") },
+  { ort: t("Nairobi", "Nairobi"), tema: "oken", om: t("Giraffer är lätta att leverera till. De når själva.", "Giraffes are easy to deliver to. They can reach.") },
+  { ort: t("Kapstaden", "Cape Town"), tema: "strand", om: t("Det är sommar här. Tomten har shorts. Ingen vill se det.", "It's summer here. Santa is wearing shorts. Nobody wants to see that.") },
+  { ort: t("Rio", "Rio"), tema: "strand", om: t("Alla dansar. Även renarna. Särskilt Rudolf.", "Everybody dances. Even the reindeer. Especially Rudolph.") },
+  { ort: t("New York", "New York"), tema: "stad", om: t("Allt är större här. Till och med strumporna.", "Everything is bigger here. Even the stockings.") },
+  { ort: t("Mexico City", "Mexico City"), tema: "oken", om: t("Här slår man sönder piñatas. Var snäll mot släden.", "They smash piñatas here. Be nice to the sleigh.") },
+  { ort: t("Tokyo", "Tokyo"), tema: "stad", om: t("Tågen går på sekunden. Släden får inte vara sen.", "The trains run to the second. The sleigh mustn't be late.") },
+  { ort: t("Peking", "Beijing"), tema: "stad", om: t("Kinesiska muren syns från släden. Den är lång. Vi kollade.", "You can see the Great Wall from the sleigh. It's long. We checked.") },
+  { ort: t("Mumbai", "Mumbai"), tema: "stad", om: t("Tjugo miljoner människor och ett enda trafikljus.", "Twenty million people and a single traffic light.") },
+  { ort: t("Sydney", "Sydney"), tema: "strand", om: t("Här firar man jul på stranden. Pingvinerna är avundsjuka.", "They celebrate Christmas on the beach here. The penguins are jealous.") },
+  { ort: t("Reykjavik", "Reykjavik"), tema: "nordpol", om: t("Vulkanerna värmer skorstenarna. Akta byxorna.", "The volcanoes heat the chimneys. Mind your trousers.") },
+  { ort: t("Bajsbyn", "Poop Village"), tema: "by", om: t("Ingen vet riktigt var den ligger. Men man känner när man är nära.", "Nobody knows exactly where it is. But you can tell when you're close.") },
+  { ort: t("Månen", "The Moon"), tema: "rymd", om: t("Där bor inga barn. Men astronauterna har varit väldigt snälla.", "No children live there. But the astronauts have been very good.") },
+  { ort: t("hela världen", "the whole world"), tema: "alla", om: t("Julafton! Nu åker vi överallt på en gång. Håll i mössan!", "Christmas Eve! Now we go everywhere at once. Hold on to your hat!") },
+];
+
+// Våningar som inte får öppnas än (de öppnar senare i december)
+const BYGGLOV = [
+  t("Väntar på bygglov från kommunen.", "Waiting for planning permission."),
+  t("Kenneth fyller i en blankett. Den är lång.", "Kenneth is filling in a form. It's long."),
+  t("Hantverkarna kommer ”nästa vecka”.", "The builders are coming ”next week”."),
+  t("Ritningarna ligger på remiss.", "The plans are out for consultation."),
+  t("Någon har tappat nyckeln. Den låg i skägget.", "Someone lost the key. It was in the beard."),
+  t("Brandsyn. Tomten sa ”det är bara ljus”.", "Fire inspection. Santa said ”it's just candles”."),
 ];
 
 // ---------- Små nyheter när man kommer tillbaka ----------
@@ -451,10 +491,141 @@ const REPLIKER = {
     t("Guldren! Snyggt fångat!", "Golden reindeer! Nice catch!"),
     t("Pling! Den var snabb, men du var snabbare.", "Ping! It was fast, but you were faster."),
   ],
-  milstolpe: [
-    t("Dubbelt så fort! Nissarna har fått en ny maskin.", "Twice as fast! The elves got a new machine."),
-    t("Dubbelt! En ny nisse har börjat.", "Doubled! A new elf has started."),
+  // När en våning får en ny nisse (Gunnel säger det)
+  anstalld: [
+    t("Ny nisse anställd! Hon har många paket i luften.", "New elf hired! She's got a lot of parcels in the air."),
+    t("Ny nisse! Han vill tänka utanför lådan. Lådan är ett paket.", "New elf! He wants to think outside the box. The box is a present."),
+    t("Välkommen ombord! Vi är som en familj här. En familj med deadline.", "Welcome aboard! We're like a family here. A family with a deadline."),
+    t("Ny nisse! En lagspelare som också kan jobba självständigt. Och tvärtom.", "New elf! A team player who can also work independently. And vice versa."),
+    t("Ny kollega! Hon brinner för klappar. Brandsläckaren står i hörnet.", "New colleague! She's on fire for presents. The extinguisher is in the corner."),
+    t("Ny nisse! Han har driv och go. Ingen vet vad det betyder.", "New elf! He's got drive and get-up-and-go. Nobody knows what that means."),
+    t("Ny nisse! Vi plockar de lågt hängande frukterna först. Han är väldigt kort.", "New elf! We're picking the low-hanging fruit first. He's very short."),
+    t("Välkommen! Här jobbar vi agilt. Det betyder att ingen vet vad som händer.", "Welcome! We work agile here. It means nobody knows what's going on."),
+    t("Ny nisse! Hon vill ta ett helhetsgrepp om inslagningen.", "New elf! She wants to take a holistic approach to wrapping."),
+    t("Ny nisse! Han har landat i sin roll. Med fallskärm.", "New elf! He has landed in his role. By parachute."),
+    t("Ny kollega! Han ska sätta ner foten. Akta tårna.", "New colleague! He's going to put his foot down. Mind your toes."),
+    t("Ny nisse! Hon tar bollen. Det var en julgranskula.", "New elf! She's running with the ball. It was a bauble."),
+    t("Ny nisse anställd. Win-win, säger Kenneth. Ingen frågade.", "New elf hired. Win-win, says Kenneth. Nobody asked."),
+    t("Ny nisse! Det finns inga dumma frågor. Utom ”när är det lunch?”.", "New elf! There are no stupid questions. Except ”when's lunch?”."),
+    t("Ny nisse! Hon har ett brett kontaktnät. Mest renar.", "New elf! She has a wide network. Mostly reindeer."),
+    t("Ny kollega! Han har hög energi. Vi har gömt kaffet.", "New colleague! He's high energy. We've hidden the coffee."),
+    t("Ny nisse! Hon jobbar smart, inte hårt. Hon sover nu.", "New elf! She works smart, not hard. She's asleep now."),
+    t("Ny nisse! Vi har korta beslutsvägar. De går genom Tomtens soffa.", "New elf! We have short decision paths. They go through Santa's sofa."),
+    t("Ny nisse anställd. Vi körde en snabb incheckning. Den tog tre timmar.", "New elf hired. We did a quick check-in. It took three hours."),
+    t("Ny nisse! Han är en riktig problemlösare. Mest problem hittills.", "New elf! A real problem solver. Mostly problems so far."),
   ],
-  nyVaning: t("En ny våning! Nissarna flyttar in.", "A new floor! The elves are moving in."),
-  slade: t("Släden går! Alla klappar levereras, och nästa jul börjar.", "The sleigh is off! All the presents get delivered, and next Christmas begins."),
+  // När en våning går dubbelt så fort men redan har fem nissar (Kenneth säger det)
+  milstolpe: [
+    t("Dubbelt så fort! Vi har effektiviserat. Någon har köpt en ny sax.", "Twice as fast! We've streamlined. Someone bought new scissors."),
+    t("Dubbelt! Synergierna har slagit in. Ingen vet vad de är, men de slog hårt.", "Doubled! The synergies have kicked in. Nobody knows what they are, but they kicked hard."),
+    t("Dubbelt så fort! Vi har lyft verksamheten till nästa nivå. Det finns en hiss.", "Twice as fast! We've taken the business to the next level. There's a lift."),
+    t("Dubbelt! Det här är ett paradigmskifte. Det är en ny tejphållare.", "Doubled! This is a paradigm shift. It's a new tape dispenser."),
+    t("Dubbelt så fort! Vi jobbar inte hårdare, vi jobbar … ja, hårdare.", "Twice as fast! We're not working harder, we're working … well, harder."),
+    t("Dubbelt! Vi har hittat några snabba vinster. De låg under soffan.", "Doubled! We found some quick wins. They were under the sofa."),
+    t("Dubbelt så fort! Vi har optimerat flödet. Det betyder att alla springer.", "Twice as fast! We've optimised the flow. It means everybody runs."),
+    t("Dubbelt! Vi har tagit höjd för det här. Med en stege.", "Doubled! We planned ahead for this. With a ladder."),
+  ],
+  // När man öppnar en ny våning
+  nyVaning: [
+    t("En ny våning! Vi växer så det knakar. Det är taket.", "A new floor! We're growing so fast it creaks. That's the roof."),
+    t("Ny våning! Vi har utökat verksamheten. Och hyran.", "A new floor! We've expanded the business. And the rent."),
+    t("Ny våning! Kaffebryggaren flyttade in först.", "A new floor! The coffee maker moved in first."),
+    t("Ny våning! Kenneth har redan bokat ett möte där.", "A new floor! Kenneth has already booked a meeting there."),
+    t("Ny våning! Vi satsar framåt. Och uppåt.", "A new floor! We're investing forwards. And upwards."),
+    t("Ny våning! Nissarna flyttar in. Någon har redan tagit fönsterplatsen.", "A new floor! The elves move in. Someone already took the window seat."),
+  ],
+  sladtur: t("Nu är det du som kör släden! Tryck när en skorsten är under släden, så faller klappen rakt ner. Guldskorstenarna ger guldstjärnor!", "Now you're driving the sleigh! Tap when a chimney is under the sleigh and the present drops straight down. Gold chimneys give gold stars!"),
+  brevKom: t("Ett önskebrev har kommit! Tryck på brevlådan uppe till höger.", "A wish letter has arrived! Tap the mailbox at the top right."),
+  byggHjalp: t("Bygg leksaken som på teckningen! Först vad det är, sedan färgen och sist något extra.", "Build the toy like in the drawing! First what it is, then the colour, and last something extra."),
+  jobbTips: t("Tryck på den gula knappen på en våning, så får du göra ett jobb där!", "Tap the yellow button on a floor to do a job there!"),
+  slade: t("Släden är hemma! Alla klappar är levererade. Bra jobbat, chefen!", "The sleigh is home! Every present delivered. Good job, boss!"),
+  leveransRedo: t("Dagens klappar är klara! Tryck på släden, så åker vi.", "Today's presents are ready! Tap the sleigh and off we go."),
+  leveransKlar: t("Dagens leverans är klar! Nissarna jobbar vidare, men släden vilar till i morgon.", "Today's delivery is done! The elves keep working, but the sleigh rests until tomorrow."),
+  leveransHjalp: t("Varje dag åker släden till ett nytt ställe. Gör klappar i dag, så kan den åka. Det som nissarna gör när du är borta räknas inte – chefen måste vara på plats!", "Every day the sleigh goes somewhere new. Make presents today and it can go. What the elves make while you're away doesn't count – the boss has to be there!"),
 };
+
+// ---------- Det som händer i verkstaden (game.js) ----------
+//  hjalp = texten i bubblan, forsta = vad Tomten säger första gången,
+//  klar = repliker när det är fixat, borta = om man inte hann
+const HANDELSER = {
+  sova: {
+    vem: "nisse",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Väck!", "👆 Wake up!"),
+    forsta: t("💤 En nisse har somnat! Tryck på nissen för att väcka den.", "💤 An elf fell asleep! Tap the elf to wake it."),
+    klar: [t("Va? Jag vilade bara ögonen!", "What? I was just resting my eyes!"), t("Jag drömde om pepparkakor …", "I was dreaming about gingerbread …"), t("Är det redan julafton?", "Is it Christmas Eve already?")],
+  },
+  brand: {
+    vem: "nisse",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Släck!", "👆 Put it out!"),
+    forsta: t("🔥 Det brinner! Tryck många gånger på elden för att släcka den.", "🔥 Fire! Tap the fire lots of times to put it out."),
+    klar: [t("Puh! Vem lämnade glöggen på?", "Phew! Who left the mulled wine on?"), t("Nästa gång: färre tomtebloss.", "Next time: fewer sparklers."), t("Brandövning klar! Det var ingen övning.", "Fire drill done! It wasn't a drill.")],
+  },
+  trasig: {
+    vem: "jonny",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Laga!", "👆 Fix it!"),
+    forsta: t("🔧 En maskin har gått sönder! Tryck på den för att laga den.", "🔧 A machine broke! Tap it to fix it."),
+    klar: [t("Den behövde bara en kram. Och en skruvmejsel.", "It just needed a hug. And a screwdriver."), t("Har ni provat att stänga av och sätta på?", "Have you tried turning it off and on again?"), t("Lagad! Nästan som ny.", "Fixed! Almost like new.")],
+  },
+  tjuv: {
+    vem: "kenneth",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Fånga!", "👆 Catch him!"),
+    forsta: t("💼 Kenneth smyger iväg med en säck klappar! Tryck på honom innan han är borta.", "💼 Kenneth is sneaking off with a sack of presents! Tap him before he's gone."),
+    klar: [t("Jag skulle bara … inventera!", "I was just … doing inventory!"), t("Det här är ett missförstånd. Ring min advokat.", "This is a misunderstanding. Call my lawyer."), t("Okej, okej. Här är klapparna.", "Okay, okay. Here are the presents.")],
+    borta: t("💼 Kenneth smet iväg! Han skickar säkert en faktura.", "💼 Kenneth got away! He'll probably send an invoice."),
+  },
+  ren: {
+    vem: "nisse",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Fånga!", "👆 Catch her!"),
+    forsta: t("🦌 En ren har rymt! Tryck på renen för att fånga den.", "🦌 A reindeer escaped! Tap it to catch it."),
+    klar: [t("Renen ville bara leka!", "The reindeer just wanted to play!"), t("Fångad! Tillbaka till stallet.", "Caught! Back to the stable."), t("Ingen flygning inomhus!", "No flying indoors!")],
+    borta: t("🦌 Renen sprang ut i snön. Hon kommer tillbaka till middagen.", "🦌 The reindeer ran out into the snow. She'll be back for dinner."),
+  },
+};
+
+// ---------- Önskebreven (brev.js) ----------
+//  former, farger och extra är det man kan bygga. Barnet säger önskan högt
+//  (en ljudfil per önskan: brev-robot-rod-vingar och så vidare).
+const BREV = {
+  former: [
+    { id: "robot", namn: t("robot", "robot"), topp: -112 },
+    { id: "bil", namn: t("bil", "car"), topp: -52 },
+    { id: "nalle", namn: t("nalle", "teddy bear"), topp: -96 },
+    { id: "raket", namn: t("raket", "rocket"), topp: -118 },
+  ],
+  farger: [
+    { id: "rod", namn: t("röd", "red"), farg: "#e0453a", mork: "#9a2a20" },
+    { id: "bla", namn: t("blå", "blue"), farg: "#3a7bd5", mork: "#1f4a8a" },
+    { id: "gron", namn: t("grön", "green"), farg: "#3fa556", mork: "#1f6a30" },
+    { id: "gul", namn: t("gul", "yellow"), farg: "#f2c230", mork: "#a8820a" },
+    { id: "lila", namn: t("lila", "purple"), farg: "#9a5ac8", mork: "#5e2a8a" },
+    { id: "rosa", namn: t("rosa", "pink"), farg: "#f07ab0", mork: "#b03a72" },
+  ],
+  extra: [
+    { id: "vingar", namn: t("vingar", "wings") },
+    { id: "krona", namn: t("en krona", "a crown") },
+    { id: "rosett", namn: t("en rosett", "a bow") },
+    { id: "stjarnor", namn: t("stjärnor", "stars") },
+  ],
+  namn: ["Saga", "Elsa", "Liam", "Noah", "Alma", "Hugo", "Maja", "Ella", "Wilma", "Oscar", "Vera", "Leo", "Alice", "Nils", "Selma", "Ebbe", "Freja", "Ali", "Amir", "Lina", "Sixten", "Juni"],
+  slut: [
+    t("Jag har varit snäll. Nästan hela tiden.", "I have been good. Almost all the time."),
+    t("Jag har städat mitt rum (en gång).", "I cleaned my room (once)."),
+    t("Hälsa till renarna!", "Say hi to the reindeer!"),
+    t("Jag ställer ut gröt till dig.", "I'll leave some porridge out for you."),
+    t("PS. Min lillebror har inte varit snäll.", "PS. My little brother has not been good."),
+  ],
+  svar: {
+    3: [t("PRECIS vad jag önskade! Tomten är bäst i hela världen!", "EXACTLY what I wished for! Santa is the best in the whole world!"),
+      t("Wow! Den är ju exakt som min teckning! Tack tack tack!", "Wow! It's exactly like my drawing! Thank you thank you thank you!")],
+    2: [t("Nästan exakt! Och faktiskt lite finare.", "Almost exactly! And actually a bit nicer."),
+      t("Jättefin! Nästan precis som jag ritade.", "Super nice! Almost exactly like I drew it.")],
+    0: [t("Haha! Den är helt galen. Jag älskar den!", "Haha! It's totally crazy. I love it!"),
+      t("Det visste jag inte att jag ville ha. Men nu vill jag det mest av allt!", "I didn't know I wanted that. But now I want it more than anything!")],
+  },
+};
+
+// Det barnet önskar sig, så som det står i brevet och sägs högt
+function onskanText(form, farg, extra) {
+  const fo = BREV.former.find((x) => x.id === form), fa = BREV.farger.find((x) => x.id === farg), ex = BREV.extra.find((x) => x.id === extra);
+  return t(`Kära Tomten! Jag önskar mig en ${fa.namn} ${fo.namn} med ${ex.namn}.`, `Dear Santa! I wish for a ${fa.namn} ${fo.namn} with ${ex.namn}.`);
+}
