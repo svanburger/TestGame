@@ -21,7 +21,14 @@
 const INSTALLNINGAR = {
   kostnadsokning: 1.17,     // varje nivå kostar så här många gånger mer än förra
   milstolpar: [10, 25, 50, 100, 150, 200, 250, 300, 400, 500],  // dubbelt så fort vid de här nivåerna (sedan var 100:e)
-  tryckAndel: 0.05,         // ett tryck ger 1 klapp + så här stor del av klapparna i sekunden
+  tryckAndel: 0.05,
+  traffarPerStjarna: 3,
+  forstaHandelse: 20,        // sekunder efter genomgången innan något händer i verkstaden första gången
+  handelseMin: 25,           // sedan händer något var 25:e–50:e sekund
+  handelseMax: 50,
+  handelseMaxSamtidigt: 2,
+  handelseFart: 0.5,         // en våning med ett problem gör så här stor del av klapparna
+  handelseSjalv: 120,        // efter så här många sekunder fixar nissarna det själva (utan belöning)      // på slädturen: så många träffar i skorstenen ger en extra stjärna         // ett tryck ger 1 klapp + så här stor del av klapparna i sekunden
   bortaTimmar: 8,           // så länge nissarna jobbar när man är borta (nissekort kan ge fler timmar)
   guldrenMin: 90,           // guldrenen kommer efter mellan så här många ...
   guldrenMax: 240,          // ... och så här många sekunder
@@ -144,6 +151,8 @@ function nyttSpel() {
     boosts: [],           // { x, avd, start, slut, namn }
     guldrush: null,       // { x, slut }
     guldrenBoost: null,   // { x, slut }
+    fixade: 0,            // problem man har fixat i verkstaden
+    settHandelser: {},    // vilka sorters problem man har sett (för att förklara första gången)
     tutorial: 0,
     kopLage: 1,
     senast: Date.now(),
@@ -253,6 +262,9 @@ function boostX(avd, nu) {
   return x;
 }
 
+let handelser = {};          // våning → { typ, kvar, tryck, x, start, ... } (sparas inte)
+let nastaHandelse = 0;       // när nästa händelse i verkstaden får komma (performance.now)
+
 function perSek(i, medBoost = true) {
   const n = S.nivaer[i];
   if (!n) return 0;
@@ -260,7 +272,8 @@ function perSek(i, medBoost = true) {
     * (1 + BONUS.avd[i] / 100)
     * (1 + BONUS.alla / 100)
     * (1 + INSTALLNINGAR.stjarnBonus * S.stjarnor / 100)
-    * (medBoost ? boostX(i, Date.now()) : 1);
+    * (medBoost ? boostX(i, Date.now()) : 1)
+    * (medBoost && handelser[i] ? INSTALLNINGAR.handelseFart : 1);
 }
 
 function perSekTotal(medBoost = true) {
@@ -636,7 +649,7 @@ function ritaByggnad() {
   for (let i = 0; i < oppna; i++) {
     vaningar += `<g id="v${i}" transform="translate(${BX} ${VY + i * VH})">
       <g class="konst" data-vaning="${i}" clip-path="url(#klippVaning)"></g>
-      <g class="ui"></g></g>`;
+      <g class="ui"></g><g class="handelse"></g></g>`;
   }
   const lastY = VY + oppna * VH;
   const stallning = last >= 0 ? `<g id="last" transform="translate(${BX} ${lastY})" data-oppna="${last}"></g>` : "";
@@ -670,6 +683,7 @@ function ritaByggnad() {
   ritaTakskylt();
   beraknaUiSkala();
   uppdateraVaningar(true);
+  ritaAllaHandelser();
 }
 
 function beraknaUiSkala() {
@@ -899,6 +913,8 @@ function oppnaVaning(i) {
 }
 
 svg.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-handelse]");
+  if (h) { tryckPaHandelse(Number(h.dataset.handelse), e); return; }
   const knapp = e.target.closest("[data-knapp]");
   if (knapp) { uppgradera(Number(knapp.dataset.knapp), knapp); return; }
   const oppna = e.target.closest("[data-oppna]");
@@ -932,7 +948,7 @@ function unikaNissar() {
 }
 
 function startVarde(typ) {
-  return { tryck: S.tryck, klappar: S.totalt, guldren: S.guldrenFangade, lucka: antalLuckorOppnade() }[typ] || 0;
+  return { tryck: S.tryck, klappar: S.totalt, guldren: S.guldrenFangade, lucka: antalLuckorOppnade(), fixa: S.fixade }[typ] || 0;
 }
 
 function slumpOrder() {
@@ -949,6 +965,7 @@ function slumpOrder() {
     () => ({ typ: "tryck", mal: 20 + 5 * randInt(9) }),
   ];
   if (S.orderNr % 4 === 2) val.push(() => ({ typ: "guldren", mal: 1 }));
+  if (S.fixade > 0) val.push(() => ({ typ: "fixa", mal: 2 + randInt(3) }));
   const last = nastaLast();
   if (last > 0 && AVD[last].oppna < ps * 1200) val.push(() => ({ typ: "oppna", avd: last }), () => ({ typ: "oppna", avd: last }));
   let o = valj(val)();
@@ -977,6 +994,7 @@ function orderText(o) {
     case "niva": return t(`${namn} till nivå ${o.mal}`, `${namn} to level ${o.mal}`);
     case "tryck": return t(`Tryck ${o.mal} gånger på verkstaden`, `Tap the workshop ${o.mal} times`);
     case "guldren": return t("Fånga en guldren", "Catch a golden reindeer");
+    case "fixa": return t(`Fixa ${o.mal} problem i verkstaden`, `Fix ${o.mal} problems in the workshop`);
     case "oppna": return t(`Öppna ${namn}`, `Open ${namn}`);
     default: return "";
   }
@@ -987,6 +1005,7 @@ function orderAndel(o) {
     case "tryck": return (S.tryck - o.start) / o.mal;
     case "klappar": return (S.totalt - o.start) / o.mal;
     case "guldren": return (S.guldrenFangade - o.start) / (o.mal || 1);
+    case "fixa": return (S.fixade - o.start) / o.mal;
     case "lucka": return antalLuckorOppnade() > o.start ? 1 : 0;
     case "niva": return S.nivaer[o.avd] / o.mal;
     case "oppna": return S.nivaer[o.avd] > 0 ? 1 : 0;
@@ -1529,14 +1548,35 @@ function visaNyJul() {
     <h2>${t("🛷 Släden är redo!", "🛷 The sleigh is ready!")}</h2>
     <p>${t("Skicka iväg släden med alla klapparna. Då får du", "Send off the sleigh with all the presents. You get")}</p>
     <div class="storsiffra">+${nya} ⭐</div>
-    <p class="liten">${t(`Varje stjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare. Våningarna börjar om från början, men nissarna, stjärnorna och kalendern finns kvar. Ju fler klappar du gör innan släden åker, desto fler stjärnor.`, `Each star makes everything ${INSTALLNINGAR.stjarnBonus}% faster. The floors start over, but your elves, stars and calendar stay. The more presents before the sleigh leaves, the more stars.`)}</p>
+    <p class="liten">${t(`Varje stjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare. Våningarna börjar om från början, men nissarna, stjärnorna och kalendern finns kvar. Ju fler klappar du gör innan släden åker, desto fler stjärnor. Och nu är det du som kör släden: varje klapp i skorstenen ger ännu fler!`, `Each star makes everything ${INSTALLNINGAR.stjarnBonus}% faster. The floors start over, but your elves, stars and calendar stay. The more presents before the sleigh leaves, the more stars. And you drive the sleigh: every present down a chimney gives even more!`)}</p>
     <div class="knapprad"><button class="menyknapp" type="button" data-nyjul>${t("🛷 Skicka släden!", "🛷 Send the sleigh!")}</button>
       <button class="menyknapp sekundar" type="button" data-stang>${t("Vänta lite till", "Wait a bit longer")}</button></div>`);
 }
 
+// Först får man köra släden själv över hustaken (sladtur.js). Varje träff ger extra stjärnor.
+let sladenIgang = false;
 function skickaSladen() {
-  const nya = stjarnorNu();
-  if (!nya) return;
+  if (!stjarnorNu() || sladenIgang) return;
+  sladenIgang = true;
+  stangModal();
+  tystaRost();
+  LJUD.bjallror();
+  Sladtur.starta({
+    ljud: {
+      slapp: () => LJUD.papper(),
+      traff: () => LJUD.pling(),
+      stjarna: () => LJUD.glitter(),
+      miss: () => LJUD.tryck(),
+    },
+    klar: sladenLandade,
+  });
+}
+
+function sladenLandade(r) {
+  sladenIgang = false;
+  const vanliga = stjarnorNu();
+  const forTraffar = Math.floor(r.traffar / INSTALLNINGAR.traffarPerStjarna);
+  const nya = vanliga + forTraffar + r.guldstjarnor;
   S.stjarnor += nya;
   S.jul++;
   S.klappar = 0;
@@ -1544,6 +1584,8 @@ function skickaSladen() {
   S.nivaer = AVD.map((_, i) => (i === 0 ? 1 : 0));
   S.boosts = S.boosts.filter((b) => b.slut > Date.now());
   S.order = null;
+  S.basta = Math.max(S.basta || 0, r.traffar);
+  handelser = {};
   nyOrder();
   spara();
   LJUD.bjallror();
@@ -1551,6 +1593,11 @@ function skickaSladen() {
   oppnaModal(`<svg viewBox="-110 -110 300 120" style="width:300px;height:auto" aria-hidden="true"><g style="animation:raket .2s infinite alternate"><use href="#slade" x="-90" y="-80" width="180" height="84"/><g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></g></svg>
     <h2>${t("God jul!", "Merry Christmas!")}</h2>
     <p class="repl" id="sladText"></p>
+    <div class="sladresultat">
+      <div><span>🎄 ${t("Julmålet", "Christmas goal")}</span><b>+${vanliga} ⭐</b></div>
+      <div><span>🎁 ${t(`${r.traffar} klappar i skorstenen`, `${r.traffar} presents down chimneys`)}</span><b>+${forTraffar} ⭐</b></div>
+      <div><span>✨ ${t("Guldstjärnor", "Gold stars")}</span><b>+${r.guldstjarnor} ⭐</b></div>
+    </div>
     <div class="storsiffra">⭐ ${S.stjarnor}</div>
     <p class="liten">${t(`Allt går nu ${INSTALLNINGAR.stjarnBonus * S.stjarnor} % fortare. Nästa julmål: ${fmt(julmal())} 🎁`, `Everything is now ${INSTALLNINGAR.stjarnBonus * S.stjarnor}% faster. Next goal: ${fmt(julmal())} 🎁`)}</p>
     <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Nästa jul!", "Next Christmas!")}</button></div>`,
@@ -1637,6 +1684,7 @@ function slutaTutorial() {
     uppdateraPostKnapp();
     toast(t("📬 Tomten har skickat nissepost till dig! Tryck på 🧝.", "📬 Santa sent you elf mail! Tap 🧝."));
     planeraGuldren();
+    planeraHandelse(true);
     spara();
   }
 }
@@ -1763,6 +1811,243 @@ $("rostKnapp").addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------------
+//  Den levande verkstaden: saker händer på våningarna
+//
+//  En nisse somnar, det börjar brinna, en maskin går sönder, Kenneth
+//  smyger iväg med en säck klappar eller en ren rymmer. Våningen gör
+//  hälften så många klappar tills man har fixat det. Den som fixar får
+//  en belöning och en rolig replik. Händelserna sparas inte.
+// ---------------------------------------------------------------------
+const HANDELSE_TYPER = {
+  sova: {
+    vikt: 3, tryck: 3,
+    hjalp: t("👆 Väck!", "👆 Wake up!"),
+    forsta: t("💤 En nisse har somnat! Tryck på nissen för att väcka den.", "💤 An elf fell asleep! Tap the elf to wake it."),
+    klar: [t("Va? Jag vilade bara ögonen!", "What? I was just resting my eyes!"), t("Jag drömde om pepparkakor …", "I was dreaming about gingerbread …"), t("Är det redan julafton?", "Is it Christmas Eve already?")],
+  },
+  brand: {
+    vikt: 2, tryck: 6,
+    hjalp: t("👆 Släck!", "👆 Put it out!"),
+    forsta: t("🔥 Det brinner! Tryck många gånger på elden för att släcka den.", "🔥 Fire! Tap the fire lots of times to put it out."),
+    klar: [t("Puh! Vem lämnade glöggen på?", "Phew! Who left the mulled wine on?"), t("Nästa gång: färre tomtebloss.", "Next time: fewer sparklers."), t("Brandövning klar! Det var ingen övning.", "Fire drill done! It wasn't a drill.")],
+  },
+  trasig: {
+    vikt: 2, tryck: 5,
+    hjalp: t("👆 Laga!", "👆 Fix it!"),
+    forsta: t("🔧 En maskin har gått sönder! Tryck på den för att laga den.", "🔧 A machine broke! Tap it to fix it."),
+    klar: [t("Den behövde bara en kram. Och en skruvmejsel.", "It just needed a hug. And a screwdriver."), t("Har ni provat att stänga av och sätta på?", "Have you tried turning it off and on again?"), t("Lagad! Nästan som ny.", "Fixed! Almost like new.")],
+  },
+  tjuv: {
+    vikt: 1.5, tryck: 1, rorlig: true, sek: 9,
+    hjalp: t("👆 Fånga!", "👆 Catch him!"),
+    forsta: t("💼 Kenneth smyger iväg med en säck klappar! Tryck på honom innan han är borta.", "💼 Kenneth is sneaking off with a sack of presents! Tap him before he's gone."),
+    klar: [t("Jag skulle bara … inventera!", "I was just … doing inventory!"), t("Det här är ett missförstånd. Ring min advokat.", "This is a misunderstanding. Call my lawyer."), t("Okej, okej. Här är klapparna.", "Okay, okay. Here are the presents.")],
+    borta: t("💼 Kenneth smet iväg! Han skickar säkert en faktura.", "💼 Kenneth got away! He'll probably send an invoice."),
+  },
+  ren: {
+    vikt: 1.5, tryck: 1, rorlig: true, sek: 8,
+    hjalp: t("👆 Fånga!", "👆 Catch her!"),
+    forsta: t("🦌 En ren har rymt! Tryck på renen för att fånga den.", "🦌 A reindeer escaped! Tap it to catch it."),
+    klar: [t("Renen ville bara leka!", "The reindeer just wanted to play!"), t("Fångad! Tillbaka till stallet.", "Caught! Back to the stable."), t("Ingen flygning inomhus!", "No flying indoors!")],
+    borta: t("🦌 Renen sprang ut i snön. Hon kommer tillbaka till middagen.", "🦌 The reindeer ran out into the snow. She'll be back for dinner."),
+  },
+};
+
+
+function planeraHandelse(forsta = false) {
+  const min = forsta ? INSTALLNINGAR.forstaHandelse : INSTALLNINGAR.handelseMin;
+  nastaHandelse = performance.now() + (min + Math.random() * (forsta ? 5 : INSTALLNINGAR.handelseMax - INSTALLNINGAR.handelseMin)) * 1000;
+}
+
+function vaningSyns(i) {
+  const g = $("v" + i);
+  if (!g) return false;
+  const r = g.getBoundingClientRect();
+  return r.bottom > 140 && r.top < innerHeight - 60;
+}
+
+function startaHandelse() {
+  const fria = [];
+  for (let i = 0; i < antalOppna(); i++) if (!handelser[i]) fria.push(i);
+  if (!fria.length) return;
+  const synliga = fria.filter(vaningSyns);
+  const i = synliga.length && Math.random() < 0.8 ? valj(synliga) : valj(fria);
+  // Den allra första gången somnar bara en nisse (lättast)
+  let typ = "sova";
+  if (S.fixade > 0) {
+    const typer = Object.keys(HANDELSE_TYPER);
+    let summa = 0;
+    for (const k of typer) summa += HANDELSE_TYPER[k].vikt;
+    let r = Math.random() * summa;
+    typ = typer.find((k) => (r -= HANDELSE_TYPER[k].vikt) < 0) || "sova";
+  }
+  const def = HANDELSE_TYPER[typ];
+  const h = { typ, kvar: def.tryck, tryck: def.tryck, start: performance.now() };
+  if (def.rorlig) {
+    h.fran = Math.random() < 0.5 ? -60 : 806;
+    h.till = h.fran < 0 ? 806 : -60;
+    h.x = h.fran;
+  } else {
+    h.x = 320 + Math.random() * 150;
+  }
+  handelser[i] = h;
+  ritaHandelse(i);
+  LJUD.nej();
+  if (!S.settHandelser[typ]) {
+    S.settHandelser[typ] = 1;
+    toast(def.forsta);
+  }
+}
+
+// Bilden av en händelse (i våningens koordinater, golvet är y = 160)
+function handelseBild(h) {
+  const andel = h.kvar / h.tryck;
+  switch (h.typ) {
+    case "sova":
+      return `<g transform="translate(0 154) rotate(-84) scale(1.25)">${GRAFIK.nisse({ rock: "#5d7a9e" })}</g>
+        <g font-size="30" font-weight="900" fill="#fff" stroke="#2b1d0e" stroke-width="1.5"><text class="zzz" x="40" y="96">z</text><text class="zzz" x="58" y="72" style="animation-delay:.6s">Z</text><text class="zzz" x="80" y="46" style="animation-delay:1.2s">Z</text></g>`;
+    case "brand": {
+      const s = 0.45 + 0.55 * andel;
+      return `<g class="h-rok" fill="#555" opacity=".5"><circle class="rok" cx="0" cy="60" r="16"/><circle class="rok" cx="10" cy="60" r="14" style="animation-delay:1s"/></g>
+        <rect x="-46" y="122" width="92" height="38" rx="6" fill="#7a4a2a"/><rect x="-46" y="122" width="92" height="8" fill="#5a3a1a"/>
+        <g transform="translate(0 128) scale(${s.toFixed(2)})"><g class="flamma">
+          <path d="M -44 0 C -50 -40 -20 -50 -24 -90 C 0 -60 6 -70 4 -110 C 30 -70 50 -60 44 0 Z" fill="#ff6a1a"/>
+          <path d="M -26 0 C -30 -30 -8 -36 -10 -64 C 6 -44 12 -50 12 -76 C 26 -46 34 -36 28 0 Z" fill="#ffc02a"/>
+          <path d="M -12 0 C -14 -16 -2 -20 -2 -34 C 8 -22 12 -20 12 0 Z" fill="#fff3a8"/></g></g>`;
+    }
+    case "trasig":
+      return `<g class="h-skaka"><rect x="-50" y="70" width="100" height="90" rx="10" fill="#8a9aa8" stroke="#4a5560" stroke-width="4"/>
+        <circle cx="-18" cy="108" r="16" fill="#5a6570"/><g transform="translate(-18 108)"><g class="snurra" style="animation-duration:.4s"><path d="M -12 0 H 12 M 0 -12 V 12" stroke="#cfd8e0" stroke-width="5"/></g></g>
+        <rect x="8" y="88" width="30" height="18" rx="3" fill="#2b2b33"/><text x="23" y="102" text-anchor="middle" font-size="13" font-weight="900" fill="#ff4040" class="blink">ERR</text>
+        <rect x="14" y="120" width="20" height="26" rx="3" fill="#4a5560"/></g>
+        <g class="gnistor" fill="#ffe680"><circle cx="-56" cy="80" r="4"/><circle cx="58" cy="72" r="3"/><circle cx="-40" cy="64" r="3"/><path d="M 40 60 l 8 -14 l -2 12 l 8 -2 l -10 14 l 2 -10 z"/></g>
+        <g fill="#444" opacity=".55"><circle class="rok" cx="-30" cy="64" r="12"/><circle class="rok" cx="-24" cy="64" r="10" style="animation-delay:.9s"/></g>
+        <g transform="translate(0 60)"><rect x="-40" y="-6" width="80" height="10" rx="5" fill="#000" opacity=".4"/><rect x="-40" y="-6" width="${(80 * (1 - andel)).toFixed(1)}" height="10" rx="5" fill="#7ed36a"/></g>`;
+    case "tjuv": {
+      const vand = h.till < h.fran ? -1 : 1;
+      return `<g transform="scale(${vand} 1)"><g class="n-gung" style="animation-duration:.22s"><g transform="translate(0 160) scale(1.2)">${GRAFIK.figur("kenneth")}</g>
+        <g transform="translate(-40 110)"><path d="M -24 0 Q -30 40 0 44 Q 30 40 24 0 Q 12 -8 0 -6 Q -12 -8 -24 0 Z" fill="#a8763e" stroke="#6b4428" stroke-width="3"/>${GRAFIK.klapp(-6, -10, 0.6, 1)}${GRAFIK.klapp(10, -6, 0.5, 3)}</g></g></g>`;
+    }
+    case "ren": {
+      const vand = h.till < h.fran ? -1 : 1;
+      return `<g transform="scale(${vand} 1)"><g class="h-studs"><g transform="translate(0 158)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></g></g>`;
+    }
+  }
+  return "";
+}
+
+function ritaHandelse(i) {
+  const g = $("v" + i) && $("v" + i).querySelector(".handelse");
+  if (!g) return;
+  const h = handelser[i];
+  if (!h) { g.innerHTML = ""; return; }
+  const def = HANDELSE_TYPER[h.typ];
+  const rakna = h.tryck > 1 ? ` ${h.kvar}` : "";
+  const s = Math.min(uiSkala, 1.3);
+  g.innerHTML = `<g class="h-flytt" transform="translate(${h.x.toFixed(1)} 0)" data-handelse="${i}">
+      <rect x="-80" y="30" width="160" height="130" fill="#fff" opacity="0"/>
+      ${handelseBild(h)}
+      <g transform="translate(0 30) scale(${s})"><g class="h-bubbla"><rect x="-62" y="-22" width="124" height="34" rx="17" fill="#ff4a3a" stroke="#fff" stroke-width="3"/>
+        <text x="0" y="2" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${def.hjalp}${rakna}</text></g></g>
+    </g>`;
+}
+
+function ritaAllaHandelser() {
+  for (const i in handelser) ritaHandelse(Number(i));
+}
+
+function tryckPaHandelse(i, e) {
+  const h = handelser[i];
+  if (!h) return;
+  h.kvar--;
+  S.tryck++;
+  tutorialHande("tryck");
+  if (h.kvar > 0) {
+    LJUD.tryck();
+    plusText(e.clientX, e.clientY - 10, h.typ === "brand" ? "💦" : h.typ === "trasig" ? "🔧" : "❗");
+    ritaHandelse(i);
+    return;
+  }
+  // Fixat!
+  const def = HANDELSE_TYPER[h.typ];
+  delete handelser[i];
+  ritaHandelse(i);
+  const belopp = minuterKlappar(def.rorlig ? 2 : 1);
+  geKlappar(belopp);
+  S.fixade = (S.fixade || 0) + 1;
+  LJUD.pling();
+  LJUD.glitter();
+  plusText(e.clientX, e.clientY - 10, "+" + fmt(belopp), true);
+  konfetti(e.clientX, e.clientY, 24);
+  toast(`${VANINGAR_TEXT[i].ikon} „${valj(def.klar)}”`);
+  spara();
+}
+
+// Det som rorlig sig (Kenneth och renen) flyttas varje bildruta
+function uppdateraHandelser(nu) {
+  for (const k in handelser) {
+    const i = Number(k), h = handelser[i];
+    const def = HANDELSE_TYPER[h.typ];
+    const tid = (nu - h.start) / 1000;
+    if (def.rorlig) {
+      const p = tid / def.sek;
+      if (p >= 1) {
+        delete handelser[i];
+        ritaHandelse(i);
+        if (vaningSyns(i)) toast(def.borta);
+        continue;
+      }
+      h.x = h.fran + (h.till - h.fran) * p;
+      const g = $("v" + i) && $("v" + i).querySelector(".h-flytt");
+      if (g) g.setAttribute("transform", `translate(${h.x.toFixed(1)} 0)`);
+    } else if (tid > INSTALLNINGAR.handelseSjalv) {
+      // Ingen hann: nissarna fixar det själva till slut (men utan belöning)
+      delete handelser[i];
+      ritaHandelse(i);
+    }
+  }
+  visaProblemKnapp();
+}
+
+// En knapp längst ner som visar var det händer något när man inte ser det
+const problemKnapp = $("problemKnapp");
+let problemVaning = -1;
+function visaProblemKnapp() {
+  let i = -1;
+  for (const k in handelser) {
+    if (!vaningSyns(Number(k)) && !HANDELSE_TYPER[handelser[k].typ].rorlig) { i = Number(k); break; }
+  }
+  if (i < 0) { problemKnapp.hidden = true; problemVaning = -1; return; }
+  if (i === problemVaning && !problemKnapp.hidden) return;
+  problemVaning = i;
+  const g = $("v" + i);
+  const upp = g.getBoundingClientRect().top < 140;
+  problemKnapp.textContent = `${upp ? "⬆" : "⬇"} ${HANDELSE_TYPER[handelser[i].typ].hjalp.replace("👆 ", "")} ${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn}`;
+  problemKnapp.hidden = false;
+}
+problemKnapp.addEventListener("click", () => {
+  const g = problemVaning >= 0 && $("v" + problemVaning);
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  varld.scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: "smooth" });
+});
+
+function handelseTick(nu, dt) {
+  if (!nastaHandelse) return;
+  if (!modal.hidden || !pausmeny.hidden || sladenIgang) {
+    // Spelet står still: ingenting springer iväg under tiden
+    for (const k in handelser) handelser[k].start += dt * 1000;
+    nastaHandelse += dt * 1000;
+    return;
+  }
+  uppdateraHandelser(nu);
+  if (nu < nastaHandelse) return;
+  const kan = S.tutorial > TUTORIAL.length && modal.hidden && pausmeny.hidden && !sladenIgang && panel.hidden;
+  if (kan && Object.keys(handelser).length < INSTALLNINGAR.handelseMaxSamtidigt) startaHandelse();
+  planeraHandelse();
+}
+
+// ---------------------------------------------------------------------
 //  Huvudloopen
 // ---------------------------------------------------------------------
 let forraTid = performance.now(), sparTimer = 0, uiTimer = 0, rensTimer = 0;
@@ -1806,6 +2091,7 @@ function loop(nu) {
     else nastaGuldren = nu + 5000;
   }
 
+  handelseTick(nu, dt);
   if (!panel.hidden) placeraSpot();
   ritaSno(dt, nu);
   requestAnimationFrame(loop);
@@ -1851,6 +2137,22 @@ if (S.tutorial < TUTORIAL.length) {
   if (S.tutorial === TUTORIAL.length) slutaTutorial();
   komTillbaka(bortaSek);
   planeraGuldren();
+  planeraHandelse(true);
 }
 spara();
 requestAnimationFrame(loop);
+
+// ?sladtur: prova slädturen direkt (det sparade spelet ändras inte)
+if (PARAM.has("sladtur")) {
+  sladenIgang = true;
+  Sladtur.starta({
+    ljud: { slapp: () => LJUD.papper(), traff: () => LJUD.pling(), stjarna: () => LJUD.glitter(), miss: () => LJUD.tryck() },
+    klar: (r) => {
+      sladenIgang = false;
+      oppnaModal(`<h2>${t("🛷 Bra kört!", "🛷 Nice driving!")}</h2>
+        <div class="storsiffra">🎁 ${r.traffar} · ✨ ${r.guldstjarnor}</div>
+        <p class="liten">${t("Det här var en provtur. På riktigt ger träffarna julstjärnor.", "This was a test ride. For real, hits give Christmas stars.")}</p>
+        <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK", "OK")}</button></div>`);
+    },
+  });
+}
