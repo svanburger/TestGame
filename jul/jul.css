@@ -175,7 +175,7 @@ button { font-family: inherit; color: inherit; }
 @keyframes klarpuls { 50% { transform: scale(1.03); box-shadow: 0 4px 0 rgba(0, 0, 0, .25), 0 0 22px #ffe680; } }
 
 #hogerknappar { grid-area: hoger; display: flex; gap: 10px; align-items: center; }
-#luckKnapp, #nisseKnapp {
+#luckKnapp, #nisseKnapp, #brevKnapp {
   position: relative;
   border: 0;
   cursor: pointer;
@@ -202,6 +202,15 @@ button { font-family: inherit; color: inherit; }
   box-shadow: 0 4px 0 rgba(0, 0, 0, .3);
 }
 #nisseKnapp.ny { animation: vicka 2.4s ease-in-out infinite; }
+#brevKnapp {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font-size: 32px;
+  background: #2f6fd0;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .3);
+}
+#brevKnapp.ny { animation: vicka 2.4s ease-in-out infinite; animation-delay: 1.2s; }
 .utrop {
   position: absolute;
   top: -8px;
@@ -269,7 +278,7 @@ button { font-family: inherit; color: inherit; }
   .hudkort .text { font-size: 13px; }
   .hudkort .stapel { height: 8px; }
   #luckKnapp { width: 56px; height: 56px; font-size: 30px; border-radius: 14px; box-shadow: inset 0 0 0 4px #c62828, 0 3px 0 rgba(0, 0, 0, .3); }
-  #nisseKnapp { width: 50px; height: 50px; font-size: 26px; }
+  #nisseKnapp, #brevKnapp { width: 50px; height: 50px; font-size: 26px; }
   #hogerknappar { gap: 8px; }
   .utrop { min-width: 22px; height: 22px; line-height: 22px; font-size: 14px; top: -6px; right: -6px; }
 }
@@ -545,6 +554,61 @@ button { font-family: inherit; color: inherit; }
   box-shadow: 0 5px 0 rgba(0,0,0,.3); animation: problempuls 1s ease-in-out infinite; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 600px) { #problemKnapp { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); font-size: 16px; } }
+
+/* ---------- Jobben på våningarna ---------- */
+[data-jobb] { cursor: pointer; }
+.jobbpuls { animation: jobbpuls 1.1s ease-in-out infinite; }
+@keyframes jobbpuls { 50% { transform: scale(1.12) rotate(-6deg); } }
+#jobbspel { position: fixed; inset: 0; z-index: 60; touch-action: none; user-select: none; -webkit-user-select: none; background: #222; }
+#jobbspel canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#jobbspel .jobbtopp { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; }
+#jobbspel .jobbtopp span { background: rgba(255,255,255,.92); color: #3a2212; font: 900 22px ui-rounded, system-ui, sans-serif; padding: 6px 16px; border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#jobbspel .jobbtid { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 12px; right: 12px; height: 12px; border-radius: 6px; background: rgba(0,0,0,.35); overflow: hidden; pointer-events: none; }
+#jobbspel .jobbtid div { height: 100%; background: linear-gradient(90deg, #ffd23f, #9cff8a); border-radius: 6px; }
+#jobbspel .sladstart { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, 90vw); background: #fffaf0; color: #3a2212; border-radius: 24px; padding: 22px 24px; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,.3); }
+#jobbspel .sladstart h2 { margin: 4px 0 8px; font-size: 30px; }
+#jobbspel .sladstart p { font-size: 18px; margin: 8px 0; }
+#jobbspel .sladstart button { display: block; margin: 14px auto 0; font-size: 22px; min-width: 160px; }
+#jobbspel .storikon { font-size: 72px; line-height: 1; animation: skaka 2s ease-in-out infinite; }
+.stjarnrad { font-size: 54px; letter-spacing: 6px; }
+.stjarnrad span { display: inline-block; filter: grayscale(1) opacity(.3); }
+.stjarnrad span.pa { filter: none; animation: stjarnpop .5s backwards cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes stjarnpop { from { transform: scale(0) rotate(-90deg); } }
+
+/* ---------- Önskebreven ---------- */
+.brev { background: repeating-linear-gradient(#fffdf6 0 30px, #c9dcf0 30px 32px); border-radius: 6px; padding: 14px 18px 10px; box-shadow: 0 3px 10px rgba(0,0,0,.2); transform: rotate(-1deg); margin: 4px 0 10px; }
+.brevbild svg { display: block; width: min(240px, 60vw); height: auto; margin: 0 auto; }
+.brevtext { font: 600 19px/32px "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, system-ui, sans-serif; color: #1f3f8f; margin: 0; min-height: 96px; }
+.brevnamn { text-align: right; font: 700 18px "Comic Sans MS", "Chalkboard SE", ui-rounded, sans-serif; color: #c62828; margin: 4px 0 0; }
+.bygg { display: grid; grid-template-columns: minmax(180px, 1fr) 1.4fr; gap: 14px; align-items: center; }
+.byggvy { position: relative; background: radial-gradient(#fff8e6, #f0e2c6); border-radius: 18px; padding: 8px; }
+.byggvy > svg { display: block; width: 100%; height: auto; }
+.byggvy > svg.hopp { animation: hopp .35s; }
+.onskan { position: absolute; top: 6px; right: 6px; width: 30%; background: repeating-linear-gradient(#fffdf6 0 10px, #c9dcf0 10px 11px); border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.25); transform: rotate(4deg); padding: 3px; }
+.onskan svg { display: block; width: 100%; height: auto; }
+.byggrader { display: grid; gap: 10px; }
+.byggrad { display: flex; align-items: center; gap: 8px; }
+.byggrad > b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #3a2212; color: #fff; display: grid; place-items: center; font-size: 17px; }
+.valen { display: flex; flex-wrap: wrap; gap: 6px; }
+.byggval { width: 64px; height: 56px; border: 3px solid #e2d4bc; background: #fff; border-radius: 14px; padding: 2px; cursor: pointer; touch-action: manipulation; }
+.byggval svg { width: 100%; height: 100%; display: block; }
+.byggval.farg { width: 46px; height: 46px; border-radius: 50%; background: var(--f); border-color: var(--m); }
+.byggval.vald { border-color: #2f8f4e; box-shadow: 0 0 0 3px #7ed36a; transform: scale(1.06); }
+.inslagning svg { display: block; width: min(230px, 60vw); height: auto; margin: 0 auto; overflow: visible; }
+.inslagning .paket { animation: paketner .7s .35s backwards cubic-bezier(.4, 1.5, .6, 1); }
+@keyframes paketner { from { transform: translateY(-260px); } }
+.inslagning .leksak { animation: leksakbort .01s .9s forwards; }
+@keyframes leksakbort { to { opacity: 0; } }
+.inslagning .lock { animation: lockhopp 1s 1.3s ease-in-out 2; transform-origin: 0 -60px; }
+@keyframes lockhopp { 50% { transform: translateY(-14px) rotate(-5deg); } }
+.brevratt { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+.brevratt span { background: #f6efe0; border-radius: 999px; padding: 4px 12px; font-weight: 800; }
+@media (max-width: 640px) {
+  .bygg { grid-template-columns: 1fr; }
+  .byggvy { max-width: 260px; margin: 0 auto; width: 100%; }
+  .byggval { width: 56px; height: 50px; }
+  .byggval.farg { width: 42px; height: 42px; }
+}
 
 /* ---------- Slädturen på julafton ---------- */
 #sladtur { position: fixed; inset: 0; z-index: 60; touch-action: none; user-select: none; -webkit-user-select: none; background: #0b1633; }
