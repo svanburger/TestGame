@@ -5,8 +5,10 @@
 //  Nissarna gör klappar av sig själva (även när man inte spelar). Man
 //  uppgraderar våningarna, öppnar nya, klarar dagens order, öppnar en
 //  lucka i julkalendern varje dag, samlar nissar och fångar guldrenen.
-//  När julmålet är nått kan man skicka iväg släden: då börjar en ny jul,
-//  och man får julstjärnor som gör att allt går fortare nästa gång.
+//  Varje dag i december ska släden till ett nytt ställe. När man har gjort
+//  dagens klappar kör man släden själv, och får julstjärnor som gör att
+//  allt går fortare. Sedan vilar släden till nästa dag. Nya våningar
+//  öppnar efter hand i december.
 //
 //  Texterna finns i texter.js och grafiken i grafik.js.
 //
@@ -41,8 +43,11 @@ const INSTALLNINGAR = {
   guldrenFlygtid: 9,        // sekunder som guldrenen syns
   guldrush: { x: 5, sek: 45 },  // guldrenen kan göra att allt går 5 gånger fortare i 45 sekunder
   guldrenKlappar: 5,        // ... eller ge lika många klappar som verkstaden gör på 5 minuter
-  julmal: 1e10,             // klappar till första julen
-  julmalOkning: 8,          // varje jul är julmålet så här många gånger större
+  dagsmalMinuter: 15,       // dagens leverans: så många minuter av verkstadens klappar (räknat när dagen börjar)
+  dagsmalMinst: 2e6,        // ... men aldrig mindre än så här
+  leveransStjarnor: 10,     // julstjärnor för dagens leverans (plus det man träffar på slädturen)
+  julaftonStjarnor: 25,     // ... och på julafton
+  oppnarDag: [1, 1, 2, 3, 5, 7, 10, 13, 16, 19],  // vilken dag i december varje våning får öppnas
   stjarnBonus: 5,           // procent fortare för varje julstjärna
   kortNivaer: [1, 3, 6, 10, 15],  // så många av samma nisse behövs för nivå 1, 2, 3, 4 och 5
   musikVolym: 0.15,
@@ -136,6 +141,29 @@ function idag() {
   return { ar: d.getFullYear(), manad: d.getMonth(), dag: d.getDate() };
 }
 
+function datumNyckel() {
+  const d = idag();
+  return `${d.ar}-${d.manad + 1}-${d.dag}`;
+}
+
+// Vilken dag i spelet det är (1–24). I december är det datumet. Resten av året
+// räknas dagarna från första gången man spelade, så att spelet går att spela då också.
+function speldag() {
+  const d = idag();
+  if (d.manad === 11) return Math.max(1, Math.min(24, d.dag));
+  const start = S.forstaDag || Date.now();
+  const dagar = Math.floor((new Date(d.ar, d.manad, d.dag) - new Date(new Date(start).toDateString())) / 864e5);
+  return Math.max(1, Math.min(24, dagar + 1));
+}
+
+// "5 DEC" eller "DAG 5"
+function dagEtikett(nr = speldag()) {
+  return idag().manad === 11 ? t(`${nr} DEC`, `DEC ${nr}`) : t(`DAG ${nr}`, `DAY ${nr}`);
+}
+function dagEtikettLiten(nr) {
+  return idag().manad === 11 ? t(`${nr} december`, `December ${nr}`) : t(`dag ${nr}`, `day ${nr}`);
+}
+
 // ---------------------------------------------------------------------
 //  Sparat spel
 // ---------------------------------------------------------------------
@@ -143,7 +171,7 @@ function nyttSpel() {
   return {
     v: 1,
     klappar: 0,           // klappar man har att använda
-    totalt: 0,            // klappar som gjorts den här julen (julmålet)
+    totalt: 0,            // klappar som gjorts totalt (ordrarna räknar på det här)
     allaTider: 0,
     jul: 1,
     stjarnor: 0,
@@ -168,6 +196,9 @@ function nyttSpel() {
     jobb: {},             // våning → när den har ett nytt jobb (Date.now)
     jobbGjorda: 0,
     jobbTips: 0,
+    dag: null,            // dagens leverans: { nyckel, nr, mal, gjort, levererat }
+    leveranser: 0,
+    forstaDag: Date.now(),
     tutorial: 0,
     kopLage: 1,
     senast: Date.now(),
@@ -193,7 +224,6 @@ function ladda() {
     S.tutorial = 99;
     S.nivaer = AVD.map(() => 30);
     S.klappar = 1e13;
-    S.totalt = 9e5;
     S.post = 3;
   }
   if (PARAM.has("borta")) S.senast = Date.now() - Number(PARAM.get("borta")) * 1000;
@@ -302,20 +332,46 @@ function tryckVarde() {
   return (1 + INSTALLNINGAR.tryckAndel * perSekTotal(false)) * (1 + BONUS.tryck / 100) * rush;
 }
 
-function julmal() {
-  return INSTALLNINGAR.julmal * Math.pow(INSTALLNINGAR.julmalOkning, S.jul - 1);
+// ---------------------------------------------------------------------
+//  Dagens leverans: varje dag ska släden åka en gång. Målet är så många
+//  klappar som verkstaden gör på en kvart, räknat när dagen börjar. Bara
+//  det man gör medan man spelar räknas (inte det nissarna gör när man är borta).
+// ---------------------------------------------------------------------
+function dagsmal() {
+  return rund(Math.max(INSTALLNINGAR.dagsmalMinst, perSekTotal(false) * 60 * INSTALLNINGAR.dagsmalMinuter));
 }
 
-// Julstjärnorna man får när släden åker: 10 när julmålet är nått, fler ju mer man gör
-function stjarnorNu() {
-  if (S.totalt < julmal()) return 0;
-  return Math.floor(10 * Math.sqrt(S.totalt / julmal()));
+// Byter till en ny dag om datumet har ändrats. Svarar true om det blev en ny dag.
+function kollaDag() {
+  const nyckel = datumNyckel();
+  if (S.dag && S.dag.nyckel === nyckel) return false;
+  S.dag = { nyckel, nr: speldag(), mal: dagsmal(), gjort: 0, levererat: false };
+  return true;
 }
 
-function geKlappar(n) {
+function dagensLeverans() {
+  return LEVERANSER[Math.min(LEVERANSER.length, S.dag.nr) - 1];
+}
+
+function leveransRedo() {
+  return !!S.dag && !S.dag.levererat && S.dag.gjort >= S.dag.mal;
+}
+
+function stjarnorIdag() {
+  return S.dag && S.dag.nr >= 24 ? INSTALLNINGAR.julaftonStjarnor : INSTALLNINGAR.leveransStjarnor;
+}
+
+// aktiv = false för klappar som nissarna gjort medan man var borta
+function geKlappar(n, aktiv = true) {
   S.klappar += n;
   S.totalt += n;
   S.allaTider += n;
+  if (aktiv && S.dag && !S.dag.levererat) S.dag.gjort += n;
+}
+
+// Får våning i öppnas i dag?
+function vaningTillaten(i) {
+  return speldag() >= INSTALLNINGAR.oppnarDag[i];
 }
 
 // Lika många klappar som verkstaden gör på så här många minuter (minst lite grann i början)
@@ -763,9 +819,9 @@ function ritaTakskylt() {
   const el = $("takskylt");
   if (!el) return;
   const namn = t("TOMTENS VERKSTAD AB", "SANTA'S WORKSHOP INC.");
-  const extra = S.jul > 1 || S.stjarnor > 0
-    ? `<rect x="-90" y="34" width="180" height="32" rx="10" fill="#1b2a4a" stroke="#ffd23f" stroke-width="2"/>
-       <text x="0" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#ffe680">${t("JUL", "XMAS")} ${S.jul} · ⭐ ${S.stjarnor}</text>` : "";
+  // Under namnet: vilken dag det är (och stjärnorna)
+  const extra = `<rect x="-100" y="34" width="200" height="32" rx="10" fill="#1b2a4a" stroke="#ffd23f" stroke-width="2"/>
+       <text x="0" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#ffe680">📅 ${dagEtikett()}${S.stjarnor ? ` · ⭐ ${S.stjarnor}` : ""}</text>`;
   el.innerHTML = `<rect x="-180" y="-30" width="360" height="58" rx="14" fill="#3a2212" stroke="#ffd23f" stroke-width="4" filter="url(#f-skugga)"/>
     <text id="takskyltNamn" x="0" y="12" text-anchor="middle" font-size="30" font-weight="900" fill="url(#g-guld)">${namn}</text>${extra}`;
   // Krymp namnet så att det får plats på skylten (Safari klarar inte textLength)
@@ -830,8 +886,18 @@ function vaningUi(i) {
 function stallningUi(i) {
   const txt = VANINGAR_TEXT[i];
   const kost = AVD[i].oppna;
-  const kan = S.klappar >= kost;
+  const tillaten = vaningTillaten(i);
+  const kan = tillaten && S.klappar >= kost;
   const s = Math.min(uiSkala, 1.3);
+  const knapp = tillaten
+    ? `<g class="knapp${kan ? " kan" : ""}">
+        <rect x="-150" y="6" width="300" height="50" rx="16" fill="${kan ? "url(#g-knappGron)" : "url(#g-knappGra)"}"/>
+        <text x="0" y="39" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">${t("Öppna", "Open")} · ${fmt(kost)} 🎁</text>
+      </g>`
+    : `<g class="knapp">
+        <rect x="-150" y="6" width="300" height="50" rx="16" fill="#5a6a8a"/>
+        <text x="0" y="39" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">📅 ${t("Öppnar", "Opens")} ${escape(dagEtikettLiten(INSTALLNINGAR.oppnarDag[i]))}</text>
+      </g>`;
   return `
     <rect x="2" y="2" width="${BB - 4}" height="156" rx="6" fill="#1d2c50" opacity=".55" stroke="#9fb3d6" stroke-width="4" stroke-dasharray="14 10"/>
     <g fill="#8a5a34"><rect x="24" y="6" width="10" height="154"/><rect x="${BB - 34}" y="6" width="10" height="154"/>
@@ -840,11 +906,8 @@ function stallningUi(i) {
     <g transform="translate(${BB / 2} 80) scale(${s})" filter="url(#f-skugga)">
       <rect x="-215" y="-66" width="430" height="132" rx="16" fill="#fff8ec"/>
       <text x="0" y="-32" text-anchor="middle" font-size="25" font-weight="900" fill="#2b1d0e">🔒 ${txt.ikon} ${escape(txt.namn.toUpperCase())}</text>
-      <text x="0" y="-8" text-anchor="middle" font-size="15" font-weight="600" fill="#6a5a4a">${escape(txt.om)}</text>
-      <g class="knapp${kan ? " kan" : ""}">
-        <rect x="-150" y="6" width="300" height="50" rx="16" fill="${kan ? "url(#g-knappGron)" : "url(#g-knappGra)"}"/>
-        <text x="0" y="39" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">${t("Öppna", "Open")} · ${fmt(kost)} 🎁</text>
-      </g>
+      <text x="0" y="-8" text-anchor="middle" font-size="15" font-weight="600" fill="#6a5a4a">${escape(tillaten ? txt.om : BYGGLOV[i % BYGGLOV.length])}</text>
+      ${knapp}
     </g>`;
 }
 
@@ -976,6 +1039,13 @@ function uppgradera(i, el) {
 
 function oppnaVaning(i) {
   const kost = AVD[i].oppna;
+  if (!vaningTillaten(i)) {
+    LJUD.nej();
+    const txt = t(`${VANINGAR_TEXT[i].namn} öppnar ${dagEtikettLiten(INSTALLNINGAR.oppnarDag[i])}. ${BYGGLOV[i % BYGGLOV.length]}`,
+      `${VANINGAR_TEXT[i].namn} opens on ${dagEtikettLiten(INSTALLNINGAR.oppnarDag[i])}. ${BYGGLOV[i % BYGGLOV.length]}`);
+    toast("📅 " + txt);
+    return;
+  }
   if (S.klappar < kost) {
     LJUD.nej();
     toast(t(`Du behöver ${fmt(kost)} 🎁 för att öppna ${VANINGAR_TEXT[i].namn}.`, `You need ${fmt(kost)} 🎁 to open ${VANINGAR_TEXT[i].namn}.`));
@@ -1084,7 +1154,7 @@ function slumpOrder() {
   if (S.brevKlara > 0 || S.brev > 0) val.push(() => ({ typ: "brev", mal: 1 }));
   if (S.jobbGjorda > 0) val.push(() => ({ typ: "jobb", mal: 2 + randInt(2) }));
   const last = nastaLast();
-  if (last > 0 && AVD[last].oppna < ps * 1200) val.push(() => ({ typ: "oppna", avd: last }), () => ({ typ: "oppna", avd: last }));
+  if (last > 0 && vaningTillaten(last) && AVD[last].oppna < ps * 1200) val.push(() => ({ typ: "oppna", avd: last }), () => ({ typ: "oppna", avd: last }));
   let o = valj(val)();
   if (S.order && o.typ === S.order.typ) o = valj(val)();
   o.beloning = S.orderNr % 3 === 2 ? { post: 1 } : { klappar: rund(ps * rand(60, 150)) };
@@ -1093,8 +1163,9 @@ function slumpOrder() {
 
 function nyOrder() {
   let o;
-  if (S.jul === 1 && S.orderNr < ORDER_FORST.length) {
-    const f = ORDER_FORST[S.orderNr];
+  const f = S.jul === 1 && ORDER_FORST[S.orderNr];
+  // (en order om att öppna en våning som inte får öppnas än hoppas över)
+  if (f && !(f.typ === "oppna" && !vaningTillaten(f.avd)) && !(f.typ === "niva" && !S.nivaer[f.avd] && !vaningTillaten(f.avd))) {
     o = { forst: S.orderNr, typ: f.typ, mal: f.mal, avd: f.avd, beloning: { ...f.beloning } };
   } else {
     o = slumpOrder();
@@ -1613,7 +1684,7 @@ function komTillbaka(sek) {
   const tak = (INSTALLNINGAR.bortaTimmar + BONUS.borta) * 3600;
   const tid = Math.min(sek, tak);
   const n = perSekTotal(false) * tid;
-  if (sek < 60 || n < 1) { geKlappar(n); return; }
+  if (sek < 60 || n < 1) { geKlappar(n, false); return; }
   bortaKlappar = n;
   const timme = new Date().getHours();
   const halsNr = timme < 10 ? 0 : 1 + randInt(REPLIKER.valkommen.length - 1);
@@ -1636,7 +1707,7 @@ function komTillbaka(sek) {
 
 function hamtaBorta() {
   const r = ruta.querySelector("[data-hamta]").getBoundingClientRect();
-  geKlappar(bortaKlappar);
+  geKlappar(bortaKlappar, false);
   for (let i = 0; i < 8; i++) setTimeout(() => flygKlapp(r.left + rand(0, r.width), r.top), i * 60);
   LJUD.kop();
   bortaKlappar = 0;
@@ -1645,44 +1716,97 @@ function hamtaBorta() {
 }
 
 // ---------------------------------------------------------------------
-//  Julmålet och en ny jul
+//  Dagens leverans
 // ---------------------------------------------------------------------
-function dagarKvar() {
-  const d = idag();
-  if (d.manad !== 11 || d.dag > 24) return null;
-  return 24 - d.dag;
+function slade(bredd) {
+  return `<svg viewBox="-110 -115 300 125" style="width:${bredd}px;height:auto" aria-hidden="true"><g class="sladgung"><use href="#slade" x="-90" y="-80" width="180" height="84"/>${GRAFIK.klapp(-30, -50, 1.1, 0)}${GRAFIK.klapp(4, -52, 1, 2)}<g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></g></svg>`;
 }
 
-function visaNyJul() {
-  const mal = julmal();
-  if (S.totalt < mal) {
-    const kvar = mal - S.totalt;
-    oppnaModal(`<h2>${t("🎄 Julmålet", "🎄 The Christmas goal")}</h2>
-      <p>${t(`Gör ${fmt(mal)} klappar den här julen, så kan släden åka.`, `Make ${fmt(mal)} presents this Christmas and the sleigh can go.`)}</p>
-      <div class="storsiffra">${fmt(S.totalt)} / ${fmt(mal)}</div>
-      <p class="liten">${t(`${fmt(kvar)} kvar. När släden åker får du julstjärnor ⭐. Varje stjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare, för alltid.`, `${fmt(kvar)} to go. When the sleigh leaves you get Christmas stars ⭐. Each star makes everything ${INSTALLNINGAR.stjarnBonus}% faster, forever.`)}</p>
-      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Då kör vi!", "Let's go!")}</button></div>`);
+function imorgonText() {
+  if (S.dag.nr >= 24) return t("God jul! 🎄 Släden vilar nu, men nissarna jobbar vidare.", "Merry Christmas! 🎄 The sleigh rests now, but the elves keep working.");
+  return t(`I morgon åker släden till ${LEVERANSER[S.dag.nr].ort}.`, `Tomorrow the sleigh goes to ${LEVERANSER[S.dag.nr].ort}.`);
+}
+
+// Rutan man får när man trycker på leveranskortet
+function visaLeverans() {
+  const L = dagensLeverans();
+  const nr = S.dag.nr;
+  if (S.dag.levererat) {
+    oppnaModal(`${slade(220)}
+      <h2>✔ ${t(`${dagEtikett(nr)}: levererat!`, `${dagEtikett(nr)}: delivered!`)}</h2>
+      <p>${t(`Alla klappar har kommit fram till ${L.ort}.`, `All the presents reached ${L.ort}.`)}</p>
+      <p class="repl">${escape(imorgonText())}</p>
+      <p class="liten">${t("Nissarna jobbar vidare. Allt du bygger i dag gör det lättare i morgon.", "The elves keep working. Everything you build today makes tomorrow easier.")}</p>
+      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK!", "OK!")}</button></div>`);
+    sagHogt("tomten", REPLIKER.leveransKlar, "leverans-klar");
     return;
   }
-  const nya = stjarnorNu();
-  oppnaModal(`<svg viewBox="-110 -110 300 120" style="width:260px;height:auto" aria-hidden="true"><use href="#slade" x="-90" y="-80" width="180" height="84"/>${GRAFIK.klapp(-30, -50, 1.1, 0)}${GRAFIK.klapp(4, -52, 1, 2)}<g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></svg>
+  if (!leveransRedo()) {
+    const ja = Math.min(1, S.dag.gjort / S.dag.mal);
+    oppnaModal(`${slade(220)}
+      <h2>📅 ${dagEtikett(nr)}: ${escape(L.ort)}</h2>
+      <p class="repl" id="levText"></p>
+      <div class="storsiffra">${fmt(S.dag.gjort)} / ${fmt(S.dag.mal)} 🎁</div>
+      <div class="levstapel"><div style="width:${ja * 100}%"></div></div>
+      <p class="liten">${escape(REPLIKER.leveransHjalp)}</p>
+      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Då kör vi!", "Let's go!")}</button></div>`);
+    saga($("levText"), "tomten", L.om, `leverans-${nr}`);
+    return;
+  }
+  oppnaModal(`${slade(260)}
     <h2>${t("🛷 Släden är redo!", "🛷 The sleigh is ready!")}</h2>
-    <p>${t("Skicka iväg släden med alla klapparna. Då får du", "Send off the sleigh with all the presents. You get")}</p>
-    <div class="storsiffra">+${nya} ⭐</div>
-    <p class="liten">${t(`Varje stjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare. Våningarna börjar om från början, men nissarna, stjärnorna och kalendern finns kvar. Ju fler klappar du gör innan släden åker, desto fler stjärnor. Och nu är det du som kör släden: varje klapp i skorstenen ger ännu fler!`, `Each star makes everything ${INSTALLNINGAR.stjarnBonus}% faster. The floors start over, but your elves, stars and calendar stay. The more presents before the sleigh leaves, the more stars. And you drive the sleigh: every present down a chimney gives even more!`)}</p>
-    <div class="knapprad"><button class="menyknapp" type="button" data-nyjul>${t("🛷 Skicka släden!", "🛷 Send the sleigh!")}</button>
-      <button class="menyknapp sekundar" type="button" data-stang>${t("Vänta lite till", "Wait a bit longer")}</button></div>`);
+    <p>${t(`Dagens klappar ska till <b>${escape(L.ort)}</b>. Du kör släden: släpp klapparna i skorstenarna!`, `Today's presents go to <b>${escape(L.ort)}</b>. You drive the sleigh: drop the presents down the chimneys!`)}</p>
+    <div class="storsiffra">+${stjarnorIdag()} ⭐</div>
+    <p class="liten">${t(`Varje julstjärna gör allt ${INSTALLNINGAR.stjarnBonus} % snabbare, för alltid. Varje klapp i en skorsten ger ännu fler.`, `Each Christmas star makes everything ${INSTALLNINGAR.stjarnBonus}% faster, forever. Every present down a chimney gives even more.`)}</p>
+    <div class="knapprad"><button class="menyknapp" type="button" data-nyjul>${t(`🛷 Åk till ${escape(L.ort)}!`, `🛷 Fly to ${escape(L.ort)}!`)}</button>
+      <button class="menyknapp sekundar" type="button" data-stang>${t("Vänta lite", "Wait a bit")}</button></div>`);
+}
+
+// En ny dag: Tomten berättar vilken dag det är och vart släden ska
+function visaNyDag() {
+  const L = dagensLeverans();
+  iKo(() => {
+    oppnaModal(`${slade(220)}
+      <div class="dagstampel ny">📅 ${dagEtikett(S.dag.nr)}</div>
+      <h2>${t(`I dag: ${escape(L.ort)}`, `Today: ${escape(L.ort)}`)}</h2>
+      <p class="repl" id="levText"></p>
+      <p class="liten">${t(`Gör ${fmt(S.dag.mal)} klappar i dag, så kan släden åka.`, `Make ${fmt(S.dag.mal)} presents today and the sleigh can go.`)}</p>
+      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Då kör vi!", "Let's go!")}</button></div>`);
+    saga($("levText"), "tomten", L.om, `leverans-${S.dag.nr}`);
+  });
+}
+
+// Körs var 5:e sekund: byter dag vid midnatt och säger till när släden är redo
+let saRedo = false;
+function leveransTick() {
+  if (kollaDag()) {
+    saRedo = false;
+    ritaByggnad();
+    if (S.tutorial >= TUTORIAL.length) visaNyDag();
+  }
+  if (leveransRedo() && !saRedo) {
+    if (S.tutorial >= TUTORIAL.length && modal.hidden && !sladenIgang && !Jobb.igang) {
+      saRedo = true;
+      LJUD.bjallror();
+      toast("🛷 " + REPLIKER.leveransRedo);
+      sagHogt("tomten", REPLIKER.leveransRedo, "leverans-redo");
+    }
+  }
 }
 
 // Först får man köra släden själv över hustaken (sladtur.js). Varje träff ger extra stjärnor.
 let sladenIgang = false;
 function skickaSladen() {
-  if (!stjarnorNu() || sladenIgang) return;
+  if (!leveransRedo() || sladenIgang) return;
   sladenIgang = true;
   stangModal();
   tystaRost();
   LJUD.bjallror();
+  const L = dagensLeverans();
   Sladtur.starta({
+    ort: L.ort,
+    tema: L.tema,
+    dag: S.dag.nr,
     ljud: {
       slapp: () => LJUD.papper(),
       traff: () => LJUD.pling(),
@@ -1696,41 +1820,62 @@ function skickaSladen() {
 
 function sladenLandade(r) {
   sladenIgang = false;
-  const vanliga = stjarnorNu();
+  const vanliga = stjarnorIdag();
   const forTraffar = Math.floor(r.traffar / INSTALLNINGAR.traffarPerStjarna);
   const nya = vanliga + forTraffar + r.guldstjarnor;
+  const L = dagensLeverans();
   S.stjarnor += nya;
-  S.jul++;
-  S.klappar = 0;
-  S.totalt = 0;
-  S.nivaer = AVD.map((_, i) => (i === 0 ? 1 : 0));
-  S.boosts = S.boosts.filter((b) => b.slut > Date.now());
-  S.order = null;
+  S.dag.levererat = true;
+  S.leveranser = (S.leveranser || 0) + 1;
   S.basta = Math.max(S.basta || 0, r.traffar);
-  handelser = {};
-  nyOrder();
+  S.senasteTur = { tema: L.tema, ort: L.ort, dag: S.dag.nr };
   spara();
-  LJUD.bjallror();
-  LJUD.fanfar();
-  oppnaModal(`<svg viewBox="-110 -110 300 120" style="width:300px;height:auto" aria-hidden="true"><g style="animation:raket .2s infinite alternate"><use href="#slade" x="-90" y="-80" width="180" height="84"/><g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></g></svg>
-    <h2>${t("God jul!", "Merry Christmas!")}</h2>
-    <p class="repl" id="sladText"></p>
-    <div class="sladresultat">
-      <div><span>🎄 ${t("Julmålet", "Christmas goal")}</span><b>+${vanliga} ⭐</b></div>
-      <div><span>🎁 ${t(`${r.traffar} klappar i skorstenen`, `${r.traffar} presents down chimneys`)}</span><b>+${forTraffar} ⭐</b></div>
-      <div><span>✨ ${t("Guldstjärnor", "Gold stars")}</span><b>+${r.guldstjarnor} ⭐</b></div>
-    </div>
-    <div class="storsiffra">⭐ ${S.stjarnor}</div>
-    <p class="liten">${t(`Allt går nu ${INSTALLNINGAR.stjarnBonus * S.stjarnor} % fortare. Nästa julmål: ${fmt(julmal())} 🎁`, `Everything is now ${INSTALLNINGAR.stjarnBonus * S.stjarnor}% faster. Next goal: ${fmt(julmal())} 🎁`)}</p>
-    <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Nästa jul!", "Next Christmas!")}</button></div>`,
-  { stangbar: false, vidStangning: () => { if (window.Topplista) Topplista.nyttResultat("jul", S.stjarnor); } });
-  saga($("sladText"), "tomten", REPLIKER.slade, "slade");
-  konfetti(innerWidth / 2, innerHeight / 3, 120);
-  ritaByggnad();
+  ritaTakskylt();
   varld.scrollTop = 0;
+  // Släden flyger över verkstaden: dagen är klar
+  visaAvslut(L, () => {
+    LJUD.fanfar();
+    oppnaModal(`${slade(260)}
+      <h2>${t(`${dagEtikett(S.dag.nr)}: klart!`, `${dagEtikett(S.dag.nr)}: done!`)}</h2>
+      <p class="repl" id="sladText"></p>
+      <div class="sladresultat">
+        <div><span>🛷 ${t(`Leverans till ${escape(L.ort)}`, `Delivery to ${escape(L.ort)}`)}</span><b>+${vanliga} ⭐</b></div>
+        <div><span>🎁 ${t(`${r.traffar} klappar i skorstenen`, `${r.traffar} presents down chimneys`)}</span><b>+${forTraffar} ⭐</b></div>
+        <div><span>✨ ${t("Guldstjärnor", "Gold stars")}</span><b>+${r.guldstjarnor} ⭐</b></div>
+      </div>
+      <div class="storsiffra">⭐ ${S.stjarnor}</div>
+      <p class="liten">${t(`Allt går nu ${INSTALLNINGAR.stjarnBonus * S.stjarnor} % fortare.`, `Everything is now ${INSTALLNINGAR.stjarnBonus * S.stjarnor}% faster.`)} ${escape(imorgonText())}</p>
+      <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Toppen!", "Great!")}</button></div>`,
+    { stangbar: false, vidStangning: () => { if (window.Topplista) Topplista.nyttResultat("jul", S.stjarnor); } });
+    saga($("sladText"), "tomten", REPLIKER.slade, "slade");
+    konfetti(innerWidth / 2, innerHeight / 3, 120);
+  });
 }
 
-$("julmal").addEventListener("click", visaNyJul);
+// Slutet på dagen: släden flyger över skärmen, en stämpel säger att dagen är klar
+// och man ser vart släden ska i morgon. Ett tryck hoppar fram.
+function visaAvslut(L, sedan) {
+  const el = document.createElement("div");
+  el.id = "avslut";
+  const imorgon = S.dag.nr < 24 ? LEVERANSER[S.dag.nr] : null;
+  el.innerHTML = `<div class="avslut-flyg">${slade(Math.min(360, innerWidth * 0.6))}<div class="avslut-spar"></div></div>
+    <div class="dagstampel">✔ ${dagEtikett(S.dag.nr)}<small>${escape(L.ort)}</small></div>
+    <div class="avslut-imorgon">${imorgon ? t(`I morgon: ${escape(imorgon.ort)} 🛷`, `Tomorrow: ${escape(imorgon.ort)} 🛷`) : t("God jul! 🎄", "Merry Christmas! 🎄")}</div>`;
+  document.body.appendChild(el);
+  LJUD.bjallror();
+  setTimeout(() => LJUD.kop(), 1700);
+  let klar = false;
+  const sluta = () => {
+    if (klar) return;
+    klar = true;
+    el.classList.add("borta");
+    setTimeout(() => { el.remove(); sedan(); }, 350);
+  };
+  setTimeout(() => el.addEventListener("click", sluta), 600);
+  setTimeout(sluta, 5200);
+}
+
+$("julmal").addEventListener("click", visaLeverans);
 
 // ---------------------------------------------------------------------
 //  Tomtens genomgång i början
@@ -1843,18 +1988,24 @@ function uppdateraHud() {
     el.order.classList.toggle("klar", andel >= 1);
   }
 
-  const mal = julmal();
-  const dk = dagarKvar();
-  const redo = S.totalt >= mal;
-  satt("julmalRubrik", el.julmalRubrik, redo ? t("🛷 SLÄDEN ÄR REDO", "🛷 THE SLEIGH IS READY")
-    : dk == null ? t(`🎄 JUL ${S.jul}`, `🎄 CHRISTMAS ${S.jul}`)
-      : dk === 0 ? t("🎄 JULAFTON!", "🎄 CHRISTMAS EVE!")
-        : t(`🎄 ${dk} ${dk === 1 ? "DAG" : "DAGAR"} KVAR`, `🎄 ${dk} ${dk === 1 ? "DAY" : "DAYS"} LEFT`));
-  satt("julmalText", el.julmalText, redo ? t(`Tryck för +${stjarnorNu()} ⭐`, `Tap for +${stjarnorNu()} ⭐`) : t(`Julmålet: ${fmt(mal)} 🎁`, `Christmas goal: ${fmt(mal)} 🎁`));
-  const ja = Math.min(1, S.totalt / mal);
-  satt("julmalProcent", el.julmalProcent, Math.floor(ja * 100) + " %");
-  el.julmalStapel.style.width = ja * 100 + "%";
-  el.julmal.classList.toggle("redo", redo);
+  // Dagens leverans
+  if (S.dag) {
+    const L = dagensLeverans();
+    const redo = leveransRedo();
+    const klar = S.dag.levererat;
+    satt("julmalRubrik", el.julmalRubrik, klar ? t(`✔ ${dagEtikett(S.dag.nr)} KLAR`, `✔ ${dagEtikett(S.dag.nr)} DONE`)
+      : redo ? t("🛷 SLÄDEN ÄR REDO", "🛷 THE SLEIGH IS READY")
+        : `🛷 ${dagEtikett(S.dag.nr)}: ${L.ort.toUpperCase()}`);
+    satt("julmalText", el.julmalText, klar
+      ? (S.dag.nr < 24 ? t(`I morgon: ${LEVERANSER[S.dag.nr].ort}`, `Tomorrow: ${LEVERANSER[S.dag.nr].ort}`) : t("God jul! 🎄", "Merry Christmas! 🎄"))
+      : redo ? t(`Tryck och åk till ${L.ort}!`, `Tap and fly to ${L.ort}!`)
+        : t(`Gör ${fmt(S.dag.mal)} 🎁 i dag`, `Make ${fmt(S.dag.mal)} 🎁 today`));
+    const ja = klar ? 1 : Math.min(1, S.dag.gjort / S.dag.mal);
+    satt("julmalProcent", el.julmalProcent, klar ? "✔" : Math.floor(ja * 100) + " %");
+    el.julmalStapel.style.width = ja * 100 + "%";
+    el.julmal.classList.toggle("redo", redo);
+    el.julmal.classList.toggle("levererat", klar);
+  }
 
   // Brickorna med det som går fortare (eller långsammare) just nu
   const nu = Date.now();
@@ -2179,6 +2330,7 @@ function loop(nu) {
     if (S.guldrenBoost && S.guldrenBoost.slut < tid) S.guldrenBoost = null;
     uppdateraLuckKnapp();
     brevTick();
+    leveransTick();
   }
   sparTimer += dt;
   if (sparTimer > 5) {
@@ -2224,6 +2376,7 @@ addEventListener("resize", () => {
 $("defs").querySelector("defs").innerHTML = GRAFIK.DEFS;
 ladda();
 raknaBonus();
+const nyDag = kollaDag();
 if (!S.order) nyOrder();
 visaKopLage();
 ritaByggnad();
@@ -2238,6 +2391,7 @@ if (S.tutorial < TUTORIAL.length) {
 } else {
   if (S.tutorial === TUTORIAL.length) slutaTutorial();
   komTillbaka(bortaSek);
+  if (nyDag) visaNyDag();
   planeraGuldren();
   planeraHandelse(true);
 }

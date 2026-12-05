@@ -416,6 +416,46 @@ const ORTER = [
   t("Bullerbyn", "Noisy Village"), t("en igloo i Abisko", "an igloo in Abisko"), t("Pappa, som sover i soffan", "Dad, asleep on the sofa"),
 ];
 
+// ---------- Dagens leverans: dit släden åker varje dag i december ----------
+//  En leverans per dag (1–24 december). tema = hur slädturen ser ut:
+//  by, stad, strand, oken, nordpol eller rymd.
+const LEVERANSER = [
+  { ort: t("Kiruna", "Kiruna"), tema: "nordpol", om: t("Där är det mörkt redan klockan två. Renarna har pannlampa.", "It's dark there by two o'clock. The reindeer wear head torches.") },
+  { ort: t("Göteborg", "Gothenburg"), tema: "stad", om: t("Det regnar. Det har regnat sedan 1987.", "It's raining. It has been raining since 1987.") },
+  { ort: t("Oslo", "Oslo"), tema: "by", om: t("Norrmännen vill ha klapparna i ullstrumpor. Och lite brunost.", "The Norwegians want their presents in wool socks. And some brown cheese.") },
+  { ort: t("Köpenhamn", "Copenhagen"), tema: "stad", om: t("Danskarna säger att de är mysigast i världen. Vi orkar inte bråka.", "The Danes say they're the cosiest in the world. We can't be bothered to argue.") },
+  { ort: t("Helsingfors", "Helsinki"), tema: "by", om: t("Finländarna säger ingenting. Det betyder tack.", "The Finns say nothing. That means thank you.") },
+  { ort: t("London", "London"), tema: "stad", om: t("Släden måste köra på vänster sida. Ingen vet varför.", "The sleigh has to drive on the left. Nobody knows why.") },
+  { ort: t("Paris", "Paris"), tema: "stad", om: t("Varje klapp ska ha en liten baguette. Det står i avtalet.", "Every present needs a little baguette. It's in the contract.") },
+  { ort: t("Rom", "Rome"), tema: "stad", om: t("Alla vägar leder hit. Det gör det lätt att hitta.", "All roads lead here. That makes it easy to find.") },
+  { ort: t("Madrid", "Madrid"), tema: "strand", om: t("Här äter man middag klockan tio på kvällen. Släden får vänta.", "Dinner is at ten at night here. The sleigh will have to wait.") },
+  { ort: t("Berlin", "Berlin"), tema: "stad", om: t("Klapparna måste vara inslagna i exakt nittio graders vinkel.", "The presents must be wrapped at exactly ninety degrees.") },
+  { ort: t("Kairo", "Cairo"), tema: "oken", om: t("Pyramiderna har inga skorstenar. Vi släpper klapparna på toppen.", "The pyramids have no chimneys. We drop the presents on top.") },
+  { ort: t("Nairobi", "Nairobi"), tema: "oken", om: t("Giraffer är lätta att leverera till. De når själva.", "Giraffes are easy to deliver to. They can reach.") },
+  { ort: t("Kapstaden", "Cape Town"), tema: "strand", om: t("Det är sommar här. Tomten har shorts. Ingen vill se det.", "It's summer here. Santa is wearing shorts. Nobody wants to see that.") },
+  { ort: t("Rio", "Rio"), tema: "strand", om: t("Alla dansar. Även renarna. Särskilt Rudolf.", "Everybody dances. Even the reindeer. Especially Rudolph.") },
+  { ort: t("New York", "New York"), tema: "stad", om: t("Allt är större här. Till och med strumporna.", "Everything is bigger here. Even the stockings.") },
+  { ort: t("Mexico City", "Mexico City"), tema: "oken", om: t("Här slår man sönder piñatas. Var snäll mot släden.", "They smash piñatas here. Be nice to the sleigh.") },
+  { ort: t("Tokyo", "Tokyo"), tema: "stad", om: t("Tågen går på sekunden. Släden får inte vara sen.", "The trains run to the second. The sleigh mustn't be late.") },
+  { ort: t("Peking", "Beijing"), tema: "stad", om: t("Kinesiska muren syns från släden. Den är lång. Vi kollade.", "You can see the Great Wall from the sleigh. It's long. We checked.") },
+  { ort: t("Mumbai", "Mumbai"), tema: "stad", om: t("Tjugo miljoner människor och ett enda trafikljus.", "Twenty million people and a single traffic light.") },
+  { ort: t("Sydney", "Sydney"), tema: "strand", om: t("Här firar man jul på stranden. Pingvinerna är avundsjuka.", "They celebrate Christmas on the beach here. The penguins are jealous.") },
+  { ort: t("Reykjavik", "Reykjavik"), tema: "nordpol", om: t("Vulkanerna värmer skorstenarna. Akta byxorna.", "The volcanoes heat the chimneys. Mind your trousers.") },
+  { ort: t("Bajsbyn", "Poop Village"), tema: "by", om: t("Ingen vet riktigt var den ligger. Men man känner när man är nära.", "Nobody knows exactly where it is. But you can tell when you're close.") },
+  { ort: t("Månen", "The Moon"), tema: "rymd", om: t("Där bor inga barn. Men astronauterna har varit väldigt snälla.", "No children live there. But the astronauts have been very good.") },
+  { ort: t("hela världen", "the whole world"), tema: "nordpol", om: t("Julafton! Nu åker vi överallt på en gång. Håll i mössan!", "Christmas Eve! Now we go everywhere at once. Hold on to your hat!") },
+];
+
+// Våningar som inte får öppnas än (de öppnar senare i december)
+const BYGGLOV = [
+  t("Väntar på bygglov från kommunen.", "Waiting for planning permission."),
+  t("Kenneth fyller i en blankett. Den är lång.", "Kenneth is filling in a form. It's long."),
+  t("Hantverkarna kommer ”nästa vecka”.", "The builders are coming ”next week”."),
+  t("Ritningarna ligger på remiss.", "The plans are out for consultation."),
+  t("Någon har tappat nyckeln. Den låg i skägget.", "Someone lost the key. It was in the beard."),
+  t("Brandsyn. Tomten sa ”det är bara ljus”.", "Fire inspection. Santa said ”it's just candles”."),
+];
+
 // ---------- Små nyheter när man kommer tillbaka ----------
 const NYHETER = [
   t("📰 Berit slog personbästa i tejpning.", "📰 Berit set a personal best in taping."),
@@ -460,7 +500,10 @@ const REPLIKER = {
   brevKom: t("Ett önskebrev har kommit! Tryck på brevlådan uppe till höger.", "A wish letter has arrived! Tap the mailbox at the top right."),
   byggHjalp: t("Bygg leksaken som på teckningen! Först vad det är, sedan färgen och sist något extra.", "Build the toy like in the drawing! First what it is, then the colour, and last something extra."),
   jobbTips: t("Tryck på den gula knappen på en våning, så får du göra ett jobb där!", "Tap the yellow button on a floor to do a job there!"),
-  slade: t("Släden går! Alla klappar levereras, och nästa jul börjar.", "The sleigh is off! All the presents get delivered, and next Christmas begins."),
+  slade: t("Släden är hemma! Alla klappar är levererade. Bra jobbat, chefen!", "The sleigh is home! Every present delivered. Good job, boss!"),
+  leveransRedo: t("Dagens klappar är klara! Tryck på släden högst upp, så åker vi.", "Today's presents are ready! Tap the sleigh at the top and off we go."),
+  leveransKlar: t("Dagens leverans är klar! Nissarna jobbar vidare, men släden vilar till i morgon.", "Today's delivery is done! The elves keep working, but the sleigh rests until tomorrow."),
+  leveransHjalp: t("Varje dag åker släden till ett nytt ställe. Gör klappar i dag, så kan den åka. Det som nissarna gör när du är borta räknas inte – chefen måste vara på plats!", "Every day the sleigh goes somewhere new. Make presents today and it can go. What the elves make while you're away doesn't count – the boss has to be there!"),
 };
 
 // ---------- Det som händer i verkstaden (game.js) ----------

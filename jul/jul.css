@@ -172,6 +172,8 @@ button { font-family: inherit; color: inherit; }
 #order.klar .rubrik { color: #7a4a00; }
 #julmal.redo { background: linear-gradient(#fff3a8, #ffd23f); animation: klarpuls 1.2s ease-in-out infinite; }
 #julmal.redo #julmalStapel { background: linear-gradient(#7ed36a, #3fa34a); }
+#julmal.levererat { background: linear-gradient(#e6f7dc, #bfe6a8); }
+#julmal.levererat #julmalStapel { background: linear-gradient(#7ed36a, #3fa34a); }
 @keyframes klarpuls { 50% { transform: scale(1.03); box-shadow: 0 4px 0 rgba(0, 0, 0, .25), 0 0 22px #ffe680; } }
 
 #hogerknappar { grid-area: hoger; display: flex; gap: 10px; align-items: center; }
@@ -630,4 +632,54 @@ button { font-family: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---------- Dagens leverans ---------- */
+.levstapel { height: 16px; border-radius: 8px; background: #e8dccb; overflow: hidden; margin: 6px auto 10px; max-width: 320px; }
+.levstapel > div { height: 100%; border-radius: 8px; background: linear-gradient(#ff7a6a, #d4302c); }
+.sladgung { animation: sladgung .5s ease-in-out infinite alternate; }
+
+/* Stämpeln med dagen */
+.dagstampel {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 26px; border: 6px solid #d4302c; border-radius: 18px; color: #d4302c;
+  font-size: 44px; font-weight: 900; letter-spacing: .04em; transform: rotate(-8deg);
+  background: rgba(255, 248, 236, .92); box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
+.dagstampel small { font-size: 22px; letter-spacing: .02em; }
+.dagstampel.ny { font-size: 30px; padding: 6px 20px; border-width: 4px; color: #2f6fd0; border-color: #2f6fd0; margin: 4px 0 8px; }
+
+/* Släden flyger över skärmen när dagen är klar */
+#avslut {
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 40%, rgba(11, 22, 51, .35), rgba(11, 22, 51, .8));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  animation: tona .4s ease-out; transition: opacity .35s;
+}
+#avslut.borta { opacity: 0; }
+#avslut .avslut-flyg { position: absolute; top: 14%; left: 0; animation: avslutflyg 4.2s cubic-bezier(.3, .1, .6, 1) forwards; }
+#avslut .avslut-flyg svg { filter: drop-shadow(0 0 16px rgba(255, 230, 128, .7)); }
+#avslut .avslut-spar {
+  position: absolute; right: 92%; top: 45%; width: 70vw; height: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 230, 128, .9));
+  box-shadow: 0 0 14px #ffe680;
+}
+@keyframes avslutflyg {
+  from { transform: translate(-60vw, 30vh) rotate(-10deg); }
+  50% { transform: translate(30vw, 0) rotate(-4deg); }
+  to { transform: translate(130vw, -10vh) rotate(-12deg); }
+}
+#avslut .dagstampel { margin-top: 18vh; opacity: 0; animation: stampla .45s cubic-bezier(.2, 1.6, .5, 1) 1.5s forwards; }
+@keyframes stampla {
+  from { opacity: 0; transform: rotate(-8deg) scale(2.6); }
+  to { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+#avslut .avslut-imorgon {
+  opacity: 0; color: #fff; font-size: 26px; font-weight: 900; text-shadow: 0 2px 8px #000;
+  animation: syns .6s ease-out 2.4s forwards;
+}
+@keyframes syns { to { opacity: 1; } }
+@media (max-width: 600px) {
+  .dagstampel { font-size: 34px; }
+  #avslut .avslut-imorgon { font-size: 21px; }
 }
