@@ -48,6 +48,7 @@ const INSTALLNINGAR = {
   musikVolym: 0.15,
   ljudVolym: 0.45,
   rostVolym: 0.5,
+  filVolym: 1,               // de inspelade rösterna
   musikTempo: 104,
 };
 
@@ -93,7 +94,8 @@ function fmt(n, decimaler = false) {
       const v = n / grans;
       if (v >= 1000) break;
       let s = v < 10 ? (Math.floor(v * 100) / 100).toFixed(2) : v < 100 ? (Math.floor(v * 10) / 10).toFixed(1) : Math.floor(v).toString();
-      s = s.replace(/\.?0+$/, "");
+      // Ta bort nollor efter decimaltecknet (men aldrig i heltal: 120 ska vara 120)
+      if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
       if (SV) s = s.replace(".", ",");
       return s + " " + (s === "1" || !flera ? en : flera);
     }
@@ -353,18 +355,27 @@ function startaLjud() {
     rostUt = ctx.createGain();
     rostUt.gain.value = INSTALLNINGAR.rostVolym;
     rostUt.connect(kompressor);
+    filUt = ctx.createGain();
+    filUt.gain.value = INSTALLNINGAR.filVolym;
+    filUt.connect(ctx.destination);
     setInterval(schemalaggMusik, 100);
   }
   try {
-    if (ctx.state !== "running") ctx.resume();
     if (window.Musik) Musik.lasUpp(ctx);
+    if (ctx.state !== "running") {
+      const p = ctx.resume();
+      if (p && p.then) p.then(spelaVantandeRost, () => {});
+    } else {
+      spelaVantandeRost();
+    }
   } catch (e) {
     // Går inte just nu – nästa tryck provar igen
   }
   // Ljud får inte spelas förrän man har tryckt en gång. Pratade Tomten redan då? Säg det igen.
-  if (forstaGangen && !panel.hidden && TUTORIAL[S.tutorial]) {
+  if (forstaGangen && !vantandeRost && !panel.hidden && TUTORIAL[S.tutorial]) {
     const steg = TUTORIAL[S.tutorial];
-    prata(steg.vem, steg.text, steg.id);
+    vantandeRost = { vem: steg.vem, text: steg.text, id: steg.id, tid: Date.now() };
+    spelaVantandeRost();
   }
 }
 
@@ -524,10 +535,17 @@ function schemalaggMusik() {
 // ---------- Röster ----------
 //  Finns det en riktig inspelning (jul/ljud/sv/lucka-4.mp3, se roster/) spelas den.
 //  Annars pratar figuren nissebabbel.
-let rostLjud = null, rostBuss = null;
+//  Inspelningarna spelas genom samma ljudmotor som musiken (inte som egna
+//  ljudelement), för iPad och iPhone släpper bara fram dem om man precis
+//  har tryckt. Pratar någon innan ljudet har startat sparas repliken och
+//  spelas vid första trycket.
+let rostKalla = null, rostBuss = null, rostNr = 0, vantandeRost = null, filUt = null;
+const rostBuffrar = new Map();
 
 function tystaRost() {
-  if (rostLjud) { rostLjud.pause(); rostLjud = null; }
+  rostNr++;
+  vantandeRost = null;
+  if (rostKalla) { try { rostKalla.stop(); } catch (e) { /* redan slut */ } rostKalla = null; }
   if (rostBuss && ctx) {
     const g = rostBuss;
     g.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
@@ -539,15 +557,46 @@ function tystaRost() {
 // Pratar och svarar med ungefär hur länge (sekunder) det tar
 function prata(vem, text, id) {
   tystaRost();
-  if (!rosterPa || !ctx) return 0;
+  if (!rosterPa) return 0;
   const fil = id && SPRAK + "/" + id;
-  if (fil && window.ROSTFILER && window.ROSTFILER.includes(fil)) {
-    rostLjud = new Audio("ljud/" + fil + ".mp3");
-    rostLjud.volume = 1;
-    rostLjud.play().catch(() => {});
+  const harFil = fil && window.ROSTFILER && window.ROSTFILER.includes(fil);
+  if (!ctx || ctx.state !== "running") {
+    // Ljudet har inte startat än: säg det vid första trycket
+    vantandeRost = { vem, text, id, tid: Date.now() };
+    return harFil ? Math.min(8, text.length * 0.06) : 0;
+  }
+  if (harFil) {
+    spelaRostfil(fil);
     return Math.min(8, text.length * 0.06);
   }
   return babbla(vem, text);
+}
+
+async function spelaRostfil(fil) {
+  const nr = rostNr;
+  try {
+    let buffer = rostBuffrar.get(fil);
+    if (!buffer) {
+      const data = await (await fetch("ljud/" + fil + ".mp3")).arrayBuffer();
+      buffer = await new Promise((ok, fel) => ctx.decodeAudioData(data, ok, fel));
+      rostBuffrar.set(fil, buffer);
+    }
+    if (nr !== rostNr) return;   // någon annan hann börja prata
+    const k = ctx.createBufferSource();
+    k.buffer = buffer;
+    k.connect(filUt);
+    k.start();
+    rostKalla = k;
+  } catch (e) {
+    // Filen gick inte att spela – då blir det tyst den här gången
+  }
+}
+
+function spelaVantandeRost() {
+  const v = vantandeRost;
+  if (!v || !ctx || ctx.state !== "running") return;
+  vantandeRost = null;
+  if (Date.now() - v.tid < 30000) prata(v.vem, v.text, v.id);
 }
 
 function babbla(vem, text) {
@@ -718,7 +767,13 @@ function ritaTakskylt() {
     ? `<rect x="-90" y="34" width="180" height="32" rx="10" fill="#1b2a4a" stroke="#ffd23f" stroke-width="2"/>
        <text x="0" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#ffe680">${t("JUL", "XMAS")} ${S.jul} · ⭐ ${S.stjarnor}</text>` : "";
   el.innerHTML = `<rect x="-180" y="-30" width="360" height="58" rx="14" fill="#3a2212" stroke="#ffd23f" stroke-width="4" filter="url(#f-skugga)"/>
-    <text x="0" y="12" text-anchor="middle" font-size="30" font-weight="900" fill="url(#g-guld)" textLength="324" lengthAdjust="spacingAndGlyphs">${namn}</text>${extra}`;
+    <text id="takskyltNamn" x="0" y="12" text-anchor="middle" font-size="30" font-weight="900" fill="url(#g-guld)">${namn}</text>${extra}`;
+  // Krymp namnet så att det får plats på skylten (Safari klarar inte textLength)
+  const text = $("takskyltNamn");
+  try {
+    const bredd = text.getComputedTextLength();
+    if (bredd > 328) text.setAttribute("transform", `scale(${(328 / bredd).toFixed(3)} 1)`);
+  } catch (e) { /* syns inte än */ }
 }
 
 // Skylten, knappen och farten på en våning
