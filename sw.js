@@ -33,6 +33,7 @@ const FILER = [
   // Tomtens verkstad har fyra filer till (ljudfilerna med röster sparas när de spelas)
   "jul/texter.js",
   "jul/grafik.js",
+  "jul/sladtur.js",
   "jul/jul.css",
   "jul/ljud/finns.js",
   // Katten Görans matteresa har två filer till

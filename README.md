@@ -13,7 +13,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `offline.js`, `sw.js` | Sparar spelen på enheten så att de fungerar utan internet. |
 | `manifest.webmanifest` | Gör att menyn kan installeras som en app. `ikon-192.png` och `ikon-512.png` är appens ikon. |
 | `favicon.svg` | Ikonen med bajshögen som syns i webbläsarens flik. `favicon.png` och `apple-touch-icon.png` (hemskärmen på iPad) är samma bild som PNG. |
-| `jul/`       | Julspelet "Tomtens verkstad AB": texterna i `texter.js`, grafiken i `grafik.js`, rösterna i `ljud/` (görs med `roster/skapa-roster.mjs`). Skisserna finns i `jul/skisser/`. |
+| `jul/`       | Julspelet "Tomtens verkstad AB": texterna i `texter.js`, grafiken i `grafik.js`, slädturen i `sladtur.js`, rösterna i `ljud/` (görs med `roster/skapa-roster.mjs`). Skisserna finns i `jul/skisser/`. |
 | `stjarnor/`  | Spelet "Fånga stjärnorna".                                |
 | `parkour/`   | Spelet "Parkourkatten".                                   |
 | `pappa/`     | Spelet "Låt pappa vila".                                  |
@@ -802,21 +802,31 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
   legendariska), och var och en ger en bonus. Får man samma nisse igen går
   den upp i nivå (högst 5). Alla nissar finns i **nisseregistret**.
+- **Det händer saker i verkstaden**: en nisse somnar 💤, det börjar brinna 🔥,
+  en maskin går sönder 🔧, konsulten Kenneth smyger iväg med en säck klappar
+  💼 eller en ren rymmer 🦌. Våningen gör hälften så många klappar tills man
+  har fixat det. Tryck på det som händer (elden och maskinen behöver flera
+  tryck, Kenneth och renen måste man hinna fånga). Den som fixar får klappar
+  och en rolig replik. Händer det på en våning man inte ser kommer en röd
+  knapp längst ner som scrollar dit.
 - **Guldrenen** 🦌 flyger förbi ibland. Fångar man den blir det guldrush
   (allt går 5 gånger fortare), klappar eller nissepost.
 - **När man kommer tillbaka** står det vad nissarna har gjort medan man var
   borta (högst 8 timmar, fler med vissa nissar), och lite nyheter från
   verkstaden.
 - **Julmålet** 🎄: när man har gjort tillräckligt många klappar kan släden
-  åka. Då får man **julstjärnor** ⭐ (fler ju mer man har gjort), och varje
-  stjärna gör allt 5 % fortare för alltid. Våningarna börjar om, men
+  åka. Då kör man **släden själv över hustaken på julafton** 🛷: dra upp och
+  ner för att styra, och tryck för att släppa en klapp. Varje tredje klapp
+  som hamnar i en skorsten ger en extra stjärna, och guldstjärnorna man
+  flyger igenom ger en var. Sedan får man **julstjärnor** ⭐ (fler ju mer man
+  har gjort), och varje stjärna gör allt 5 % fortare för alltid. Våningarna börjar om, men
   nissarna, stjärnorna och kalendern finns kvar. Nästa julmål är större.
   Julstjärnorna kommer med på topplistan.
 
 Spelet sparas på enheten (`localStorage`, nyckeln `jul`). Siffrorna för
 våningarna står högst upp i `jul/game.js`, och alla texter (luckor,
 nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
-`jul/grafik.js`.
+`jul/grafik.js`, och slädturen på julafton i `jul/sladtur.js`.
 
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`

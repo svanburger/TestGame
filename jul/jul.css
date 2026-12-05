@@ -528,6 +528,41 @@ button { font-family: inherit; color: inherit; }
 
 .paustext { margin: 0; font-size: 15px; color: #6a5a4a; }
 
+/* ---------- Den levande verkstaden ---------- */
+.handelse [data-handelse] { cursor: pointer; }
+.h-bubbla { animation: hbubbla .6s ease-in-out infinite alternate; }
+@keyframes hbubbla { to { transform: translateY(-8px); } }
+.flamma { animation: flamma .18s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes flamma { from { transform: scale(1, .92) skewX(-3deg); } to { transform: scale(.94, 1.06) skewX(3deg); } }
+.h-skaka { animation: hskaka .12s linear infinite alternate; }
+@keyframes hskaka { from { transform: translateX(-2px) rotate(-1deg); } to { transform: translateX(2px) rotate(1deg); } }
+.gnistor { animation: blink .15s steps(2) infinite alternate; }
+.h-studs { animation: hstuds .3s ease-in-out infinite alternate; }
+@keyframes hstuds { to { transform: translateY(-22px) rotate(-6deg); } }
+@keyframes problempuls { 50% { transform: translateX(-50%) scale(1.06); } }
+#problemKnapp { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
+  background: #ff4a3a; color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 10px 20px; font: 900 18px ui-rounded, system-ui, sans-serif;
+  box-shadow: 0 5px 0 rgba(0,0,0,.3); animation: problempuls 1s ease-in-out infinite; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 600px) { #problemKnapp { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); font-size: 16px; } }
+
+/* ---------- Slädturen på julafton ---------- */
+#sladtur { position: fixed; inset: 0; z-index: 60; touch-action: none; user-select: none; -webkit-user-select: none; background: #0b1633; }
+#sladtur canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sladtur .slade { position: absolute; left: 0; top: 0; height: auto; pointer-events: none; overflow: visible; }
+#sladtur .gung { animation: sladgung 1.1s ease-in-out infinite alternate; }
+@keyframes sladgung { from { transform: translateY(-4px) rotate(-2deg); } to { transform: translateY(4px) rotate(2deg); } }
+#sladtur .sladpoang { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 12px; pointer-events: none; }
+#sladtur .sladpoang span { background: rgba(255,255,255,.92); color: #3a2212; font: 900 26px ui-rounded, system-ui, sans-serif; padding: 6px 16px; border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+#sladtur .sladstart { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, 90vw); background: #fffaf0; color: #3a2212; border-radius: 24px; padding: 22px 24px; text-align: center; box-shadow: 0 10px 0 rgba(0,0,0,.3); }
+#sladtur .sladstart h2 { margin: 0 0 6px; font-size: 32px; }
+#sladtur .sladstart p { margin: 8px 0; font-size: 18px; text-align: left; }
+#sladtur .sladstart p:nth-of-type(1) { text-align: center; }
+#sladtur .sladstart button { display: block; margin: 12px auto 0; font-size: 24px; min-width: 160px; }
+.sladresultat { display: grid; gap: 6px; margin: 10px auto; max-width: 340px; }
+.sladresultat div { display: flex; justify-content: space-between; gap: 10px; background: #f6efe0; border-radius: 12px; padding: 6px 12px; font-size: 16px; }
+.sladresultat b { white-space: nowrap; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
 }
