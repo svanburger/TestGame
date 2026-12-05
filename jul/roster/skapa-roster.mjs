@@ -18,8 +18,10 @@
 //  Prova utan att göra något: node jul/roster/skapa-roster.mjs --prova
 //
 //  Filer som redan finns görs inte om, så man kan köra skriptet igen
-//  (till exempel nästa månad när gratiskvoten har fyllts på). Vill man
-//  göra om en replik tar man bort dess mp3-fil först.
+//  (till exempel nästa månad när gratiskvoten har fyllts på). Har en
+//  replik ändrats i texterna görs den om: skriptet sparar vad varje fil
+//  säger i jul/ljud/sv/texter.json. Vill man göra om en replik ändå tar
+//  man bort dess mp3-fil först.
 //
 //  Gratisnivån hos ElevenLabs räcker till ungefär all svenska på en månad.
 // =====================================================================
@@ -70,7 +72,7 @@ function lasTexter(sprak) {
   const lada = { SPRAK: sprak, t: (sv, en) => (sprak === "sv" ? sv : en) };
   vm.createContext(lada);
   vm.runInContext(fs.readFileSync(path.join(JUL, "texter.js"), "utf8") + "\n" + fs.readFileSync(path.join(JUL, "jobb.js"), "utf8") +
-    "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER, HANDELSER, BREV, onskanText, Jobb };", lada);
+    "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER, HANDELSER, BREV, LEVERANSER, onskanText, Jobb };", lada);
   return lada.X;
 }
 
@@ -85,6 +87,10 @@ function repliker(X) {
   X.NISSAR.forEach((n, i) => lista.push({ id: `nisse-${n.id}`, vem: ROSTER[n.id] ? n.id : null, rost: ROSTER[n.id] || NISSEROSTER[i % NISSEROSTER.length], text: n.citat }));
   X.REPLIKER.valkommen.forEach((text, i) => lista.push({ id: `valkommen-${i + 1}`, vem: "gunnel", text }));
   lista.push({ id: "slade", vem: "tomten", text: X.REPLIKER.slade });
+  // Dagens leverans
+  lista.push({ id: "leverans-redo", vem: "tomten", text: X.REPLIKER.leveransRedo });
+  lista.push({ id: "leverans-klar", vem: "tomten", text: X.REPLIKER.leveransKlar });
+  X.LEVERANSER.forEach((l, i) => lista.push({ id: `leverans-${i + 1}`, vem: "tomten", text: l.om }));
   // Slädturen, jobben, händelserna och breven (det viktigaste först, ifall kvoten tar slut)
   lista.push({ id: "sladtur-start", vem: "tomten", text: X.REPLIKER.sladtur });
   lista.push({ id: "jobb-tips", vem: "tomten", text: X.REPLIKER.jobbTips });
@@ -129,11 +135,27 @@ function skrivFinns() {
   return filer.length;
 }
 
+// node skapa-roster.mjs --manifest: skriv texter.json för filerna som redan finns (utan att göra några ljud)
+function skrivManifest(lista, mapp, utom) {
+  const m = {};
+  for (const r of lista) if (fs.existsSync(path.join(mapp, r.id + ".mp3")) && !utom.includes(r.id)) m[r.id] = r.text;
+  fs.writeFileSync(path.join(mapp, "texter.json"), JSON.stringify(m, null, 1) + "\n");
+  return Object.keys(m).length;
+}
+
 async function main() {
   const lista = repliker(lasTexter(sprak));
   const mapp = path.join(JUL, "ljud", sprak);
   fs.mkdirSync(mapp, { recursive: true });
-  const kvar = lista.filter((r) => !fs.existsSync(path.join(mapp, r.id + ".mp3")));
+  if (arg.includes("--manifest")) {
+    const utom = arg.includes("--utom") ? arg[arg.indexOf("--utom") + 1].split(",") : [];
+    console.log(`texter.json: ${skrivManifest(lista, mapp, utom)} filer`);
+    return;
+  }
+  // Vad varje ljudfil säger. En fil som säger något annat än texten gör vi om.
+  const manifestFil = path.join(mapp, "texter.json");
+  const manifest = fs.existsSync(manifestFil) ? JSON.parse(fs.readFileSync(manifestFil, "utf8")) : {};
+  const kvar = lista.filter((r) => !fs.existsSync(path.join(mapp, r.id + ".mp3")) || manifest[r.id] !== r.text);
   const tecken = kvar.reduce((s, r) => s + r.text.length, 0);
   console.log(`${lista.length} repliker på ${sprak === "sv" ? "svenska" : "engelska"}, ${kvar.length} saknar ljudfil (${tecken} tecken).`);
 
@@ -160,6 +182,8 @@ async function main() {
         body: JSON.stringify({ text: r.text, model_id: INSTALLNINGAR.modell, voice_settings: INSTALLNINGAR.installning }),
       });
       fs.writeFileSync(path.join(mapp, r.id + ".mp3"), Buffer.from(await svar.arrayBuffer()));
+      manifest[r.id] = r.text;
+      fs.writeFileSync(manifestFil, JSON.stringify(manifest, null, 1) + "\n");
       gjorda++;
       console.log("klar");
     } catch (e) {

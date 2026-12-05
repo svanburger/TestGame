@@ -1,11 +1,14 @@
 // =====================================================================
 //  TOMTENS VERKSTAD AB – ett jobb på varje våning
 //
-//  Varje våning har ett eget litet jobb (ungefär 15 sekunder). Det finns
-//  tre sorters spel som klär ut sig på olika sätt:
-//    "knacka"  – tryck på det som dyker upp (spikar, renar, buggar)
-//    "fanga"   – dra korgen och fånga det som faller (garn, paket, idéer)
-//    "tajming" – tryck när pilen är i det gröna (rosett, pepparkakor ...)
+//  Varje våning har ett eget litet jobb (ungefär 15–20 sekunder):
+//    "knacka" – tryck på det som dyker upp (spikar, renar, buggar, svordomar
+//               i podden – men inte på det man ska låta bli)
+//    "fanga"  – dra korgen och fånga det som faller (garn, paket, idéer,
+//               stjärnor till raketen – men akta meteoriterna)
+//    "slain"  – slå in paketen: tryck på papper, snöre, etikett och rosett
+//               i den ordning som lappen visar
+//    "baka"   – ta ut pepparkakorna ur ugnen när de är gyllene
 //  Man får alltid minst en stjärna, och fler om det går bra.
 //
 //  Används från game.js:
@@ -16,20 +19,19 @@
 
 const Jobb = (function () {
   const INSTALLNINGAR = {
-    sekunder: 15,          // så länge knacka och fanga håller på
-    rundor: 5,             // så många försök i tajming
-    treStjarnor: { knacka: 12, fanga: 12, tajming: 5 },
-    tvaStjarnor: { knacka: 7, fanga: 7, tajming: 3 },
+    sekunder: { knacka: 15, fanga: 15, slain: 20, baka: 20 },   // så länge varje sorts jobb håller på
+    treStjarnor: { knacka: 12, fanga: 12, slain: 6, baka: 9 },
+    tvaStjarnor: { knacka: 7, fanga: 7, slain: 3, baka: 5 },
   };
 
   // Ett spel per våning (samma ordning som våningarna)
   const SPEL = [
     { typ: "knacka", ikon: "🔨", sak: "🔩", traff: "✨", farg: ["#8a5a34", "#4a2a14"],
       titel: t("Hamra i spikarna!", "Hammer the nails!"), hjalp: t("Tryck på spikarna innan de åker ner igen.", "Tap the nails before they pop back down.") },
-    { typ: "tajming", ikon: "🎀", sak: "🎁", traff: "🎀", miss: "🧻", farg: ["#c0306a", "#5a1030"],
-      titel: t("Knyt rosetten!", "Tie the bow!"), hjalp: t("Tryck när pilen är i det gröna.", "Tap when the arrow is in the green.") },
-    { typ: "tajming", ikon: "🍪", sak: "🍪", traff: "😋", miss: "🔥", farg: ["#c9762a", "#5a2a0a"],
-      titel: t("Lagom bruna pepparkakor!", "Perfect gingerbread!"), hjalp: t("Ta ut kakorna när pilen är i det gröna. Inte för tidigt, inte för sent!", "Take the cookies out when the arrow is in the green. Not too early, not too late!") },
+    { typ: "slain", ikon: "🎀", farg: ["#c0306a", "#5a1030"],
+      titel: t("Slå in paketen!", "Wrap the presents!"), hjalp: t("Lappen visar vad paketet behöver. Tryck på sakerna i samma ordning: papper, snöre, etikett, rosett.", "The note shows what the present needs. Tap the things in the same order: paper, string, tag, bow.") },
+    { typ: "baka", ikon: "🍪", farg: ["#c9762a", "#5a2a0a"],
+      titel: t("Baka pepparkakor!", "Bake gingerbread!"), hjalp: t("Tryck på kakorna när de glittrar och är gyllene. Inte för tidigt – och inte när de har blivit svarta!", "Tap the cookies when they sparkle golden. Not too early – and not once they've gone black!") },
     { typ: "fanga", ikon: "🧶", sak: "🧶", korg: "🧺", farg: ["#6a5a8a", "#2a1a4a"],
       titel: t("Fånga garnet!", "Catch the yarn!"), hjalp: t("Dra korgen fram och tillbaka och fånga garnnystanen.", "Drag the basket back and forth and catch the yarn.") },
     { typ: "knacka", ikon: "🥕", sak: "🦌", traff: "🥕", farg: ["#6b4a2a", "#2e1c0e"],
@@ -40,21 +42,31 @@ const Jobb = (function () {
       titel: t("Laga buggarna!", "Squash the bugs!"), hjalp: t("Tryck på buggarna innan de gömmer sig i datorn.", "Tap the bugs before they hide in the computer.") },
     { typ: "fanga", ikon: "💡", sak: "💡", korg: "💼", farg: ["#3a4a6a", "#141c2e"],
       titel: t("Fånga idéerna!", "Catch the ideas!"), hjalp: t("Dra portföljen och fånga de lysande idéerna. Fakturera sedan.", "Drag the briefcase and catch the bright ideas. Then send an invoice.") },
-    { typ: "tajming", ikon: "🎙️", sak: "🎙️", traff: "🎵", miss: "🙊", farg: ["#5a2a6a", "#200a2a"],
-      titel: t("Sänd i rätt sekund!", "Go live on time!"), hjalp: t("Tryck när pilen är i det gröna, så börjar podden.", "Tap when the arrow is in the green to start the podcast.") },
-    { typ: "tajming", ikon: "🚀", sak: "🚀", traff: "🌟", miss: "💨", farg: ["#1b2a5a", "#05081a"],
-      titel: t("Skjut upp raketen!", "Launch the rocket!"), hjalp: t("Tryck när pilen är i det gröna så åker klapparna till Mars.", "Tap when the arrow is in the green to send the presents to Mars.") },
+    { typ: "knacka", ikon: "🎙️", sak: "🤬", fel: "😇", traff: "🔇", bubbla: true, farg: ["#5a2a6a", "#200a2a"],
+      titel: t("Pipa bort svordomarna!", "Bleep the swearing!"), hjalp: t("Tomtemor pratar i podden. Tryck på de arga pratbubblorna så piper det. Låt de snälla vara!", "Mrs. Claus is on the podcast. Tap the angry speech bubbles to bleep them. Leave the nice ones alone!") },
+    { typ: "fanga", ikon: "🚀", sak: "⭐", korg: "🚀", fel: "☄️", flyg: true, farg: ["#1b2a5a", "#05081a"],
+      titel: t("Styr raketen!", "Steer the rocket!"), hjalp: t("Dra raketen fram och tillbaka. Ta stjärnorna och akta dig för meteoriterna!", "Drag the rocket back and forth. Grab the stars and dodge the meteors!") },
   ];
 
   // Det Tomten säger när jobbet är klart (1, 2 eller 3 stjärnor)
   const SLUT = [null, t("Tack för hjälpen!", "Thanks for helping!"), t("Bra jobbat!", "Well done!"), t("Fantastiskt!", "Amazing!")];
 
+  // Slå in: sakerna man trycker på, och leksakerna som ska slås in
+  const INSLAG = [
+    { id: "papper", ikon: "📜" },
+    { id: "snore", ikon: "🧵" },
+    { id: "etikett", ikon: "🏷️" },
+    { id: "rosett", ikon: "🎀" },
+  ];
+  const LEKSAKER = ["🧸", "🚂", "🤖", "🦖", "🪀", "⚽", "🎸", "🪁", "🚁", "🦄", "🛹", "🎲"];
+  const PAPPER = [["#d94141", "#ffd23f"], ["#2f6fd0", "#ffffff"], ["#2f8f4e", "#ffd23f"], ["#9a6a9e", "#ffffff"], ["#ffd23f", "#d94141"]];
+
   let el, canvas, c, startRuta, slutRuta, poangEl, tidEl, titelEl;
   let W = 0, H = 0, dpr = 1;
-  let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0;
+  let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0, skak = 0;
   let saker = [], gnistor = [], texter = [];
   let korgX = 0.5, korgMal = 0.5, nastaSak = 0;
-  let runda = 0, pil = 0, pilFart = 1, zon = { fran: 0.4, till: 0.6 }, vantar = 0, reaktion = null;
+  let paket = null, senastTryck = 0, kakor = [];
 
   function bygg() {
     el = document.createElement("div");
@@ -105,11 +117,20 @@ const Jobb = (function () {
     H = innerHeight;
     canvas.width = W * dpr;
     canvas.height = H * dpr;
+    if (spel && spel.typ === "baka") placeraKakor();
   }
 
   // Storleken på sakerna (i pixlar) så att de går att trycka på även på en telefon
   function sakStorlek() {
     return Math.max(54, Math.min(W, H) * 0.13);
+  }
+
+  function sekunder() {
+    return INSTALLNINGAR.sekunder[spel.typ];
+  }
+
+  function text(x, y, txt, stor = false) {
+    texter.push({ x, y, text: txt, t: 0, stor });
   }
 
   // ---------- Knacka: rutnätet där saker tittar upp ----------
@@ -125,10 +146,115 @@ const Jobb = (function () {
     return p;
   }
 
+  // ---------- Slå in ----------
+  function nyttPaket() {
+    const n = poang;
+    const recept = [0];
+    if (n >= 1 && Math.random() < 0.55) recept.push(1);
+    if (n >= 2 && Math.random() < 0.5) recept.push(2);
+    if (recept.length === 1 || Math.random() < 0.75) recept.push(3);
+    paket = {
+      leksak: LEKSAKER[Math.floor(Math.random() * LEKSAKER.length)],
+      papper: PAPPER[Math.floor(Math.random() * PAPPER.length)],
+      recept, steg: 0, in: 0, ut: 0,
+    };
+    senastTryck = tid;
+  }
+
+  function slainLage() {
+    const st = Math.min(W * 0.42, H * 0.28);
+    const r = Math.min(W / 10, H / 12, 58);
+    return {
+      st, r, cx: W / 2, cy: H * 0.5, lappY: H * 0.21, knappY: H * 0.8,
+      knappX: (i) => W / 2 + (i - 1.5) * r * 2.5,
+    };
+  }
+
+  function gjort(id) {
+    const i = paket.recept.indexOf(id);
+    return i >= 0 && i < paket.steg;
+  }
+
+  function tryckSlain(x, y) {
+    if (!paket || paket.in < 1 || paket.ut > 0) return;
+    const L = slainLage();
+    for (let i = 0; i < INSLAG.length; i++) {
+      if (Math.hypot(x - L.knappX(i), y - L.knappY) > L.r * 1.2) continue;
+      senastTryck = tid;
+      if (paket.recept[paket.steg] === i) {
+        paket.steg++;
+        gnista(L.cx, L.cy);
+        if (val.ljud.traff) val.ljud.traff();
+        if (paket.steg >= paket.recept.length) {
+          poang++;
+          paket.ut = 0.001;
+          text(L.cx, L.cy - L.st * 0.6, "+1", true);
+        }
+      } else {
+        skak = 0.3;
+        text(L.knappX(i), L.knappY - L.r * 1.4, t("Oj!", "Oops!"));
+        if (val.ljud.miss) val.ljud.miss();
+      }
+      return;
+    }
+  }
+
+  // ---------- Baka ----------
+  function placeraKakor() {
+    const kol = W > H ? 3 : 2, rad = W > H ? 2 : 3;
+    const x0 = W * 0.1, x1 = W * 0.9, y0 = H * 0.2, y1 = H * 0.88;
+    let i = 0;
+    for (let r = 0; r < rad; r++) {
+      for (let k = 0; k < kol; k++) {
+        const pos = { x: x0 + (x1 - x0) * (k + 0.5) / kol, y: y0 + (y1 - y0) * (r + 0.5) / rad };
+        if (!kakor[i]) kakor[i] = nyKaka(pos, Math.random() * 0.4);
+        else Object.assign(kakor[i], pos);
+        i++;
+      }
+    }
+    kakor.length = kol * rad;
+    const cell = Math.min((x1 - x0) / kol, (y1 - y0) / rad);
+    for (const k of kakor) k.st = cell * 0.72;
+  }
+
+  function nyKaka(pos, start = 0) {
+    // tid = sekunder tills den är som allra bäst
+    return { x: pos.x, y: pos.y, st: 80, t: start * 4, tid: 3.2 + Math.random() * 2.6, ut: 0, bra: false, vantar: 0 };
+  }
+
+  function kakFas(k) { return k.t / k.tid; }
+
+  function tryckBaka(x, y) {
+    for (const k of kakor) {
+      if (k.ut > 0 || k.vantar > 0) continue;
+      if (Math.abs(x - k.x) > k.st * 0.55 || Math.abs(y - k.y) > k.st * 0.6) continue;
+      const p = kakFas(k);
+      if (p < 0.72) {
+        text(k.x, k.y - k.st * 0.6, t("Degig!", "Doughy!"));
+        if (val.ljud.miss) val.ljud.miss();
+      } else if (p <= 1.22) {
+        poang++;
+        k.ut = 0.001;
+        k.bra = true;
+        gnista(k.x, k.y);
+        text(k.x, k.y - k.st * 0.6, valj(["😋", "+1", t("Mums!", "Yum!")]), true);
+        if (val.ljud.traff) val.ljud.traff();
+      } else {
+        k.ut = 0.001;
+        k.bra = false;
+        text(k.x, k.y - k.st * 0.6, t("Bränd!", "Burnt!"));
+        if (val.ljud.miss) val.ljud.miss();
+      }
+      return;
+    }
+  }
+
   // ---------- Styrning ----------
   function ner(e) {
     if (!korning) return;
     if (spel.typ === "fanga") { korgMal = e.clientX / W; return; }
+    if (spel.typ === "slain") { tryckSlain(e.clientX, e.clientY); return; }
+    if (spel.typ === "baka") { tryckBaka(e.clientX, e.clientY); return; }
     if (spel.typ === "knacka") {
       const r = sakStorlek() * 0.75;
       for (const s of saker) {
@@ -136,42 +262,22 @@ const Jobb = (function () {
         if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < r) {
           s.traffad = true;
           s.t = 0;
+          if (s.fel) {
+            text(s.x, s.y - 30, t("Oj, inte den!", "Oops, not that one!"));
+            if (val.ljud.miss) val.ljud.miss();
+            return;
+          }
           poang++;
           gnista(s.x, s.y);
-          texter.push({ x: s.x, y: s.y - 30, text: "+1", t: 0 });
+          text(s.x, s.y - 30, spel.bubbla ? t("PIIIP!", "BEEEP!") : "+1");
           if (val.ljud.traff) val.ljud.traff();
           return;
         }
       }
-      return;
-    }
-    if (spel.typ === "tajming" && vantar <= 0) {
-      const mitt = (zon.fran + zon.till) / 2, halv = (zon.till - zon.fran) / 2;
-      const avst = Math.abs(pil - mitt);
-      if (avst <= halv) {
-        poang++;
-        reaktion = { text: avst < halv * 0.35 ? t("Perfekt!", "Perfect!") : t("Bra!", "Good!"), bild: spel.traff, bra: true, t: 0 };
-        gnista(W / 2, H * 0.4);
-        if (val.ljud.traff) val.ljud.traff();
-      } else {
-        reaktion = { text: pil < zon.fran ? t("För tidigt!", "Too early!") : t("För sent!", "Too late!"), bild: spel.miss, bra: false, t: 0 };
-        if (val.ljud.miss) val.ljud.miss();
-      }
-      vantar = 1;
     }
   }
   function flytta(e) {
     if (korning && spel.typ === "fanga" && (e.buttons || e.pointerType === "touch")) korgMal = e.clientX / W;
-  }
-
-  function nyRunda() {
-    runda++;
-    const bredd = Math.max(0.1, 0.3 * Math.pow(0.85, runda - 1));
-    const fran = 0.1 + Math.random() * (0.8 - bredd);
-    zon = { fran, till: fran + bredd };
-    pil = 0;
-    pilFart = 0.42 + runda * 0.12;
-    reaktion = null;
   }
 
   // ---------- Varje bildruta ----------
@@ -186,14 +292,16 @@ const Jobb = (function () {
 
   function uppdatera(dt) {
     tid += dt;
+    skak = Math.max(0, skak - dt);
+    const sek = sekunder();
     if (spel.typ === "knacka") {
       nastaSak -= dt;
       const liv = Math.max(0.8, 1.4 - tid * 0.04);
-      if (nastaSak <= 0 && tid < INSTALLNINGAR.sekunder - 0.6) {
+      if (nastaSak <= 0 && tid < sek - 0.6) {
         const lediga = platser().filter((p) => !saker.some((s) => !s.borta && Math.abs(s.x - p.x) < 2 && Math.abs(s.y - p.y) < 2));
         if (lediga.length) {
           const p = lediga[Math.floor(Math.random() * lediga.length)];
-          saker.push({ x: p.x, y: p.y, t: 0, liv, traffad: false, borta: false });
+          saker.push({ x: p.x, y: p.y, t: 0, liv: spel.fel ? liv + 0.3 : liv, traffad: false, borta: false, fel: !!spel.fel && Math.random() < 0.35 });
         }
         nastaSak = Math.max(0.35, 0.75 - tid * 0.025);
       }
@@ -202,13 +310,13 @@ const Jobb = (function () {
         if (s.traffad ? s.t > 0.4 : s.t > s.liv) s.borta = true;
       }
       saker = saker.filter((s) => !s.borta);
-      if (tid >= INSTALLNINGAR.sekunder) avsluta();
     } else if (spel.typ === "fanga") {
       korgX += (korgMal - korgX) * Math.min(1, dt * 12);
       nastaSak -= dt;
-      if (nastaSak <= 0 && tid < INSTALLNINGAR.sekunder - 1) {
-        const bonus = Math.random() < 0.08;
-        saker.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, v: 0.32 + tid * 0.012 + Math.random() * 0.12, bonus, rot: Math.random() * 6 });
+      if (nastaSak <= 0 && tid < sek - 1) {
+        const fel = !!spel.fel && Math.random() < 0.3;
+        const bonus = !fel && Math.random() < 0.08;
+        saker.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, v: 0.32 + tid * 0.012 + Math.random() * 0.12, bonus, fel, rot: Math.random() * 6 });
         nastaSak = Math.max(0.32, 0.6 - tid * 0.015);
       }
       const ky = 0.86, bredd = sakStorlek() * 0.9 / W;
@@ -218,36 +326,54 @@ const Jobb = (function () {
         s.rot += dt * 2;
         if (fore < ky && s.y >= ky && Math.abs(s.x - korgX) < bredd) {
           s.fangad = true;
+          if (s.fel) {
+            skak = 0.4;
+            text(s.x * W, ky * H - 50, t("Aj!", "Ouch!"));
+            if (val.ljud.miss) val.ljud.miss();
+            continue;
+          }
           const p = s.bonus ? 3 : 1;
           poang += p;
           gnista(s.x * W, ky * H);
-          texter.push({ x: s.x * W, y: ky * H - 50, text: "+" + p, t: 0 });
+          text(s.x * W, ky * H - 50, "+" + p);
           if (val.ljud.traff) val.ljud.traff();
         }
       }
       saker = saker.filter((s) => !s.fangad && s.y < 1.1);
-      if (tid >= INSTALLNINGAR.sekunder) avsluta();
-    } else {
-      if (vantar > 0) {
-        vantar -= dt;
-        if (reaktion) reaktion.t += dt;
-        if (vantar <= 0) {
-          if (runda >= INSTALLNINGAR.rundor) { avsluta(); return; }
-          nyRunda();
+    } else if (spel.typ === "slain") {
+      if (paket.in < 1) paket.in = Math.min(1, paket.in + dt * 4);
+      if (paket.ut > 0) {
+        paket.ut += dt * 3;
+        if (paket.ut >= 1) nyttPaket();
+      }
+    } else if (spel.typ === "baka") {
+      for (const k of kakor) {
+        if (k.vantar > 0) {
+          k.vantar -= dt;
+          if (k.vantar <= 0) Object.assign(k, nyKaka(k), { st: k.st });
+          continue;
         }
-      } else {
-        pil += pilFart * dt;
-        if (pil >= 1) { pil = 1; pilFart = -Math.abs(pilFart); }
-        if (pil <= 0 && pilFart < 0) { pil = 0; pilFart = Math.abs(pilFart); }
+        if (k.ut > 0) {
+          k.ut += dt * 2.5;
+          if (k.ut >= 1) { k.ut = 0; k.vantar = 0.5; }
+          continue;
+        }
+        k.t += dt;
+        if (kakFas(k) > 1.9) {
+          // Helt bränd: nissarna slänger den
+          text(k.x, k.y - k.st * 0.6, "🔥");
+          k.ut = 0.001;
+          k.bra = false;
+        }
       }
     }
+    if (tid >= sek) avsluta();
     for (const g of gnistor) { g.x += g.vx * dt; g.y += g.vy * dt; g.vy += 500 * dt; g.t += dt; }
     gnistor = gnistor.filter((g) => g.t < 0.7);
     for (const x of texter) x.t += dt;
     texter = texter.filter((x) => x.t < 0.9);
-    poangEl.textContent = (spel.typ === "tajming" ? `${poang} / ${INSTALLNINGAR.rundor}` : poang) + " ⭐";
-    const kvar = spel.typ === "tajming" ? 1 - (runda - (vantar > 0 ? 0 : 1)) / INSTALLNINGAR.rundor : 1 - tid / INSTALLNINGAR.sekunder;
-    tidEl.style.width = Math.max(0, kvar * 100) + "%";
+    poangEl.textContent = poang + " ⭐";
+    tidEl.style.width = Math.max(0, (1 - tid / sek) * 100) + "%";
   }
 
   function gnista(x, y) {
@@ -257,6 +383,8 @@ const Jobb = (function () {
       gnistor.push({ x, y, vx: Math.cos(v) * f, vy: Math.sin(v) * f - 150, t: 0, farg: farger[i % farger.length] });
     }
   }
+
+  function valj(lista) { return lista[Math.floor(Math.random() * lista.length)]; }
 
   // ---------- Ritar ----------
   function emoji(text, x, y, storlek, rot = 0, skala = 1) {
@@ -283,6 +411,7 @@ const Jobb = (function () {
     for (let i = 0; i < 14; i++) emoji(spel.ikon, ((i * 197) % W), ((i * 131) % H), 60, i);
     c.globalAlpha = 1;
     const st = sakStorlek();
+    const sx = skak > 0 ? Math.sin(sek * 70) * 8 * skak / 0.3 : 0;
 
     if (spel.typ === "knacka") {
       for (const p of platser()) {
@@ -294,71 +423,46 @@ const Jobb = (function () {
         const ner_ = s.traffad ? 1 : Math.min(1, (s.liv - s.t) / 0.12);
         const sk = Math.max(0, Math.min(upp, ner_));
         if (s.traffad) {
-          emoji(spel.traff, s.x, s.y - s.t * 60, st, 0, 1 + s.t);
+          emoji(s.fel ? "😅" : spel.traff, s.x, s.y - s.t * 60, st, 0, 1 + s.t);
         } else {
-          emoji(spel.sak, s.x, s.y + (1 - sk) * st * 0.4, st, Math.sin(sek * 8 + s.x) * 0.08, sk);
+          const y = s.y + (1 - sk) * st * 0.4;
+          if (spel.bubbla) pratbubbla(s.x, y, st * 0.75 * sk, s.fel);
+          emoji(s.fel ? spel.fel : spel.sak, s.x, y, st * (spel.bubbla ? 0.8 : 1), Math.sin(sek * 8 + s.x) * 0.08, sk);
         }
       }
     } else if (spel.typ === "fanga") {
-      for (const s of saker) {
-        emoji(s.bonus ? "⭐" : spel.sak, s.x * W, s.y * H, st * (s.bonus ? 0.9 : 0.8), Math.sin(s.rot) * 0.3);
+      if (spel.flyg) {
+        // Stjärnor som susar förbi: raketen flyger uppåt
+        c.fillStyle = "rgba(255,255,255,.6)";
+        for (let i = 0; i < 50; i++) {
+          const y = ((i * 97 + sek * (200 + (i % 3) * 120)) % (H + 40)) - 20;
+          c.fillRect((i * 173) % W, y, 2, 8 + (i % 3) * 6);
+        }
       }
-      emoji(spel.korg, korgX * W, 0.86 * H + st * 0.25, st * 1.4);
+      for (const s of saker) {
+        emoji(s.fel ? spel.fel : s.bonus ? "🌟" : spel.sak, s.x * W, s.y * H, st * (s.bonus ? 0.9 : s.fel ? 0.95 : 0.8), Math.sin(s.rot) * 0.3);
+      }
+      const ky = 0.86 * H + st * 0.25;
+      if (spel.flyg) {
+        // Lågan under raketen
+        c.fillStyle = "rgba(255,160,60,.85)";
+        c.beginPath(); c.ellipse(korgX * W + sx, ky + st * 0.75, st * 0.16, st * (0.3 + Math.sin(sek * 30) * 0.06), 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "rgba(255,240,150,.9)";
+        c.beginPath(); c.ellipse(korgX * W + sx, ky + st * 0.65, st * 0.08, st * 0.16, 0, 0, Math.PI * 2); c.fill();
+        emoji(spel.korg, korgX * W + sx, ky, st * 1.3, -Math.PI / 4);
+      } else {
+        emoji(spel.korg, korgX * W + sx, ky, st * 1.4);
+      }
       // En liten pil som visar att man ska dra
       if (tid < 2.5) {
         c.globalAlpha = 1 - tid / 2.5;
         emoji("👈 👉", korgX * W, 0.86 * H - st * 0.9, st * 0.6);
         c.globalAlpha = 1;
       }
-    } else {
-      const bx = W * 0.1, bb = W * 0.8, by = H * 0.68, bh = Math.max(34, H * 0.06);
-      // Den stora saken
-      let bild = spel.sak, sk = 1 + Math.sin(sek * 4) * 0.03, y = H * 0.4;
-      if (reaktion) {
-        bild = reaktion.bild;
-        sk = 1 + Math.min(0.3, reaktion.t);
-        if (reaktion.bra && spel.ikon === "🚀") y -= reaktion.t * H * 0.3;
-      }
-      emoji(bild, W / 2, y, Math.min(W, H) * 0.28, 0, sk);
-      if (reaktion) {
-        c.font = `900 ${Math.round(Math.min(W, H) * 0.07)}px ui-rounded, system-ui, sans-serif`;
-        c.textAlign = "center";
-        c.lineWidth = 6;
-        c.strokeStyle = "#2b1d0e";
-        c.fillStyle = reaktion.bra ? "#ffe680" : "#fff";
-        c.strokeText(reaktion.text, W / 2, H * 0.58);
-        c.fillText(reaktion.text, W / 2, H * 0.58);
-      }
-      // Stapeln med den gröna zonen
-      c.fillStyle = "rgba(0,0,0,.45)";
-      rundRekt(bx - 6, by - 6, bb + 12, bh + 12, (bh + 12) / 2);
-      c.fillStyle = "#e9e1d4";
-      rundRekt(bx, by, bb, bh, bh / 2);
-      c.fillStyle = "#56c25a";
-      rundRekt(bx + bb * zon.fran, by, bb * (zon.till - zon.fran), bh, 8);
-      c.fillStyle = "#9cff8a";
-      const mitt = (zon.fran + zon.till) / 2, halv = (zon.till - zon.fran) / 2 * 0.35;
-      rundRekt(bx + bb * (mitt - halv), by, bb * halv * 2, bh, 6);
-      // Pilen
-      const px = bx + bb * pil;
-      c.fillStyle = "#ff4a3a";
-      c.strokeStyle = "#fff";
-      c.lineWidth = 4;
-      c.beginPath(); c.moveTo(px, by - 4); c.lineTo(px - 18, by - 34); c.lineTo(px + 18, by - 34); c.closePath(); c.fill(); c.stroke();
-      c.fillRect(px - 3, by, 6, bh);
-      // Rundorna
-      for (let i = 0; i < INSTALLNINGAR.rundor; i++) {
-        c.fillStyle = i < runda - (vantar > 0 ? 0 : 1) ? "#ffd23f" : "rgba(255,255,255,.3)";
-        c.beginPath(); c.arc(W / 2 + (i - 2) * 34, by + bh + 40, 11, 0, Math.PI * 2); c.fill();
-      }
-      if (korning && vantar <= 0) {
-        c.globalAlpha = 0.6 + Math.sin(sek * 6) * 0.3;
-        c.font = `900 ${Math.round(Math.min(W, H) * 0.05)}px ui-rounded, system-ui, sans-serif`;
-        c.fillStyle = "#fff";
-        c.textAlign = "center";
-        c.fillText(t("Tryck var som helst!", "Tap anywhere!"), W / 2, by + bh + 90);
-        c.globalAlpha = 1;
-      }
+    } else if (spel.typ === "slain") {
+      ritaSlain(sek, sx);
+    } else if (spel.typ === "baka") {
+      ritaBaka(sek);
     }
     for (const gn of gnistor) {
       c.globalAlpha = 1 - gn.t / 0.7;
@@ -366,9 +470,10 @@ const Jobb = (function () {
       c.fillRect(gn.x - 4, gn.y - 4, 8, 8);
     }
     c.globalAlpha = 1;
-    c.font = "900 32px ui-rounded, system-ui, sans-serif";
     c.textAlign = "center";
+    c.textBaseline = "alphabetic";
     for (const x of texter) {
+      c.font = `900 ${x.stor ? 44 : 32}px ui-rounded, system-ui, sans-serif`;
       c.globalAlpha = 1 - x.t / 0.9;
       c.lineWidth = 5;
       c.strokeStyle = "#2b1d0e";
@@ -377,6 +482,150 @@ const Jobb = (function () {
       c.fillText(x.text, x.x, x.y - x.t * 60);
     }
     c.globalAlpha = 1;
+  }
+
+  function pratbubbla(x, y, r, snall) {
+    if (r <= 0) return;
+    c.fillStyle = snall ? "#e8f6ff" : "#fff";
+    c.strokeStyle = snall ? "#6ab0e0" : "#ff5a4a";
+    c.lineWidth = 4;
+    c.beginPath(); c.ellipse(x, y, r * 1.15, r, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - r * 0.3, y + r * 0.85); c.lineTo(x - r * 0.75, y + r * 1.35); c.lineTo(x + r * 0.05, y + r * 0.95); c.closePath(); c.fill();
+  }
+
+  function ritaSlain(sek, sx) {
+    const L = slainLage();
+    // Bordet
+    c.fillStyle = "rgba(60,30,10,.55)";
+    c.fillRect(0, L.cy + L.st * 0.45, W, L.st * 0.25);
+    // Paketet (glider in från vänster och ut till höger)
+    if (paket) {
+      const x = L.cx + sx - (1 - paket.in) * W * 0.7 + paket.ut * W * 0.7;
+      const b = L.st, h = L.st * 0.78, top = L.cy + L.st * 0.45 - h;
+      if (paket.steg === 0) {
+        emoji(paket.leksak, x, L.cy + L.st * 0.05, L.st * 0.85, Math.sin(sek * 3) * 0.06);
+      } else {
+        c.fillStyle = paket.papper[0];
+        rundRekt(x - b / 2, top, b, h, 12);
+        // Mönster på papperet
+        c.fillStyle = paket.papper[1];
+        c.globalAlpha = 0.5;
+        for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) {
+          c.beginPath(); c.arc(x - b / 2 + b * (i + 0.5) / 4, top + h * (k + 0.5) / 3, b * 0.035, 0, Math.PI * 2); c.fill();
+        }
+        c.globalAlpha = 1;
+        if (gjort(1)) {
+          c.fillStyle = "#ffd23f";
+          c.fillRect(x - b * 0.06, top, b * 0.12, h);
+          c.fillRect(x - b / 2, top + h * 0.44, b, b * 0.12);
+        }
+        if (gjort(2)) emoji("🏷️", x + b * 0.32, top + h * 0.72, b * 0.3, -0.3);
+        if (gjort(3)) emoji("🎀", x, top - b * 0.08, b * 0.5);
+      }
+    }
+    // Lappen som visar vad paketet behöver
+    if (paket) {
+      const n = paket.recept.length, ruta = Math.min(64, W / 7), lb = n * ruta + 24;
+      c.fillStyle = "#fff8ec";
+      rundRekt(L.cx - lb / 2, L.lappY - ruta / 2 - 10, lb, ruta + 20, 16);
+      paket.recept.forEach((id, i) => {
+        const x = L.cx - lb / 2 + 12 + ruta * (i + 0.5);
+        if (i === paket.steg) {
+          c.fillStyle = "#ffd23f";
+          c.beginPath(); c.arc(x, L.lappY, ruta * (0.46 + Math.sin(sek * 6) * 0.03), 0, Math.PI * 2); c.fill();
+        }
+        c.globalAlpha = i < paket.steg ? 0.35 : 1;
+        emoji(INSLAG[id].ikon, x, L.lappY, ruta * 0.62);
+        c.globalAlpha = 1;
+        if (i < paket.steg) emoji("✔️", x + ruta * 0.22, L.lappY + ruta * 0.2, ruta * 0.36);
+      });
+    }
+    // Knapparna
+    const tips = paket && korning && paket.in >= 1 && !paket.ut && tid - senastTryck > 2.5 ? paket.recept[paket.steg] : -1;
+    INSLAG.forEach((s, i) => {
+      const x = L.knappX(i), y = L.knappY;
+      if (i === tips) {
+        c.fillStyle = `rgba(255,230,128,${0.4 + Math.sin(sek * 8) * 0.3})`;
+        c.beginPath(); c.arc(x, y, L.r * 1.3, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = "rgba(0,0,0,.3)";
+      c.beginPath(); c.arc(x, y + 6, L.r, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff8ec";
+      c.beginPath(); c.arc(x, y, L.r, 0, Math.PI * 2); c.fill();
+      emoji(s.ikon, x, y, L.r * 1.15);
+    });
+  }
+
+  // En pepparkaksgubbe i en viss färg
+  function pepparkaksgubbe(x, y, st, farg, glasyr) {
+    c.fillStyle = farg;
+    const r = st * 0.17;
+    c.beginPath(); c.arc(x, y - st * 0.3, r, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(x, y + st * 0.02, st * 0.2, st * 0.22, 0, 0, Math.PI * 2); c.fill();
+    for (const sida of [-1, 1]) {
+      c.beginPath(); c.ellipse(x + sida * st * 0.27, y - st * 0.06, st * 0.15, st * 0.075, sida * -0.4, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(x + sida * st * 0.13, y + st * 0.28, st * 0.08, st * 0.15, sida * 0.35, 0, Math.PI * 2); c.fill();
+    }
+    if (glasyr) {
+      c.fillStyle = "#fff";
+      c.beginPath(); c.arc(x - r * 0.38, y - st * 0.33, st * 0.025, 0, Math.PI * 2); c.arc(x + r * 0.38, y - st * 0.33, st * 0.025, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "#fff";
+      c.lineWidth = st * 0.02;
+      c.beginPath(); c.arc(x, y - st * 0.28, r * 0.45, 0.3, Math.PI - 0.3); c.stroke();
+      for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x, y - st * 0.06 + i * st * 0.09, st * 0.025, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+
+  function blanda(a, b, f) {
+    const h = (s, i) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+    f = Math.max(0, Math.min(1, f));
+    return `rgb(${[0, 1, 2].map((i) => Math.round(h(a, i) + (h(b, i) - h(a, i)) * f)).join(",")})`;
+  }
+
+  function kakFarg(p) {
+    if (p < 0.72) return blanda("#f2dcb0", "#d9902e", p / 0.72);
+    if (p < 1.22) return blanda("#d9902e", "#b8681e", (p - 0.72) / 0.5);
+    return blanda("#9a5a22", "#231610", (p - 1.22) / 0.5);
+  }
+
+  function ritaBaka(sek) {
+    // Plåten
+    if (!kakor.length) return;
+    const xs = kakor.map((k) => k.x), ys = kakor.map((k) => k.y), st0 = kakor[0].st;
+    const x0 = Math.min(...xs) - st0 * 0.75, x1 = Math.max(...xs) + st0 * 0.75;
+    const y0 = Math.min(...ys) - st0 * 0.7, y1 = Math.max(...ys) + st0 * 0.7;
+    c.fillStyle = "#4a4f5a";
+    rundRekt(x0 - 10, y0 - 10, x1 - x0 + 20, y1 - y0 + 20, 22);
+    c.fillStyle = "#707784";
+    rundRekt(x0, y0, x1 - x0, y1 - y0, 16);
+    for (const k of kakor) {
+      if (k.vantar > 0) continue;
+      const p = kakFas(k);
+      let x = k.x, y = k.y, sk = 1, alfa = 1;
+      if (k.ut > 0) {
+        if (k.bra) { y -= k.ut * H * 0.35; sk = 1 - k.ut * 0.4; } else { alfa = 1 - k.ut; }
+      }
+      c.globalAlpha = alfa;
+      // Glitter när den är perfekt
+      if (!k.ut && p >= 0.72 && p <= 1.22) {
+        c.fillStyle = `rgba(255,230,128,${0.35 + Math.sin(sek * 10 + k.x) * 0.2})`;
+        c.beginPath(); c.arc(x, y, k.st * 0.55, 0, Math.PI * 2); c.fill();
+        for (let i = 0; i < 3; i++) {
+          const v = sek * 2 + i * 2.1 + k.x;
+          emoji("✨", x + Math.cos(v) * k.st * 0.45, y + Math.sin(v) * k.st * 0.45, k.st * 0.2);
+        }
+      }
+      pepparkaksgubbe(x, y, k.st * sk, kakFarg(p), p < 1.5);
+      // Rök när den håller på att bli bränd
+      if (!k.ut && p > 1.25) {
+        c.fillStyle = "rgba(80,80,80,.45)";
+        for (let i = 0; i < 3; i++) {
+          const ry = (sek * 40 + i * 20) % 60;
+          c.beginPath(); c.arc(x + Math.sin(sek * 3 + i) * 10, y - k.st * 0.5 - ry, 8 + ry * 0.2, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+    }
   }
 
   function rundRekt(x, y, b, h, r) {
@@ -397,14 +646,14 @@ const Jobb = (function () {
   }
 
   function avsluta() {
+    if (!korning) return;
     korning = false;
-    vantar = 1;   // så att sista rundan syns som klar
     const s = stjarnorFor(poang);
-    const text = val.klar(s);
+    const text_ = val.klar(s);
     if (val.ljud.klar) val.ljud.klar();
     slutRuta.querySelector(".stjarnrad").innerHTML = [1, 2, 3].map((i) => `<span class="${i <= s ? "pa" : ""}" style="animation-delay:${i * 0.25}s">⭐</span>`).join("");
     slutRuta.querySelector("h2").textContent = SLUT[s];
-    slutRuta.querySelector(".hjalp").innerHTML = text;
+    slutRuta.querySelector(".hjalp").innerHTML = text_;
     slutRuta.hidden = false;
   }
 
@@ -424,11 +673,12 @@ const Jobb = (function () {
       if (!el) bygg();
       el.hidden = false;
       api.igang = true;
-      storlek();
       korning = false;
-      tid = 0; poang = 0; saker = []; gnistor = []; texter = [];
-      korgX = korgMal = 0.5; nastaSak = 0.3; runda = 0; vantar = 0; reaktion = null;
-      if (spel.typ === "tajming") nyRunda();
+      tid = 0; poang = 0; saker = []; gnistor = []; texter = []; skak = 0;
+      korgX = korgMal = 0.5; nastaSak = 0.3; paket = null; kakor = [];
+      storlek();
+      if (spel.typ === "slain") { nyttPaket(); paket.in = 1; }
+      if (spel.typ === "baka") placeraKakor();
       titelEl.textContent = spel.ikon + " " + spel.titel;
       startRuta.querySelector(".storikon").textContent = spel.ikon;
       startRuta.querySelector("h2").textContent = spel.titel;
