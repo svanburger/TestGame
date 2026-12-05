@@ -796,12 +796,13 @@ function ritaByggnad() {
     <!-- Marken -->
     <path d="M -40 ${yMark} Q 300 ${yMark - 16} 520 ${yMark - 4} T 1100 ${yMark - 10} L 1100 ${hojd + 20} L -40 ${hojd + 20} Z" fill="url(#g-mark)"/>
     ${[[-6, 0.9], [818, 1.1], [990, 0.8]].map(([x, s]) => `<g transform="translate(${x} ${yMark + 6}) scale(${s})"><path d="M 0 -120 L 34 -40 L 18 -40 L 44 0 L -44 0 L -18 -40 L -34 -40 Z" fill="#2f6b3a"/><path d="M 0 -120 L 34 -40 L 18 -40 L 44 0 L -44 0 L -18 -40 L -34 -40 Z" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="20 40" opacity=".8"/><rect x="-6" y="0" width="12" height="14" fill="#5a3a20"/></g>`).join("")}
-    <g transform="translate(${staende ? 520 : 640} ${yMark + 96})">
+    <g transform="translate(${staende ? 520 : 640} ${yMark + 96})" data-leverans style="cursor:pointer"><g id="sladeNere">
+      <rect x="-110" y="-120" width="340" height="130" fill="#000" opacity="0"/>
       <use href="#slade" x="-90" y="-80" width="180" height="84" transform="scale(1.1)"/>
       ${GRAFIK.klapp(-40, -64, 1.1, 0)}${GRAFIK.klapp(-6, -66, 1, 2)}${GRAFIK.klapp(-24, -92, 0.9, 1)}
       <g transform="translate(170 4)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g>
       <path d="M 96 -24 L 150 -40" stroke="#6b4428" stroke-width="3"/>
-    </g>`;
+    </g></g>`;
 
   ritat = [];
   for (let i = 0; i < oppna; i++) ritat[i] = { nissar: -1, ui: "" };
@@ -844,7 +845,7 @@ function vaningLage(i) {
   const hel = Math.max(270, 70 + namn.length * 16);
   const sw = staende ? Math.min(hel, 250) : hel;
   const bw = staende ? 140 : 166;
-  const namnFont = Math.min(24, (sw - 28) / ((namn.length + 1.6) * 0.7));
+  const namnFont = Math.min(24, (sw - 28) / ((namn.length + 1.6) * 0.78));
   const vanster = 14 + sw * s, hoger = BB - 14 - bw * s;
   const ms = Math.max(0.8, Math.min(1.1, (hoger - vanster - 16) / 112));
   return { s, sw, bw, namnFont, mx: (vanster + hoger) / 2, ms };
@@ -912,9 +913,9 @@ function vaningUi(i) {
   const andel = (niva - forra) / (nasta - forra);
   const namn = txt.namn.toUpperCase();
   const ps = perSek(i);
-  // Den gula jobbknappen sitter på maskinens hörn
+  // Den gula jobbknappen sitter vid maskinens nedre vänstra hörn (långt från den röda knappen)
   const js = staende ? 0.95 : Math.min(s, 1.2);
-  const jx = mx - 52 * ms, jy = 158 - 92 * ms;
+  const jx = mx - 54 * ms, jy = 158 - 38 * ms;
   const jobb = jobbRedo(i) && !handelser[i] ? `
     <g transform="translate(${jx.toFixed(1)} ${jy.toFixed(1)}) scale(${js})" data-jobb="${i}"><g class="jobbpuls">
       <circle r="40" fill="#000" opacity="0"/>
@@ -1091,12 +1092,26 @@ function uppgradera(i, el) {
   const r = el ? el.getBoundingClientRect() : null;
   if (milstolpar(S.nivaer[i]) > milstolpar(fore)) {
     LJUD.fanfar();
-    toast(`${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} ${t("nivå", "level")} ${forraMilstolpe(S.nivaer[i])}! ${valj(REPLIKER.milstolpe)}`);
+    // Fler nissar (upp till fem) eller bara dubbelt så fort
+    const nyNisse = Math.min(5, 1 + milstolpar(S.nivaer[i])) > Math.min(5, 1 + milstolpar(fore));
+    const [lista, nyckel, vem] = nyNisse ? [REPLIKER.anstalld, "anstalld", "gunnel"] : [REPLIKER.milstolpe, "milstolpe", "kenneth"];
+    const nr = nastaRad(nyckel, lista.length);
+    toast(`${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} ${t("nivå", "level")} ${forraMilstolpe(S.nivaer[i])}! ${lista[nr]}`);
+    sagHogt(vem, lista[nr], `${nyckel}-${nr + 1}`);
     if (r) konfetti(r.left + r.width / 2, r.top + r.height / 2);
   }
   uppdateraVaningar();
   tutorialHande("uppgradera", i);
   spara();
+}
+
+// Går igenom replikerna i en lista i slumpad ordning, så att samma inte kommer två gånger i rad
+const radPasar = {};
+function nastaRad(nyckel, antal) {
+  if (!radPasar[nyckel] || !radPasar[nyckel].length) {
+    radPasar[nyckel] = [...Array(antal).keys()].sort(() => Math.random() - 0.5);
+  }
+  return radPasar[nyckel].pop();
 }
 
 function oppnaVaning(i) {
@@ -1123,7 +1138,9 @@ function oppnaVaning(i) {
     const r = g.getBoundingClientRect();
     konfetti(r.left + r.width / 2, r.top + r.height / 2, 60);
   }
-  toast(`${VANINGAR_TEXT[i].ikon} ${REPLIKER.nyVaning}`);
+  const nr = nastaRad("nyvaning", REPLIKER.nyVaning.length);
+  toast(`${VANINGAR_TEXT[i].ikon} ${REPLIKER.nyVaning[nr]}`);
+  sagHogt("tomten", REPLIKER.nyVaning[nr], `nyvaning-${nr + 1}`);
   spara();
 }
 
@@ -1166,6 +1183,7 @@ svg.addEventListener("click", (e) => {
   if (oppna) { oppnaVaning(Number(oppna.dataset.oppna)); return; }
   const jobb = e.target.closest("[data-jobb]");
   if (jobb) { startaJobb(Number(jobb.dataset.jobb)); return; }
+  if (e.target.closest("[data-leverans]")) { if (S.dag) visaLeverans(); return; }
   const vaning = e.target.closest("[data-vaning]");
   if (vaning) tryckPaVaning(e, Number(vaning.dataset.vaning));
 });
@@ -1350,7 +1368,7 @@ function toast(text) {
   void el.offsetWidth;
   el.style.animation = "";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  toastTimer = setTimeout(() => { el.hidden = true; }, Math.max(3200, text.length * 70));
 }
 
 // ---------------------------------------------------------------------
@@ -2088,6 +2106,8 @@ function uppdateraHud() {
     el.julmalStapel.style.width = ja * 100 + "%";
     el.julmal.classList.toggle("redo", redo);
     el.julmal.classList.toggle("levererat", klar);
+    const nere = $("sladeNere");
+    if (nere) nere.classList.toggle("sladredo", redo);
   }
 
   // Brickorna med det som går fortare (eller långsammare) just nu

@@ -91,6 +91,10 @@ function repliker(X) {
   lista.push({ id: "leverans-redo", vem: "tomten", text: X.REPLIKER.leveransRedo });
   lista.push({ id: "leverans-klar", vem: "tomten", text: X.REPLIKER.leveransKlar });
   X.LEVERANSER.forEach((l, i) => lista.push({ id: `leverans-${i + 1}`, vem: "tomten", text: l.om }));
+  // Nya nissar, dubbelt så fort och nya våningar
+  X.REPLIKER.anstalld.forEach((text, i) => lista.push({ id: `anstalld-${i + 1}`, vem: "gunnel", text }));
+  X.REPLIKER.milstolpe.forEach((text, i) => lista.push({ id: `milstolpe-${i + 1}`, vem: "kenneth", text }));
+  X.REPLIKER.nyVaning.forEach((text, i) => lista.push({ id: `nyvaning-${i + 1}`, vem: "tomten", text }));
   // Slädturen, jobben, händelserna och breven (det viktigaste först, ifall kvoten tar slut)
   lista.push({ id: "sladtur-start", vem: "tomten", text: X.REPLIKER.sladtur });
   lista.push({ id: "jobb-tips", vem: "tomten", text: X.REPLIKER.jobbTips });

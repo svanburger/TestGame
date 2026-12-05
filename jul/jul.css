@@ -697,3 +697,6 @@ button { font-family: inherit; color: inherit; }
 @keyframes maskinskak { 30% { transform: translate(2px, 1px) rotate(1deg); } 60% { transform: translate(-2px, 0) rotate(-1deg); } }
 .maskin .pekfinger { animation: pekfinger .9s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes pekfinger { to { transform: translate(-6px, 10px); } }
+/* Släden nere vid marken hoppar när den är redo att åka */
+#sladeNere.sladredo { animation: sladhopp .7s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; filter: drop-shadow(0 0 12px #ffe680); }
+@keyframes sladhopp { 50% { transform: translateY(-14px) rotate(-3deg); } }
