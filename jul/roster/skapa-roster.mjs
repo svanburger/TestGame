@@ -1,7 +1,8 @@
 // =====================================================================
 //  TOMTENS VERKSTAD AB – gör riktiga röster med ElevenLabs
 //
-//  Skriptet läser alla repliker i ../texter.js och gör en ljudfil per
+//  Skriptet läser alla repliker i ../texter.js (och jobben i ../jobb.js)
+//  och gör en ljudfil per
 //  replik: jul/ljud/sv/lucka-4.mp3 och så vidare. Sedan skriver det
 //  jul/ljud/finns.js, så att spelet vet vilka filer som finns. Repliker
 //  utan ljudfil pratar nissebabbel som förut.
@@ -53,6 +54,7 @@ const ROSTER = {
   direktiv: "onwK4e9ZLuTAKqWW03F9", // Daniel
   bygglov: "N2lVS1w4EtoT3dr4eOWO",  // Callum
   nisse: "IKne3meq5aSn9XLyUdCD",    // Charlie
+  barn: "cgSgspJ2msm6clMCkdW9",     // Jessica (barnen som skriver önskebrev)
 };
 // Nissarna i registret som inte har en egen figur får en av de här
 const NISSEROSTER = ["IKne3meq5aSn9XLyUdCD", "Xb7hH8MSUJpSbSDYk0k2", "TX3LPaxmHKxFdv7VOQHJ", "FGY2WhTYpPnrIDTdsKH5", "nPczCjzI2devNBz1zQrb", "pFZP5JQG7iQjIQuC4Bku"];
@@ -67,7 +69,8 @@ const nyckel = process.env.ELEVENLABS_API_KEY;
 function lasTexter(sprak) {
   const lada = { SPRAK: sprak, t: (sv, en) => (sprak === "sv" ? sv : en) };
   vm.createContext(lada);
-  vm.runInContext(fs.readFileSync(path.join(JUL, "texter.js"), "utf8") + "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER };", lada);
+  vm.runInContext(fs.readFileSync(path.join(JUL, "texter.js"), "utf8") + "\n" + fs.readFileSync(path.join(JUL, "jobb.js"), "utf8") +
+    "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER, HANDELSER, BREV, onskanText, Jobb };", lada);
   return lada.X;
 }
 
@@ -82,7 +85,24 @@ function repliker(X) {
   X.NISSAR.forEach((n, i) => lista.push({ id: `nisse-${n.id}`, vem: ROSTER[n.id] ? n.id : null, rost: ROSTER[n.id] || NISSEROSTER[i % NISSEROSTER.length], text: n.citat }));
   X.REPLIKER.valkommen.forEach((text, i) => lista.push({ id: `valkommen-${i + 1}`, vem: "gunnel", text }));
   lista.push({ id: "slade", vem: "tomten", text: X.REPLIKER.slade });
-  return lista.map((r) => ({ ...r, rost: r.rost || ROSTER[r.vem] || ROSTER.nisse }));
+  // Slädturen, jobben, händelserna och breven (det viktigaste först, ifall kvoten tar slut)
+  lista.push({ id: "sladtur-start", vem: "tomten", text: X.REPLIKER.sladtur });
+  lista.push({ id: "jobb-tips", vem: "tomten", text: X.REPLIKER.jobbTips });
+  X.Jobb.SPEL.forEach((s, i) => lista.push({ id: `jobb-${i + 1}`, vem: "tomten", text: s.titel + " " + s.hjalp }));
+  [1, 2, 3].forEach((n) => lista.push({ id: `jobb-slut-${n}`, vem: "tomten", text: X.Jobb.SLUT[n] }));
+  for (const [typ, h] of Object.entries(X.HANDELSER)) {
+    lista.push({ id: `handelse-${typ}`, vem: "tomten", text: h.forsta });
+    h.klar.forEach((text, i) => lista.push({ id: `handelse-${typ}-klar-${i + 1}`, vem: h.vem, text }));
+    if (h.borta) lista.push({ id: `handelse-${typ}-borta`, vem: "tomten", text: h.borta });
+  }
+  lista.push({ id: "brev-kom", vem: "tomten", text: X.REPLIKER.brevKom });
+  lista.push({ id: "bygg-hjalp", vem: "tomten", text: X.REPLIKER.byggHjalp });
+  for (const [nyckel, svar] of Object.entries(X.BREV.svar)) svar.forEach((text, i) => lista.push({ id: `brevsvar-${nyckel}-${i + 1}`, vem: "barn", text }));
+  for (const fo of X.BREV.former) for (const fa of X.BREV.farger) for (const ex of X.BREV.extra) {
+    lista.push({ id: `brev-${fo.id}-${fa.id}-${ex.id}`, vem: "barn", text: X.onskanText(fo.id, fa.id, ex.id) });
+  }
+  // Emojis ska inte läsas upp
+  return lista.map((r) => ({ ...r, text: r.text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim(), rost: r.rost || ROSTER[r.vem] || ROSTER.nisse }));
 }
 
 async function api(adress, val = {}) {

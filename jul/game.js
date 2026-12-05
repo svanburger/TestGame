@@ -616,6 +616,11 @@ function skrivFram(el, text, sek) {
   }, 30);
 }
 
+// Säger något högt bara om det finns en riktig röst (annars blir det för mycket babbel)
+function sagHogt(vem, text, id) {
+  if (window.ROSTFILER && window.ROSTFILER.includes(SPRAK + "/" + id)) prata(vem, text, id);
+}
+
 function saga(el, vem, text, id) {
   const sek = prata(vem, text, id);
   skrivFram(el, text, sek);
@@ -947,6 +952,7 @@ function startaJobb(i) {
   Jobb.starta(i, {
     ljud: { traff: () => LJUD.pling(), miss: () => LJUD.nej(), klar: () => LJUD.fanfar() },
     klar: (stjarnor) => {
+      sagHogt("tomten", Jobb.SLUT[stjarnor], "jobb-slut-" + stjarnor);
       const nu = Date.now();
       const x = 1 + stjarnor;
       const belopp = minuterKlappar(stjarnor);
@@ -958,8 +964,10 @@ function startaJobb(i) {
       return t(`${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} går <b>${x} gånger fortare</b> i ${INSTALLNINGAR.jobbMinuter} minuter, och du fick <b>${fmt(belopp)} 🎁</b>.`,
         `${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} runs <b>${x} times faster</b> for ${INSTALLNINGAR.jobbMinuter} minutes, and you got <b>${fmt(belopp)} 🎁</b>.`);
     },
-    stangd: () => uppdateraVaningar(true),
+    stangd: () => { tystaRost(); uppdateraVaningar(true); },
   });
+  const spel = Jobb.SPEL[i];
+  prata("tomten", spel.titel + " " + spel.hjalp, "jobb-" + (i + 1));
 }
 
 svg.addEventListener("click", (e) => {
@@ -1628,6 +1636,7 @@ function skickaSladen() {
     },
     klar: sladenLandade,
   });
+  prata("tomten", REPLIKER.sladtur, "sladtur-start");
 }
 
 function sladenLandade(r) {
@@ -1877,38 +1886,11 @@ $("rostKnapp").addEventListener("click", () => {
 //  en belöning och en rolig replik. Händelserna sparas inte.
 // ---------------------------------------------------------------------
 const HANDELSE_TYPER = {
-  sova: {
-    vikt: 3, tryck: 3,
-    hjalp: t("👆 Väck!", "👆 Wake up!"),
-    forsta: t("💤 En nisse har somnat! Tryck på nissen för att väcka den.", "💤 An elf fell asleep! Tap the elf to wake it."),
-    klar: [t("Va? Jag vilade bara ögonen!", "What? I was just resting my eyes!"), t("Jag drömde om pepparkakor …", "I was dreaming about gingerbread …"), t("Är det redan julafton?", "Is it Christmas Eve already?")],
-  },
-  brand: {
-    vikt: 2, tryck: 6,
-    hjalp: t("👆 Släck!", "👆 Put it out!"),
-    forsta: t("🔥 Det brinner! Tryck många gånger på elden för att släcka den.", "🔥 Fire! Tap the fire lots of times to put it out."),
-    klar: [t("Puh! Vem lämnade glöggen på?", "Phew! Who left the mulled wine on?"), t("Nästa gång: färre tomtebloss.", "Next time: fewer sparklers."), t("Brandövning klar! Det var ingen övning.", "Fire drill done! It wasn't a drill.")],
-  },
-  trasig: {
-    vikt: 2, tryck: 5,
-    hjalp: t("👆 Laga!", "👆 Fix it!"),
-    forsta: t("🔧 En maskin har gått sönder! Tryck på den för att laga den.", "🔧 A machine broke! Tap it to fix it."),
-    klar: [t("Den behövde bara en kram. Och en skruvmejsel.", "It just needed a hug. And a screwdriver."), t("Har ni provat att stänga av och sätta på?", "Have you tried turning it off and on again?"), t("Lagad! Nästan som ny.", "Fixed! Almost like new.")],
-  },
-  tjuv: {
-    vikt: 1.5, tryck: 1, rorlig: true, sek: 9,
-    hjalp: t("👆 Fånga!", "👆 Catch him!"),
-    forsta: t("💼 Kenneth smyger iväg med en säck klappar! Tryck på honom innan han är borta.", "💼 Kenneth is sneaking off with a sack of presents! Tap him before he's gone."),
-    klar: [t("Jag skulle bara … inventera!", "I was just … doing inventory!"), t("Det här är ett missförstånd. Ring min advokat.", "This is a misunderstanding. Call my lawyer."), t("Okej, okej. Här är klapparna.", "Okay, okay. Here are the presents.")],
-    borta: t("💼 Kenneth smet iväg! Han skickar säkert en faktura.", "💼 Kenneth got away! He'll probably send an invoice."),
-  },
-  ren: {
-    vikt: 1.5, tryck: 1, rorlig: true, sek: 8,
-    hjalp: t("👆 Fånga!", "👆 Catch her!"),
-    forsta: t("🦌 En ren har rymt! Tryck på renen för att fånga den.", "🦌 A reindeer escaped! Tap it to catch it."),
-    klar: [t("Renen ville bara leka!", "The reindeer just wanted to play!"), t("Fångad! Tillbaka till stallet.", "Caught! Back to the stable."), t("Ingen flygning inomhus!", "No flying indoors!")],
-    borta: t("🦌 Renen sprang ut i snön. Hon kommer tillbaka till middagen.", "🦌 The reindeer ran out into the snow. She'll be back for dinner."),
-  },
+  sova: { vikt: 3, tryck: 3, ...HANDELSER.sova },
+  brand: { vikt: 2, tryck: 6, ...HANDELSER.brand },
+  trasig: { vikt: 2, tryck: 5, ...HANDELSER.trasig },
+  tjuv: { vikt: 1.5, tryck: 1, rorlig: true, sek: 9, ...HANDELSER.tjuv },
+  ren: { vikt: 1.5, tryck: 1, rorlig: true, sek: 8, ...HANDELSER.ren },
 };
 
 
@@ -1954,6 +1936,7 @@ function startaHandelse() {
   if (!S.settHandelser[typ]) {
     S.settHandelser[typ] = 1;
     toast(def.forsta);
+    sagHogt("tomten", def.forsta, `handelse-${typ}`);
   }
 }
 
@@ -2037,7 +2020,9 @@ function tryckPaHandelse(i, e) {
   LJUD.glitter();
   plusText(e.clientX, e.clientY - 10, "+" + fmt(belopp), true);
   konfetti(e.clientX, e.clientY, 24);
-  toast(`${VANINGAR_TEXT[i].ikon} „${valj(def.klar)}”`);
+  const nr = Math.floor(Math.random() * def.klar.length);
+  toast(`${VANINGAR_TEXT[i].ikon} „${def.klar[nr]}”`);
+  sagHogt(def.vem, def.klar[nr], `handelse-${h.typ}-klar-${nr + 1}`);
   spara();
 }
 
@@ -2052,7 +2037,10 @@ function uppdateraHandelser(nu) {
       if (p >= 1) {
         delete handelser[i];
         ritaHandelse(i);
-        if (vaningSyns(i)) toast(def.borta);
+        if (vaningSyns(i)) {
+          toast(def.borta);
+          sagHogt("tomten", def.borta, `handelse-${h.typ}-borta`);
+        }
         continue;
       }
       h.x = h.fran + (h.till - h.fran) * p;
@@ -2213,5 +2201,5 @@ if (PARAM.has("sladtur")) {
         <p class="liten">${t("Det här var en provtur. På riktigt ger träffarna julstjärnor.", "This was a test ride. For real, hits give Christmas stars.")}</p>
         <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK", "OK")}</button></div>`);
     },
-  });
+  });  prata("tomten", REPLIKER.sladtur, "sladtur-start");
 }

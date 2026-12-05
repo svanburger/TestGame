@@ -456,5 +456,95 @@ const REPLIKER = {
     t("Dubbelt! En ny nisse har börjat.", "Doubled! A new elf has started."),
   ],
   nyVaning: t("En ny våning! Nissarna flyttar in.", "A new floor! The elves are moving in."),
+  sladtur: t("Nu är det du som kör släden! Dra upp och ner för att styra. Tryck för att släppa en klapp i skorstenen. Och flyg igenom guldstjärnorna!", "Now you're driving the sleigh! Drag up and down to steer. Tap to drop a present down the chimney. And fly through the gold stars!"),
+  brevKom: t("Ett önskebrev har kommit! Tryck på brevlådan uppe till höger.", "A wish letter has arrived! Tap the mailbox at the top right."),
+  byggHjalp: t("Bygg leksaken som på teckningen! Först vad det är, sedan färgen och sist något extra.", "Build the toy like in the drawing! First what it is, then the colour, and last something extra."),
+  jobbTips: t("Tryck på den gula knappen på en våning, så får du göra ett jobb där!", "Tap the yellow button on a floor to do a job there!"),
   slade: t("Släden går! Alla klappar levereras, och nästa jul börjar.", "The sleigh is off! All the presents get delivered, and next Christmas begins."),
 };
+
+// ---------- Det som händer i verkstaden (game.js) ----------
+//  hjalp = texten i bubblan, forsta = vad Tomten säger första gången,
+//  klar = repliker när det är fixat, borta = om man inte hann
+const HANDELSER = {
+  sova: {
+    vem: "nisse",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Väck!", "👆 Wake up!"),
+    forsta: t("💤 En nisse har somnat! Tryck på nissen för att väcka den.", "💤 An elf fell asleep! Tap the elf to wake it."),
+    klar: [t("Va? Jag vilade bara ögonen!", "What? I was just resting my eyes!"), t("Jag drömde om pepparkakor …", "I was dreaming about gingerbread …"), t("Är det redan julafton?", "Is it Christmas Eve already?")],
+  },
+  brand: {
+    vem: "nisse",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Släck!", "👆 Put it out!"),
+    forsta: t("🔥 Det brinner! Tryck många gånger på elden för att släcka den.", "🔥 Fire! Tap the fire lots of times to put it out."),
+    klar: [t("Puh! Vem lämnade glöggen på?", "Phew! Who left the mulled wine on?"), t("Nästa gång: färre tomtebloss.", "Next time: fewer sparklers."), t("Brandövning klar! Det var ingen övning.", "Fire drill done! It wasn't a drill.")],
+  },
+  trasig: {
+    vem: "jonny",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Laga!", "👆 Fix it!"),
+    forsta: t("🔧 En maskin har gått sönder! Tryck på den för att laga den.", "🔧 A machine broke! Tap it to fix it."),
+    klar: [t("Den behövde bara en kram. Och en skruvmejsel.", "It just needed a hug. And a screwdriver."), t("Har ni provat att stänga av och sätta på?", "Have you tried turning it off and on again?"), t("Lagad! Nästan som ny.", "Fixed! Almost like new.")],
+  },
+  tjuv: {
+    vem: "kenneth",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Fånga!", "👆 Catch him!"),
+    forsta: t("💼 Kenneth smyger iväg med en säck klappar! Tryck på honom innan han är borta.", "💼 Kenneth is sneaking off with a sack of presents! Tap him before he's gone."),
+    klar: [t("Jag skulle bara … inventera!", "I was just … doing inventory!"), t("Det här är ett missförstånd. Ring min advokat.", "This is a misunderstanding. Call my lawyer."), t("Okej, okej. Här är klapparna.", "Okay, okay. Here are the presents.")],
+    borta: t("💼 Kenneth smet iväg! Han skickar säkert en faktura.", "💼 Kenneth got away! He'll probably send an invoice."),
+  },
+  ren: {
+    vem: "nisse",   // vem som säger raden när det är fixat
+    hjalp: t("👆 Fånga!", "👆 Catch her!"),
+    forsta: t("🦌 En ren har rymt! Tryck på renen för att fånga den.", "🦌 A reindeer escaped! Tap it to catch it."),
+    klar: [t("Renen ville bara leka!", "The reindeer just wanted to play!"), t("Fångad! Tillbaka till stallet.", "Caught! Back to the stable."), t("Ingen flygning inomhus!", "No flying indoors!")],
+    borta: t("🦌 Renen sprang ut i snön. Hon kommer tillbaka till middagen.", "🦌 The reindeer ran out into the snow. She'll be back for dinner."),
+  },
+};
+
+// ---------- Önskebreven (brev.js) ----------
+//  former, farger och extra är det man kan bygga. Barnet säger önskan högt
+//  (en ljudfil per önskan: brev-robot-rod-vingar och så vidare).
+const BREV = {
+  former: [
+    { id: "robot", namn: t("robot", "robot"), topp: -112 },
+    { id: "bil", namn: t("bil", "car"), topp: -52 },
+    { id: "nalle", namn: t("nalle", "teddy bear"), topp: -96 },
+    { id: "raket", namn: t("raket", "rocket"), topp: -118 },
+  ],
+  farger: [
+    { id: "rod", namn: t("röd", "red"), farg: "#e0453a", mork: "#9a2a20" },
+    { id: "bla", namn: t("blå", "blue"), farg: "#3a7bd5", mork: "#1f4a8a" },
+    { id: "gron", namn: t("grön", "green"), farg: "#3fa556", mork: "#1f6a30" },
+    { id: "gul", namn: t("gul", "yellow"), farg: "#f2c230", mork: "#a8820a" },
+    { id: "lila", namn: t("lila", "purple"), farg: "#9a5ac8", mork: "#5e2a8a" },
+    { id: "rosa", namn: t("rosa", "pink"), farg: "#f07ab0", mork: "#b03a72" },
+  ],
+  extra: [
+    { id: "vingar", namn: t("vingar", "wings") },
+    { id: "krona", namn: t("en krona", "a crown") },
+    { id: "rosett", namn: t("en rosett", "a bow") },
+    { id: "stjarnor", namn: t("stjärnor", "stars") },
+  ],
+  namn: ["Saga", "Elsa", "Liam", "Noah", "Alma", "Hugo", "Maja", "Ella", "Wilma", "Oscar", "Vera", "Leo", "Alice", "Nils", "Selma", "Ebbe", "Freja", "Ali", "Amir", "Lina", "Sixten", "Juni"],
+  slut: [
+    t("Jag har varit snäll. Nästan hela tiden.", "I have been good. Almost all the time."),
+    t("Jag har städat mitt rum (en gång).", "I cleaned my room (once)."),
+    t("Hälsa till renarna!", "Say hi to the reindeer!"),
+    t("Jag ställer ut gröt till dig.", "I'll leave some porridge out for you."),
+    t("PS. Min lillebror har inte varit snäll.", "PS. My little brother has not been good."),
+  ],
+  svar: {
+    3: [t("PRECIS vad jag önskade! Tomten är bäst i hela världen!", "EXACTLY what I wished for! Santa is the best in the whole world!"),
+      t("Wow! Den är ju exakt som min teckning! Tack tack tack!", "Wow! It's exactly like my drawing! Thank you thank you thank you!")],
+    2: [t("Nästan exakt! Och faktiskt lite finare.", "Almost exactly! And actually a bit nicer."),
+      t("Jättefin! Nästan precis som jag ritade.", "Super nice! Almost exactly like I drew it.")],
+    0: [t("Haha! Den är helt galen. Jag älskar den!", "Haha! It's totally crazy. I love it!"),
+      t("Det visste jag inte att jag ville ha. Men nu vill jag det mest av allt!", "I didn't know I wanted that. But now I want it more than anything!")],
+  },
+};
+
+// Det barnet önskar sig, så som det står i brevet och sägs högt
+function onskanText(form, farg, extra) {
+  const fo = BREV.former.find((x) => x.id === form), fa = BREV.farger.find((x) => x.id === farg), ex = BREV.extra.find((x) => x.id === extra);
+  return t(`Kära Tomten! Jag önskar mig en ${fa.namn} ${fo.namn} med ${ex.namn}.`, `Dear Santa! I wish for a ${fa.namn} ${fo.namn} with ${ex.namn}.`);
+}

@@ -578,7 +578,8 @@ button { font-family: inherit; color: inherit; }
 /* ---------- Önskebreven ---------- */
 .brev { background: repeating-linear-gradient(#fffdf6 0 30px, #c9dcf0 30px 32px); border-radius: 6px; padding: 14px 18px 10px; box-shadow: 0 3px 10px rgba(0,0,0,.2); transform: rotate(-1deg); margin: 4px 0 10px; }
 .brevbild svg { display: block; width: min(240px, 60vw); height: auto; margin: 0 auto; }
-.brevtext { font: 600 19px/32px "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, system-ui, sans-serif; color: #1f3f8f; margin: 0; min-height: 96px; }
+.brevtext { font: 600 19px/32px "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, system-ui, sans-serif; color: #1f3f8f; margin: 0; min-height: 64px; }
+.brevtext.ps { min-height: 0; font-size: 16px; line-height: 32px; color: #5a6a8a; }
 .brevnamn { text-align: right; font: 700 18px "Comic Sans MS", "Chalkboard SE", ui-rounded, sans-serif; color: #c62828; margin: 4px 0 0; }
 .bygg { display: grid; grid-template-columns: minmax(180px, 1fr) 1.4fr; gap: 14px; align-items: center; }
 .byggvy { position: relative; background: radial-gradient(#fff8e6, #f0e2c6); border-radius: 18px; padding: 8px; }

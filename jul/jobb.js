@@ -46,6 +46,9 @@ const Jobb = (function () {
       titel: t("Skjut upp raketen!", "Launch the rocket!"), hjalp: t("Tryck när pilen är i det gröna så åker klapparna till Mars.", "Tap when the arrow is in the green to send the presents to Mars.") },
   ];
 
+  // Det Tomten säger när jobbet är klart (1, 2 eller 3 stjärnor)
+  const SLUT = [null, t("Tack för hjälpen!", "Thanks for helping!"), t("Bra jobbat!", "Well done!"), t("Fantastiskt!", "Amazing!")];
+
   let el, canvas, c, startRuta, slutRuta, poangEl, tidEl, titelEl;
   let W = 0, H = 0, dpr = 1;
   let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0;
@@ -400,7 +403,7 @@ const Jobb = (function () {
     const text = val.klar(s);
     if (val.ljud.klar) val.ljud.klar();
     slutRuta.querySelector(".stjarnrad").innerHTML = [1, 2, 3].map((i) => `<span class="${i <= s ? "pa" : ""}" style="animation-delay:${i * 0.25}s">⭐</span>`).join("");
-    slutRuta.querySelector("h2").textContent = s === 3 ? t("Fantastiskt!", "Amazing!") : s === 2 ? t("Bra jobbat!", "Well done!") : t("Tack för hjälpen!", "Thanks for helping!");
+    slutRuta.querySelector("h2").textContent = SLUT[s];
     slutRuta.querySelector(".hjalp").innerHTML = text;
     slutRuta.hidden = false;
   }
@@ -413,6 +416,7 @@ const Jobb = (function () {
 
   const api = {
     SPEL,
+    SLUT,
     igang: false,
     starta(vaning, installningar) {
       spel = SPEL[vaning];

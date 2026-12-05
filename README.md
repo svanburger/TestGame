@@ -873,6 +873,11 @@ man köra skriptet igen senare, så fortsätter det där det slutade. Engelska
 gör man med `--sprak en`. Vem som har vilken röst står i `ROSTER` högst
 upp i skriptet (`--roster` listar rösterna man kan välja).
 
+Skriptet tar med jobben, händelserna, slädturen och önskebreven också.
+Önskebreven är flest (en fil per önskan, 96 stycken), så de görs sist. Tar
+kvoten slut innan dess babblar barnen i de brev som saknar fil. Med
+`--prova` ser man vad som saknas och hur många tecken det blir.
+
 ## Lägga till ett nytt spel
 
 1. Kopiera en av spelmapparna, till exempel `stjarnor/`, och ge den ett nytt namn.
