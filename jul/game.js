@@ -28,7 +28,13 @@ const INSTALLNINGAR = {
   handelseMax: 50,
   handelseMaxSamtidigt: 2,
   handelseFart: 0.5,         // en våning med ett problem gör så här stor del av klapparna
-  handelseSjalv: 120,        // efter så här många sekunder fixar nissarna det själva (utan belöning)      // på slädturen: så många träffar i skorstenen ger en extra stjärna         // ett tryck ger 1 klapp + så här stor del av klapparna i sekunden
+  handelseSjalv: 120,
+  forstaBrev: 60,            // sekunder efter genomgången innan första önskebrevet kommer
+  brevVanta: 240,            // sedan kommer ett nytt brev var 4:e minut (även när man inte spelar)
+  brevMax: 3,                // så många brev får plats i brevlådan
+  brevMinuter: 1,            // ett besvarat brev ger klappar för 1 min, plus 1 min för varje sak som stämmer
+  jobbVanta: 240,            // sekunder innan samma våning har ett nytt jobb
+  jobbMinuter: 3,            // så länge våningen går fortare efter ett jobb        // efter så här många sekunder fixar nissarna det själva (utan belöning)      // på slädturen: så många träffar i skorstenen ger en extra stjärna         // ett tryck ger 1 klapp + så här stor del av klapparna i sekunden
   bortaTimmar: 8,           // så länge nissarna jobbar när man är borta (nissekort kan ge fler timmar)
   guldrenMin: 90,           // guldrenen kommer efter mellan så här många ...
   guldrenMax: 240,          // ... och så här många sekunder
@@ -153,6 +159,13 @@ function nyttSpel() {
     guldrenBoost: null,   // { x, slut }
     fixade: 0,            // problem man har fixat i verkstaden
     settHandelser: {},    // vilka sorters problem man har sett (för att förklara första gången)
+    brev: 0,              // önskebrev som väntar i brevlådan
+    nastaBrev: 0,         // när nästa brev kommer (Date.now)
+    aktivtBrev: null,     // brevet man håller på med
+    brevKlara: 0,
+    jobb: {},             // våning → när den har ett nytt jobb (Date.now)
+    jobbGjorda: 0,
+    jobbTips: 0,
     tutorial: 0,
     kopLage: 1,
     senast: Date.now(),
@@ -723,6 +736,16 @@ function vaningUi(i) {
   const sw = Math.max(270, 70 + namn.length * 16);
   const ps = perSek(i);
   const bw = 166;
+  // Den gula jobbknappen står mellan skylten och uppgraderingsknappen (eller så nära det går)
+  const js = Math.min(s, 1.3);
+  const jx = Math.min(BB - 14 - bw * s - 34 * js, Math.max(430, 14 + sw * s + 34 * js));
+  const jobb = jobbRedo(i) && !handelser[i] ? `
+    <g transform="translate(${jx.toFixed(1)} 112) scale(${js})" data-jobb="${i}"><g class="jobbpuls">
+      <circle r="40" fill="#000" opacity="0"/>
+      <circle r="30" fill="#ffd23f" stroke="#fff" stroke-width="5" filter="url(#f-skugga)"/>
+      <text y="11" text-anchor="middle" font-size="30">${Jobb.SPEL[i].ikon}</text>
+      <circle cx="22" cy="-22" r="10" fill="#ff4a3a" stroke="#fff" stroke-width="3"/><text x="22" y="-17" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">!</text>
+    </g></g>` : "";
   return `
     <g transform="translate(14 12) scale(${s})" filter="url(#f-skugga)">
       <rect width="${sw}" height="86" rx="12" fill="#fff8ec"/>
@@ -741,7 +764,7 @@ function vaningUi(i) {
       </g>
       <rect x="${-bw + 18}" y="80" width="${bw - 36}" height="28" rx="14" fill="#000" opacity=".45"/>
       <text x="${-bw / 2}" y="100" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">+${fmt(ps, true)}/s</text>
-    </g>`;
+    </g>${jobb}`;
 }
 
 function stallningUi(i) {
@@ -912,6 +935,33 @@ function oppnaVaning(i) {
   spara();
 }
 
+// ---------- Ett jobb på varje våning (jobb.js) ----------
+function jobbRedo(i) {
+  return S.tutorial > TUTORIAL.length && S.nivaer[i] > 0 && Date.now() >= (S.jobb[i] || 0);
+}
+
+function startaJobb(i) {
+  if (!jobbRedo(i) || Jobb.igang || sladenIgang) return;
+  LJUD.pling();
+  tystaRost();
+  Jobb.starta(i, {
+    ljud: { traff: () => LJUD.pling(), miss: () => LJUD.nej(), klar: () => LJUD.fanfar() },
+    klar: (stjarnor) => {
+      const nu = Date.now();
+      const x = 1 + stjarnor;
+      const belopp = minuterKlappar(stjarnor);
+      S.boosts.push({ x, avd: i, start: nu, slut: nu + INSTALLNINGAR.jobbMinuter * 60000, namn: Jobb.SPEL[i].ikon + " " + t("Jobb", "Job") });
+      S.jobb[i] = nu + INSTALLNINGAR.jobbVanta * 1000;
+      S.jobbGjorda = (S.jobbGjorda || 0) + 1;
+      geKlappar(belopp);
+      spara();
+      return t(`${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} går <b>${x} gånger fortare</b> i ${INSTALLNINGAR.jobbMinuter} minuter, och du fick <b>${fmt(belopp)} 🎁</b>.`,
+        `${VANINGAR_TEXT[i].ikon} ${VANINGAR_TEXT[i].namn} runs <b>${x} times faster</b> for ${INSTALLNINGAR.jobbMinuter} minutes, and you got <b>${fmt(belopp)} 🎁</b>.`);
+    },
+    stangd: () => uppdateraVaningar(true),
+  });
+}
+
 svg.addEventListener("click", (e) => {
   const h = e.target.closest("[data-handelse]");
   if (h) { tryckPaHandelse(Number(h.dataset.handelse), e); return; }
@@ -919,6 +969,8 @@ svg.addEventListener("click", (e) => {
   if (knapp) { uppgradera(Number(knapp.dataset.knapp), knapp); return; }
   const oppna = e.target.closest("[data-oppna]");
   if (oppna) { oppnaVaning(Number(oppna.dataset.oppna)); return; }
+  const jobb = e.target.closest("[data-jobb]");
+  if (jobb) { startaJobb(Number(jobb.dataset.jobb)); return; }
   const vaning = e.target.closest("[data-vaning]");
   if (vaning) tryckPaVaning(e);
 });
@@ -948,7 +1000,7 @@ function unikaNissar() {
 }
 
 function startVarde(typ) {
-  return { tryck: S.tryck, klappar: S.totalt, guldren: S.guldrenFangade, lucka: antalLuckorOppnade(), fixa: S.fixade }[typ] || 0;
+  return { tryck: S.tryck, klappar: S.totalt, guldren: S.guldrenFangade, lucka: antalLuckorOppnade(), fixa: S.fixade, brev: S.brevKlara, jobb: S.jobbGjorda }[typ] || 0;
 }
 
 function slumpOrder() {
@@ -966,6 +1018,8 @@ function slumpOrder() {
   ];
   if (S.orderNr % 4 === 2) val.push(() => ({ typ: "guldren", mal: 1 }));
   if (S.fixade > 0) val.push(() => ({ typ: "fixa", mal: 2 + randInt(3) }));
+  if (S.brevKlara > 0 || S.brev > 0) val.push(() => ({ typ: "brev", mal: 1 }));
+  if (S.jobbGjorda > 0) val.push(() => ({ typ: "jobb", mal: 2 + randInt(2) }));
   const last = nastaLast();
   if (last > 0 && AVD[last].oppna < ps * 1200) val.push(() => ({ typ: "oppna", avd: last }), () => ({ typ: "oppna", avd: last }));
   let o = valj(val)();
@@ -995,6 +1049,8 @@ function orderText(o) {
     case "tryck": return t(`Tryck ${o.mal} gånger på verkstaden`, `Tap the workshop ${o.mal} times`);
     case "guldren": return t("Fånga en guldren", "Catch a golden reindeer");
     case "fixa": return t(`Fixa ${o.mal} problem i verkstaden`, `Fix ${o.mal} problems in the workshop`);
+    case "brev": return t("Svara på ett önskebrev 📮", "Answer a wish letter 📮");
+    case "jobb": return t(`Gör ${o.mal} jobb på våningarna ⭐`, `Do ${o.mal} jobs on the floors ⭐`);
     case "oppna": return t(`Öppna ${namn}`, `Open ${namn}`);
     default: return "";
   }
@@ -1006,6 +1062,8 @@ function orderAndel(o) {
     case "klappar": return (S.totalt - o.start) / o.mal;
     case "guldren": return (S.guldrenFangade - o.start) / (o.mal || 1);
     case "fixa": return (S.fixade - o.start) / o.mal;
+    case "brev": return (S.brevKlara - o.start) / o.mal;
+    case "jobb": return (S.jobbGjorda - o.start) / o.mal;
     case "lucka": return antalLuckorOppnade() > o.start ? 1 : 0;
     case "niva": return S.nivaer[o.avd] / o.mal;
     case "oppna": return S.nivaer[o.avd] > 0 ? 1 : 0;
@@ -2034,7 +2092,7 @@ problemKnapp.addEventListener("click", () => {
 
 function handelseTick(nu, dt) {
   if (!nastaHandelse) return;
-  if (!modal.hidden || !pausmeny.hidden || sladenIgang) {
+  if (!modal.hidden || !pausmeny.hidden || sladenIgang || Jobb.igang) {
     // Spelet står still: ingenting springer iväg under tiden
     for (const k in handelser) handelser[k].start += dt * 1000;
     nastaHandelse += dt * 1000;
@@ -2077,6 +2135,7 @@ function loop(nu) {
     if (S.guldrush && S.guldrush.slut < tid) S.guldrush = null;
     if (S.guldrenBoost && S.guldrenBoost.slut < tid) S.guldrenBoost = null;
     uppdateraLuckKnapp();
+    brevTick();
   }
   sparTimer += dt;
   if (sparTimer > 5) {
@@ -2087,7 +2146,7 @@ function loop(nu) {
   // Guldrenen kommer inte under genomgången eller när en ruta är uppe
   if (guldrenFlyger) flygGuldren(nu);
   else if (nastaGuldren && nu > nastaGuldren) {
-    if (S.tutorial > TUTORIAL.length && modal.hidden && pausmeny.hidden) skickaGuldren();
+    if (S.tutorial > TUTORIAL.length && modal.hidden && pausmeny.hidden && !sladenIgang && !Jobb.igang) skickaGuldren();
     else nastaGuldren = nu + 5000;
   }
 

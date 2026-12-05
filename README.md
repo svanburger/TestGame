@@ -13,7 +13,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `offline.js`, `sw.js` | Sparar spelen på enheten så att de fungerar utan internet. |
 | `manifest.webmanifest` | Gör att menyn kan installeras som en app. `ikon-192.png` och `ikon-512.png` är appens ikon. |
 | `favicon.svg` | Ikonen med bajshögen som syns i webbläsarens flik. `favicon.png` och `apple-touch-icon.png` (hemskärmen på iPad) är samma bild som PNG. |
-| `jul/`       | Julspelet "Tomtens verkstad AB": texterna i `texter.js`, grafiken i `grafik.js`, slädturen i `sladtur.js`, rösterna i `ljud/` (görs med `roster/skapa-roster.mjs`). Skisserna finns i `jul/skisser/`. |
+| `jul/`       | Julspelet "Tomtens verkstad AB": texterna i `texter.js`, grafiken i `grafik.js`, slädturen i `sladtur.js`, jobben på våningarna i `jobb.js`, önskebreven i `brev.js`, rösterna i `ljud/` (görs med `roster/skapa-roster.mjs`). Skisserna finns i `jul/skisser/`. |
 | `stjarnor/`  | Spelet "Fånga stjärnorna".                                |
 | `parkour/`   | Spelet "Parkourkatten".                                   |
 | `pappa/`     | Spelet "Låt pappa vila".                                  |
@@ -802,6 +802,18 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
   legendariska), och var och en ger en bonus. Får man samma nisse igen går
   den upp i nivå (högst 5). Alla nissar finns i **nisseregistret**.
+- **Jobb på våningarna** ⭐: på varje våning finns en gul knapp. Trycker man
+  på den får man göra ett kort jobb (ungefär 15 sekunder): hamra spikar,
+  knyta rosetter, ta ut pepparkakor i rätt sekund, fånga garn, mata renarna,
+  fånga paket, laga buggar, fånga idéer, starta podden eller skjuta upp
+  raketen. Man får 1–3 stjärnor, och våningen går 2–4 gånger fortare i tre
+  minuter. Sedan dröjer det fyra minuter innan våningen har ett nytt jobb.
+- **Önskebrev** 📮: var fjärde minut kommer ett brev från ett barn (högst tre
+  väntar i brevlådan, också när man inte spelar). Barnet har ritat vad hen
+  önskar sig, så man behöver inte kunna läsa. Sedan bygger man leksaken
+  själv: vad det är (robot, bil, nalle eller raket), färgen och något extra
+  (vingar, krona, rosett eller stjärnor). Barnet blir alltid glatt, men ju
+  mer som stämmer, desto fler klappar. Stämmer allt blir det nissepost också.
 - **Det händer saker i verkstaden**: en nisse somnar 💤, det börjar brinna 🔥,
   en maskin går sönder 🔧, konsulten Kenneth smyger iväg med en säck klappar
   💼 eller en ren rymmer 🦌. Våningen gör hälften så många klappar tills man
@@ -826,7 +838,8 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 Spelet sparas på enheten (`localStorage`, nyckeln `jul`). Siffrorna för
 våningarna står högst upp i `jul/game.js`, och alla texter (luckor,
 nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
-`jul/grafik.js`, och slädturen på julafton i `jul/sladtur.js`.
+`jul/grafik.js`, slädturen på julafton i `jul/sladtur.js`, jobben på
+våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
 
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`

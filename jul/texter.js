@@ -30,6 +30,7 @@ const FIGURER = {
   nicki:    { namn: t("Nicki, nissefluencer", "Nicki, elfluencer"), babbel: { bas: 260, spann: 0.7, tempo: 13, typ: "triangle" } },
   direktiv: { namn: t("Dr. Direktiv, EU", "Dr. Directive, EU"), babbel: { bas: 130, spann: 0.15, tempo: 9, typ: "square" } },
   bygglov:  { namn: t("Bygglovshandläggaren", "The Planning Officer"), babbel: { bas: 145, spann: 0.15, tempo: 8, typ: "sine" } },
+  barn:     { namn: t("Barnet", "The child"), babbel: { bas: 340, spann: 0.5, tempo: 12, typ: "triangle" } },
   nisse:    { namn: t("En nisse", "An elf"), babbel: { bas: 240, spann: 0.5, tempo: 11, typ: "triangle" } },
 };
 

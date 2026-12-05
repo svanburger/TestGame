@@ -34,6 +34,8 @@ const FILER = [
   "jul/texter.js",
   "jul/grafik.js",
   "jul/sladtur.js",
+  "jul/jobb.js",
+  "jul/brev.js",
   "jul/jul.css",
   "jul/ljud/finns.js",
   // Katten Görans matteresa har två filer till
