@@ -54,8 +54,8 @@ const TUTORIAL = [
     text: t("Hej. Jag är Tomten. Jag är sjukskriven. Utbränd. Läkaren säger att jag måste vila till efter jul. Så nu är det du som är chef.",
             "Hi. I'm Santa. I'm on sick leave. Burnt out. The doctor says I have to rest until after Christmas. So now you're the boss.") },
   { id: "tutorial-2", vem: "tomten", mal: "bank",
-    text: t("Tryck på verktygsbänken. Varje tryck blir en klapp. Tryck fem gånger.",
-            "Tap the workbench. Every tap makes a present. Tap it five times.") },
+    text: t("Det här är klappmaskinen. Tryck på den röda knappen, så blir det en klapp. Tryck fem gånger.",
+            "This is the present machine. Press the red button and out comes a present. Press it five times.") },
   { id: "tutorial-3", vem: "tomten", mal: "uppgradera",
     text: t("Bra. Nu har du råd att uppgradera verkstan. Tryck på den gröna knappen.",
             "Good. Now you can afford to upgrade the workshop. Tap the green button.") },
@@ -391,7 +391,7 @@ const NISSAR = [
 //  typ: tryck (tryck N gånger), niva (våning avd till nivå N), klappar (gör N klappar),
 //       oppna (öppna våning avd), persek (N klappar i sekunden), guldren, lucka, nissar (ha N nissar)
 const ORDER_FORST = [
-  { typ: "tryck", mal: 10, beloning: { klappar: 20 }, text: t("Tryck 10 gånger på verktygsbänken", "Tap the workbench 10 times") },
+  { typ: "tryck", mal: 10, beloning: { klappar: 20 }, text: t("Tryck 10 gånger på klappmaskinen", "Press the present machine 10 times") },
   { typ: "niva", avd: 0, mal: 5, beloning: { klappar: 60 }, text: t("Uppgradera Verkstan till nivå 5", "Upgrade the Workshop to level 5") },
   { typ: "klappar", mal: 250, beloning: { klappar: 100 }, text: t("Gör 250 klappar till Skellefteå", "Make 250 presents for Skellefteå") },
   { typ: "oppna", avd: 1, beloning: { post: 1 }, text: t("Öppna Inslagningen", "Open Wrapping") },

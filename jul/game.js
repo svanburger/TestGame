@@ -772,13 +772,15 @@ function ritaByggnad() {
   for (let i = 0; i < oppna; i++) {
     vaningar += `<g id="v${i}" transform="translate(${BX} ${VY + i * VH})">
       <g class="konst" data-vaning="${i}" clip-path="url(#klippVaning)"></g>
-      <g class="ui"></g><g class="handelse"></g></g>`;
+      <g class="maskin" data-vaning="${i}"></g><g class="ui"></g><g class="handelse"></g></g>`;
   }
   const lastY = VY + oppna * VH;
   const stallning = last >= 0 ? `<g id="last" transform="translate(${BX} ${lastY})" data-oppna="${last}"></g>` : "";
 
   svg.innerHTML = `
     <defs><clipPath id="klippVaning"><rect width="${BB}" height="160"/></clipPath>
+      <linearGradient id="g-maskin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb0c8"/><stop offset=".35" stop-color="#dfe8f3"/><stop offset="1" stop-color="#7d8fa9"/></linearGradient>
+      <radialGradient id="g-rodknapp" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".45" stop-color="#e8302a"/><stop offset="1" stop-color="#8a1010"/></radialGradient>
       <linearGradient id="g-mark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd0e8"/></linearGradient></defs>
     ${himmel}
     <!-- Taket -->
@@ -806,6 +808,7 @@ function ritaByggnad() {
   ritaTakskylt();
   beraknaUiSkala();
   uppdateraVaningar(true);
+  ritaMaskiner();
   ritaAllaHandelser();
 }
 
@@ -832,9 +835,68 @@ function ritaTakskylt() {
   } catch (e) { /* syns inte än */ }
 }
 
+// Var saker står på en våning: skylten till vänster, knappen till höger och
+// maskinen i mitten. På en stående telefon blir skylten och knappen smalare
+// så att maskinen får plats.
+function vaningLage(i) {
+  const s = uiSkala;
+  const namn = VANINGAR_TEXT[i].namn.toUpperCase();
+  const hel = Math.max(270, 70 + namn.length * 16);
+  const sw = staende ? Math.min(hel, 250) : hel;
+  const bw = staende ? 140 : 166;
+  const namnFont = Math.min(24, (sw - 28) / ((namn.length + 1.6) * 0.7));
+  const vanster = 14 + sw * s, hoger = BB - 14 - bw * s;
+  const ms = Math.max(0.8, Math.min(1.1, (hoger - vanster - 16) / 112));
+  return { s, sw, bw, namnFont, mx: (vanster + hoger) / 2, ms };
+}
+
+// Klappmaskinen: den stora röda knappen som man trycker på för att göra klappar
+function maskinSvg(i) {
+  const { mx, ms } = vaningLage(i);
+  const ikon = VANINGAR_TEXT[i].ikon;
+  const pek = i === 0 && S.tryck < 20 ? `<g class="pekfinger"><text x="34" y="-70" font-size="40">👆</text></g>` : "";
+  return `<g transform="translate(${mx.toFixed(1)} 158) scale(${ms.toFixed(3)})">
+    <g class="maskinkropp">
+      <rect x="-62" y="-118" width="124" height="120" fill="#000" opacity="0"/>
+      <rect x="-50" y="-16" width="100" height="16" rx="4" fill="#3b4558"/>
+      <rect x="-44" y="-88" width="88" height="74" rx="12" fill="url(#g-maskin)" stroke="#4a5a74" stroke-width="3"/>
+      <rect x="-31" y="-78" width="62" height="34" rx="7" fill="#1b2a4a" stroke="#4a5a74" stroke-width="2"/>
+      <text x="0" y="-52" text-anchor="middle" font-size="24">${ikon}</text>
+      <circle cx="-28" cy="-30" r="5" fill="#7ed36a" class="lampa"/><circle cx="-14" cy="-30" r="5" fill="#ffd23f" class="lampa" style="animation-delay:.4s"/>
+      <rect x="40" y="-46" width="24" height="26" rx="5" fill="#3b4558"/><rect x="44" y="-42" width="20" height="18" rx="3" fill="#121a2b"/>
+      <g class="maskinut"><rect x="44" y="-42" width="20" height="18" opacity="0"/></g>
+    </g>
+    <g class="maskinknapp">
+      <rect x="-12" y="-96" width="24" height="10" fill="#3b4558"/>
+      <ellipse cx="0" cy="-94" rx="32" ry="9" fill="#5a0c0c"/>
+      <path d="M -28 -96 A 28 22 0 0 1 28 -96 Z" fill="url(#g-rodknapp)"/>
+      <ellipse cx="-9" cy="-108" rx="9" ry="4" fill="#fff" opacity=".45"/>
+    </g>${pek}
+  </g>`;
+}
+
+function ritaMaskiner() {
+  for (let i = 0; i < antalOppna(); i++) {
+    const g = $("v" + i);
+    if (g) g.querySelector(".maskin").innerHTML = maskinSvg(i);
+  }
+}
+
+// Maskinen trycks ner och en klapp ploppar ut
+function maskinJobbar(i) {
+  const g = $("v" + i);
+  const m = g && g.querySelector(".maskin > g");
+  if (!m) return null;
+  m.classList.remove("igang");
+  void m.getBoundingClientRect();
+  m.classList.add("igang");
+  const ut = m.querySelector(".maskinut").getBoundingClientRect();
+  return { x: ut.left + ut.width / 2 + 10, y: ut.top + ut.height / 2 };
+}
+
 // Skylten, knappen och farten på en våning
 function vaningUi(i) {
-  const s = uiSkala;
+  const { s, sw, bw, namnFont, mx, ms } = vaningLage(i);
   const txt = VANINGAR_TEXT[i];
   const niva = S.nivaer[i];
   const lage = S.kopLage;
@@ -849,14 +911,12 @@ function vaningUi(i) {
   const nasta = nastaMilstolpe(niva), forra = forraMilstolpe(niva);
   const andel = (niva - forra) / (nasta - forra);
   const namn = txt.namn.toUpperCase();
-  const sw = Math.max(270, 70 + namn.length * 16);
   const ps = perSek(i);
-  const bw = 166;
-  // Den gula jobbknappen står mellan skylten och uppgraderingsknappen (eller så nära det går)
-  const js = Math.min(s, 1.3);
-  const jx = Math.min(BB - 14 - bw * s - 34 * js, Math.max(430, 14 + sw * s + 34 * js));
+  // Den gula jobbknappen sitter på maskinens hörn
+  const js = staende ? 0.95 : Math.min(s, 1.2);
+  const jx = mx - 52 * ms, jy = 158 - 92 * ms;
   const jobb = jobbRedo(i) && !handelser[i] ? `
-    <g transform="translate(${jx.toFixed(1)} 112) scale(${js})" data-jobb="${i}"><g class="jobbpuls">
+    <g transform="translate(${jx.toFixed(1)} ${jy.toFixed(1)}) scale(${js})" data-jobb="${i}"><g class="jobbpuls">
       <circle r="40" fill="#000" opacity="0"/>
       <circle r="30" fill="#ffd23f" stroke="#fff" stroke-width="5" filter="url(#f-skugga)"/>
       <text y="11" text-anchor="middle" font-size="30">${Jobb.SPEL[i].ikon}</text>
@@ -865,7 +925,7 @@ function vaningUi(i) {
   return `
     <g transform="translate(14 12) scale(${s})" filter="url(#f-skugga)">
       <rect width="${sw}" height="86" rx="12" fill="#fff8ec"/>
-      <text x="14" y="33" font-size="24" font-weight="900" fill="#2b1d0e">${txt.ikon} ${escape(namn)}</text>
+      <text x="14" y="33" font-size="${namnFont.toFixed(1)}" font-weight="900" fill="#2b1d0e">${txt.ikon} ${escape(namn)}</text>
       <text x="14" y="57" font-size="17" font-weight="700" fill="#6a5a4a">${t(`nivå ${niva} · ${nissar} ${nissar === 1 ? "nisse" : "nissar"}`, `level ${niva} · ${nissar} ${nissar === 1 ? "elf" : "elves"}`)}</text>
       <rect x="14" y="67" width="${sw - 124}" height="8" rx="4" fill="#e8dccb"/>
       <rect x="14" y="67" width="${Math.max(6, (sw - 124) * andel)}" height="8" rx="4" fill="#ffb020"/>
@@ -875,8 +935,8 @@ function vaningUi(i) {
       <g class="knapp${kan ? " kan" : ""}" data-knapp="${i}">
         <rect x="${-bw}" y="0" width="${bw}" height="72" rx="18" fill="${kan ? "url(#g-knappGron)" : "url(#g-knappGra)"}" filter="url(#f-skugga)"/>
         <rect x="${-bw + 4}" y="4" width="${bw - 8}" height="30" rx="14" fill="#fff" opacity=".18"/>
-        <text x="${-bw / 2}" y="29" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${etikett}</text>
-        <text x="${-bw / 2}" y="58" text-anchor="middle" font-size="${kostText.length > 14 ? 15 : 21}" font-weight="900" fill="#fff">${kostText}</text>
+        <text x="${-bw / 2}" y="29" text-anchor="middle" font-size="${bw < 160 ? 16 : 19}" font-weight="900" fill="#fff">${etikett}</text>
+        <text x="${-bw / 2}" y="58" text-anchor="middle" font-size="${kostText.length > (bw < 160 ? 11 : 14) ? 15 : 21}" font-weight="900" fill="#fff">${kostText}</text>
       </g>
       <rect x="${-bw + 18}" y="80" width="${bw - 36}" height="28" rx="14" fill="#000" opacity=".45"/>
       <text x="${-bw / 2}" y="100" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">+${fmt(ps, true)}/s</text>
@@ -997,13 +1057,15 @@ function hopp() {
   el.classList.add("hopp");
 }
 
-function tryckPaVaning(e) {
+function tryckPaVaning(e, i) {
   const n = tryckVarde();
   geKlappar(n);
   S.tryck++;
   LJUD.tryck();
   plusText(e.clientX, e.clientY - 10, "+" + fmt(n));
-  flygKlapp(e.clientX, e.clientY);
+  const ut = maskinJobbar(i);
+  flygKlapp(ut ? ut.x : e.clientX, ut ? ut.y : e.clientY);
+  if (S.tryck === 20) ritaMaskiner();
   tutorialHande("tryck");
 }
 
@@ -1105,7 +1167,7 @@ svg.addEventListener("click", (e) => {
   const jobb = e.target.closest("[data-jobb]");
   if (jobb) { startaJobb(Number(jobb.dataset.jobb)); return; }
   const vaning = e.target.closest("[data-vaning]");
-  if (vaning) tryckPaVaning(e);
+  if (vaning) tryckPaVaning(e, Number(vaning.dataset.vaning));
 });
 
 const kopKnapp = $("kopLage");
@@ -1180,7 +1242,7 @@ function orderText(o) {
   switch (o.typ) {
     case "klappar": return t(`${fmt(o.mal)} klappar till ${ORTER[o.ort]}`, `${fmt(o.mal)} presents for ${ORTER[o.ort]}`);
     case "niva": return t(`${namn} till nivå ${o.mal}`, `${namn} to level ${o.mal}`);
-    case "tryck": return t(`Tryck ${o.mal} gånger på verkstaden`, `Tap the workshop ${o.mal} times`);
+    case "tryck": return t(`Tryck ${o.mal} gånger på klappmaskinerna`, `Press the present machines ${o.mal} times`);
     case "guldren": return t("Fånga en guldren", "Catch a golden reindeer");
     case "fixa": return t(`Fixa ${o.mal} problem i verkstaden`, `Fix ${o.mal} problems in the workshop`);
     case "brev": return t("Svara på ett önskebrev 📮", "Answer a wish letter 📮");
@@ -1886,7 +1948,7 @@ let tutTryckStart = 0;
 panel.querySelector(".tomtebild").innerHTML = GRAFIK.tomten();
 
 function tutorialMal(mal) {
-  if (mal === "bank") return $("v0") && $("v0").querySelector(".konst > rect");
+  if (mal === "bank") return $("v0") && $("v0").querySelector(".maskin > g");
   if (mal === "uppgradera") return document.querySelector('[data-knapp="0"]');
   if (mal === "persek") return $("raknare");
   if (mal === "order") return $("order");
@@ -2366,7 +2428,7 @@ addEventListener("resize", () => {
   const var_ = staende;
   storlekSno();
   if ((innerWidth < innerHeight) !== var_) ritaByggnad();
-  else { beraknaUiSkala(); uppdateraVaningar(true); }
+  else { beraknaUiSkala(); uppdateraVaningar(true); ritaMaskiner(); }
   matHud();
 });
 

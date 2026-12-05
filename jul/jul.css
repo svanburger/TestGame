@@ -683,3 +683,14 @@ button { font-family: inherit; color: inherit; }
   .dagstampel { font-size: 34px; }
   #avslut .avslut-imorgon { font-size: 21px; }
 }
+
+/* ---------- Klappmaskinen på varje våning ---------- */
+.maskin { cursor: pointer; }
+.maskin .lampa { animation: blink .8s steps(2) infinite alternate; }
+.maskin .maskinknapp { transform-box: fill-box; transform-origin: 50% 100%; }
+.maskin .igang .maskinknapp { animation: maskintryck .22s ease-out; }
+.maskin .igang .maskinkropp { animation: maskinskak .25s ease-out; }
+@keyframes maskintryck { 35% { transform: scaleY(.55); } }
+@keyframes maskinskak { 30% { transform: translate(2px, 1px) rotate(1deg); } 60% { transform: translate(-2px, 0) rotate(-1deg); } }
+.maskin .pekfinger { animation: pekfinger .9s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes pekfinger { to { transform: translate(-6px, 10px); } }
