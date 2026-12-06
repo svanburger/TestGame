@@ -730,6 +730,12 @@ button { font-family: inherit; color: inherit; }
 
 /* Börja om (i pausmenyn) */
 .pausruta[hidden] { display: none; }
+/* Pausmenyn har många knappar: tätare, och den går att scrolla på små telefoner */
+#pausmeny { overflow-y: auto; }
+#pausmeny .pausruta { margin: auto; gap: 10px; padding: 22px; }
+#pausmeny .pausruta h2 { font-size: 1.7rem; margin: 0; }
+#pausmeny .paustext { margin: 0; grid-column: 1 / -1; }
+#pausmeny .menyknapp { padding: 11px 16px; font-size: 1.15rem; }
 .menyknapp.farlig { background: #d4302c; color: #fff; }
 
 /* Vem spelar? (på startskärmen) */
