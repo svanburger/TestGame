@@ -786,8 +786,9 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **Dagens leverans** 🛷: varje dag i december ska släden till ett nytt
   ställe (Kiruna, Göteborg, London, Kairo, Rio, Månen ... och hela världen
   på julafton). Kortet högst upp visar dagen, stället och hur många klappar
-  som behövs. Målet är ungefär en kvarts klappar, och bara det man gör
-  medan man spelar räknas. När målet är nått hoppar släden nere vid marken:
+  som behövs. Målet är ungefär en kvarts klappar, och bara nya klappar som
+  görs medan man spelar räknas (klapparna man redan har räknas inte, dem
+  köper man saker för). Kortet visar hur många nya som är kvar att göra. När målet är nått hoppar släden nere vid marken:
   tryck på den och **kör släden själv** över hustaken. Släden flyger av sig
   själv, och man trycker när en skorsten är under den. Banan ser ut som
   stället man åker till (by, stad, strand, öken, nordpol eller månen).

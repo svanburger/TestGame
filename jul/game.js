@@ -1972,6 +1972,7 @@ function visaLeverans() {
       <h2>📅 ${dagEtikett(nr)}: ${escape(L.ort)}</h2>
       <p class="repl" id="levText"></p>
       <div class="storsiffra">${fmt(S.dag.gjort)} / ${fmt(S.dag.mal)} 🎁</div>
+      <p class="liten">${t(`Nya klappar i dag: ${fmt(S.dag.gjort)}. Kvar: ${fmt(S.dag.mal - S.dag.gjort)}.`, `New presents today: ${fmt(S.dag.gjort)}. Left: ${fmt(S.dag.mal - S.dag.gjort)}.`)}</p>
       <div class="levstapel"><div style="width:${ja * 100}%"></div></div>
       <p class="liten">${escape(REPLIKER.leveransHjalp)}</p>
       <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Då kör vi!", "Let's go!")}</button></div>`);
@@ -2257,7 +2258,9 @@ function uppdateraHud() {
       ? (missade ? t(`📅 Ta igen ${missade} ${missade === 1 ? "missad dag" : "missade dagar"}`, `📅 Catch up ${missade} missed day${missade === 1 ? "" : "s"}`)
         : speldag() < 24 ? t(`I morgon: ${LEVERANSER[speldag()].ort}`, `Tomorrow: ${LEVERANSER[speldag()].ort}`) : t("God jul! 🎄", "Merry Christmas! 🎄"))
       : redo ? t(`Tryck och åk till ${L.ort}!`, `Tap and fly to ${L.ort}!`)
-        : t(`Gör ${fmt(S.dag.mal)} 🎁 i dag`, `Make ${fmt(S.dag.mal)} 🎁 today`));
+        : S.dag.gjort > 0
+          ? t(`${fmt(S.dag.mal - S.dag.gjort)} nya 🎁 kvar att göra`, `${fmt(S.dag.mal - S.dag.gjort)} new 🎁 left to make`)
+          : t(`Gör ${fmt(S.dag.mal)} nya 🎁 i dag`, `Make ${fmt(S.dag.mal)} new 🎁 today`));
     const ja = klar ? 1 : Math.min(1, S.dag.gjort / S.dag.mal);
     satt("julmalProcent", el.julmalProcent, klar ? "✔" : Math.floor(ja * 100) + " %");
     el.julmalStapel.style.width = ja * 100 + "%";
