@@ -1,7 +1,8 @@
 // =====================================================================
 //  TOMTENS VERKSTAD AB – gör riktiga röster med ElevenLabs
 //
-//  Skriptet läser alla repliker i ../texter.js och gör en ljudfil per
+//  Skriptet läser alla repliker i ../texter.js (och jobben i ../jobb.js)
+//  och gör en ljudfil per
 //  replik: jul/ljud/sv/lucka-4.mp3 och så vidare. Sedan skriver det
 //  jul/ljud/finns.js, så att spelet vet vilka filer som finns. Repliker
 //  utan ljudfil pratar nissebabbel som förut.
@@ -17,8 +18,10 @@
 //  Prova utan att göra något: node jul/roster/skapa-roster.mjs --prova
 //
 //  Filer som redan finns görs inte om, så man kan köra skriptet igen
-//  (till exempel nästa månad när gratiskvoten har fyllts på). Vill man
-//  göra om en replik tar man bort dess mp3-fil först.
+//  (till exempel nästa månad när gratiskvoten har fyllts på). Har en
+//  replik ändrats i texterna görs den om: skriptet sparar vad varje fil
+//  säger i jul/ljud/sv/texter.json. Vill man göra om en replik ändå tar
+//  man bort dess mp3-fil först.
 //
 //  Gratisnivån hos ElevenLabs räcker till ungefär all svenska på en månad.
 // =====================================================================
@@ -53,6 +56,7 @@ const ROSTER = {
   direktiv: "onwK4e9ZLuTAKqWW03F9", // Daniel
   bygglov: "N2lVS1w4EtoT3dr4eOWO",  // Callum
   nisse: "IKne3meq5aSn9XLyUdCD",    // Charlie
+  barn: "cgSgspJ2msm6clMCkdW9",     // Jessica (barnen som skriver önskebrev)
 };
 // Nissarna i registret som inte har en egen figur får en av de här
 const NISSEROSTER = ["IKne3meq5aSn9XLyUdCD", "Xb7hH8MSUJpSbSDYk0k2", "TX3LPaxmHKxFdv7VOQHJ", "FGY2WhTYpPnrIDTdsKH5", "nPczCjzI2devNBz1zQrb", "pFZP5JQG7iQjIQuC4Bku"];
@@ -67,7 +71,8 @@ const nyckel = process.env.ELEVENLABS_API_KEY;
 function lasTexter(sprak) {
   const lada = { SPRAK: sprak, t: (sv, en) => (sprak === "sv" ? sv : en) };
   vm.createContext(lada);
-  vm.runInContext(fs.readFileSync(path.join(JUL, "texter.js"), "utf8") + "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER };", lada);
+  vm.runInContext(fs.readFileSync(path.join(JUL, "texter.js"), "utf8") + "\n" + fs.readFileSync(path.join(JUL, "jobb.js"), "utf8") +
+    "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER, HANDELSER, BREV, LEVERANSER, onskanText, Jobb };", lada);
   return lada.X;
 }
 
@@ -82,7 +87,32 @@ function repliker(X) {
   X.NISSAR.forEach((n, i) => lista.push({ id: `nisse-${n.id}`, vem: ROSTER[n.id] ? n.id : null, rost: ROSTER[n.id] || NISSEROSTER[i % NISSEROSTER.length], text: n.citat }));
   X.REPLIKER.valkommen.forEach((text, i) => lista.push({ id: `valkommen-${i + 1}`, vem: "gunnel", text }));
   lista.push({ id: "slade", vem: "tomten", text: X.REPLIKER.slade });
-  return lista.map((r) => ({ ...r, rost: r.rost || ROSTER[r.vem] || ROSTER.nisse }));
+  // Dagens leverans
+  lista.push({ id: "leverans-redo", vem: "tomten", text: X.REPLIKER.leveransRedo });
+  lista.push({ id: "leverans-klar", vem: "tomten", text: X.REPLIKER.leveransKlar });
+  X.LEVERANSER.forEach((l, i) => lista.push({ id: `leverans-${i + 1}`, vem: "tomten", text: l.om }));
+  // Nya nissar, dubbelt så fort och nya våningar
+  X.REPLIKER.anstalld.forEach((text, i) => lista.push({ id: `anstalld-${i + 1}`, vem: "gunnel", text }));
+  X.REPLIKER.milstolpe.forEach((text, i) => lista.push({ id: `milstolpe-${i + 1}`, vem: "kenneth", text }));
+  X.REPLIKER.nyVaning.forEach((text, i) => lista.push({ id: `nyvaning-${i + 1}`, vem: "tomten", text }));
+  // Slädturen, jobben, händelserna och breven (det viktigaste först, ifall kvoten tar slut)
+  lista.push({ id: "sladtur-start", vem: "tomten", text: X.REPLIKER.sladtur });
+  lista.push({ id: "jobb-tips", vem: "tomten", text: X.REPLIKER.jobbTips });
+  X.Jobb.SPEL.forEach((s, i) => lista.push({ id: `jobb-${i + 1}`, vem: "tomten", text: s.titel + " " + s.hjalp }));
+  [1, 2, 3].forEach((n) => lista.push({ id: `jobb-slut-${n}`, vem: "tomten", text: X.Jobb.SLUT[n] }));
+  for (const [typ, h] of Object.entries(X.HANDELSER)) {
+    lista.push({ id: `handelse-${typ}`, vem: "tomten", text: h.forsta });
+    h.klar.forEach((text, i) => lista.push({ id: `handelse-${typ}-klar-${i + 1}`, vem: h.vem, text }));
+    if (h.borta) lista.push({ id: `handelse-${typ}-borta`, vem: "tomten", text: h.borta });
+  }
+  lista.push({ id: "brev-kom", vem: "tomten", text: X.REPLIKER.brevKom });
+  lista.push({ id: "bygg-hjalp", vem: "tomten", text: X.REPLIKER.byggHjalp });
+  for (const [nyckel, svar] of Object.entries(X.BREV.svar)) svar.forEach((text, i) => lista.push({ id: `brevsvar-${nyckel}-${i + 1}`, vem: "barn", text }));
+  for (const fo of X.BREV.former) for (const fa of X.BREV.farger) for (const ex of X.BREV.extra) {
+    lista.push({ id: `brev-${fo.id}-${fa.id}-${ex.id}`, vem: "barn", text: X.onskanText(fo.id, fa.id, ex.id) });
+  }
+  // Emojis ska inte läsas upp
+  return lista.map((r) => ({ ...r, text: r.text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim(), rost: r.rost || ROSTER[r.vem] || ROSTER.nisse }));
 }
 
 async function api(adress, val = {}) {
@@ -109,11 +139,27 @@ function skrivFinns() {
   return filer.length;
 }
 
+// node skapa-roster.mjs --manifest: skriv texter.json för filerna som redan finns (utan att göra några ljud)
+function skrivManifest(lista, mapp, utom) {
+  const m = {};
+  for (const r of lista) if (fs.existsSync(path.join(mapp, r.id + ".mp3")) && !utom.includes(r.id)) m[r.id] = r.text;
+  fs.writeFileSync(path.join(mapp, "texter.json"), JSON.stringify(m, null, 1) + "\n");
+  return Object.keys(m).length;
+}
+
 async function main() {
   const lista = repliker(lasTexter(sprak));
   const mapp = path.join(JUL, "ljud", sprak);
   fs.mkdirSync(mapp, { recursive: true });
-  const kvar = lista.filter((r) => !fs.existsSync(path.join(mapp, r.id + ".mp3")));
+  if (arg.includes("--manifest")) {
+    const utom = arg.includes("--utom") ? arg[arg.indexOf("--utom") + 1].split(",") : [];
+    console.log(`texter.json: ${skrivManifest(lista, mapp, utom)} filer`);
+    return;
+  }
+  // Vad varje ljudfil säger. En fil som säger något annat än texten gör vi om.
+  const manifestFil = path.join(mapp, "texter.json");
+  const manifest = fs.existsSync(manifestFil) ? JSON.parse(fs.readFileSync(manifestFil, "utf8")) : {};
+  const kvar = lista.filter((r) => !fs.existsSync(path.join(mapp, r.id + ".mp3")) || manifest[r.id] !== r.text);
   const tecken = kvar.reduce((s, r) => s + r.text.length, 0);
   console.log(`${lista.length} repliker på ${sprak === "sv" ? "svenska" : "engelska"}, ${kvar.length} saknar ljudfil (${tecken} tecken).`);
 
@@ -140,6 +186,8 @@ async function main() {
         body: JSON.stringify({ text: r.text, model_id: INSTALLNINGAR.modell, voice_settings: INSTALLNINGAR.installning }),
       });
       fs.writeFileSync(path.join(mapp, r.id + ".mp3"), Buffer.from(await svar.arrayBuffer()));
+      manifest[r.id] = r.text;
+      fs.writeFileSync(manifestFil, JSON.stringify(manifest, null, 1) + "\n");
       gjorda++;
       console.log("klar");
     } catch (e) {

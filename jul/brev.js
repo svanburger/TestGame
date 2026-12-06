@@ -9,44 +9,6 @@
 //  Laddas efter game.js och använder dess funktioner (S, oppnaModal ...).
 // =====================================================================
 
-const BREV = {
-  former: [
-    { id: "robot", namn: t("robot", "robot"), topp: -112 },
-    { id: "bil", namn: t("bil", "car"), topp: -52 },
-    { id: "nalle", namn: t("nalle", "teddy bear"), topp: -96 },
-    { id: "raket", namn: t("raket", "rocket"), topp: -118 },
-  ],
-  farger: [
-    { id: "rod", namn: t("röd", "red"), farg: "#e0453a", mork: "#9a2a20" },
-    { id: "bla", namn: t("blå", "blue"), farg: "#3a7bd5", mork: "#1f4a8a" },
-    { id: "gron", namn: t("grön", "green"), farg: "#3fa556", mork: "#1f6a30" },
-    { id: "gul", namn: t("gul", "yellow"), farg: "#f2c230", mork: "#a8820a" },
-    { id: "lila", namn: t("lila", "purple"), farg: "#9a5ac8", mork: "#5e2a8a" },
-    { id: "rosa", namn: t("rosa", "pink"), farg: "#f07ab0", mork: "#b03a72" },
-  ],
-  extra: [
-    { id: "vingar", namn: t("vingar", "wings") },
-    { id: "krona", namn: t("en krona", "a crown") },
-    { id: "rosett", namn: t("en rosett", "a bow") },
-    { id: "stjarnor", namn: t("stjärnor", "stars") },
-  ],
-  namn: ["Saga", "Elsa", "Liam", "Noah", "Alma", "Hugo", "Maja", "Ella", "Wilma", "Oscar", "Vera", "Leo", "Alice", "Nils", "Selma", "Ebbe", "Freja", "Ali", "Amir", "Lina", "Sixten", "Juni"],
-  slut: [
-    t("Jag har varit snäll. Nästan hela tiden.", "I have been good. Almost all the time."),
-    t("Jag har städat mitt rum (en gång).", "I cleaned my room (once)."),
-    t("Hälsa till renarna!", "Say hi to the reindeer!"),
-    t("Jag ställer ut gröt till dig.", "I'll leave some porridge out for you."),
-    t("PS. Min lillebror har inte varit snäll.", "PS. My little brother has not been good."),
-  ],
-  svar: {
-    3: [t("PRECIS vad jag önskade! Tomten är bäst i hela världen!", "EXACTLY what I wished for! Santa is the best in the whole world!"),
-      t("Wow! Den är ju exakt som min teckning! Tack tack tack!", "Wow! It's exactly like my drawing! Thank you thank you thank you!")],
-    2: [t("Nästan exakt! Och faktiskt lite finare.", "Almost exactly! And actually a bit nicer."),
-      t("Jättefin! Nästan precis som jag ritade.", "Super nice! Almost exactly like I drew it.")],
-    0: [t("Haha! Den är helt galen. Jag älskar den!", "Haha! It's totally crazy. I love it!"),
-      t("Det visste jag inte att jag ville ha. Men nu vill jag det mest av allt!", "I didn't know I wanted that. But now I want it more than anything!")],
-  },
-};
 
 // ---------- Leksakerna (SVG, fötterna på y = 60) ----------
 function leksakSvg(form, fargId, extraId, krita = false) {
@@ -140,7 +102,8 @@ function brevTick() {
   if (S.brev >= INSTALLNINGAR.brevMax && nu >= S.nastaBrev) S.nastaBrev = nu + INSTALLNINGAR.brevVanta * 1000;
   if (nya && modal.hidden && !Jobb.igang && !sladenIgang) {
     LJUD.pling();
-    toast(t("📮 Ett önskebrev har kommit! Tryck på 📮 uppe till höger.", "📮 A wish letter arrived! Tap 📮 at the top right."));
+    toast("📮 " + REPLIKER.brevKom);
+    sagHogt("tomten", REPLIKER.brevKom, "brev-kom");
   }
   uppdateraBrevKnapp();
   // Berätta om jobben på våningarna en gång, en stund efter genomgången
@@ -148,7 +111,8 @@ function brevTick() {
     brevTipsVanta++;
     if (brevTipsVanta >= 4 && modal.hidden && $("toast").hidden && !Jobb.igang) {
       S.jobbTips = 1;
-      toast(t("⭐ Tryck på den gula knappen på en våning så får du göra ett jobb där!", "⭐ Tap the yellow button on a floor to do a job there!"));
+      toast("⭐ " + REPLIKER.jobbTips);
+      sagHogt("tomten", REPLIKER.jobbTips, "jobb-tips");
     }
   }
 }
@@ -172,12 +136,6 @@ function slumpBrev() {
   };
 }
 
-function brevText(b) {
-  const fo = BREV.former.find((x) => x.id === b.form), fa = BREV.farger.find((x) => x.id === b.farg), ex = BREV.extra.find((x) => x.id === b.extra);
-  return t(`Kära Tomten! Jag heter ${b.namn} och är ${b.alder} år. Jag önskar mig en ${fa.namn} ${fo.namn} med ${ex.namn}. ${BREV.slut[b.slut]} Kram!`,
-    `Dear Santa! My name is ${b.namn} and I am ${b.alder}. I wish for a ${fa.namn} ${fo.namn} with ${ex.namn}. ${BREV.slut[b.slut]} Hugs!`);
-}
-
 // ---------- Brevet ----------
 function visaBrev() {
   LJUD.papper();
@@ -198,10 +156,11 @@ function visaBrev() {
   oppnaModal(`<div class="brev">
       <div class="brevbild"><svg viewBox="-135 -140 270 215" aria-hidden="true">${leksakSvg(b.form, b.farg, b.extra, true)}</svg></div>
       <p class="brevtext" id="brevText"></p>
-      <p class="brevnamn">${escape(b.namn)}, ${b.alder} ${t("år", "years")} ✏️</p>
+      <p class="brevtext ps">${BREV.slut[b.slut]}</p>
+      <p class="brevnamn">${t("Kram från", "Love from")} ${escape(b.namn)}, ${b.alder} ${t("år", "years")} ✏️</p>
     </div>
     <div class="knapprad"><button class="menyknapp" type="button" data-bygg>${t("🔨 Bygg leksaken!", "🔨 Build the toy!")}</button></div>`);
-  saga($("brevText"), "barn", brevText(b));
+  saga($("brevText"), "barn", onskanText(b.form, b.farg, b.extra), `brev-${b.form}-${b.farg}-${b.extra}`);
 }
 
 // ---------- Bygget ----------
@@ -237,6 +196,7 @@ function visaBygget() {
     </div>
     <div class="knapprad"><button class="menyknapp" type="button" data-slain disabled>${t("🎁 Slå in och skicka!", "🎁 Wrap it and send!")}</button></div>`, { bred: true });
   ritaBygget();
+  sagHogt("tomten", REPLIKER.byggHjalp, "bygg-hjalp");
 }
 
 function ritaBygget() {
@@ -264,7 +224,8 @@ function slaIn() {
   spara();
   LJUD.papper();
   LJUD.virvel();
-  const svar = BREV.svar[ratt >= 2 ? ratt : 0];
+  const svarNyckel = ratt >= 2 ? ratt : 0;
+  const svarNr = Math.floor(Math.random() * BREV.svar[svarNyckel].length);
   const bock = (ok) => (ok ? "✅" : "🤪");
   oppnaModal(`<div class="inslagning"><svg viewBox="-135 -150 270 225" aria-hidden="true">
       <g class="leksak">${leksak}</g>
@@ -283,7 +244,7 @@ function slaIn() {
     if (!el) return;
     LJUD.fanfar();
     if (ratt === 3) konfetti(innerWidth / 2, innerHeight / 3, 80);
-    saga(el, "barn", valj(svar));
+    saga(el, "barn", BREV.svar[svarNyckel][svarNr], `brevsvar-${svarNyckel}-${svarNr + 1}`);
   }, 1300);
 }
 
