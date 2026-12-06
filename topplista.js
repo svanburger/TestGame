@@ -358,6 +358,9 @@
   function ritaLista(spel, markera) {
     const lista = listaFor(spel.id);
     if (lista.length === 0) {
+      // Medan listan hämtas (eller om det inte gick) vet vi inte om den är tom
+      if (familj && natStatus === "hamtar") return skapa("p", "tl-tom", t("⏳ Hämtar topplistan …", "⏳ Loading the high scores …"));
+      if (familj && natStatus === "fel") return skapa("p", "tl-tom", t("Topplistan gick inte att hämta just nu. Försök igen om en stund.", "Couldn't load the high scores right now. Try again in a while."));
       return skapa("p", "tl-tom", t("Ingen är med här än. Spela och bli först! 🏁", "Nobody is here yet. Play and be the first! 🏁"));
     }
     const ol = skapa("ol", "tl-lista");
