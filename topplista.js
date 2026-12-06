@@ -13,6 +13,8 @@
 //  Så här använder ett spel topplistan:
 //
 //    När spelet är slut:   Topplista.nyttResultat("stjarnor", poang);
+//    Med en spelare som redan har ett namn (ingen fråga om namn, och spelaren har bara en rad
+//    som uppdateras): Topplista.nyttResultat("jul", poang, { namn: "🦊 Saga", spelare: "hemligt-id" });
 //    Med nivån (visas på raden): Topplista.nyttResultat("mattesju", poang, { niva: 7 });
 //    En knapp som visar topplistan (t.ex. i pausmenyn):
 //      <button data-topplista="stjarnor">🏆 Topplista</button>
@@ -127,7 +129,9 @@
     const fran = Array.isArray(familjListor[spelId]) ? familjListor[spelId] : [];
     const alla = [...fran];
     for (const rad of ko) {
-      if (rad.spel === spelId && !alla.some((r) => r.tid === rad.tid && r.namn === rad.namn)) alla.push(rad);
+      if (rad.spel !== spelId || alla.some((r) => r.tid === rad.tid && r.namn === rad.namn)) continue;
+      const samma = rad.spelare && alla.findIndex((r) => r.spelare === rad.spelare);
+      if (samma >= 0) { if (rad.poang > alla[samma].poang) alla[samma] = rad; } else alla.push(rad);
     }
     return sortera(alla).slice(0, INSTALLNINGAR.antal);
   }
@@ -138,27 +142,35 @@
   }
 
   // Vilken plats (1, 2, 3 ...) ett resultat skulle få, eller 0 om det inte kommer med
-  function platsFor(spelId, poang) {
+  // spelare: spelarens egen rad räknas inte (den ersätts ju)
+  function platsFor(spelId, poang, spelare) {
     if (!(poang > 0)) return 0;
     const lista = listaFor(spelId);
     let plats = 1;
-    for (const rad of lista) if (rad.poang >= poang) plats++;
+    for (const rad of lista) if (rad.poang >= poang && !(spelare && rad.spelare === spelare)) plats++;
     return plats <= INSTALLNINGAR.antal ? plats : 0;
   }
 
-  function laggTill(spelId, namn, poang, niva) {
+  function laggTill(spelId, namn, poang, niva, spelare) {
     const rad = { namn, poang, tid: Date.now() };
     if (Number.isInteger(niva)) rad.niva = niva;
+    if (spelare) rad.spelare = spelare;
     listor = las("topplista", {}); // Ett annat spel i en annan flik kan ha sparat under tiden
-    listor[spelId] = sortera([...egenLista(spelId), rad]).slice(0, INSTALLNINGAR.antal);
+    // En spelare har bara en rad: den gamla tas bort (men det bästa resultatet behålls)
+    const gamla = spelare ? egenLista(spelId).find((r) => r.spelare === spelare) : null;
+    const behall = gamla && gamla.poang > poang ? { ...gamla, namn } : rad;
+    listor[spelId] = sortera([...egenLista(spelId).filter((r) => !spelare || r.spelare !== spelare), behall]).slice(0, INSTALLNINGAR.antal);
     spara("topplista", listor);
     if (familj) {
       ko = [...ko, { spel: spelId, ...rad }];
       spara("topplista-ko", ko);
       skicka();
     }
-    gamlaNamn = [namn, ...gamlaNamn.filter((n) => n !== namn)].slice(0, INSTALLNINGAR.sparadeNamn);
-    spara("topplista-namn", gamlaNamn);
+    if (!spelare) {
+      // Namn som spelen själva håller reda på (med djur framför) ska inte föreslås i de andra spelen
+      gamlaNamn = [namn, ...gamlaNamn.filter((n) => n !== namn)].slice(0, INSTALLNINGAR.sparadeNamn);
+      spara("topplista-namn", gamlaNamn);
+    }
     return rad;
   }
 
@@ -211,7 +223,14 @@
         for (let varv = 0; ko.length && varv < 500; varv++) {
           const rad = ko[0];
           const data = { p_familj: familj, p_spel: rad.spel, p_namn: rad.namn, p_poang: rad.poang, p_tid: rad.tid };
-          if (Number.isInteger(rad.niva)) {
+          if (rad.spelare) {
+            // En rad per spelare. Har Supabase inte fått den nya SQL:en än sparas det som en vanlig rad.
+            try {
+              await anropa("spara_spelare", { ...data, p_spelare: rad.spelare });
+            } catch (e) {
+              await anropa("spara_resultat", data);
+            }
+          } else if (Number.isInteger(rad.niva)) {
             // Har Supabase inte fått den nya SQL:en (med nivån) än sparas resultatet utan nivå
             try {
               await anropa("spara_resultat", { ...data, p_niva: rad.niva });
@@ -224,7 +243,7 @@
         }
         const rader = await anropa("hamta_topplista", { p_familj: familj });
         const nya = {};
-        for (const r of rader || []) (nya[r.spel] = nya[r.spel] || []).push({ namn: r.namn, poang: r.poang, tid: Number(r.tid), ...(Number.isInteger(r.niva) ? { niva: r.niva } : {}) });
+        for (const r of rader || []) (nya[r.spel] = nya[r.spel] || []).push({ namn: r.namn, poang: r.poang, tid: Number(r.tid), ...(Number.isInteger(r.niva) ? { niva: r.niva } : {}), ...(r.spelare ? { spelare: r.spelare } : {}) });
         familjListor = nya;
         spara("topplista-familjlistor", familjListor);
         natStatus = "";
@@ -606,6 +625,12 @@
 
   // Anropas av spelen när spelet är slut
   function nyttResultat(spelId, poang, val = {}) {
+    // Spelet vet redan vem det är: spara direkt, utan att fråga om namn
+    if (val.namn && val.spelare) {
+      const plats = platsFor(spelId, poang, val.spelare);
+      laggTill(spelId, String(val.namn).slice(0, 20), poang, val.niva, val.spelare);
+      return plats;
+    }
     const plats = platsFor(spelId, poang);
     if (!plats) return false;
     const spel = hittaSpel(spelId);

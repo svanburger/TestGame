@@ -864,8 +864,22 @@ nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
 `jul/grafik.js`, slädturen i `jul/sladtur.js`, jobben på
 våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
 
-Vill man börja om från början finns *🔄 Börja om* i pausmenyn (spelet frågar
-först, så att ingen råkar radera allt).
+**Spelare:** varje person på enheten har en egen verkstad. Startskärmen
+frågar *Vem spelar?*; man trycker på sitt namn eller på *➕ Ny spelare* (namn
+och ett djur). Två spelare på samma enhet får inte heta likadant. *Ändra
+spelare* byter namn eller tar bort en spelare, och *👤 Byt spelare* finns i
+pausmenyn. *🔄 Börja om* i pausmenyn gäller bara den som spelar (spelet frågar
+först). Ett gammalt sparat spel blir den första spelaren.
+
+På topplistan står spelarens djur och namn (till exempel *🦊 Andreas*), och
+varje spelare har bara en rad som uppdateras efter varje leverans. Spelaren har
+ett hemligt id, så två som heter likadant på olika enheter blandas inte ihop
+(djuret gör att man ser skillnad). Finns det bara en spelare och webbläsaren
+får spela ljud direkt börjar spelet med en gång.
+
+**Supabase:** för att varje spelare ska ha en enda rad på topplistan på nätet
+måste hela `supabase.sql` köras igen i Supabase (SQL Editor → New query →
+klistra in → Run). Tills dess läggs varje leverans till som en ny rad, som förut.
 
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
