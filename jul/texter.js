@@ -553,7 +553,7 @@ const REPLIKER = {
   slade: t("Släden är hemma! Alla klappar är levererade. Bra jobbat, chefen!", "The sleigh is home! Every present delivered. Good job, boss!"),
   leveransRedo: t("Dagens klappar är klara! Tryck på släden, så åker vi.", "Today's presents are ready! Tap the sleigh and off we go."),
   leveransKlar: t("Dagens leverans är klar! Nissarna jobbar vidare, men släden vilar till i morgon.", "Today's delivery is done! The elves keep working, but the sleigh rests until tomorrow."),
-  leveransHjalp: t("Varje dag åker släden till ett nytt ställe. Gör klappar i dag, så kan den åka. Det som nissarna gör när du är borta räknas inte – chefen måste vara på plats!", "Every day the sleigh goes somewhere new. Make presents today and it can go. What the elves make while you're away doesn't count – the boss has to be there!"),
+  leveransHjalp: t("Varje dag åker släden till ett nytt ställe, med nya klappar som görs i dag. Klapparna du redan har räknas inte – dem köper du saker för. Det som nissarna gör när du är borta räknas inte heller – chefen måste vara på plats!", "Every day the sleigh goes somewhere new, with new presents made today. The presents you already have don't count – you spend those on upgrades. What the elves make while you're away doesn't count either – the boss has to be there!"),
 };
 
 // ---------- Besökare: riskkapitalisten och säljaren (game.js) ----------
