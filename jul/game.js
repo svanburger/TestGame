@@ -48,7 +48,7 @@ const INSTALLNINGAR = {
   guldrenMax: 240,          // ... och så här många sekunder
   guldrenFlygtid: 9,        // sekunder som guldrenen syns
   guldrush: { x: 5, sek: 45 },  // guldrenen kan göra att allt går 5 gånger fortare i 45 sekunder
-  guldrenKlappar: 5,        // ... eller ge lika många klappar som verkstaden gör på 5 minuter
+  guldrenKlappar: 5,        // ... eller ge lika många klappar som verkstaden gör på 5 minuter (med boostarna som gäller just då)
   dagsmalMinuter: 15,       // dagens leverans: så många minuter av verkstadens klappar (räknat när dagen börjar)
   dagsmalMinst: 2e6,        // ... men aldrig mindre än så här
   orderStjarnorPerDag: 5,   // extrauppdrag: varje klar order ger en julstjärna, högst så här många om dagen
@@ -1871,7 +1871,8 @@ guldren.addEventListener("click", (e) => {
     S.guldrush = { x: INSTALLNINGAR.guldrush.x, slut: Date.now() + INSTALLNINGAR.guldrush.sek * 1000 };
     text = t(`✨ Guldrush! Allt går ${INSTALLNINGAR.guldrush.x} gånger fortare!`, `✨ Gold rush! Everything is ${INSTALLNINGAR.guldrush.x} times faster!`);
   } else if (r < 0.8) {
-    const n = minuterKlappar(INSTALLNINGAR.guldrenKlappar);
+    // Räknat på takten man ser just nu (med jobb och andra boostar), så att det alltid märks
+    const n = Math.max(minuterKlappar(INSTALLNINGAR.guldrenKlappar), perSekTotal() * 60 * INSTALLNINGAR.guldrenKlappar);
     geKlappar(n);
     plusText(e.clientX, e.clientY, "+" + fmt(n), true);
     text = t(`🎁 Guldrenen tappade ${fmt(n)} klappar!`, `🎁 The golden reindeer dropped ${fmt(n)} presents!`);
