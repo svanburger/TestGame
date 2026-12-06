@@ -882,6 +882,10 @@ spelare* byter namn eller tar bort en spelare, och *👤 Byt spelare* finns i
 pausmenyn. *🔄 Börja om* i pausmenyn gäller bara den som spelar (spelet frågar
 först). Ett gammalt sparat spel blir den första spelaren.
 
+**Ljud:** i pausmenyn kan man stänga av ♪ musiken, 🗣️ rösterna och 🔔
+effekterna (tryck, pling, fanfarer, minispelen och slädturen) var för sig.
+Valen gäller hela enheten.
+
 På topplistan står spelarens djur och namn (till exempel *🦊 Andreas*), och
 varje spelare har bara en rad som uppdateras efter varje leverans. Spelaren har
 ett hemligt id, så två som heter likadant på olika enheter blandas inte ihop

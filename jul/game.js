@@ -502,10 +502,11 @@ function minuterKostnad(min) {
 //  Ljud: effekter, musik (Bjällerklang) och röster
 // ---------------------------------------------------------------------
 let ctx = null, effektUt = null, musikUt = null, rostUt = null;
-let musikPa = true, rosterPa = true;
+let musikPa = true, rosterPa = true, effekterPa = true;
 try {
   musikPa = localStorage.getItem("musik") !== "av";
   rosterPa = localStorage.getItem("jul-roster") !== "av";
+  effekterPa = localStorage.getItem("jul-effekter") !== "av";
 } catch (e) { /* då är allt på */ }
 
 function startaLjud() {
@@ -517,7 +518,7 @@ function startaLjud() {
     const kompressor = ctx.createDynamicsCompressor();
     kompressor.connect(ctx.destination);
     effektUt = ctx.createGain();
-    effektUt.gain.value = INSTALLNINGAR.ljudVolym;
+    effektUt.gain.value = effekterPa ? INSTALLNINGAR.ljudVolym : 0;
     effektUt.connect(kompressor);
     musikUt = ctx.createGain();
     musikUt.gain.value = musikPa ? INSTALLNINGAR.musikVolym : 0;
@@ -2326,6 +2327,7 @@ const pausmeny = $("pausmeny");
 function visaPausKnappar() {
   $("musikKnapp").textContent = musikPa ? t("♪ Musik: på", "♪ Music: on") : t("♪ Musik: av", "♪ Music: off");
   $("rostKnapp").textContent = rosterPa ? t("🗣️ Röster: på", "🗣️ Voices: on") : t("🗣️ Röster: av", "🗣️ Voices: off");
+  $("effektKnapp").textContent = effekterPa ? t("🔔 Effekter: på", "🔔 Effects: on") : t("🔔 Effekter: av", "🔔 Effects: off");
 }
 $("paus").addEventListener("click", () => {
   visaPausKnappar();
@@ -2373,6 +2375,16 @@ $("rostKnapp").addEventListener("click", () => {
   rosterPa = !rosterPa;
   try { localStorage.setItem("jul-roster", rosterPa ? "pa" : "av"); } catch (e) { /* gäller tills sidan laddas om */ }
   if (!rosterPa) tystaRost();
+  visaPausKnappar();
+});
+// Ljudeffekterna (tryck, pling, fanfarer, minispelen och slädturen) går alla genom effektUt
+$("effektKnapp").addEventListener("click", () => {
+  effekterPa = !effekterPa;
+  try { localStorage.setItem("jul-effekter", effekterPa ? "pa" : "av"); } catch (e) { /* gäller tills sidan laddas om */ }
+  if (effektUt) {
+    effektUt.gain.cancelScheduledValues(0);
+    effektUt.gain.value = effekterPa ? INSTALLNINGAR.ljudVolym : 0;
+  }
   visaPausKnappar();
 });
 
