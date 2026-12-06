@@ -30,6 +30,8 @@ const FIGURER = {
   nicki:    { namn: t("Nicki, nissefluencer", "Nicki, elfluencer"), babbel: { bas: 260, spann: 0.7, tempo: 13, typ: "triangle" } },
   direktiv: { namn: t("Dr. Direktiv, EU", "Dr. Directive, EU"), babbel: { bas: 130, spann: 0.15, tempo: 9, typ: "square" } },
   bygglov:  { namn: t("Bygglovshandläggaren", "The Planning Officer"), babbel: { bas: 145, spann: 0.15, tempo: 8, typ: "sine" } },
+  viktor:   { namn: t("Viktor Växt, Hockeyklubban Ventures", "Victor Growth, Hockey Stick Ventures"), babbel: { bas: 125, spann: 0.3, tempo: 11, typ: "sawtooth" } },
+  sixten:   { namn: t("Sixten Sälj, Sälj & Sälj AB", "Sid Sell, Sell & Sell Ltd"), babbel: { bas: 175, spann: 0.65, tempo: 14, typ: "square" } },
   barn:     { namn: t("Barnet", "The child"), babbel: { bas: 340, spann: 0.5, tempo: 12, typ: "triangle" } },
   nisse:    { namn: t("En nisse", "An elf"), babbel: { bas: 240, spann: 0.5, tempo: 11, typ: "triangle" } },
 };
@@ -538,11 +540,130 @@ const REPLIKER = {
   brevKom: t("Ett önskebrev har kommit! Tryck på brevlådan uppe till höger.", "A wish letter has arrived! Tap the mailbox at the top right."),
   byggHjalp: t("Bygg leksaken som på teckningen! Först vad det är, sedan färgen och sist något extra.", "Build the toy like in the drawing! First what it is, then the colour, and last something extra."),
   jobbTips: t("Tryck på den gula knappen på en våning, så får du göra ett jobb där!", "Tap the yellow button on a floor to do a job there!"),
+  besokForsta: t("Chefen! Det står någon i receptionen och vill göra affärer. Tryck på knappen längst ner, så får du träffa dem.", "Boss! Someone's in reception and wants to do business. Tap the button at the bottom to meet them."),
+  besokGick: {
+    viktor: t("Viktor hann inte vänta. Han investerar i Påskharen i stället.", "Victor couldn't wait. He's investing in the Easter Bunny instead."),
+    sixten: t("Sixten gick vidare. Han ska sälja snö till pingvinerna.", "Sid moved on. He's off to sell snow to the penguins."),
+  },
+  roi: [
+    t("Jag har räknat på det där köpet.", "I've done the maths on that purchase."),
+    t("Revisorn har talat. Siffrorna ljuger inte.", "The auditor has spoken. Numbers don't lie."),
+    t("Säljare lovar. Revisorer räknar.", "Salespeople promise. Auditors count."),
+  ],
   slade: t("Släden är hemma! Alla klappar är levererade. Bra jobbat, chefen!", "The sleigh is home! Every present delivered. Good job, boss!"),
   leveransRedo: t("Dagens klappar är klara! Tryck på släden, så åker vi.", "Today's presents are ready! Tap the sleigh and off we go."),
   leveransKlar: t("Dagens leverans är klar! Nissarna jobbar vidare, men släden vilar till i morgon.", "Today's delivery is done! The elves keep working, but the sleigh rests until tomorrow."),
   leveransHjalp: t("Varje dag åker släden till ett nytt ställe. Gör klappar i dag, så kan den åka. Det som nissarna gör när du är borta räknas inte – chefen måste vara på plats!", "Every day the sleigh goes somewhere new. Make presents today and it can go. What the elves make while you're away doesn't count – the boss has to be there!"),
 };
+
+// ---------- Besökare: riskkapitalisten och säljaren (game.js) ----------
+//  Ibland står någon i receptionen och vill göra affärer.
+//  utlovad = den ROI (avkastning) säljaren lovar, i procent. Rut räknar ut den riktiga efteråt.
+//  effekt fungerar som i luckorna: klappar/kostar = så många minuters klappar, boost, perm.
+//  slump = ett av svaren väljs på måfå (för den som chansar).
+const BESOK = [
+  { id: "vc-runda", vem: "viktor", rubrik: t("Riskkapital!", "Venture capital!"),
+    text: t("Hej! Viktor Växt, Hockeyklubban Ventures. Vi älskar er verkstad! Vi vill ge er massor av klappar direkt. I gengäld vill vi bara ha en liten bit av allt ni gör. För alltid. Nej, skojar! I två timmar.",
+      "Hi! Victor Growth, Hockey Stick Ventures. We love your workshop! We want to give you loads of presents right now. In return we just want a little slice of everything you make. Forever. No, kidding! For two hours."),
+    val: [
+      { text: t("Ta pengarna!", "Take the money!"), effekt: { klappar: 30, boost: { x: 0.8, min: 120, namn: t("💼 Viktors andel", "💼 Victor's share") } },
+        svar: t("Fantastiskt! Jag ringer min fru. Och min båt. Båten har en egen telefon.", "Fantastic! I'll call my wife. And my boat. The boat has its own phone.") },
+      { text: t("Nej tack, vi klarar oss själva", "No thanks, we'll manage"), effekt: { boost: { x: 1.2, min: 30, namn: t("Stolthet", "Pride") } },
+        svar: t("Helt utan riskkapital? Modigt. Jag mejlar om tre månader, när ni är desperata.", "No venture capital at all? Brave. I'll email in three months, when you're desperate.") },
+    ] },
+  { id: "vc-pivot", vem: "viktor", rubrik: t("Styrelsen har en idé", "The board has an idea"),
+    text: t("Viktor igen! Styrelsen har en idé. Tänk om klapparna var en app? Klapp som tjänst! Inga paket, bara en månadskostnad. Barnen kommer att älska att betala varje månad!",
+      "Victor again! The board has an idea. What if the presents were an app? Presents as a service! No parcels, just a monthly fee. Kids will love paying every month!"),
+    val: [
+      { text: t("Vi gör en app!", "Let's build an app!"), effekt: { kostar: 5, boost: { x: 2, min: 10, namn: t("📱 Klapp-appen", "📱 The present app") } },
+        svar: t("Hundra tusen nedladdningar! Alla är nissar som laddat ner den själva. Men ändå!", "A hundred thousand downloads! All of them elves downloading it themselves. But still!") },
+      { text: t("Barn vill ha riktiga paket", "Kids want real parcels"), effekt: { boost: { x: 1.25, min: 20, namn: t("Riktiga paket", "Real parcels") } },
+        svar: t("Gammaldags. Men okej, barn älskar faktiskt att riva sönder papper.", "Old-fashioned. But fine, kids really do love ripping paper.") },
+    ] },
+  { id: "vc-hockey", vem: "viktor", rubrik: t("Kurvan ska vara en hockeyklubba", "The curve must be a hockey stick"),
+    text: t("Vi måste prata tillväxt. Kurvan ska se ut som en hockeyklubba! Platt, platt, platt, och sedan rakt upp! Kan nissarna jobba dubbelt så fort? Bara en liten stund?",
+      "We need to talk growth. The curve must look like a hockey stick! Flat, flat, flat, then straight up! Can the elves work twice as fast? Just for a little while?"),
+    val: [
+      { text: t("Full fart!", "Full speed!"), effekt: { boost: [{ x: 2, min: 10, namn: t("🏒 Hockeyklubba", "🏒 Hockey stick") }, { x: 0.7, min: 20, efter: 10, namn: t("Trötta nissar", "Tired elves") }] },
+        svar: t("Titta på kurvan! Rakt upp! Sedan rakt ner. Men det tar vi inte med i presentationen.", "Look at that curve! Straight up! Then straight down. But we'll leave that out of the slides.") },
+      { text: t("Nissarna ska må bra", "The elves come first"), effekt: { boost: { x: 1.15, min: 45, namn: t("Glada nissar", "Happy elves") } },
+        svar: t("Välmående? Det står inte i mitt Excelark. Jag lägger till en flik.", "Wellbeing? That's not in my spreadsheet. I'll add a tab.") },
+    ] },
+  { id: "vc-exit", vem: "viktor", rubrik: t("Någon vill köpa er!", "Someone wants to buy you!"),
+    text: t("Stora nyheter! Ett jättebolag vill köpa verkstaden. Påskharen Holding! Ni blir rika, och de får bestämma allt. Det blir ägg i alla paket.",
+      "Big news! A giant company wants to buy the workshop. Easter Bunny Holdings! You get rich, and they get to decide everything. There'll be eggs in every parcel."),
+    val: [
+      { text: t("Sälj!", "Sell!"), effekt: { klappar: 15, boost: { x: 0.6, min: 10, namn: t("🥚 Ägg i paketen", "🥚 Eggs in the parcels") } },
+        svar: t("Grattis! Påskharen har redan bytt alla rosetter mot ägg. Barnen kommer att bli så förvånade.", "Congratulations! The Easter Bunny has already swapped every bow for an egg. The children will be so surprised.") },
+      { text: t("Verkstaden är inte till salu!", "The workshop is not for sale!"), effekt: { boost: { x: 1.3, min: 15, namn: t("Lojala nissar", "Loyal elves") } },
+        svar: t("Respekt. Jag säger det till Påskharen. Han blir så ledsen att han tappar ett öra.", "Respect. I'll tell the Easter Bunny. He'll be so sad he'll drop an ear.") },
+    ] },
+  { id: "s-kaffe", vem: "sixten", rubrik: t("Synergikaffe", "Synergy coffee"), utlovad: 400,
+    text: t("Hej hej! Sixten Sälj, Sälj och Sälj! Har du hört talas om synergikaffe? En kopp, och nissarna jobbar fyrahundra procent bättre. Det är vetenskap. Typ.",
+      "Hi hi! Sid Sell, Sell and Sell! Have you heard of synergy coffee? One cup and the elves work four hundred percent better. It's science. Sort of."),
+    val: [
+      { text: t("Köp!", "Buy!"), effekt: { kostar: 3, boost: { x: 1.5, min: 10, namn: t("☕ Synergikaffe", "☕ Synergy coffee") } },
+        svar: t("Klokt val! Det är helt vanligt kaffe. Men med en dyrare etikett.", "Smart choice! It's completely normal coffee. But with a fancier label.") },
+      { text: t("Nej tack", "No thanks"), effekt: {},
+        svar: t("Okej! Jag har synergite också. Nästa gång!", "Okay! I've got synergy tea too. Next time!") },
+    ] },
+  { id: "s-kedja", vem: "sixten", rubrik: t("Klappar på blockkedjan", "Presents on the blockchain"), utlovad: 1000,
+    text: t("Klappar på blockkedjan! Varje klapp blir en token. Tokens blir fler tokens. Ingen vet riktigt hur, men alla blir rika!",
+      "Presents on the blockchain! Every present becomes a token. Tokens become more tokens. Nobody really knows how, but everybody gets rich!"),
+    val: [
+      { text: t("Köp!", "Buy!"), effekt: { kostar: 4 },
+        svar: t("Grattis! Här är din blockkedja. Det är en kedja. Av klossar. Barnen kan leka med den.", "Congratulations! Here's your blockchain. It's a chain. Of blocks. The kids can play with it.") },
+      { text: t("Det låter som luft", "Sounds like thin air"), effekt: { boost: { x: 1.1, min: 20, namn: t("Sunt förnuft", "Common sense") } },
+        svar: t("Luft är det nya guldet! Jag säljer luft också, om du vill.", "Air is the new gold! I sell air too, if you like.") },
+    ] },
+  { id: "s-affisch", vem: "sixten", rubrik: t("Motivationsaffisch", "Motivational poster"), utlovad: 500,
+    text: t("Motivationsaffischer! Ett lejon som tittar ut mot horisonten. Det står TEAMWORK. Nissarna blir inspirerade för alltid!",
+      "Motivational posters! A lion gazing at the horizon. It says TEAMWORK. The elves will be inspired forever!"),
+    val: [
+      { text: t("Köp en!", "Buy one!"), effekt: { kostar: 1, perm: { alla: 2 } },
+        svar: t("Den hänger i fikarummet nu. Nissarna har döpt lejonet till Göran.", "It's up in the break room now. The elves have named the lion Gary.") },
+      { text: t("Nej tack", "No thanks"), effekt: {},
+        svar: t("Okej. Jag lämnar en affisch där det står NEJ TACK. Den är gratis.", "Okay. I'll leave a poster that says NO THANKS. That one's free.") },
+    ] },
+  { id: "s-ai", vem: "sixten", rubrik: t("AI-nissen", "The AI elf"), utlovad: 900,
+    text: t("AI-nissen! Den läser önskelistor, svarar på brev och slår in klappar. Den har nästan aldrig fel!",
+      "The AI elf! It reads wish lists, answers letters and wraps presents. It's almost never wrong!"),
+    val: [
+      { text: t("Köp!", "Buy!"), effekt: { kostar: 5, boost: [{ x: 2.5, min: 5, namn: t("🤖 AI-nissen", "🤖 The AI elf") }, { x: 0.8, min: 5, efter: 5, namn: t("AI:n tror att det är midsommar", "The AI thinks it's midsummer") }] },
+        svar: t("Fantastiskt! Den har redan slagit in trehundra klappar. Och en katt. Och sig själv.", "Fantastic! It has already wrapped three hundred presents. And a cat. And itself.") },
+      { text: t("Våra nissar är smarta nog", "Our elves are smart enough"), effekt: { boost: { x: 1.2, min: 15, namn: t("Stolta nissar", "Proud elves") } },
+        svar: t("Okej! Fast AI:n sa att du skulle säga ja. Den har nog fel. Nästan aldrig.", "Okay! Although the AI said you'd say yes. It must be wrong. Almost never.") },
+    ] },
+  { id: "s-motesrum", vem: "sixten", rubrik: t("Kreativt mötesrum", "Creative meeting room"), utlovad: 300,
+    text: t("Ett kreativt mötesrum! Med sittsäckar, en rutschkana och en tavla där man kan skriva ord som synergi. Kreativiteten bara flödar!",
+      "A creative meeting room! With beanbags, a slide and a whiteboard for words like synergy. Creativity just flows!"),
+    val: [
+      { text: t("Köp!", "Buy!"), effekt: { kostar: 6, boost: { x: 1.3, min: 30, namn: t("🛝 Rutschkanan", "🛝 The slide") } },
+        svar: t("Nissarna har haft möte i en timme om var rutschkanan ska stå. Men de är så glada!", "The elves have had a one-hour meeting about where the slide should go. But they're so happy!") },
+      { text: t("Vi har redan ett bord", "We already have a table"), effekt: {},
+        svar: t("Ett bord? Utan rutschkana? Hur har ni ens överlevt?", "A table? Without a slide? How have you even survived?") },
+    ] },
+  { id: "s-rudolf", vem: "sixten", rubrik: t("Rudolfmynt", "Rudolph coin"), utlovad: 2000,
+    text: t("Rudolfmynt! Ett nytt mynt med en ren på. Det kan gå upp till månen! Eller ner. Men mest upp! Kanske.",
+      "Rudolph coin! A brand new coin with a reindeer on it. It can go to the moon! Or down. But mostly up! Maybe."),
+    val: [
+      { text: t("Chansa!", "Take a chance!"), slump: [
+        { effekt: { kostar: 3, klappar: 9 }, svar: t("Till månen! Rudolfmyntet blev tre gånger så mycket värt! Sälj innan det ändrar sig.", "To the moon! The Rudolph coin tripled! Sell before it changes its mind.") },
+        { effekt: { kostar: 3 }, svar: t("Oj. Rudolfmyntet åkte ner till jordens mitt. Där är det i alla fall varmt.", "Oops. The Rudolph coin went all the way down to the middle of the Earth. At least it's warm there.") },
+      ] },
+      { text: t("Jag sparar hellre", "I'd rather save"), effekt: { klappar: 1 },
+        svar: t("Spara? Med ränta? Vad otroligt klokt. Usch.", "Save? With interest? How incredibly sensible. Yuck.") },
+    ] },
+  { id: "s-luvor", vem: "sixten", rubrik: t("Ergonomiska tomteluvor", "Ergonomic elf hats"), utlovad: 300,
+    text: t("Ergonomiska tomteluvor! Med inbyggd nackkudde. Nissarna blir mindre trötta och orkar mer. Trehundra procent avkastning, minst!",
+      "Ergonomic elf hats! With a built-in neck pillow. The elves get less tired and do more. Three hundred percent return, at least!"),
+    val: [
+      { text: t("Köp!", "Buy!"), effekt: { kostar: 3, boost: { x: 1.25, min: 30, namn: t("🎅 Sköna luvor", "🎅 Comfy hats") } },
+        svar: t("Luvorna är jättesköna. Två nissar har somnat. Men resten jobbar som aldrig förr!", "The hats are super comfy. Two elves fell asleep. But the rest are working like never before!") },
+      { text: t("Nej tack", "No thanks"), effekt: {},
+        svar: t("Okej! Jag kommer tillbaka med ergonomiska tofsar.", "Okay! I'll be back with ergonomic pom-poms.") },
+    ] },
+];
 
 // ---------- Det som händer i verkstaden (game.js) ----------
 //  hjalp = texten i bubblan, forsta = vad Tomten säger första gången,

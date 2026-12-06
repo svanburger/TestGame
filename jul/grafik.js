@@ -106,6 +106,17 @@ const GRAFIK = (function () {
     hjalm: `<path d="M -18 -72 Q -18 -92 0 -92 Q 18 -92 18 -72 Z" fill="#ffd23f"/><rect x="-21" y="-74" width="42" height="5" rx="2" fill="#f0b81a"/>`,
     bricka: `<g transform="translate(-26 -44)"><rect x="-8" y="-12" width="16" height="22" rx="2" fill="#c9a26a"/><rect x="-6" y="-9" width="12" height="16" fill="#fff"/><path d="M -4 -5 h 8 M -4 -1 h 8 M -4 3 h 5" stroke="#999" stroke-width="1"/></g>`,
     pannband: `<rect x="-17" y="-76" width="34" height="6" rx="3" fill="#ff5a8a"/>`,
+    // Riskkapitalistens fleeceväst och solglasögon i håret
+    vast: `<path d="M -20 -48 Q -12 -54 -5 -52 L -3 -16 Q -12 -14 -20 -17 Z M 20 -48 Q 12 -54 5 -52 L 3 -16 Q 12 -14 20 -17 Z" fill="#26324a"/>
+      <path d="M -5 -52 L -3 -16 M 5 -52 L 3 -16" stroke="#c8ccd4" stroke-width="1.2"/><rect x="-17" y="-44" width="7" height="3" rx="1" fill="#e8e8ea" opacity=".8"/>`,
+    solglas: `<g fill="#1b1b22"><rect x="-13" y="-82" width="10" height="6" rx="3"/><rect x="3" y="-82" width="10" height="6" rx="3"/></g><path d="M -3 -79 h 6" stroke="#1b1b22" stroke-width="1.5"/>`,
+    latte: `<g transform="translate(-27 -27)"><path d="M -6 -14 L 6 -14 L 4.5 2 L -4.5 2 Z" fill="#f4efe6"/><rect x="-7" y="-17" width="14" height="4" rx="1.5" fill="#3a2a20"/><rect x="-5.5" y="-9" width="11" height="5" fill="#8a5a34"/></g>`,
+    // Säljarens rutiga kavaj, portfölj och stora leende
+    kavaj: `<path d="M -20 -48 Q -12 -54 -4 -53 L 0 -36 L 4 -53 Q 12 -54 20 -48 L 21 -18 Q 0 -12 -21 -18 Z" fill="#c9a227"/>
+      <g stroke="#7a5a10" stroke-width="1" opacity=".55"><path d="M -18 -44 h 36 M -19 -36 h 38 M -20 -28 h 40 M -20 -21 h 40 M -12 -52 v 36 M 12 -52 v 36"/></g>
+      <path d="M -4 -53 L 0 -36 L 4 -53" fill="#fff"/><path d="M -2 -50 L 0 -40 L 2 -50 Z" fill="#d4302c"/>`,
+    portfolj: `<g transform="translate(30 -14)"><rect x="-11" y="-14" width="22" height="16" rx="2.5" fill="#5a3a1e"/><path d="M -4 -14 v -4 h 8 v 4" fill="none" stroke="#3a2412" stroke-width="2"/><rect x="-11" y="-8" width="22" height="2" fill="#3a2412"/><rect x="-2" y="-9" width="4" height="4" fill="#e0b040"/></g>`,
+    leende: `<path d="M -7 -58 Q 0 -51 7 -58 Z" fill="#fff" stroke="#2b1d0e" stroke-width="1"/>`,
   };
 
   // En nisse. o: { rock, luva, skagg (false = inget skägg), skaggFarg, tillbehor: [...], tofs }
@@ -187,6 +198,10 @@ const GRAFIK = (function () {
       case "nicki": return nisse({ rock: "#f07ab0", skagg: false, tillbehor: ["mobil"] });
       case "direktiv": return nisse({ rock: "#1f3f8f", luva: "#1f3f8f", tillbehor: ["glasogon", "slips"] });
       case "bygglov": return nisse({ rock: "#e07a20", tillbehor: ["hjalm", "bricka"] });
+      case "viktor": return nisse({ rock: "#e8e4dc", luva: "transparent", tofs: "transparent", skagg: false, tillbehor: ["vast", "latte"] }) +
+        `<path d="M -16 -70 Q -16 -84 0 -86 Q 16 -84 16 -70 Q 8 -76 0 -75 Q -8 -76 -16 -70 Z" fill="#5a4030"/>` + TILLBEHOR.solglas;
+      case "sixten": return nisse({ rock: "#c9a227", luva: "transparent", tofs: "transparent", skagg: false, tillbehor: ["kavaj", "portfolj", "leende"] }) +
+        `<path d="M -16 -70 Q -18 -88 2 -88 Q 18 -86 16 -70 Q 10 -80 -2 -78 Q -10 -78 -16 -70 Z" fill="#1b1b22"/><path d="M -6 -86 q 8 -6 16 0" stroke="#1b1b22" stroke-width="4" fill="none"/>`;
       default: return nisse();
     }
   }

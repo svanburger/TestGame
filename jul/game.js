@@ -18,6 +18,7 @@
 //    ?dag=12         låtsas att det är 12 december
 //    ?borta=7200     låtsas att man har varit borta i två timmar
 //    ?guldren        guldrenen kommer var tionde sekund
+//    ?besok          en besökare kommer var 20:e sekund (?besok=s-kaffe visar just den)
 // =====================================================================
 
 const INSTALLNINGAR = {
@@ -36,6 +37,11 @@ const INSTALLNINGAR = {
   brevMax: 3,                // så många brev får plats i brevlådan
   brevMinuter: 1,            // ett besvarat brev ger klappar för 1 min, plus 1 min för varje sak som stämmer
   jobbVanta: 240,            // sekunder innan samma våning har ett nytt jobb
+  besokForsta: 3,           // minuter efter genomgången innan första besökaren (riskkapitalist eller säljare) kommer
+  besokMin: 5,              // sedan kommer en besökare efter mellan så här många ...
+  besokMax: 9,              // ... och så här många minuter
+  besokVantar: 90,          // sekunder som besökaren väntar i receptionen
+  roiSek: 8,                // sekunder innan Rut räknar ut ROI på ett köp som inte är en boost
   jobbMinuter: 3,            // så länge våningen går fortare efter ett jobb        // efter så här många sekunder fixar nissarna det själva (utan belöning)      // på slädturen: så många träffar i skorstenen ger en extra stjärna         // ett tryck ger 1 klapp + så här stor del av klapparna i sekunden
   bortaTimmar: 8,           // så länge nissarna jobbar när man är borta (nissekort kan ge fler timmar)
   guldrenMin: 90,           // guldrenen kommer efter mellan så här många ...
@@ -195,6 +201,8 @@ function nyttSpel() {
     brevKlara: 0,
     jobb: {},             // våning → när den har ett nytt jobb (Date.now)
     jobbGjorda: 0,
+    besok: 0,             // besökare man har träffat
+    roi: [],              // köp som revisorn Rut ska räkna på: { namn, utlovad, kostnad, vinst, perm, nar }
     jobbTips: 0,
     dag: null,            // dagens leverans: { nyckel, nr, mal, gjort, levererat }
     leveranser: 0,
@@ -1437,6 +1445,8 @@ ruta.addEventListener("click", (e) => {
   if (e.target.closest("[data-ova]")) { const tur = S.senasteTur || dagensLeverans(); ovningstur(tur.tema, tur.ort); return; }
   const hamta = e.target.closest("[data-hamta]");
   if (hamta) { hamtaBorta(); return; }
+  const bv = e.target.closest("[data-besokval]");
+  if (bv) { valjBesok(Number(bv.dataset.besokval)); return; }
   const tut = e.target.closest("[data-oppnakuvert]");
   if (tut) { oppnaKuvert(); return; }
 });
@@ -2403,6 +2413,168 @@ function handelseTick(nu, dt) {
 }
 
 // ---------------------------------------------------------------------
+//  Besökare: riskkapitalisten Viktor och säljaren Sixten
+// ---------------------------------------------------------------------
+//  Ibland står någon i receptionen. Man trycker på knappen och får välja.
+//  Köper man något av Sixten räknar revisorn Rut ut den riktiga avkastningen
+//  (ROI) efteråt och jämför med vad han lovade.
+const besokKnapp = $("besokKnapp");
+let nastaBesok = 0, besokNu = null, besokSlut = 0;
+const besokTest = PARAM.has("besok");
+
+function planeraBesok(forsta = false) {
+  const min = besokTest ? 20 / 60 : forsta ? INSTALLNINGAR.besokForsta : INSTALLNINGAR.besokMin + Math.random() * (INSTALLNINGAR.besokMax - INSTALLNINGAR.besokMin);
+  nastaBesok = performance.now() + min * 60000;
+}
+
+function valjBesokare() {
+  const vald = besokTest && BESOK.find((b) => b.id === PARAM.get("besok"));
+  return vald || BESOK[nastaRad("besok", BESOK.length)];
+}
+
+function kommerBesok() {
+  besokNu = valjBesokare();
+  besokSlut = performance.now() + INSTALLNINGAR.besokVantar * 1000;
+  const fig = FIGURER[besokNu.vem];
+  besokKnapp.innerHTML = `<svg viewBox="-34 -96 68 100" aria-hidden="true">${GRAFIK.figur(besokNu.vem)}</svg>
+    <span><b>${t("🔔 Besök!", "🔔 Visitor!")}</b>${escape(fig.namn.split(",")[0])}</span>`;
+  besokKnapp.hidden = false;
+  LJUD.pling();
+  if (!S.besok) {
+    toast(REPLIKER.besokForsta);
+    sagHogt("gunnel", REPLIKER.besokForsta, "besok-forsta");
+  }
+}
+
+function besokTick(nu) {
+  if (besokNu) {
+    if (nu > besokSlut && modal.hidden) {
+      const text = REPLIKER.besokGick[besokNu.vem];
+      toast(text);
+      sagHogt("gunnel", text, `besok-gick-${besokNu.vem}`);
+      besokNu = null;
+      besokKnapp.hidden = true;
+      planeraBesok();
+    }
+    return;
+  }
+  if (!nastaBesok) {
+    if (S.tutorial > TUTORIAL.length) planeraBesok(true);
+    return;
+  }
+  if (nu > nastaBesok) {
+    if (S.tutorial > TUTORIAL.length && modal.hidden && pausmeny.hidden && !sladenIgang && !Jobb.igang) kommerBesok();
+    else nastaBesok = nu + 5000;
+  }
+}
+
+// Bilden i rutan: receptionen, besökaren och något att visa upp
+function besokBild(b) {
+  const vagg = `<rect width="660" height="230" fill="#e9dfcf"/><rect y="170" width="660" height="60" fill="#b98a5a"/>
+    <rect x="30" y="40" width="150" height="26" rx="6" fill="#33415c"/><text x="105" y="59" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${t("RECEPTION", "RECEPTION")}</text>
+    <g transform="translate(70 170)"><rect x="-16" y="-26" width="32" height="26" rx="4" fill="#a14a3a"/><path d="M 0 -26 q -26 -30 -6 -60 q 10 20 6 60 q 14 -36 28 -40 q -6 26 -28 40" fill="#3f8f4e"/></g>`;
+  let rekvisita;
+  if (b.vem === "viktor") {
+    // Ett blädderblock med en hockeyklubba-kurva
+    rekvisita = `<g transform="translate(470 30)"><rect x="0" y="0" width="150" height="120" rx="6" fill="#fff" stroke="#999" stroke-width="3"/>
+      <path d="M 70 120 l -20 60 M 80 120 l 20 60" stroke="#666" stroke-width="5"/>
+      <path d="M 18 96 H 130 M 18 96 V 14" stroke="#33415c" stroke-width="3"/>
+      <path d="M 22 90 L 60 88 L 90 84 Q 110 80 122 20" fill="none" stroke="#2f8f4e" stroke-width="6" stroke-linecap="round"/>
+      <path d="M 112 26 L 123 16 L 128 32" fill="none" stroke="#2f8f4e" stroke-width="5" stroke-linecap="round"/>
+      <text x="75" y="114" text-anchor="middle" font-size="12" font-weight="900" fill="#33415c">${t("TILLVÄXT!!!", "GROWTH!!!")}</text></g>`;
+  } else {
+    // En stjärna med det säljaren lovar
+    const lovar = b.utlovad ? `+${b.utlovad} %` : "!!!";
+    rekvisita = `<g transform="translate(545 95)"><path d="${[...Array(24)].map((_, i) => { const r = i % 2 ? 58 : 80, v = i * Math.PI / 12; return `${i ? "L" : "M"} ${(Math.cos(v) * r).toFixed(1)} ${(Math.sin(v) * r).toFixed(1)}`; }).join(" ")} Z" fill="#ffd23f" stroke="#e0a010" stroke-width="4"/>
+      <text y="-8" text-anchor="middle" font-size="22" font-weight="900" fill="#a1301a">ROI</text>
+      <text y="22" text-anchor="middle" font-size="${lovar.length > 6 ? 24 : 28}" font-weight="900" fill="#a1301a">${lovar}</text></g>`;
+  }
+  return `<svg class="bild" viewBox="0 0 660 230" aria-hidden="true">${vagg}${rekvisita}<g transform="translate(300 214) scale(1.7)">${GRAFIK.figur(b.vem)}</g></svg>`;
+}
+
+function visaBesok() {
+  const b = besokNu;
+  if (!b) return;
+  besokKnapp.hidden = true;
+  S.besok++;
+  const fig = FIGURER[b.vem];
+  const lovar = b.utlovad ? `<div><span class="chip">${t(`📈 Utlovad avkastning: +${b.utlovad} %`, `📈 Promised return: +${b.utlovad}%`)}</span></div>` : "";
+  const valHtml = b.val.map((v, i) => {
+    const effekt = v.slump ? t("🎲 Upp eller ner?", "🎲 Up or down?") : effektRader(v.effekt).map((r) => r.text).join(" · ") || t("Inget händer", "Nothing happens");
+    return `<button class="val${i ? " andra" : ""}" type="button" data-besokval="${i}">${escape(v.text)}<span class="effekt">${escape(effekt)}</span></button>`;
+  }).join("");
+  oppnaModal(`${besokBild(b)}
+    <div class="vem">${escape(fig.namn)}</div>
+    <h2>${escape(b.rubrik)}</h2>
+    <p class="repl" id="besokText"></p>${lovar}
+    <div id="besokVal"><div class="knapprad">${valHtml}</div></div>`, { stangbar: false });
+  saga($("besokText"), b.vem, b.text, `besok-${b.id}`);
+}
+
+function valjBesok(i) {
+  const b = besokNu;
+  if (!b) return;
+  besokNu = null;
+  const v = b.val[i];
+  let effekt = v.effekt, svar = v.svar, id = `besok-${b.id}-${i + 1}`;
+  if (v.slump) {
+    const k = Math.floor(Math.random() * v.slump.length);
+    ({ effekt, svar } = v.slump[k]);
+    id += `-${k + 1}`;
+  }
+  // Rut räknar på köp av Sixten (det som kostar något)
+  if (b.utlovad && effekt.kostar) {
+    const kostnad = minuterKostnad(effekt.kostar);
+    if (kostnad > 0) {
+      const bas = perSekTotal(false);
+      let vinst = effekt.klappar ? minuterKlappar(effekt.klappar) : 0, slut = Date.now() + INSTALLNINGAR.roiSek * 1000;
+      for (const x of [].concat(effekt.boost || [])) {
+        const per = x.avd != null ? perSek(x.avd, false) : bas;
+        vinst += per * (x.x - 1) * x.min * 60;
+        slut = Math.max(slut, Date.now() + ((x.efter || 0) + x.min) * 60000);
+      }
+      const perm = effekt.perm && effekt.perm.alla ? Math.ceil(kostnad / (bas * effekt.perm.alla / 100 * 60)) : 0;
+      S.roi.push({ namn: b.rubrik, utlovad: b.utlovad, kostnad, vinst, perm, nar: perm ? Date.now() + INSTALLNINGAR.roiSek * 1000 : slut });
+    }
+  }
+  const rader = effektRader(effekt);
+  tillampaEffekt(effekt);
+  LJUD.pling();
+  $("besokText").textContent = b.text;
+  $("besokVal").innerHTML = `<p class="liten">${t("Du valde:", "You chose:")} <b>${escape(v.text)}</b></p>
+    <p class="repl" id="besokSvar"></p><div>${chips(rader)}</div>
+    <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Okej!", "Okay!")}</button></div>`;
+  saga($("besokSvar"), b.vem, svar, id);
+  planeraBesok();
+  spara();
+}
+
+// Rut berättar hur det gick med köpen
+function roiTick() {
+  if (!S.roi.length || !modal.hidden || sladenIgang || Jobb.igang) return;
+  const nu = Date.now();
+  const r = S.roi.find((x) => x.nar <= nu);
+  if (!r) return;
+  S.roi = S.roi.filter((x) => x !== r);
+  let text;
+  if (r.perm) {
+    text = t(`📊 Rut räknade på ”${r.namn}”: den betalar sig på ${minuterText(r.perm)}. Sedan är det ren vinst för alltid! (Sixten lovade +${r.utlovad} %.)`,
+      `📊 Ruth did the maths on “${r.namn}”: it pays for itself in ${minuterText(r.perm)}. After that it's pure profit forever! (Sid promised +${r.utlovad}%.)`);
+  } else {
+    const roi = Math.round((r.vinst - r.kostnad) / r.kostnad * 100);
+    const tecken = roi > 0 ? "+" : roi < 0 ? "−" : "";
+    const omdome = roi >= r.utlovad ? t("Sixten hade rätt!", "Sid was right!") : roi > 0 ? t("Bra, men inte som utlovat.", "Good, but not as promised.") : t("Aj.", "Ouch.");
+    text = t(`📊 Rut räknade på ”${r.namn}”: ${tecken}${Math.abs(roi)} % avkastning. Sixten lovade +${r.utlovad} %. ${omdome}`,
+      `📊 Ruth did the maths on “${r.namn}”: ${tecken}${Math.abs(roi)}% return. Sid promised +${r.utlovad}%. ${omdome}`);
+  }
+  toast(text);
+  const k = Math.floor(Math.random() * REPLIKER.roi.length);
+  sagHogt("rut", REPLIKER.roi[k], `roi-${k + 1}`);
+}
+
+besokKnapp.addEventListener("click", () => { LJUD.papper(); visaBesok(); });
+
+// ---------------------------------------------------------------------
 //  Huvudloopen
 // ---------------------------------------------------------------------
 let forraTid = performance.now(), sparTimer = 0, uiTimer = 0, rensTimer = 0;
@@ -2434,6 +2606,7 @@ function loop(nu) {
     uppdateraLuckKnapp();
     brevTick();
     leveransTick();
+    roiTick();
   }
   sparTimer += dt;
   if (sparTimer > 5) {
@@ -2449,6 +2622,7 @@ function loop(nu) {
   }
 
   handelseTick(nu, dt);
+  besokTick(nu);
   if (!panel.hidden) placeraSpot();
   ritaSno(dt, nu);
   requestAnimationFrame(loop);

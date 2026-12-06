@@ -57,6 +57,8 @@ const ROSTER = {
   bygglov: "N2lVS1w4EtoT3dr4eOWO",  // Callum
   nisse: "IKne3meq5aSn9XLyUdCD",    // Charlie
   barn: "cgSgspJ2msm6clMCkdW9",     // Jessica (barnen som skriver önskebrev)
+  viktor: "iP95p4xoKVk53GoZ742B",   // Chris (riskkapitalisten)
+  sixten: "bIHbv24MWmeRgasZH58o",   // Will (säljaren)
 };
 // Nissarna i registret som inte har en egen figur får en av de här
 const NISSEROSTER = ["IKne3meq5aSn9XLyUdCD", "Xb7hH8MSUJpSbSDYk0k2", "TX3LPaxmHKxFdv7VOQHJ", "FGY2WhTYpPnrIDTdsKH5", "nPczCjzI2devNBz1zQrb", "pFZP5JQG7iQjIQuC4Bku"];
@@ -72,7 +74,7 @@ function lasTexter(sprak) {
   const lada = { SPRAK: sprak, t: (sv, en) => (sprak === "sv" ? sv : en) };
   vm.createContext(lada);
   vm.runInContext(fs.readFileSync(path.join(JUL, "texter.js"), "utf8") + "\n" + fs.readFileSync(path.join(JUL, "jobb.js"), "utf8") +
-    "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER, HANDELSER, BREV, LEVERANSER, onskanText, Jobb };", lada);
+    "\n;this.X = { FIGURER, TUTORIAL, LUCKOR, NISSAR, REPLIKER, HANDELSER, BREV, LEVERANSER, BESOK, onskanText, Jobb };", lada);
   return lada.X;
 }
 
@@ -95,6 +97,17 @@ function repliker(X) {
   X.REPLIKER.anstalld.forEach((text, i) => lista.push({ id: `anstalld-${i + 1}`, vem: "gunnel", text }));
   X.REPLIKER.milstolpe.forEach((text, i) => lista.push({ id: `milstolpe-${i + 1}`, vem: "kenneth", text }));
   X.REPLIKER.nyVaning.forEach((text, i) => lista.push({ id: `nyvaning-${i + 1}`, vem: "tomten", text }));
+  // Besökarna: riskkapitalisten och säljaren, och revisorn som räknar på köpen
+  lista.push({ id: "besok-forsta", vem: "gunnel", text: X.REPLIKER.besokForsta });
+  for (const [vem, text] of Object.entries(X.REPLIKER.besokGick)) lista.push({ id: `besok-gick-${vem}`, vem: "gunnel", text });
+  X.REPLIKER.roi.forEach((text, i) => lista.push({ id: `roi-${i + 1}`, vem: "rut", text }));
+  for (const b of X.BESOK) {
+    lista.push({ id: `besok-${b.id}`, vem: b.vem, text: b.text });
+    b.val.forEach((v, j) => {
+      if (v.slump) v.slump.forEach((u, k) => lista.push({ id: `besok-${b.id}-${j + 1}-${k + 1}`, vem: b.vem, text: u.svar }));
+      else lista.push({ id: `besok-${b.id}-${j + 1}`, vem: b.vem, text: v.svar });
+    });
+  }
   // Slädturen, jobben, händelserna och breven (det viktigaste först, ifall kvoten tar slut)
   lista.push({ id: "sladtur-start", vem: "tomten", text: X.REPLIKER.sladtur });
   lista.push({ id: "jobb-tips", vem: "tomten", text: X.REPLIKER.jobbTips });

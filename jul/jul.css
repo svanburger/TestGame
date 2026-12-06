@@ -713,3 +713,17 @@ button { font-family: inherit; color: inherit; }
 #startskarm h1 { margin: 0; font-size: clamp(30px, 7vw, 54px); line-height: 1.05; text-shadow: 0 3px 0 #7a1d1d, 0 6px 18px rgba(0,0,0,.5); }
 #startKnapp { min-width: 220px; font-size: 30px; padding: 18px 40px; animation: hopp 1.6s ease-in-out infinite; }
 .startljud { margin: 0; font-size: 17px; opacity: .8; }
+
+/* Besökaren i receptionen (riskkapitalisten eller säljaren) */
+#besokKnapp {
+  position: fixed; z-index: 31; left: calc(var(--sakert-vanster, 0px) + 12px); bottom: calc(var(--sakert-botten) + 76px);
+  display: flex; align-items: center; gap: 4px; padding: 3px 14px 3px 4px; max-width: min(56vw, 260px);
+  background: #fffaf0; color: #2b1d0e; border: 3px solid #ffd23f; border-radius: 999px; box-shadow: 0 5px 0 rgba(0,0,0,.3);
+  font: 800 14px ui-rounded, system-ui, sans-serif; text-align: left; cursor: pointer; touch-action: manipulation;
+  animation: besokvinka 1.4s ease-in-out infinite;
+}
+#besokKnapp[hidden] { display: none; }
+#besokKnapp svg { width: 34px; height: 48px; flex: none; }
+#besokKnapp span { display: flex; flex-direction: column; line-height: 1.15; overflow: hidden; }
+#besokKnapp b { font-size: 16px; font-weight: 900; color: #a1301a; }
+@keyframes besokvinka { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-3deg); } 20% { transform: rotate(3deg); } 30% { transform: rotate(0); } }
