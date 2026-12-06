@@ -545,7 +545,10 @@
     etikett.htmlFor = falt.id;
     falt.type = "text";
     falt.maxLength = INSTALLNINGAR.langstaNamn;
-    falt.autocomplete = "off";
+    // Chrome bryr sig inte om "off" i namnrutor och föreslår då namnet på ens betalkort.
+    // "nickname" (smeknamn) är vad rutan faktiskt är, och sådant har Chrome inget sparat av.
+    falt.autocomplete = "nickname";
+    falt.name = "smeknamn";
     falt.autocapitalize = "words";
     falt.spellcheck = false;
     falt.enterKeyHint = "done";
