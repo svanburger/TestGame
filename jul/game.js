@@ -397,6 +397,15 @@ function perSek(i, medBoost = true) {
     * (medBoost && handelser[i] ? INSTALLNINGAR.handelseFart : 1);
 }
 
+// Hur mycket mer våning i gör i sekunden om man köper antal nivåer till
+function okningVidKop(i, antal) {
+  const fore = perSek(i);
+  S.nivaer[i] += antal;
+  const efter = perSek(i);
+  S.nivaer[i] -= antal;
+  return efter - fore;
+}
+
 function perSekTotal(medBoost = true) {
   let s = 0;
   for (let i = 0; i < AVD.length; i++) s += perSek(i, medBoost);
@@ -1017,7 +1026,8 @@ function vaningUi(i) {
   const nasta = nastaMilstolpe(niva), forra = forraMilstolpe(niva);
   const andel = (niva - forra) / (nasta - forra);
   const namn = txt.namn.toUpperCase();
-  const ps = perSek(i);
+  // Under knappen: hur mycket mer verkstaden gör i sekunden efter köpet (så mycket ökar siffran högst upp)
+  const ps = okningVidKop(i, antal);
   // Den gula jobbknappen sitter vid maskinens nedre vänstra hörn (långt från den röda knappen)
   const js = staende ? 0.95 : Math.min(s, 1.2);
   const jx = mx - 54 * ms, jy = 158 - 38 * ms;

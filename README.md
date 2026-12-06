@@ -806,6 +806,8 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **Uppgradera** med den gröna knappen på varje våning (grå = inte råd än).
   Vid nivå 10, 25, 50, 100 ... går våningen **dubbelt så fort** och en ny
   nisse börjar. Stapeln på skylten visar hur långt det är kvar.
+  Under knappen står hur mycket fler klappar i sekunden köpet ger, alltså
+  hur mycket siffran högst upp ökar.
   Knappen **×1** nere till höger byter till ×10 och Max.
 - **Nya våningar** öppnas längst ner, där byggnadsställningen står:
   Inslagningen, Pepparkaksfabriken, Strumpstickeriet, Renstallet,
