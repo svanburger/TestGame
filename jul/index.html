@@ -105,6 +105,14 @@
       <button id="rostKnapp" class="menyknapp sekundar" type="button">🗣️ Röster: på</button>
       <button class="menyknapp sekundar" type="button" data-topplista="jul" data-en="🏆 High scores">🏆 Topplista</button>
       <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
+      <button id="borjaOm" class="menyknapp sekundar" type="button" data-en="🔄 Start over">🔄 Börja om</button>
+    </div>
+    <!-- Frågar först, så att ingen råkar radera spelet -->
+    <div id="borjaOmFraga" class="pausruta" role="dialog" aria-labelledby="borjaOmTitel" hidden>
+      <h2 id="borjaOmTitel" data-en="Start over?">Börja om?</h2>
+      <p class="paustext" data-en="Everything is wiped: presents, floors, elf cards and stars. You start again from the very beginning.">Allt försvinner: klappar, våningar, nissekort och stjärnor. Du börjar om från början.</p>
+      <button id="borjaOmJa" class="menyknapp farlig" type="button" data-en="Yes, start over">Ja, börja om</button>
+      <button id="borjaOmNej" class="menyknapp" type="button" data-en="No, keep playing">Nej, spela vidare</button>
     </div>
   </div>
 

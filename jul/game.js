@@ -237,7 +237,9 @@ function ladda() {
   if (PARAM.has("borta")) S.senast = Date.now() - Number(PARAM.get("borta")) * 1000;
 }
 
+let borjarOm = false;   // sant när man har valt att börja om (då får inget sparas igen)
 function spara() {
+  if (borjarOm) return;
   S.senast = Date.now();
   try { localStorage.setItem("jul", JSON.stringify(S)); } catch (e) { /* fullt eller privat läge */ }
 }
@@ -2179,10 +2181,28 @@ function visaPausKnappar() {
 }
 $("paus").addEventListener("click", () => {
   visaPausKnappar();
+  pausmeny.querySelector(".pausruta").hidden = false;
+  $("borjaOmFraga").hidden = true;
   pausmeny.hidden = false;
   $("fortsatt").focus();
 });
 $("fortsatt").addEventListener("click", () => { pausmeny.hidden = true; });
+// Börja om: frågar först, raderar sedan det sparade spelet och laddar om sidan
+const pausruta = pausmeny.querySelector(".pausruta");
+$("borjaOm").addEventListener("click", () => {
+  pausruta.hidden = true;
+  $("borjaOmFraga").hidden = false;
+  $("borjaOmNej").focus();
+});
+$("borjaOmNej").addEventListener("click", () => {
+  $("borjaOmFraga").hidden = true;
+  pausruta.hidden = false;
+});
+$("borjaOmJa").addEventListener("click", () => {
+  borjarOm = true;
+  try { localStorage.removeItem("jul"); } catch (e) { /* inget att ta bort */ }
+  location.replace(location.pathname);
+});
 $("musikKnapp").addEventListener("click", () => {
   musikPa = !musikPa;
   try { localStorage.setItem("musik", musikPa ? "pa" : "av"); } catch (e) { /* gäller tills sidan laddas om */ }

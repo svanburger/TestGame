@@ -864,6 +864,9 @@ nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
 `jul/grafik.js`, slädturen i `jul/sladtur.js`, jobben på
 våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
 
+Vill man börja om från början finns *🔄 Börja om* i pausmenyn (spelet frågar
+först, så att ingen råkar radera allt).
+
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
 låtsas att man har varit borta i två timmar och `?guldren` gör att
