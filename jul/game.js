@@ -96,9 +96,10 @@ const STORA = SV
      [1e12, "trillion"], [1e9, "billion"], [1e6, "million"]];
 
 // Ett tal som går att läsa: 12 480, 3,4 miljoner, 120 miljarder ...
-function fmt(n, decimaler = false) {
+// behallNollor: 4,20 i stället för 4,2 (räknaren högst upp, så att den inte hoppar i bredd)
+function fmt(n, decimaler = false, behallNollor = false) {
   if (!isFinite(n)) return "∞";
-  if (n < 0) return "−" + fmt(-n);
+  if (n < 0) return "−" + fmt(-n, decimaler, behallNollor);
   if (decimaler && n < 10 && n % 1 !== 0) return (Math.floor(n * 10) / 10).toLocaleString(SV ? "sv-SE" : "en-GB");
   if (n < 1e6) return Math.floor(n).toLocaleString(SV ? "sv-SE" : "en-GB");
   for (const [grans, en, flera] of STORA) {
@@ -107,7 +108,7 @@ function fmt(n, decimaler = false) {
       if (v >= 1000) break;
       let s = v < 10 ? (Math.floor(v * 100) / 100).toFixed(2) : v < 100 ? (Math.floor(v * 10) / 10).toFixed(1) : Math.floor(v).toString();
       // Ta bort nollor efter decimaltecknet (men aldrig i heltal: 120 ska vara 120)
-      if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+      if (s.includes(".") && !behallNollor) s = s.replace(/0+$/, "").replace(/\.$/, "");
       if (SV) s = s.replace(".", ",");
       return s + " " + (s === "1" || !flera ? en : flera);
     }
@@ -2232,10 +2233,10 @@ function satt(nyckel, element, text, html = false) {
 }
 
 function uppdateraHud() {
-  satt("antal", el.antal, fmt(S.klappar));
+  satt("antal", el.antal, fmt(S.klappar, false, true));
   const ps = perSekTotal();
   const boostad = ps > perSekTotal(false) * 1.001;
-  satt("persek", el.persek, t(`+${fmt(ps, true)} klappar i sekunden`, `+${fmt(ps, true)} presents per second`));
+  satt("persek", el.persek, t(`+${fmt(ps, true, true)} klappar i sekunden`, `+${fmt(ps, true, true)} presents per second`));
   el.persek.classList.toggle("boostad", boostad);
 
   const o = S.order;
