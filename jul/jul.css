@@ -700,3 +700,16 @@ button { font-family: inherit; color: inherit; }
 /* Släden nere vid marken hoppar när den är redo att åka */
 #sladeNere.sladredo { animation: sladhopp .7s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; filter: drop-shadow(0 0 12px #ffe680); }
 @keyframes sladhopp { 50% { transform: translateY(-14px) rotate(-3deg); } }
+
+/* Startskärmen (trycket på Spela slår på ljudet) */
+#startskarm {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(ellipse at 50% 30%, #1d3470 0%, #0b1633 70%);
+  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+}
+#startskarm[hidden] { display: none; }
+.startinnehall { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; color: #fff; }
+.starttomte { width: min(46vw, 34vh, 240px); height: auto; filter: drop-shadow(0 8px 18px rgba(0,0,0,.4)); }
+#startskarm h1 { margin: 0; font-size: clamp(30px, 7vw, 54px); line-height: 1.05; text-shadow: 0 3px 0 #7a1d1d, 0 6px 18px rgba(0,0,0,.5); }
+#startKnapp { min-width: 220px; font-size: 30px; padding: 18px 40px; animation: hopp 1.6s ease-in-out infinite; }
+.startljud { margin: 0; font-size: 17px; opacity: .8; }

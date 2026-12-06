@@ -26,7 +26,7 @@ const Jobb = (function () {
 
   // Ett spel per våning (samma ordning som våningarna)
   const SPEL = [
-    { typ: "knacka", ikon: "🔨", sak: "🔩", traff: "✨", farg: ["#8a5a34", "#4a2a14"],
+    { typ: "knacka", ikon: "🔨", sak: "spik", traff: "✨", farg: ["#8a5a34", "#4a2a14"],
       titel: t("Hamra i spikarna!", "Hammer the nails!"), hjalp: t("Tryck på spikarna innan de åker ner igen.", "Tap the nails before they pop back down.") },
     { typ: "slain", ikon: "🎀", farg: ["#c0306a", "#5a1030"],
       titel: t("Slå in paketen!", "Wrap the presents!"), hjalp: t("Lappen visar vad paketet behöver. Tryck på sakerna i samma ordning: papper, snöre, etikett, rosett.", "The note shows what the present needs. Tap the things in the same order: paper, string, tag, bow.") },
@@ -399,6 +399,24 @@ const Jobb = (function () {
     c.restore();
   }
 
+  // En spik som sticker upp ur brädan. uppe = hur mycket av den som syns (0–1).
+  // Det finns ingen spik-emoji (🔩 är en skruv med mutter), så vi ritar den själva.
+  function ritaSpik(x, hal, st, uppe) {
+    const langd = st * 0.85 * uppe, topp = hal - langd;
+    const bredd = st * 0.11, huvud = st * 0.46, tjock = st * 0.1;
+    const g = c.createLinearGradient(x - huvud / 2, 0, x + huvud / 2, 0);
+    g.addColorStop(0, "#6d747c"); g.addColorStop(0.35, "#eef2f5"); g.addColorStop(0.6, "#b4bcc4"); g.addColorStop(1, "#59606a");
+    c.fillStyle = g;
+    c.strokeStyle = "rgba(0,0,0,.45)";
+    c.lineWidth = Math.max(1, st * 0.02);
+    // Skaftet
+    c.beginPath(); c.rect(x - bredd / 2, topp, bredd, langd); c.fill(); c.stroke();
+    // Huvudet
+    c.beginPath(); c.ellipse(x, topp, huvud / 2, tjock / 2 + st * 0.03, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "rgba(255,255,255,.55)";
+    c.beginPath(); c.ellipse(x - huvud * 0.12, topp - tjock * 0.15, huvud * 0.22, tjock * 0.22, 0, 0, Math.PI * 2); c.fill();
+  }
+
   function rita(sek) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const g = c.createLinearGradient(0, 0, 0, H);
@@ -422,7 +440,16 @@ const Jobb = (function () {
         const upp = Math.min(1, s.t / 0.12);
         const ner_ = s.traffad ? 1 : Math.min(1, (s.liv - s.t) / 0.12);
         const sk = Math.max(0, Math.min(upp, ner_));
-        if (s.traffad) {
+        if (spel.sak === "spik") {
+          // Spiken åker upp ur hålet, och slås ner när man träffar den (då syns bara huvudet)
+          const hal = s.y + st * 0.42;
+          const uppe = s.traffad ? Math.max(0.06, 1 - s.t / 0.1) : sk;
+          ritaSpik(s.x, hal, st, uppe);
+          if (s.traffad) {
+            emoji("🔨", s.x + st * 0.45, hal - st * 0.55, st * 0.8, -0.6 + Math.min(1, s.t / 0.1) * 0.6);
+            emoji(spel.traff, s.x, hal - st * 0.4 - s.t * 60, st * 0.7, 0, 1 + s.t);
+          }
+        } else if (s.traffad) {
           emoji(s.fel ? "😅" : spel.traff, s.x, s.y - s.t * 60, st, 0, 1 + s.t);
         } else {
           const y = s.y + (1 - sk) * st * 0.4;

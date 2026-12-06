@@ -862,6 +862,11 @@ guldrenen kommer var tionde sekund. `?sladtur` startar en provtur med
 släden direkt (det sparade spelet ändras inte), och `?sladtur=rymd` provar
 en viss bana (`by`, `stad`, `strand`, `oken`, `nordpol`, `rymd` eller `alla`).
 
+Webbläsare spelar inget ljud förrän man har tryckt någonstans på sidan. Därför
+visar spelet en startskärm med en Spela-knapp när ljudet inte får starta av sig
+självt. Öppnar man spelet med ett tryck från menyn får ljudet oftast starta
+direkt (i Chrome, till exempel), och då hoppas startskärmen över.
+
 ### Riktiga röster 🗣️
 
 Utan ljudfiler pratar figurerna nissebabbel. Med ElevenLabs gratiskonto

@@ -2489,17 +2489,45 @@ uppdateraHud();
 uppdateraLuckKnapp();
 uppdateraPostKnapp();
 const bortaSek = (Date.now() - S.senast) / 1000;
-if (S.tutorial < TUTORIAL.length) {
-  setTimeout(visaTutorial, 600);
-} else {
-  if (S.tutorial === TUTORIAL.length) slutaTutorial();
-  komTillbaka(bortaSek);
-  if (nyDag) visaNyDag();
-  planeraGuldren();
-  planeraHandelse(true);
+function komIgang() {
+  if (S.tutorial < TUTORIAL.length) {
+    setTimeout(visaTutorial, 600);
+  } else {
+    if (S.tutorial === TUTORIAL.length) slutaTutorial();
+    komTillbaka(bortaSek);
+    if (nyDag) visaNyDag();
+    planeraGuldren();
+    planeraHandelse(true);
+  }
+  // ?sladtur: prova slädturen direkt (det sparade spelet ändras inte), ?sladtur=rymd för en annan bana
+  if (PARAM.has("sladtur")) ovningstur(PARAM.get("sladtur") || dagensLeverans().tema, dagensLeverans().ort);
 }
 spara();
 requestAnimationFrame(loop);
 
-// ?sladtur: prova slädturen direkt (det sparade spelet ändras inte), ?sladtur=rymd för en annan bana
-if (PARAM.has("sladtur")) ovningstur(PARAM.get("sladtur") || dagensLeverans().tema, dagensLeverans().ort);
+// Får vi spela ljud redan nu? Annars visas startskärmen, och trycket på Spela slår på ljudet.
+// Chrome låter ljudet stå på "suspended" en kort stund även när det är tillåtet, så vi väntar lite.
+const startskarm = $("startskarm");
+let igang = false;
+function borjaSpela() {
+  if (igang) return;
+  igang = true;
+  startskarm.hidden = true;
+  komIgang();
+}
+startaLjud();
+if (ctx && ctx.state === "running") {
+  borjaSpela();
+} else {
+  if (ctx) ctx.addEventListener("statechange", () => { if (ctx.state === "running" && startskarm.hidden) borjaSpela(); });
+  setTimeout(() => {
+    if (igang) return;
+    startskarm.querySelector(".starttomte").innerHTML = GRAFIK.tomten();
+    startskarm.hidden = false;
+  }, 500);
+  startskarm.addEventListener("click", () => {
+    if (igang) return;
+    LJUD.kop();
+    borjaSpela();
+  });
+}
