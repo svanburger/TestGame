@@ -68,6 +68,9 @@
 
   <div id="toast" hidden></div>
 
+  <!-- Någon står i receptionen (riskkapitalisten eller säljaren) -->
+  <button id="besokKnapp" type="button" hidden></button>
+
   <!-- Visar var det händer något i verkstaden när man inte ser det -->
   <button id="problemKnapp" type="button" hidden></button>
 
@@ -102,6 +105,25 @@
       <button id="rostKnapp" class="menyknapp sekundar" type="button">🗣️ Röster: på</button>
       <button class="menyknapp sekundar" type="button" data-topplista="jul" data-en="🏆 High scores">🏆 Topplista</button>
       <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
+      <button id="borjaOm" class="menyknapp sekundar" type="button" data-en="🔄 Start over">🔄 Börja om</button>
+    </div>
+    <!-- Frågar först, så att ingen råkar radera spelet -->
+    <div id="borjaOmFraga" class="pausruta" role="dialog" aria-labelledby="borjaOmTitel" hidden>
+      <h2 id="borjaOmTitel" data-en="Start over?">Börja om?</h2>
+      <p class="paustext" data-en="Everything is wiped: presents, floors, elf cards and stars. You start again from the very beginning.">Allt försvinner: klappar, våningar, nissekort och stjärnor. Du börjar om från början.</p>
+      <button id="borjaOmJa" class="menyknapp farlig" type="button" data-en="Yes, start over">Ja, börja om</button>
+      <button id="borjaOmNej" class="menyknapp" type="button" data-en="No, keep playing">Nej, spela vidare</button>
+    </div>
+  </div>
+
+  <!-- Startskärmen: webbläsaren släpper inte fram ljud förrän man har tryckt en gång,
+       så trycket på Spela slår på ljudet. Syns inte om webbläsaren redan tillåter ljud. -->
+  <div id="startskarm" hidden>
+    <div class="startinnehall">
+      <svg class="starttomte" viewBox="-165 -345 330 355" aria-hidden="true"></svg>
+      <h1 data-en="Santa's Workshop Inc.">Tomtens verkstad AB</h1>
+      <button id="startKnapp" class="menyknapp" type="button" data-en="▶ Play">▶ Spela</button>
+      <p class="startljud" data-en="🔊 Turn the sound up!">🔊 Skruva upp ljudet!</p>
     </div>
   </div>
 

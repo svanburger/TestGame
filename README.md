@@ -833,6 +833,15 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   själv: vad det är (robot, bil, nalle eller raket), färgen och något extra
   (vingar, krona, rosett eller stjärnor). Barnet blir alltid glatt, men ju
   mer som stämmer, desto fler klappar. Stämmer allt blir det nissepost också.
+- **Besök i receptionen** 🔔: var femte till nionde minut står någon och vill
+  göra affärer. Riskkapitalisten Viktor Växt (Hockeyklubban Ventures, i
+  fleeceväst) ger massor av klappar direkt men vill ha en bit av allt ni gör,
+  vill att kurvan ska se ut som en hockeyklubba eller att Påskharen ska köpa
+  verkstaden. Säljaren Sixten Sälj säljer synergikaffe, klappar på blockkedjan,
+  AI-nissen och Rudolfmynt, och lovar alltid enorm avkastning (ROI). Köper man
+  något räknar revisorn Rut ut den riktiga avkastningen efteråt och jämför med
+  vad Sixten lovade. Vissa köp lönar sig, andra inte alls. Besökaren väntar
+  en och en halv minut.
 - **Det händer saker i verkstaden**: en nisse somnar 💤, det börjar brinna 🔥,
   en maskin går sönder 🔧, konsulten Kenneth smyger iväg med en säck klappar
   💼 eller en ren rymmer 🦌. Våningen gör hälften så många klappar tills man
@@ -855,12 +864,22 @@ nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
 `jul/grafik.js`, slädturen i `jul/sladtur.js`, jobben på
 våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
 
+Vill man börja om från början finns *🔄 Börja om* i pausmenyn (spelet frågar
+först, så att ingen råkar radera allt).
+
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
 låtsas att man har varit borta i två timmar och `?guldren` gör att
-guldrenen kommer var tionde sekund. `?sladtur` startar en provtur med
+guldrenen kommer var tionde sekund. `?besok` gör att en besökare kommer var
+20:e sekund, och `?besok=s-kaffe` visar en viss besökare (id:n står i `BESOK`
+i `texter.js`). `?sladtur` startar en provtur med
 släden direkt (det sparade spelet ändras inte), och `?sladtur=rymd` provar
 en viss bana (`by`, `stad`, `strand`, `oken`, `nordpol`, `rymd` eller `alla`).
+
+Webbläsare spelar inget ljud förrän man har tryckt någonstans på sidan. Därför
+visar spelet en startskärm med en Spela-knapp när ljudet inte får starta av sig
+självt. Öppnar man spelet med ett tryck från menyn får ljudet oftast starta
+direkt (i Chrome, till exempel), och då hoppas startskärmen över.
 
 ### Riktiga röster 🗣️
 
