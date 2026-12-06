@@ -861,7 +861,9 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   och en rolig replik. Händer det på en våning man inte ser kommer en röd
   knapp längst ner som scrollar dit.
 - **Guldrenen** 🦌 flyger förbi ibland. Fångar man den blir det guldrush
-  (allt går 5 gånger fortare), klappar eller nissepost.
+  (allt går 5 gånger fortare, även ovanpå jobb och andra boostar), klappar
+  (lika många som verkstaden gör på 5 minuter i den takt som gäller just då)
+  eller nissepost.
 - **När man kommer tillbaka** står det vad nissarna har gjort medan man var
   borta (högst 8 timmar, fler med vissa nissar), och lite nyheter från
   verkstaden.
