@@ -142,6 +142,8 @@ button { font-family: inherit; color: inherit; }
 
 #raknare { grid-area: raknare; color: #fff; min-width: 0; }
 #raknare .antal { display: flex; align-items: center; gap: 8px; font-size: 40px; font-weight: 900; line-height: 1; white-space: nowrap; text-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+/* Lika breda siffror, så att räknaren inte hoppar när den ändras */
+#raknare .antal, .persek { font-variant-numeric: tabular-nums; }
 #raknare .ikon { font-size: 40px; }
 #raknare .antal.hopp { animation: hopp .25s; }
 @keyframes hopp { 40% { transform: scale(1.07); } }
