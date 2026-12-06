@@ -798,9 +798,16 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   allt 5 % fortare för alltid. Släden åker en gång per dag, men verkstaden
   börjar aldrig om. Turen går att köra igen på skoj. Julstjärnorna kommer
   med på topplistan.
+- **Missade dagar** 📅: har man inte spelat några dagar kan man ta igen dem.
+  När dagens leverans är klar trycker man på leveranskortet och väljer en
+  missad dag. Den blir dagens leverans (med ett nytt mål efter hur fort
+  verkstaden går nu), och man kör släden dit och får julstjärnor som vanligt.
+  Varje dag kan levereras en gång.
 - **Uppgradera** med den gröna knappen på varje våning (grå = inte råd än).
   Vid nivå 10, 25, 50, 100 ... går våningen **dubbelt så fort** och en ny
   nisse börjar. Stapeln på skylten visar hur långt det är kvar.
+  Under knappen står hur mycket fler klappar i sekunden köpet ger, alltså
+  hur mycket siffran högst upp ökar.
   Knappen **×1** nere till höger byter till ×10 och Max.
 - **Nya våningar** öppnas längst ner, där byggnadsställningen står:
   Inslagningen, Pepparkaksfabriken, Strumpstickeriet, Renstallet,
@@ -809,7 +816,10 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   16 och 19 december, `oppnarDag` i `game.js`). Innan dess väntar de på
   bygglov.
 - **Dagens order** 📦 är ett mål i taget. Är den klar blir kortet gult, och
-  man trycker på det för att få belöningen.
+  man trycker på det för att få belöningen. **Extrauppdrag:** varje klar
+  order ger också en julstjärna ⭐, högst 5 om dagen
+  (`orderStjarnorPerDag` i `game.js`). Så kan man fortsätta samla stjärnor
+  efter att släden har åkt.
 - **Julkalendern** 📅: varje dag i december öppnas en ny lucka (de man har
   missat går att öppna i efterhand, och resten av året är alla öppna). I
   varje lucka händer något, till exempel att Nissefacket strejkar för gröt,
@@ -864,8 +874,22 @@ nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
 `jul/grafik.js`, slädturen i `jul/sladtur.js`, jobben på
 våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
 
-Vill man börja om från början finns *🔄 Börja om* i pausmenyn (spelet frågar
-först, så att ingen råkar radera allt).
+**Spelare:** varje person på enheten har en egen verkstad. Startskärmen
+frågar *Vem spelar?*; man trycker på sitt namn eller på *➕ Ny spelare* (namn
+och ett djur). Två spelare på samma enhet får inte heta likadant. *Ändra
+spelare* byter namn eller tar bort en spelare, och *👤 Byt spelare* finns i
+pausmenyn. *🔄 Börja om* i pausmenyn gäller bara den som spelar (spelet frågar
+först). Ett gammalt sparat spel blir den första spelaren.
+
+På topplistan står spelarens djur och namn (till exempel *🦊 Andreas*), och
+varje spelare har bara en rad som uppdateras efter varje leverans. Spelaren har
+ett hemligt id, så två som heter likadant på olika enheter blandas inte ihop
+(djuret gör att man ser skillnad). Finns det bara en spelare och webbläsaren
+får spela ljud direkt börjar spelet med en gång.
+
+**Supabase:** för att varje spelare ska ha en enda rad på topplistan på nätet
+måste hela `supabase.sql` köras igen i Supabase (SQL Editor → New query →
+klistra in → Run). Tills dess läggs varje leverans till som en ny rad, som förut.
 
 Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`

@@ -51,6 +51,7 @@ const INSTALLNINGAR = {
   guldrenKlappar: 5,        // ... eller ge lika många klappar som verkstaden gör på 5 minuter
   dagsmalMinuter: 15,       // dagens leverans: så många minuter av verkstadens klappar (räknat när dagen börjar)
   dagsmalMinst: 2e6,        // ... men aldrig mindre än så här
+  orderStjarnorPerDag: 5,   // extrauppdrag: varje klar order ger en julstjärna, högst så här många om dagen
   leveransStjarnor: 10,     // julstjärnor för dagens leverans (plus det man träffar på slädturen)
   julaftonStjarnor: 25,     // ... och på julafton
   oppnarDag: [1, 1, 2, 3, 5, 7, 10, 13, 16, 19],  // vilken dag i december varje våning får öppnas
@@ -206,6 +207,8 @@ function nyttSpel() {
     jobbTips: 0,
     dag: null,            // dagens leverans: { nyckel, nr, mal, gjort, levererat }
     leveranser: 0,
+    levererade: {},       // vilka dagar (1–24) som är levererade. Missade dagar kan man ta igen.
+    orderStjarnor: { nyckel: "", antal: 0 },  // julstjärnor från orderna i dag
     forstaDag: Date.now(),
     tutorial: 0,
     kopLage: 1,
@@ -215,15 +218,78 @@ function nyttSpel() {
 
 let S = nyttSpel();
 
-function ladda() {
-  if (PARAM.has("nollstall")) {
-    try { localStorage.removeItem("jul"); } catch (e) { /* inget att ta bort */ }
-  }
+// ---------- Spelarna ----------
+//  Varje spelare på enheten har en egen verkstad. I localStorage:
+//    "jul-spelare"     [{ id, namn, ikon }]
+//    "jul-aktiv"       id för den som spelade senast
+//    "jul-spel-<id>"   spelarens sparade spel
+//  Ett gammalt sparat spel ("jul", från innan det fanns spelare) blir den första spelaren.
+//  id:t är hemligt och följer med till topplistan, så att två som heter likadant inte blandas ihop.
+const IKONER = ["🦊", "🐧", "🐻", "🐰", "🦄", "🐸", "🐱", "🐶", "🦁", "🐼", "🐯", "🐨"];
+const LANGSTA_SPELARNAMN = 12;
+let SPELARE = [], aktivSpelare = null, laddadId = null;
+
+function nyttId() {
+  const slump = new Uint8Array(12);
+  crypto.getRandomValues(slump);
+  return Array.from(slump, (n) => "abcdefghijkmnpqrstuvwxyz23456789"[n % 32]).join("");
+}
+
+function sparaSpelare() {
   try {
-    const sparat = JSON.parse(localStorage.getItem("jul"));
+    localStorage.setItem("jul-spelare", JSON.stringify(SPELARE));
+    if (aktivSpelare) localStorage.setItem("jul-aktiv", aktivSpelare.id);
+  } catch (e) { /* fullt eller privat läge */ }
+}
+
+function lasSpelare() {
+  try {
+    if (PARAM.has("nollstall")) {
+      for (const k of Object.keys(localStorage)) if (k === "jul" || k === "jul-spelare" || k === "jul-aktiv" || k.startsWith("jul-spel-")) localStorage.removeItem(k);
+    }
+    SPELARE = JSON.parse(localStorage.getItem("jul-spelare")) || [];
+    if (!Array.isArray(SPELARE)) SPELARE = [];
+    // Det gamla spelet blir den första spelaren (med namnet man skrev senast på topplistan)
+    const gammalt = localStorage.getItem("jul");
+    if (gammalt && !SPELARE.length) {
+      const namn = String((JSON.parse(localStorage.getItem("topplista-namn")) || [])[0] || t("Spelare 1", "Player 1")).slice(0, LANGSTA_SPELARNAMN);
+      const ny = { id: nyttId(), namn, ikon: IKONER[0] };
+      localStorage.setItem("jul-spel-" + ny.id, gammalt);
+      SPELARE.push(ny);
+      aktivSpelare = ny;
+      sparaSpelare();
+      localStorage.removeItem("jul");
+    }
+    const aktiv = localStorage.getItem("jul-aktiv");
+    aktivSpelare = SPELARE.find((x) => x.id === aktiv) || SPELARE[0] || null;
+  } catch (e) {
+    SPELARE = [];
+    aktivSpelare = null;
+  }
+}
+
+// Spelarens julstjärnor (till knapparna på startskärmen)
+function spelarensStjarnor(sp) {
+  if (laddadId === sp.id) return S.stjarnor;
+  try { return (JSON.parse(localStorage.getItem("jul-spel-" + sp.id)) || {}).stjarnor || 0; } catch (e) { return 0; }
+}
+
+function ladda() {
+  S = nyttSpel();
+  laddadId = aktivSpelare ? aktivSpelare.id : null;
+  try {
+    const sparat = laddadId && JSON.parse(localStorage.getItem("jul-spel-" + laddadId));
     if (sparat && sparat.v === 1) {
       S = Object.assign(nyttSpel(), sparat);
       S.perm = Object.assign({ alla: 0, avd: AVD.map(() => 0) }, S.perm);
+      if (!sparat.levererade) {
+        // Spelet vet bara hur många leveranser man har gjort, så vi räknar bakåt från den senaste dagen
+        S.levererade = {};
+        if (S.dag) {
+          let nr = S.dag.levererat ? S.dag.nr : S.dag.nr - 1;
+          for (let i = 0; i < (S.leveranser || 0) && nr >= 1; i++, nr--) S.levererade[nr] = true;
+        }
+      }
     }
   } catch (e) {
     // Trasigt sparat spel – börja om
@@ -239,9 +305,9 @@ function ladda() {
 
 let borjarOm = false;   // sant när man har valt att börja om (då får inget sparas igen)
 function spara() {
-  if (borjarOm) return;
+  if (borjarOm || !laddadId) return;
   S.senast = Date.now();
-  try { localStorage.setItem("jul", JSON.stringify(S)); } catch (e) { /* fullt eller privat läge */ }
+  try { localStorage.setItem("jul-spel-" + laddadId, JSON.stringify(S)); } catch (e) { /* fullt eller privat läge */ }
 }
 
 // ---------------------------------------------------------------------
@@ -331,6 +397,15 @@ function perSek(i, medBoost = true) {
     * (medBoost && handelser[i] ? INSTALLNINGAR.handelseFart : 1);
 }
 
+// Hur mycket mer våning i gör i sekunden om man köper antal nivåer till
+function okningVidKop(i, antal) {
+  const fore = perSek(i);
+  S.nivaer[i] += antal;
+  const efter = perSek(i);
+  S.nivaer[i] -= antal;
+  return efter - fore;
+}
+
 function perSekTotal(medBoost = true) {
   let s = 0;
   for (let i = 0; i < AVD.length; i++) s += perSek(i, medBoost);
@@ -355,8 +430,37 @@ function dagsmal() {
 function kollaDag() {
   const nyckel = datumNyckel();
   if (S.dag && S.dag.nyckel === nyckel) return false;
-  S.dag = { nyckel, nr: speldag(), mal: dagsmal(), gjort: 0, levererat: false };
+  const nr = speldag();
+  S.dag = { nyckel, nr, mal: dagsmal(), gjort: 0, levererat: !!S.levererade[nr] };
   return true;
+}
+
+// Dagar före i dag som inte är levererade (de kan man ta igen när dagens leverans är klar)
+function missadeDagar() {
+  const lista = [];
+  for (let nr = 1; nr < speldag(); nr++) if (!S.levererade[nr]) lista.push(nr);
+  return lista;
+}
+
+// Ta igen en missad dag: den blir dagens leverans (med ett nytt mål)
+function taIgen(nr) {
+  if (!S.dag.levererat || S.levererade[nr] || nr >= speldag()) return;
+  S.dag = { nyckel: datumNyckel(), nr, mal: dagsmal(), gjort: 0, levererat: false, igen: true };
+  stangModal();
+  const L = dagensLeverans();
+  LJUD.pling();
+  toast(t(`📅 Nu gör vi ${dagEtikettLiten(nr)} igen: ${L.ort}! Gör ${fmt(S.dag.mal)} 🎁, så kan släden åka.`, `📅 Let's do ${dagEtikettLiten(nr)} again: ${L.ort}! Make ${fmt(S.dag.mal)} 🎁 and the sleigh can go.`));
+  sagHogt("tomten", L.om, `leverans-${nr}`);
+  uppdateraHud();
+  spara();
+}
+
+// Extrauppdrag: julstjärnor från orderna i dag
+function orderStjarnorIdag() {
+  return S.orderStjarnor && S.orderStjarnor.nyckel === datumNyckel() ? S.orderStjarnor.antal : 0;
+}
+function orderGerStjarna() {
+  return S.tutorial >= TUTORIAL.length && orderStjarnorIdag() < INSTALLNINGAR.orderStjarnorPerDag;
 }
 
 function dagensLeverans() {
@@ -922,7 +1026,8 @@ function vaningUi(i) {
   const nasta = nastaMilstolpe(niva), forra = forraMilstolpe(niva);
   const andel = (niva - forra) / (nasta - forra);
   const namn = txt.namn.toUpperCase();
-  const ps = perSek(i);
+  // Under knappen: hur mycket mer verkstaden gör i sekunden efter köpet (så mycket ökar siffran högst upp)
+  const ps = okningVidKop(i, antal);
   // Den gula jobbknappen sitter vid maskinens nedre vänstra hörn (långt från den röda knappen)
   const js = staende ? 0.95 : Math.min(s, 1.2);
   const jx = mx - 54 * ms, jy = 158 - 38 * ms;
@@ -1298,8 +1403,9 @@ function orderAndel(o) {
 }
 
 function beloningText(b) {
-  if (b.post) return t(`${b.post} nissepost 📬`, `${b.post} elf mail 📬`);
-  return `+${fmt(b.klappar)} 🎁`;
+  const stjarna = orderGerStjarna() ? " +1 ⭐" : "";
+  if (b.post) return t(`${b.post} nissepost 📬`, `${b.post} elf mail 📬`) + stjarna;
+  return `+${fmt(b.klappar)} 🎁` + stjarna;
 }
 
 function hamtaOrder() {
@@ -1319,6 +1425,13 @@ function hamtaOrder() {
   if (o.beloning.post) {
     S.post += o.beloning.post;
     toast(t("Nissepost! Tryck på 🧝 för att öppna.", "Elf mail! Tap 🧝 to open it."));
+  }
+  if (orderGerStjarna()) {
+    S.orderStjarnor = { nyckel: datumNyckel(), antal: orderStjarnorIdag() + 1 };
+    S.stjarnor++;
+    raknaBonus();
+    plusText(r.left + r.width / 2, r.bottom + 50, "+1 ⭐", true);
+    skickaTillTopplistan();
   }
   S.orderNr++;
   nyOrder();
@@ -1447,6 +1560,8 @@ ruta.addEventListener("click", (e) => {
   if (e.target.closest("[data-ova]")) { const tur = S.senasteTur || dagensLeverans(); ovningstur(tur.tema, tur.ort); return; }
   const hamta = e.target.closest("[data-hamta]");
   if (hamta) { hamtaBorta(); return; }
+  const ti = e.target.closest("[data-taigen]");
+  if (ti) { taIgen(Number(ti.dataset.taigen)); return; }
   const bv = e.target.closest("[data-besokval]");
   if (bv) { valjBesok(Number(bv.dataset.besokval)); return; }
   const tut = e.target.closest("[data-oppnakuvert]");
@@ -1815,9 +1930,25 @@ function slade(bredd) {
   return `<svg viewBox="-110 -115 300 125" style="width:${bredd}px;height:auto" aria-hidden="true"><g class="sladgung"><use href="#slade" x="-90" y="-80" width="180" height="84"/>${GRAFIK.klapp(-30, -50, 1.1, 0)}${GRAFIK.klapp(4, -52, 1, 2)}<g transform="translate(140 0) scale(.8)"><use href="#ren" x="-60" y="-110" width="130" height="112"/></g></g></svg>`;
 }
 
-function imorgonText() {
-  if (S.dag.nr >= 24) return t("God jul! 🎄 Släden vilar nu, men nissarna jobbar vidare.", "Merry Christmas! 🎄 The sleigh rests now, but the elves keep working.");
-  return t(`I morgon åker släden till ${LEVERANSER[S.dag.nr].ort}.`, `Tomorrow the sleigh goes to ${LEVERANSER[S.dag.nr].ort}.`);
+function imorgonText(iRutan) {
+  const missade = iRutan ? 0 : missadeDagar().length;
+  const igen = missade ? " " + t(`Du kan ta igen ${missade === 1 ? "en missad dag" : missade + " missade dagar"}: tryck på leveranskortet.`, `You can catch up on ${missade === 1 ? "a missed day" : missade + " missed days"}: tap the delivery card.`) : "";
+  const idag_ = speldag();
+  if (idag_ >= 24) return t("God jul! 🎄 Släden vilar nu, men nissarna jobbar vidare.", "Merry Christmas! 🎄 The sleigh rests now, but the elves keep working.") + igen;
+  return t(`I morgon åker släden till ${LEVERANSER[idag_].ort}.`, `Tomorrow the sleigh goes to ${LEVERANSER[idag_].ort}.`) + igen;
+}
+
+// Knapparna för missade dagar och vad orderna ger (i rutan när dagens leverans är klar)
+function extraHtml() {
+  const missade = missadeDagar();
+  const kvar = INSTALLNINGAR.orderStjarnorPerDag - orderStjarnorIdag();
+  const order = `<p class="liten">${kvar > 0
+    ? t(`⭐ Extrauppdrag: varje klar order ger en julstjärna. ${kvar} kvar i dag.`, `⭐ Extra missions: every finished order gives a Christmas star. ${kvar} left today.`)
+    : t("⭐ Du har fått alla julstjärnor från orderna i dag. Nya i morgon!", "⭐ You've got all the stars from orders today. More tomorrow!")}</p>`;
+  if (!missade.length) return order;
+  return `<h3>${t("📅 Missade dagar", "📅 Missed days")}</h3>
+    <p class="liten">${t("Välj en dag, så får du göra den leveransen också.", "Pick a day and you can do that delivery too.")}</p>
+    <div class="missade">${missade.map((nr) => `<button class="missad" type="button" data-taigen="${nr}"><b>${nr}</b><span>${escape(LEVERANSER[nr - 1].ort)}</span></button>`).join("")}</div>${order}`;
 }
 
 // Rutan man får när man trycker på leveranskortet
@@ -1828,8 +1959,8 @@ function visaLeverans() {
     oppnaModal(`${slade(220)}
       <h2>✔ ${t(`${dagEtikett(nr)}: levererat!`, `${dagEtikett(nr)}: delivered!`)}</h2>
       <p>${t(`Alla klappar har kommit fram till ${L.ort}.`, `All the presents reached ${L.ort}.`)}</p>
-      <p class="repl">${escape(imorgonText())}</p>
-      <p class="liten">${t("Nissarna jobbar vidare. Allt du bygger i dag gör det lättare i morgon.", "The elves keep working. Everything you build today makes tomorrow easier.")}</p>
+      <p class="repl">${escape(imorgonText(true))}</p>
+      ${extraHtml()}
       <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("OK!", "OK!")}</button>
         <button class="menyknapp sekundar" type="button" data-ova>${t("🛷 Kör turen igen", "🛷 Fly it again")}</button></div>`);
     sagHogt("tomten", REPLIKER.leveransKlar, "leverans-klar");
@@ -1931,6 +2062,13 @@ function skickaSladen() {
   prata("tomten", REPLIKER.sladtur, "sladtur-start");
 }
 
+// Spelarens julstjärnor till topplistan (en rad per spelare, som uppdateras)
+function skickaTillTopplistan() {
+  if (!window.Topplista || !aktivSpelare || !S.stjarnor) return;
+  const plats = Topplista.nyttResultat("jul", S.stjarnor, { namn: `${aktivSpelare.ikon} ${aktivSpelare.namn}`, spelare: aktivSpelare.id });
+  if (plats) toast(t(`🏆 ${aktivSpelare.namn} är på plats ${plats} på topplistan!`, `🏆 ${aktivSpelare.namn} is number ${plats} on the high scores!`));
+}
+
 function sladenLandade(r) {
   sladenIgang = false;
   const vanliga = stjarnorIdag();
@@ -1939,6 +2077,7 @@ function sladenLandade(r) {
   const L = dagensLeverans();
   S.stjarnor += nya;
   S.dag.levererat = true;
+  S.levererade[S.dag.nr] = true;
   S.leveranser = (S.leveranser || 0) + 1;
   S.basta = Math.max(S.basta || 0, r.traffar);
   S.senasteTur = { tema: L.tema, ort: L.ort, dag: S.dag.nr };
@@ -1959,7 +2098,7 @@ function sladenLandade(r) {
       <div class="storsiffra">⭐ ${S.stjarnor}</div>
       <p class="liten">${t(`Allt går nu ${INSTALLNINGAR.stjarnBonus * S.stjarnor} % fortare.`, `Everything is now ${INSTALLNINGAR.stjarnBonus * S.stjarnor}% faster.`)} ${escape(imorgonText())}</p>
       <div class="knapprad"><button class="menyknapp" type="button" data-stang>${t("Toppen!", "Great!")}</button></div>`,
-    { stangbar: false, vidStangning: () => { if (window.Topplista) Topplista.nyttResultat("jul", S.stjarnor); } });
+    { stangbar: false, vidStangning: () => skickaTillTopplistan() });
     saga($("sladText"), "tomten", REPLIKER.slade, "slade");
     konfetti(innerWidth / 2, innerHeight / 3, 120);
   });
@@ -1970,10 +2109,14 @@ function sladenLandade(r) {
 function visaAvslut(L, sedan) {
   const el = document.createElement("div");
   el.id = "avslut";
-  const imorgon = S.dag.nr < 24 ? LEVERANSER[S.dag.nr] : null;
+  const imorgon = speldag() < 24 ? LEVERANSER[speldag()] : null;
+  const missade = missadeDagar().length;
+  const under = S.dag.igen
+    ? (missade ? t(`📅 ${missade} missade ${missade === 1 ? "dag" : "dagar"} kvar`, `📅 ${missade} missed ${missade === 1 ? "day" : "days"} left`) : t("📅 Ikapp! 🎉", "📅 All caught up! 🎉"))
+    : imorgon ? t(`I morgon: ${escape(imorgon.ort)} 🛷`, `Tomorrow: ${escape(imorgon.ort)} 🛷`) : t("God jul! 🎄", "Merry Christmas! 🎄");
   el.innerHTML = `<div class="avslut-flyg">${slade(Math.min(360, innerWidth * 0.6))}<div class="avslut-spar"></div></div>
     <div class="dagstampel">✔ ${dagEtikett(S.dag.nr)}<small>${escape(L.ort)}</small></div>
-    <div class="avslut-imorgon">${imorgon ? t(`I morgon: ${escape(imorgon.ort)} 🛷`, `Tomorrow: ${escape(imorgon.ort)} 🛷`) : t("God jul! 🎄", "Merry Christmas! 🎄")}</div>`;
+    <div class="avslut-imorgon">${under}</div>`;
   document.body.appendChild(el);
   LJUD.bjallror();
   setTimeout(() => LJUD.kop(), 1700);
@@ -2109,8 +2252,10 @@ function uppdateraHud() {
     satt("julmalRubrik", el.julmalRubrik, klar ? t(`✔ ${dagEtikett(S.dag.nr)} KLAR`, `✔ ${dagEtikett(S.dag.nr)} DONE`)
       : redo ? t("🛷 SLÄDEN ÄR REDO", "🛷 THE SLEIGH IS READY")
         : `🛷 ${dagEtikett(S.dag.nr)}: ${L.ort.toUpperCase()}`);
+    const missade = klar ? missadeDagar().length : 0;
     satt("julmalText", el.julmalText, klar
-      ? (S.dag.nr < 24 ? t(`I morgon: ${LEVERANSER[S.dag.nr].ort}`, `Tomorrow: ${LEVERANSER[S.dag.nr].ort}`) : t("God jul! 🎄", "Merry Christmas! 🎄"))
+      ? (missade ? t(`📅 Ta igen ${missade} ${missade === 1 ? "missad dag" : "missade dagar"}`, `📅 Catch up ${missade} missed day${missade === 1 ? "" : "s"}`)
+        : speldag() < 24 ? t(`I morgon: ${LEVERANSER[speldag()].ort}`, `Tomorrow: ${LEVERANSER[speldag()].ort}`) : t("God jul! 🎄", "Merry Christmas! 🎄"))
       : redo ? t(`Tryck och åk till ${L.ort}!`, `Tap and fly to ${L.ort}!`)
         : t(`Gör ${fmt(S.dag.mal)} 🎁 i dag`, `Make ${fmt(S.dag.mal)} 🎁 today`));
     const ja = klar ? 1 : Math.min(1, S.dag.gjort / S.dag.mal);
@@ -2189,7 +2334,16 @@ $("paus").addEventListener("click", () => {
 $("fortsatt").addEventListener("click", () => { pausmeny.hidden = true; });
 // Börja om: frågar först, raderar sedan det sparade spelet och laddar om sidan
 const pausruta = pausmeny.querySelector(".pausruta");
+$("bytSpelare").addEventListener("click", () => {
+  spara();
+  try { sessionStorage.setItem("jul-fraga", "1"); } catch (e) { /* då syns startskärmen bara om det finns flera spelare */ }
+  location.reload();
+});
 $("borjaOm").addEventListener("click", () => {
+  const namn = aktivSpelare ? aktivSpelare.namn : "";
+  const ags = /[sxz]$/i.test(namn) ? namn : namn + "s";   // Andreas verkstad, Sagas verkstad
+  $("borjaOmText").textContent = t(`${namn ? ags : "Hela"} verkstad försvinner: klappar, våningar, nissekort och stjärnor. ${namn || "Du"} börjar om från början. De andra spelarna påverkas inte.`,
+    `${namn ? (/s$/i.test(namn) ? namn + "'" : namn + "'s") : "The whole"} workshop is wiped: presents, floors, elf cards and stars. ${namn || "You"} start${namn ? "s" : ""} again from the very beginning. The other players aren't affected.`);
   pausruta.hidden = true;
   $("borjaOmFraga").hidden = false;
   $("borjaOmNej").focus();
@@ -2200,7 +2354,10 @@ $("borjaOmNej").addEventListener("click", () => {
 });
 $("borjaOmJa").addEventListener("click", () => {
   borjarOm = true;
-  try { localStorage.removeItem("jul"); } catch (e) { /* inget att ta bort */ }
+  try {
+    if (laddadId) localStorage.removeItem("jul-spel-" + laddadId);
+    sessionStorage.setItem("jul-fraga", "1");
+  } catch (e) { /* inget att ta bort */ }
   location.replace(location.pathname);
 });
 $("musikKnapp").addEventListener("click", () => {
@@ -2671,18 +2828,26 @@ addEventListener("resize", () => {
 //  Start
 // ---------------------------------------------------------------------
 $("defs").querySelector("defs").innerHTML = GRAFIK.DEFS;
-ladda();
-raknaBonus();
-const nyDag = kollaDag();
-if (!S.order) nyOrder();
-visaKopLage();
-ritaByggnad();
-storlekSno();
-matHud();
-uppdateraHud();
-uppdateraLuckKnapp();
-uppdateraPostKnapp();
-const bortaSek = (Date.now() - S.senast) / 1000;
+let nyDag = false, bortaSek = 0;
+
+// Läser in spelarens sparade spel och ritar verkstaden (görs igen om man väljer en annan spelare)
+function forbered() {
+  ladda();
+  raknaBonus();
+  nyDag = kollaDag();
+  if (!S.order) nyOrder();
+  visaKopLage();
+  ritaByggnad();
+  storlekSno();
+  matHud();
+  uppdateraHud();
+  uppdateraLuckKnapp();
+  uppdateraPostKnapp();
+  bortaSek = (Date.now() - S.senast) / 1000;
+}
+lasSpelare();
+forbered();
+
 function komIgang() {
   if (S.tutorial < TUTORIAL.length) {
     setTimeout(visaTutorial, 600);
@@ -2696,32 +2861,162 @@ function komIgang() {
   // ?sladtur: prova slädturen direkt (det sparade spelet ändras inte), ?sladtur=rymd för en annan bana
   if (PARAM.has("sladtur")) ovningstur(PARAM.get("sladtur") || dagensLeverans().tema, dagensLeverans().ort);
 }
-spara();
-requestAnimationFrame(loop);
 
-// Får vi spela ljud redan nu? Annars visas startskärmen, och trycket på Spela slår på ljudet.
-// Chrome låter ljudet stå på "suspended" en kort stund även när det är tillåtet, så vi väntar lite.
+// ---------------------------------------------------------------------
+//  Startskärmen: vem spelar?
+// ---------------------------------------------------------------------
+//  Den syns när det finns fler än en spelare (eller ingen), när man har valt
+//  "Byt spelare", och när webbläsaren inte får spela ljud än (trycket på en
+//  spelare slår på ljudet). Finns det bara en spelare och ljudet får starta
+//  direkt börjar spelet med en gång.
 const startskarm = $("startskarm");
-let igang = false;
+const spelarval = $("spelarval");
+let igang = false, spelarLage = "val";
+
 function borjaSpela() {
   if (igang) return;
   igang = true;
   startskarm.hidden = true;
+  spara();
+  forraTid = performance.now();
+  requestAnimationFrame(loop);
   komIgang();
 }
-startaLjud();
-if (ctx && ctx.state === "running") {
+
+function valjSpelare(sp) {
+  if (igang) return;
+  aktivSpelare = sp;
+  sparaSpelare();
+  if (laddadId !== sp.id) forbered();
+  LJUD.kop();
   borjaSpela();
+}
+
+function namnFel(namn, utom) {
+  if (!namn) return t("Skriv ditt namn först.", "Type your name first.");
+  const finns = SPELARE.find((x) => x !== utom && x.namn.toLocaleLowerCase() === namn.toLocaleLowerCase());
+  if (finns) {
+    const forslag = `${finns.namn} ${finns.namn.toUpperCase().startsWith("A") ? "B" : "A"}`;
+    return t(`Det finns redan en ${finns.namn} här. Lägg till en bokstav, till exempel ${forslag}.`, `There's already a ${finns.namn} here. Add a letter, for example ${forslag}.`);
+  }
+  return "";
+}
+
+function ritaSpelarval() {
+  if (!SPELARE.length) spelarLage = "ny";
+  if (spelarLage === "ny") {
+    spelarval.innerHTML = `<h2>${t("Vad heter du?", "What's your name?")}</h2>
+      <form class="nyspelare">
+        <input id="spelarNamn" class="spelarnamn" type="text" maxlength="${LANGSTA_SPELARNAMN}" autocomplete="nickname" name="smeknamn" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${t("Ditt namn", "Your name")}">
+        <p class="spelarfel" id="spelarFel" hidden></p>
+        <p class="liten">${t("Välj ett djur:", "Pick an animal:")}</p>
+        <div class="ikonval">${IKONER.map((ik, i) => `<button type="button" class="ikon${i === SPELARE.length % IKONER.length ? " vald" : ""}" data-ikon="${ik}">${ik}</button>`).join("")}</div>
+        <button class="menyknapp" type="submit">${t("▶ Spela!", "▶ Play!")}</button>
+        ${SPELARE.length ? `<button class="menyknapp sekundar" type="button" data-tillbaka>${t("Tillbaka", "Back")}</button>` : ""}
+      </form>`;
+    return;
+  }
+  const andra = spelarLage === "andra";
+  spelarval.innerHTML = `<h2>${andra ? t("Ändra spelare", "Edit players") : t("Vem spelar?", "Who's playing?")}</h2>
+    <div class="spelarlista">${SPELARE.map((sp) => andra
+      ? `<div class="spelarrad"><span class="spelarikon">${sp.ikon}</span><b>${escape(sp.namn)}</b>
+          <button type="button" class="litenknapp" data-dopom="${sp.id}" aria-label="${t("Byt namn", "Rename")}">✏️</button>
+          <button type="button" class="litenknapp" data-tabort="${sp.id}" aria-label="${t("Ta bort", "Remove")}">🗑️</button></div>`
+      : `<button type="button" class="spelarknapp" data-spelare="${sp.id}"><span class="spelarikon">${sp.ikon}</span><b>${escape(sp.namn)}</b><span class="spelarstjarnor">⭐ ${spelarensStjarnor(sp)}</span></button>`).join("")}</div>
+    ${andra
+      ? `<button class="menyknapp" type="button" data-klar>${t("Klar", "Done")}</button>`
+      : `<button class="menyknapp sekundar" type="button" data-ny>${t("➕ Ny spelare", "➕ New player")}</button>
+         <button class="textknapp" type="button" data-andra>${t("Ändra spelare", "Edit players")}</button>`}`;
+}
+
+spelarval.addEventListener("click", (e) => {
+  const el = (sel) => e.target.closest(sel);
+  if (el("[data-spelare]")) { valjSpelare(SPELARE.find((x) => x.id === el("[data-spelare]").dataset.spelare)); return; }
+  if (el("[data-ny]")) { spelarLage = "ny"; ritaSpelarval(); $("spelarNamn").focus(); return; }
+  if (el("[data-tillbaka]") || el("[data-klar]")) { spelarLage = "val"; ritaSpelarval(); return; }
+  if (el("[data-andra]")) { spelarLage = "andra"; ritaSpelarval(); return; }
+  if (el("[data-ikon]")) {
+    spelarval.querySelectorAll("[data-ikon]").forEach((b) => b.classList.toggle("vald", b === el("[data-ikon]")));
+    return;
+  }
+  const dop = el("[data-dopom]");
+  if (dop) {
+    const sp = SPELARE.find((x) => x.id === dop.dataset.dopom);
+    const rad = dop.closest(".spelarrad");
+    rad.innerHTML = `<span class="spelarikon">${sp.ikon}</span><input class="spelarnamn liten" type="text" maxlength="${LANGSTA_SPELARNAMN}" autocomplete="nickname" value="${escape(sp.namn)}">
+      <button type="button" class="litenknapp" data-sparanamn="${sp.id}">✓</button>`;
+    rad.querySelector("input").focus();
+    return;
+  }
+  const spn = el("[data-sparanamn]");
+  if (spn) {
+    const sp = SPELARE.find((x) => x.id === spn.dataset.sparanamn);
+    const namn = spn.closest(".spelarrad").querySelector("input").value.trim();
+    const fel = namnFel(namn, sp);
+    if (fel) { toast(fel); return; }
+    sp.namn = namn;
+    sparaSpelare();
+    ritaSpelarval();
+    return;
+  }
+  const ta = el("[data-tabort]");
+  if (ta) {
+    const sp = SPELARE.find((x) => x.id === ta.dataset.tabort);
+    ta.closest(".spelarrad").innerHTML = `<span class="spelarikon">${sp.ikon}</span><b>${t(`Ta bort ${escape(sp.namn)}?`, `Remove ${escape(sp.namn)}?`)}</b>
+      <button type="button" class="litenknapp farlig" data-tabortja="${sp.id}">${t("Ja", "Yes")}</button><button type="button" class="litenknapp" data-klar>${t("Nej", "No")}</button>`;
+    return;
+  }
+  const ja = el("[data-tabortja]");
+  if (ja) {
+    const sp = SPELARE.find((x) => x.id === ja.dataset.tabortja);
+    SPELARE = SPELARE.filter((x) => x !== sp);
+    try { localStorage.removeItem("jul-spel-" + sp.id); } catch (e) { /* inget att ta bort */ }
+    if (laddadId === sp.id) laddadId = null;
+    if (aktivSpelare === sp) aktivSpelare = SPELARE[0] || null;
+    sparaSpelare();
+    if (!SPELARE.length) { try { localStorage.removeItem("jul-aktiv"); } catch (e2) { /* inget */ } }
+    spelarLage = SPELARE.length ? "andra" : "ny";
+    ritaSpelarval();
+  }
+});
+
+spelarval.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const namn = $("spelarNamn").value.trim();
+  const fel = namnFel(namn);
+  if (fel) {
+    $("spelarFel").textContent = fel;
+    $("spelarFel").hidden = false;
+    LJUD.nej();
+    return;
+  }
+  const vald = spelarval.querySelector("[data-ikon].vald");
+  const sp = { id: nyttId(), namn, ikon: vald ? vald.dataset.ikon : IKONER[0] };
+  SPELARE.push(sp);
+  sparaSpelare();
+  valjSpelare(sp);
+});
+
+function visaStartskarm() {
+  if (igang) return;
+  startskarm.querySelector(".starttomte").innerHTML = GRAFIK.tomten();
+  spelarLage = SPELARE.length ? "val" : "ny";
+  ritaSpelarval();
+  startskarm.hidden = false;
+}
+
+// Får vi spela ljud redan nu? Chrome låter ljudet stå på "suspended" en kort stund även när det
+// är tillåtet, så vi väntar lite innan startskärmen visas.
+let fragaVem = SPELARE.length !== 1;
+try {
+  if (sessionStorage.getItem("jul-fraga")) { fragaVem = true; sessionStorage.removeItem("jul-fraga"); }
+} catch (e) { /* då frågar vi inte */ }
+startaLjud();
+if (!fragaVem && ctx && ctx.state === "running") {
+  valjSpelare(SPELARE[0]);
+} else if (fragaVem) {
+  visaStartskarm();
 } else {
-  if (ctx) ctx.addEventListener("statechange", () => { if (ctx.state === "running" && startskarm.hidden) borjaSpela(); });
-  setTimeout(() => {
-    if (igang) return;
-    startskarm.querySelector(".starttomte").innerHTML = GRAFIK.tomten();
-    startskarm.hidden = false;
-  }, 500);
-  startskarm.addEventListener("click", () => {
-    if (igang) return;
-    LJUD.kop();
-    borjaSpela();
-  });
+  if (ctx) ctx.addEventListener("statechange", () => { if (ctx.state === "running" && startskarm.hidden && !igang) valjSpelare(SPELARE[0]); });
+  setTimeout(visaStartskarm, 500);
 }
