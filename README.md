@@ -8,7 +8,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `index.html` | Menyn man ser först, med Bajskorv Studios-loggan.         |
 | `spel.css`   | Gemensam stil för spelen (fyller skärmen, hus-knappen).   |
 | `sprak.js`   | Väljer svenska eller engelska och översätter texterna.    |
-| `topplista.js` | Topplistan: de 10 bästa i varje spel, med namn.         |
+| `topplista.js` | Topplistan: de 50 bästa i varje spel, med namn.         |
 | `supabase.sql` | Det som ska in i Supabase för familjens topplista.     |
 | `offline.js`, `sw.js` | Sparar spelen på enheten så att de fungerar utan internet. |
 | `manifest.webmanifest` | Gör att menyn kan installeras som en app. `ikon-192.png` och `ikon-512.png` är appens ikon. |
@@ -64,7 +64,9 @@ Varje spel laddar `sprak.js` före sin `game.js`.
 
 ## Topplista 🏆
 
-Varje spel har en topplista med de 10 bästa resultaten. Bordsplaceringen
+Varje spel har en topplista med de 50 bästa resultaten. De 10 bästa syns
+först, och *▼ Visa alla* visar resten (`antal` och `visas` i `topplista.js`;
+`supabase.sql` hämtar lika många). Bordsplaceringen
 är ett pussel utan poäng, så där räknas stjärnorna: när man har spelat
 sista banan i en fest kommer alla stjärnor man har samlat med.
 
