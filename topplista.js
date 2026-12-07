@@ -1,5 +1,5 @@
 // =====================================================================
-//  TOPPLISTA – de 10 bästa resultaten i varje spel, med namn
+//  TOPPLISTA – de 50 bästa resultaten i varje spel, med namn (10 syns först)
 //
 //  När ett spel är slut och man har kommit med på topplistan får man
 //  skriva sitt namn. Namnen man har skrivit förut syns som knappar, så att
@@ -28,7 +28,8 @@
 
 (function () {
   const INSTALLNINGAR = {
-    antal: 10,         // Hur många som får plats på varje topplista
+    antal: 50,         // Hur många som får plats på varje topplista (supabase.sql hämtar lika många)
+    visas: 10,         // Hur många som syns innan man trycker på "Visa alla"
     langstaNamn: 14,   // Max antal tecken i ett namn
     sparadeNamn: 6,    // Hur många namn som syns som knappar
     fordrojning: 0.7,  // Sekunder innan man får skriva sitt namn (spelen kan ändra det)
@@ -178,7 +179,7 @@
   //
   //  Supabase-projektet har två funktioner (se supabase.sql):
   //    spara_resultat  – sparar ett resultat för en familj
-  //    hamta_topplista – hämtar de 10 bästa i varje spel för en familj
+  //    hamta_topplista – hämtar de 50 bästa i varje spel för en familj
   //  Utan rätt familjekod kan man inte se någon annans lista.
 
   const KOD_TECKEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Inga O/0 eller I/1 som går att blanda ihop
@@ -355,6 +356,8 @@
   }, true);
 
   // Listan med de bästa. markera = raden som ska lysa (den man nyss fick).
+  // Först syns de 10 bästa; "Visa alla" visar resten (då går rutan att scrolla).
+  let visaAlla = false;
   function ritaLista(spel, markera) {
     const lista = listaFor(spel.id);
     if (lista.length === 0) {
@@ -364,9 +367,13 @@
       return skapa("p", "tl-tom", t("Ingen är med här än. Spela och bli först! 🏁", "Nobody is here yet. Play and be the first! 🏁"));
     }
     const ol = skapa("ol", "tl-lista");
-    lista.forEach((rad, i) => {
+    const ar = (rad) => markera && rad.tid === markera.tid && rad.namn === markera.namn;
+    // Hamnade man längre ner än de första syns hela listan direkt
+    const alla = visaAlla || lista.findIndex(ar) >= INSTALLNINGAR.visas;
+    const synliga = alla ? lista : lista.slice(0, INSTALLNINGAR.visas);
+    synliga.forEach((rad, i) => {
       const li = skapa("li", "tl-rad");
-      if (markera && rad.tid === markera.tid && rad.namn === markera.namn) li.classList.add("tl-ny");
+      if (ar(rad)) li.classList.add("tl-ny");
       li.append(
         skapa("span", "tl-plats", MEDALJER[i] || String(i + 1)),
         skapa("span", "tl-namn", rad.namn),
@@ -375,7 +382,20 @@
       );
       ol.append(li);
     });
-    return ol;
+    if (lista.length <= INSTALLNINGAR.visas) return ol;
+    const del = skapa("div", "tl-listdel");
+    const knapp = skapa("button", "tl-fler", alla
+      ? t(`▲ Visa bara de ${INSTALLNINGAR.visas} bästa`, `▲ Show only the top ${INSTALLNINGAR.visas}`)
+      : t(`▼ Visa alla ${lista.length}`, `▼ Show all ${lista.length}`));
+    knapp.type = "button";
+    knapp.addEventListener("click", () => {
+      visaAlla = !alla;
+      const ny = ritaLista(spel, visaAlla ? markera : null);
+      del.replaceWith(ny);
+      if (!visaAlla) ny.scrollIntoView({ block: "nearest" });
+    });
+    del.append(ol, knapp);
+    return del;
   }
 
   // En rad under listan som säger vems lista det är
@@ -483,6 +503,7 @@
 
   // Visar topplistan för ett spel. Utan spel visas flikar för alla spelen.
   function visa(spelId, markera) {
+    visaAlla = false;
     const rubrik = skapa("h2", "tl-rubrik", "🏆 " + t("Topplista", "High scores"));
     const delar = [rubrik];
     const plats = skapa("div", "tl-innehall");
@@ -704,6 +725,20 @@
     .tl-info { margin: 0; font-size: 1.25rem; font-weight: 700; }
     .tl-innehall { display: grid; gap: 10px; }
     .tl-tom { margin: 8px 0; font-size: 1.1rem; color: #6b5a48; }
+    .tl-listdel { display: grid; gap: 8px; }
+    .tl-fler {
+      justify-self: center;
+      padding: 8px 16px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2b1d0e;
+      background: #e6ecf5;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
     .tl-lista {
       display: grid;
       gap: 4px;

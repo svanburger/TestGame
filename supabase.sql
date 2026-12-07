@@ -68,7 +68,7 @@ as $$
         poang = greatest(public.topplista.poang, excluded.poang);
 $$;
 
--- Hämtar de 10 bästa i varje spel för en familj
+-- Hämtar de 50 bästa i varje spel för en familj (spelen visar 10 och resten med "Visa alla")
 create or replace function public.hamta_topplista(p_familj text)
 returns table (spel text, namn text, poang integer, tid bigint, niva smallint, spelare text)
 language sql
@@ -83,7 +83,7 @@ as $$
     from public.topplista r
     where r.familj = upper(p_familj)
   ) t
-  where t.plats <= 10
+  where t.plats <= 50
   order by t.spel, t.plats;
 $$;
 
