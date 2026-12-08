@@ -22,6 +22,7 @@ const Jobb = (function () {
     sekunder: { knacka: 15, fanga: 15, slain: 20, baka: 20 },   // så länge varje sorts jobb håller på
     treStjarnor: { knacka: 12, fanga: 12, slain: 6, baka: 9 },
     tvaStjarnor: { knacka: 7, fanga: 7, slain: 3, baka: 5 },
+    datorBredd: 0.7,   // på en dator med mus/styrplatta är spelytan så här bred (resten blir kant), så att pekaren hinner över
   };
 
   // Ett spel per våning (samma ordning som våningarna)
@@ -62,7 +63,7 @@ const Jobb = (function () {
   const PAPPER = [["#d94141", "#ffd23f"], ["#2f6fd0", "#ffffff"], ["#2f8f4e", "#ffd23f"], ["#9a6a9e", "#ffffff"], ["#ffd23f", "#d94141"]];
 
   let el, canvas, c, startRuta, slutRuta, poangEl, tidEl, titelEl;
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0, X0 = 0, dpr = 1;   // X0: var spelytan börjar på skärmen
   let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0, skak = 0;
   let saker = [], gnistor = [], texter = [];
   let korgX = 0.5, korgMal = 0.5, nastaSak = 0;
@@ -113,8 +114,12 @@ const Jobb = (function () {
   function storlek() {
     if (!el) return;
     dpr = Math.min(2, devicePixelRatio || 1);
-    W = innerWidth;
     H = innerHeight;
+    // På en dator blir spelytan smalare (men aldrig smalare än den är hög)
+    const dator = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    W = dator ? Math.round(Math.min(innerWidth, Math.max(H, innerWidth * INSTALLNINGAR.datorBredd))) : innerWidth;
+    X0 = Math.round((innerWidth - W) / 2);
+    el.style.setProperty("--sida", X0 + "px");
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     if (spel && spel.typ === "baka") placeraKakor();
@@ -250,16 +255,21 @@ const Jobb = (function () {
   }
 
   // ---------- Styrning ----------
+  // Var korgen ska (0–1). Utanför spelytan stannar den vid kanten.
+  function korgFran(e) {
+    return Math.max(0, Math.min(1, (e.clientX - X0) / W));
+  }
   function ner(e) {
     if (!korning) return;
-    if (spel.typ === "fanga") { korgMal = e.clientX / W; return; }
-    if (spel.typ === "slain") { tryckSlain(e.clientX, e.clientY); return; }
-    if (spel.typ === "baka") { tryckBaka(e.clientX, e.clientY); return; }
+    const x = e.clientX - X0, y = e.clientY;
+    if (spel.typ === "fanga") { korgMal = korgFran(e); return; }
+    if (spel.typ === "slain") { tryckSlain(x, y); return; }
+    if (spel.typ === "baka") { tryckBaka(x, y); return; }
     if (spel.typ === "knacka") {
       const r = sakStorlek() * 0.75;
       for (const s of saker) {
         if (s.traffad || s.borta) continue;
-        if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < r) {
+        if (Math.hypot(x - s.x, y - s.y) < r) {
           s.traffad = true;
           s.t = 0;
           if (s.fel) {
@@ -277,7 +287,8 @@ const Jobb = (function () {
     }
   }
   function flytta(e) {
-    if (korning && spel.typ === "fanga" && (e.buttons || e.pointerType === "touch")) korgMal = e.clientX / W;
+    // Med en mus följer korgen pekaren utan att man behöver hålla in knappen
+    if (korning && spel.typ === "fanga") korgMal = korgFran(e);
   }
 
   // ---------- Varje bildruta ----------
