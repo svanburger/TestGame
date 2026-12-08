@@ -221,7 +221,7 @@ const GRAFIK = (function () {
     const fig = nisse(opt.nisse || {});
     const fordrojning = `animation-delay:${(opt.fordrojning || 0).toFixed(2)}s`;
     if (typ === "ga" || typ === "bara") {
-      const bar = typ === "bara" ? `<g transform="translate(0 -50)">${klapp(0, 0, 0.8, opt.nr || 0)}</g>` : "";
+      const bar = typ === "bara" ? `<g transform="translate(0 -16)">${klapp(0, 0, 0.8, opt.nr || 0)}</g>` : "";   // klappen i händerna, framför magen
       return `<g transform="translate(${x} 160)"><g class="n-ga" style="--d:${opt.d || 160}px;animation-duration:${opt.tid || 7}s;${fordrojning}"><g class="n-gung" style="${fordrojning}">${fig}${bar}</g></g></g>`;
     }
     if (typ === "hammare") {
