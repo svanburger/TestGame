@@ -28,7 +28,7 @@
 
 (function () {
   const INSTALLNINGAR = {
-    antal: 50,         // Hur många som får plats på varje topplista (supabase.sql hämtar lika många)
+    antal: 50,         // Hur många som får plats på varje topplista (supabase.sql hämtar och sparar lika många)
     visas: 10,         // Hur många som syns innan man trycker på "Visa alla"
     langstaNamn: 14,   // Max antal tecken i ett namn
     sparadeNamn: 6,    // Hur många namn som syns som knappar
@@ -212,6 +212,26 @@
     });
   }
 
+  // Supabase skickar inte spelarnas hemliga id, bara en kontrollsumma (sha256) av det
+  // (se supabase.sql). Spelarna på den här enheten känner vi igen genom att räkna fram
+  // samma kontrollsumma här. Svaret är { kontrollsumma: id }.
+  async function egnaSpelare() {
+    const egna = {};
+    if (!(window.crypto && crypto.subtle)) return egna; // Finns bara på https (och localhost)
+    const id = new Set();
+    for (const rad of ko) if (rad.spelare) id.add(rad.spelare);
+    for (const spel of Object.keys(listor)) for (const rad of egenLista(spel)) if (rad.spelare) id.add(rad.spelare);
+    for (const spelare of id) {
+      try {
+        const summa = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(spelare));
+        egna[Array.from(new Uint8Array(summa), (b) => b.toString(16).padStart(2, "0")).join("")] = spelare;
+      } catch (e) {
+        // Går inte att räkna – spelaren känns inte igen, men listan visas ändå
+      }
+    }
+    return egna;
+  }
+
   // Skickar det som ligger i kön, och hämtar sedan familjens lista
   let skickar = null;
   function skicka() {
@@ -243,8 +263,9 @@
           spara("topplista-ko", ko);
         }
         const rader = await anropa("hamta_topplista", { p_familj: familj });
+        const egna = await egnaSpelare();
         const nya = {};
-        for (const r of rader || []) (nya[r.spel] = nya[r.spel] || []).push({ namn: r.namn, poang: r.poang, tid: Number(r.tid), ...(Number.isInteger(r.niva) ? { niva: r.niva } : {}), ...(r.spelare ? { spelare: r.spelare } : {}) });
+        for (const r of rader || []) (nya[r.spel] = nya[r.spel] || []).push({ namn: r.namn, poang: r.poang, tid: Number(r.tid), ...(Number.isInteger(r.niva) ? { niva: r.niva } : {}), ...(r.spelare ? { spelare: egna[r.spelare] || r.spelare } : {}) });
         familjListor = nya;
         spara("topplista-familjlistor", familjListor);
         natStatus = "";

@@ -96,6 +96,13 @@ väljs högst upp i `topplista.js`:
 Vill man ta bort ett namn från den globala listan gör man det i Supabase:
 **Table Editor → topplista**, markera raden och ta bort den.
 
+Nyckeln i spelen är publik, så `supabase.sql` har spärrar mot att någon
+fyller databasen med skräp: varje lista behåller bara de 50 bästa, och det
+får komma högst 100 nya resultat i timmen från samma internetanslutning och
+högst 3000 per dygn sammanlagt. Blir det stopp ligger resultaten kvar på
+enheten och skickas senare. Ändrar man `antal` i `topplista.js` ska 50 ändras
+på två ställen i `supabase.sql` också.
+
 Så kopplar man in Supabase (det är redan gjort):
 
 1. Skapa ett nytt projekt på [supabase.com](https://supabase.com) (New
@@ -900,7 +907,9 @@ får spela ljud direkt börjar spelet med en gång.
 måste hela `supabase.sql` köras igen i Supabase (SQL Editor → New query →
 klistra in → Run). Tills dess läggs varje leverans till som en ny rad, som förut.
 
-Testa saker med adressen: `jul/?nollstall` börjar om, `?alla` ger massor
+Testa saker med adressen (fungerar bara när spelet körs på den egna datorn,
+t.ex. `http://localhost:8000/jul/?alla`, inte på den riktiga sidan, så att
+ingen kan skicka en länk som raderar någons sparade spel): `jul/?nollstall` börjar om, `?alla` ger massor
 av klappar, `?dag=12` låtsas att det är 12 december, `?borta=7200`
 låtsas att man har varit borta i två timmar och `?guldren` gör att
 guldrenen kommer var tionde sekund. `?besok` gör att en besökare kommer var

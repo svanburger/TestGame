@@ -12,7 +12,9 @@
 //
 //  Texterna finns i texter.js och grafiken i grafik.js.
 //
-//  Testa saker med adressen:
+//  Testa saker med adressen (bara när spelet körs på den egna datorn, t.ex.
+//  http://localhost:8000/jul/?alla – på den riktiga sidan gör de ingenting,
+//  så att ingen kan skicka en länk som raderar eller ändrar någons sparade spel):
 //    ?nollstall      börja om från början
 //    ?alla           massor av klappar och alla våningar öppna
 //    ?dag=12         låtsas att det är 12 december
@@ -87,7 +89,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const randInt = (n) => Math.floor(Math.random() * n);
 const valj = (lista) => lista[randInt(lista.length)];
 const SV = SPRAK === "sv";
-const PARAM = new URLSearchParams(location.search);
+// Testadresserna fungerar bara på den egna datorn (se överst i filen)
+const TESTLAGE = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const PARAM = new URLSearchParams(TESTLAGE ? location.search : "");
 
 const STORA = SV
   ? [[1e27, "kvadriljard", "kvadriljarder"], [1e24, "kvadriljon", "kvadriljoner"], [1e21, "triljard", "triljarder"], [1e18, "triljon", "triljoner"],
