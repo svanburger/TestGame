@@ -63,7 +63,7 @@ const Jobb = (function () {
   const PAPPER = [["#d94141", "#ffd23f"], ["#2f6fd0", "#ffffff"], ["#2f8f4e", "#ffd23f"], ["#9a6a9e", "#ffffff"], ["#ffd23f", "#d94141"]];
 
   let el, canvas, c, startRuta, slutRuta, poangEl, tidEl, titelEl;
-  let W = 0, H = 0, X0 = 0, dpr = 1;   // X0: var spelytan börjar på skärmen
+  let W = 0, H = 0, X0 = 0, B = 0, dpr = 1;   // W: spelytans bredd, X0: var den börjar, B: hela skärmens bredd (bakgrunden)
   let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0, skak = 0;
   let saker = [], gnistor = [], texter = [];
   let korgX = 0.5, korgMal = 0.5, nastaSak = 0;
@@ -119,8 +119,9 @@ const Jobb = (function () {
     const dator = matchMedia("(hover: hover) and (pointer: fine)").matches;
     W = dator ? Math.round(Math.min(innerWidth, Math.max(H, innerWidth * INSTALLNINGAR.datorBredd))) : innerWidth;
     X0 = Math.round((innerWidth - W) / 2);
+    B = innerWidth;
     el.style.setProperty("--sida", X0 + "px");
-    canvas.width = W * dpr;
+    canvas.width = B * dpr;
     canvas.height = H * dpr;
     if (spel && spel.typ === "baka") placeraKakor();
   }
@@ -434,11 +435,22 @@ const Jobb = (function () {
     g.addColorStop(0, spel.farg[0]);
     g.addColorStop(1, spel.farg[1]);
     c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-    // Lite mönster i bakgrunden
+    c.fillRect(0, 0, B, H);
+    // Lite mönster i bakgrunden (över hela skärmen)
     c.globalAlpha = 0.07;
-    for (let i = 0; i < 14; i++) emoji(spel.ikon, ((i * 197) % W), ((i * 131) % H), 60, i);
+    const monster = Math.round(14 * B / W);
+    for (let i = 0; i < monster; i++) emoji(spel.ikon, ((i * 0.618034 + 0.3) % 1) * B, ((i * 0.754878 + 0.1) % 1) * H, 60, i);   // jämnt utspritt
     c.globalAlpha = 1;
+    if (spel.flyg) {
+      // Stjärnor som susar förbi: raketen flyger uppåt
+      c.fillStyle = "rgba(255,255,255,.6)";
+      for (let i = 0; i < Math.round(50 * B / W); i++) {
+        const y = ((i * 97 + sek * (200 + (i % 3) * 120)) % (H + 40)) - 20;
+        c.fillRect((i * 173) % B, y, 2, 8 + (i % 3) * 6);
+      }
+    }
+    // Resten ritas i spelytan (som är smalare på en dator)
+    c.setTransform(dpr, 0, 0, dpr, dpr * X0, 0);
     const st = sakStorlek();
     const sx = skak > 0 ? Math.sin(sek * 70) * 8 * skak / 0.3 : 0;
 
@@ -469,14 +481,6 @@ const Jobb = (function () {
         }
       }
     } else if (spel.typ === "fanga") {
-      if (spel.flyg) {
-        // Stjärnor som susar förbi: raketen flyger uppåt
-        c.fillStyle = "rgba(255,255,255,.6)";
-        for (let i = 0; i < 50; i++) {
-          const y = ((i * 97 + sek * (200 + (i % 3) * 120)) % (H + 40)) - 20;
-          c.fillRect((i * 173) % W, y, 2, 8 + (i % 3) * 6);
-        }
-      }
       for (const s of saker) {
         emoji(s.fel ? spel.fel : s.bonus ? "🌟" : spel.sak, s.x * W, s.y * H, st * (s.bonus ? 0.9 : s.fel ? 0.95 : 0.8), Math.sin(s.rot) * 0.3);
       }
@@ -535,7 +539,7 @@ const Jobb = (function () {
     const L = slainLage();
     // Bordet
     c.fillStyle = "rgba(60,30,10,.55)";
-    c.fillRect(0, L.cy + L.st * 0.45, W, L.st * 0.25);
+    c.fillRect(-X0, L.cy + L.st * 0.45, B, L.st * 0.25);   // bandet går över hela skärmen
     // Paketet (glider in från vänster och ut till höger)
     if (paket) {
       const x = L.cx + sx - (1 - paket.in) * W * 0.7 + paket.ut * W * 0.7;

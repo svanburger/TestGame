@@ -839,7 +839,9 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **Nisseposten** 🧝: i brev från ordrar, luckor och guldrenen finns nissar
   att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
   legendariska), och var och en ger en bonus. Får man samma nisse igen går
-  den upp i nivå (högst 5). Alla nissar finns i **nisseregistret**.
+  den upp i nivå: 1, 3, 6, 10 och 15 kort ger nivå 1–5. Kortet visar hur
+  många som behövs till nästa nivå, och **MAX** på nivå 5 (fler kort ger
+  inget mer). Alla nissar finns i **nisseregistret**.
 - **Jobb på våningarna** ⭐: bredvid klappmaskinen finns ibland en gul knapp.
   Trycker man på den får man göra ett kort jobb (15–20 sekunder): hamra
   spikar, slå in paket med papper, snöre, etikett och rosett, baka
@@ -848,7 +850,8 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   raketen mellan stjärnor och meteoriter. Man får 1–3 stjärnor, och våningen går 2–4 gånger fortare i tre
   minuter. Sedan dröjer det fyra minuter innan våningen har ett nytt jobb.
   På en dator med mus eller styrplatta är spelytan bara 70 % av skärmens
-  bredd (aldrig smalare än den är hög), så att pekaren hinner över. Korgen
+  bredd (aldrig smalare än den är hög), så att pekaren hinner över.
+  Bakgrunden fyller ändå hela skärmen. Korgen
   i fångstspelen följer musen utan att man behöver hålla in knappen.
 - **Önskebrev** 📮: var fjärde minut kommer ett brev från ett barn (högst tre
   väntar i brevlådan, också när man inte spelar). Barnet har ritat vad hen
