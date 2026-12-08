@@ -1869,8 +1869,10 @@ function skickaGuldren() {
   if (guldrenFlyger) return;
   const fran = Math.random() < 0.5;
   guldrenFlyger = { start: performance.now(), fran, y: rand(0.25, 0.55) };
-  guldren.hidden = false;
+  // Flytta den till startplatsen innan den syns, annars blinkar den till där den förra försvann
   guldren.style.transform = `scaleX(${fran ? 1 : -1})`;
+  flygGuldren(guldrenFlyger.start);
+  guldren.hidden = false;
   LJUD.bjallror();
 }
 
