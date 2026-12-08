@@ -1016,6 +1016,13 @@ function maskinJobbar(i) {
   return { x: ut.left + ut.width / 2 + 10, y: ut.top + ut.height / 2 };
 }
 
+// Hur stor del av verkstadens klappar våningen gör (utan boostar, så att det inte hoppar när ett jobb är igång)
+function andelText(i) {
+  const total = perSekTotal(false);
+  const andel = total > 0 ? perSek(i, false) / total * 100 : 0;
+  return andel > 0 && andel < 1 ? "<1 %" : Math.round(andel) + " %";
+}
+
 // Skylten, knappen och farten på en våning
 function vaningUi(i) {
   const { s, sw, bw, namnFont, mx, ms } = vaningLage(i);
@@ -1049,7 +1056,7 @@ function vaningUi(i) {
     <g transform="translate(14 12) scale(${s})" filter="url(#f-skugga)">
       <rect width="${sw}" height="86" rx="12" fill="#fff8ec"/>
       <text x="14" y="33" font-size="${namnFont.toFixed(1)}" font-weight="900" fill="#2b1d0e">${txt.ikon} ${escape(namn)}</text>
-      <text x="14" y="57" font-size="17" font-weight="700" fill="#6a5a4a">${t(`nivå ${niva} · ${nissar} ${nissar === 1 ? "nisse" : "nissar"}`, `level ${niva} · ${nissar} ${nissar === 1 ? "elf" : "elves"}`)}</text>
+      <text x="14" y="57" font-size="17" font-weight="700" fill="#6a5a4a">${t(`nivå ${niva} · ${nissar} ${nissar === 1 ? "nisse" : "nissar"}`, `level ${niva} · ${nissar} ${nissar === 1 ? "elf" : "elves"}`)} · <tspan fill="#2f7a3a" font-weight="900">🎁 ${escape(andelText(i))}</tspan></text>
       <rect x="14" y="67" width="${sw - 124}" height="8" rx="4" fill="#e8dccb"/>
       <rect x="14" y="67" width="${Math.max(6, (sw - 124) * andel)}" height="8" rx="4" fill="#ffb020"/>
       <text x="${sw - 14}" y="76" text-anchor="end" font-size="14" font-weight="900" fill="#c07a10">${t(`vid ${nasta}: ×2`, `at ${nasta}: ×2`)}</text>
