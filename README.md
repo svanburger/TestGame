@@ -840,8 +840,12 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
   legendariska), och var och en ger en bonus. Får man samma nisse igen går
   den upp i nivå: 1, 3, 6, 10 och 15 kort ger nivå 1–5. Kortet visar hur
-  många som behövs till nästa nivå, och **MAX** på nivå 5 (fler kort ger
-  inget mer). Alla nissar finns i **nisseregistret**.
+  många som behövs till nästa nivå, och **MAX** på nivå 5. När man öppnar
+  nisseposten står det om kortet gav en ny nivå ("Förut: …") eller ingen
+  ökning den här gången (och vad nästa nivå ger). Nissar som har MAX kommer
+  inte längre i nisseposten; är en hel grupp klar fördelas dess chans på de
+  andra. Ger en lucka ett kort på en nisse med MAX får man klappar för 10
+  minuter i stället. Alla nissar finns i **nisseregistret**.
 - **Jobb på våningarna** ⭐: bredvid klappmaskinen finns ibland en gul knapp.
   Trycker man på den får man göra ett kort jobb (15–20 sekunder): hamra
   spikar, slå in paket med papper, snöre, etikett och rosett, baka

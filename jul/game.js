@@ -59,6 +59,7 @@ const INSTALLNINGAR = {
   oppnarDag: [1, 1, 2, 3, 5, 7, 10, 13, 16, 19],  // vilken dag i december varje våning får öppnas
   stjarnBonus: 5,           // procent fortare för varje julstjärna
   kortNivaer: [1, 3, 6, 10, 15],  // så många av samma nisse behövs för nivå 1, 2, 3, 4 och 5
+  kortMaxMinuter: 10,       // ett kort på en nisse som redan har max ger klappar för så här många minuter i stället
   musikVolym: 0.15,
   ljudVolym: 0.45,
   rostVolym: 0.5,
@@ -1592,7 +1593,8 @@ function effektRader(e) {
   }
   if (e.kort) {
     const n = NISSAR.find((x) => x.id === e.kort);
-    rader.push({ text: t(`🃏 Nissekort: ${n ? n.namn : e.kort}`, `🃏 Elf card: ${n ? n.namn : e.kort}`) });
+    const max = kortMax(e.kort) ? t(` (MAX: +${fmt(minuterKlappar(INSTALLNINGAR.kortMaxMinuter))} 🎁 i stället)`, ` (MAX: +${fmt(minuterKlappar(INSTALLNINGAR.kortMaxMinuter))} 🎁 instead)`) : "";
+    rader.push({ text: t(`🃏 Nissekort: ${n ? n.namn : e.kort}`, `🃏 Elf card: ${n ? n.namn : e.kort}`) + max });
   }
   if (e.post) rader.push({ text: t(`📬 ${e.post} nissepost`, `📬 ${e.post} elf mail`) });
   return rader;
@@ -1697,19 +1699,33 @@ const SALLSYNT = {
   legendarisk: { namn: t("Legendarisk", "Legendary"), vikt: 2 },
 };
 
+function kortMax(id) {
+  return kortNiva(id) >= INSTALLNINGAR.kortNivaer.length;
+}
+
+// Nissar som redan har max kommer inte i nisseposten. Är alla i en grupp
+// klara fördelas den gruppens chans på de andra.
 function slumpaNisse() {
-  let r = Math.random() * 100;
-  let grupp = "vanlig";
-  for (const [k, v] of Object.entries(SALLSYNT)) {
+  const kvar = NISSAR.filter((n) => !kortMax(n.id));
+  if (!kvar.length) return valj(NISSAR);   // alla har max: geKort ger klappar i stället
+  const grupper = Object.entries(SALLSYNT).filter(([k]) => kvar.some((n) => n.sallsynt === k));
+  let r = Math.random() * grupper.reduce((summa, [, v]) => summa + v.vikt, 0);
+  let grupp = grupper[grupper.length - 1][0];
+  for (const [k, v] of grupper) {
     if (r < v.vikt) { grupp = k; break; }
     r -= v.vikt;
   }
-  const lista = NISSAR.filter((n) => n.sallsynt === grupp);
-  return valj(lista.length ? lista : NISSAR);
+  return valj(kvar.filter((n) => n.sallsynt === grupp));
 }
 
 function geKort(id) {
   const fore = kortNiva(id);
+  if (kortMax(id)) {
+    // Redan max (kan hända med ett kort från en lucka): klappar i stället
+    const klappar = minuterKlappar(INSTALLNINGAR.kortMaxMinuter);
+    geKlappar(klappar);
+    return { id, max: true, klappar };
+  }
   S.kort[id] = (S.kort[id] || 0) + 1;
   raknaBonus();
   return { id, ny: S.kort[id] === 1, hojd: kortNiva(id) > fore && fore > 0 };
@@ -1729,7 +1745,8 @@ function figurSvg(n, klass = "figur", stil = "") {
   return `<svg class="${klass}" viewBox="-78 -132 156 140" aria-hidden="true" style="${stil}">${GRAFIK.nisseFigur(n)}</svg>`;
 }
 
-function kortHtml(n, { ny = false } = {}) {
+// res: vad som just hände med kortet (från geKort), när det visas efter nisseposten
+function kortHtml(n, { ny = false, res = null } = {}) {
   const antal = S.kort[n.id] || 0, niva = kortNiva(n.id);
   const nasta = INSTALLNINGAR.kortNivaer[niva];
   const stjarnor = "★".repeat(niva) + "☆".repeat(5 - niva);
@@ -1740,17 +1757,28 @@ function kortHtml(n, { ny = false } = {}) {
     <h2>${escape(n.namn)}, ${n.alder} ${t("år", "")}</h2>
     <div class="nkort-niva" style="color:#e8961a;font-weight:900">${stjarnor} ${t("nivå", "level")} ${niva}${nasta ? ` · ${antal}/${nasta} ${t("kort", "cards")}` : " · MAX"}</div>
     <div class="bonus">${escape(bonusText(n, niva))}</div>
+    ${res ? kortLage(n, res, niva, nasta) : ""}
     <p>${escape(n.spec)}</p>
     <dl><dt>${t("Gillar", "Likes")}</dt><dd>${escape(n.gillar)}</dd><dt>${t("Ogillar", "Dislikes")}</dt><dd>${escape(n.ogillar)}</dd></dl>
     <p class="citat" id="kortCitat">”${escape(n.citat)}”</p>
   </div>`;
 }
 
+// Vad kortet gav den här gången (under bonusen)
+function kortLage(n, res, niva, nasta) {
+  let txt;
+  if (res.max) txt = t(`${n.namn} har redan MAX. Du fick ${fmt(res.klappar)} 🎁 i stället!`, `${n.namn} is already MAX. You got ${fmt(res.klappar)} 🎁 instead!`);
+  else if (res.ny) return "";
+  else if (res.hojd) txt = t(`⬆️ Förut: ${bonusText(n, niva - 1)}`, `⬆️ Before: ${bonusText(n, niva - 1)}`);
+  else txt = t(`Ingen ökning den här gången. Med ${nasta} kort: ${bonusText(n, niva + 1)}`, `No increase this time. With ${nasta} cards: ${bonusText(n, niva + 1)}`);
+  return `<p class="kortlage">${escape(txt)}</p>`;
+}
+
 function visaKortAvslojande(res) {
   const n = NISSAR.find((x) => x.id === res.id);
   if (!n) return;
-  const rubrik = res.ny ? t("Ny nisse!", "New elf!") : res.hojd ? t("Nivå upp!", "Level up!") : t("En till!", "Another one!");
-  oppnaModal(`<h2>${rubrik}</h2>${kortHtml(n, { ny: true })}
+  const rubrik = res.max ? t("Redan MAX!", "Already MAX!") : res.ny ? t("Ny nisse!", "New elf!") : res.hojd ? t("Nivå upp!", "Level up!") : t("En till!", "Another one!");
+  oppnaModal(`<h2>${rubrik}</h2>${kortHtml(n, { ny: true, res })}
     <div class="knapprad">${S.post > 0 ? `<button class="menyknapp" type="button" data-post>📬 ${t("Öppna nästa", "Open the next")} (${S.post})</button>` : ""}
       <button class="menyknapp${S.post > 0 ? " sekundar" : ""}" type="button" data-stang>${t("Välkommen till jobbet!", "Welcome aboard!")}</button></div>`);
   LJUD.fanfar();
