@@ -28,7 +28,7 @@
 
 (function () {
   const INSTALLNINGAR = {
-    antal: 50,         // Hur många som får plats på varje topplista (supabase.sql hämtar lika många)
+    antal: 50,         // Hur många som får plats på varje topplista (supabase.sql hämtar och sparar lika många)
     visas: 10,         // Hur många som syns innan man trycker på "Visa alla"
     langstaNamn: 14,   // Max antal tecken i ett namn
     sparadeNamn: 6,    // Hur många namn som syns som knappar
