@@ -816,6 +816,8 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **Uppgradera** med den gröna knappen på varje våning (grå = inte råd än).
   Vid nivå 10, 25, 50, 100 ... går våningen **dubbelt så fort** och en ny
   nisse börjar. Stapeln på skylten visar hur långt det är kvar.
+  Skylten visar också hur stor del av verkstadens klappar våningen gör
+  (🎁 38 %, utan boostar). Ett jobb gör mest nytta på den största våningen.
   Under knappen står hur mycket fler klappar i sekunden köpet ger, alltså
   hur mycket siffran högst upp ökar.
   Knappen **×1** nere till höger byter till ×10 och Max.
@@ -882,7 +884,7 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
 - **Guldrenen** 🦌 flyger förbi ibland. Fångar man den blir det guldrush
   (allt går 5 gånger fortare, även ovanpå jobb och andra boostar), klappar
   (lika många som verkstaden gör på 5 minuter i den takt som gäller just då)
-  eller nissepost.
+  eller nissepost. Den börjar utanför skärmen, så den syns inte i förväg.
 - **När man kommer tillbaka** står det vad nissarna har gjort medan man var
   borta (högst 8 timmar, fler med vissa nissar), och lite nyheter från
   verkstaden.
