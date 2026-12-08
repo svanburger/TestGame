@@ -513,6 +513,7 @@ button { font-family: inherit; color: inherit; }
 .stortkort .sallsynthet { display: inline-block; padding: 3px 12px; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: var(--kant); text-transform: uppercase; letter-spacing: .05em; }
 .stortkort h2 { margin: 6px 0 0; }
 .stortkort .bonus { margin: 8px 0; padding: 8px; border-radius: 12px; background: #e3f3dc; font-weight: 900; font-size: 17px; color: #2f6b3a; }
+.stortkort .kortlage { margin: -2px 0 8px; font-size: 15px; font-weight: 800; color: #8a5a20; }
 .stortkort dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0; text-align: left; font-size: 15px; }
 .stortkort dt { font-weight: 900; color: #7a5a3a; }
 .stortkort dd { margin: 0; }
