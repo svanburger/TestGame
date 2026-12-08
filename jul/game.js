@@ -1738,7 +1738,7 @@ function kortHtml(n, { ny = false } = {}) {
     ${figurSvg(n)}
     <span class="sallsynthet">${SALLSYNT[n.sallsynt].namn}</span>
     <h2>${escape(n.namn)}, ${n.alder} ${t("år", "")}</h2>
-    <div class="nkort-niva" style="color:#e8961a;font-weight:900">${stjarnor} ${t("nivå", "level")} ${niva}${nasta ? ` · ${antal}/${nasta} ${t("kort", "cards")}` : ""}</div>
+    <div class="nkort-niva" style="color:#e8961a;font-weight:900">${stjarnor} ${t("nivå", "level")} ${niva}${nasta ? ` · ${antal}/${nasta} ${t("kort", "cards")}` : " · MAX"}</div>
     <div class="bonus">${escape(bonusText(n, niva))}</div>
     <p>${escape(n.spec)}</p>
     <dl><dt>${t("Gillar", "Likes")}</dt><dd>${escape(n.gillar)}</dd><dt>${t("Ogillar", "Dislikes")}</dt><dd>${escape(n.ogillar)}</dd></dl>
