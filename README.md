@@ -848,7 +848,8 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   raketen mellan stjärnor och meteoriter. Man får 1–3 stjärnor, och våningen går 2–4 gånger fortare i tre
   minuter. Sedan dröjer det fyra minuter innan våningen har ett nytt jobb.
   På en dator med mus eller styrplatta är spelytan bara 70 % av skärmens
-  bredd (aldrig smalare än den är hög), så att pekaren hinner över. Korgen
+  bredd (aldrig smalare än den är hög), så att pekaren hinner över.
+  Bakgrunden fyller ändå hela skärmen. Korgen
   i fångstspelen följer musen utan att man behöver hålla in knappen.
 - **Önskebrev** 📮: var fjärde minut kommer ett brev från ett barn (högst tre
   väntar i brevlådan, också när man inte spelar). Barnet har ritat vad hen
