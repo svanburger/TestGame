@@ -69,6 +69,9 @@ as $$
 $$;
 
 -- Hämtar de 50 bästa i varje spel för en familj (spelen visar 10 och resten med "Visa alla")
+-- Spelarens id är hemligt: den som vet det kan ändra spelarens rad med spara_spelare.
+-- Därför skickas aldrig själva id:t, bara en kontrollsumma (sha256) av det. Spelen
+-- känner igen sina egna spelare med den, men det går inte att räkna tillbaka till id:t.
 create or replace function public.hamta_topplista(p_familj text)
 returns table (spel text, namn text, poang integer, tid bigint, niva smallint, spelare text)
 language sql
@@ -76,7 +79,8 @@ stable
 security definer
 set search_path = ''
 as $$
-  select t.spel, t.namn, t.poang, t.tid, t.niva, t.spelare
+  select t.spel, t.namn, t.poang, t.tid, t.niva,
+         pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(t.spelare, 'UTF8')), 'hex') as spelare
   from (
     select r.spel, r.namn, r.poang, r.tid, r.niva, r.spelare,
            row_number() over (partition by r.spel order by r.poang desc, r.tid asc) as plats
