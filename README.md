@@ -851,7 +851,10 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   ökning den här gången (och vad nästa nivå ger). Nissar som har MAX kommer
   inte längre i nisseposten; är en hel grupp klar fördelas dess chans på de
   andra. Ger en lucka ett kort på en nisse med MAX får man klappar för 10
-  minuter i stället. Alla nissar finns i **nisseregistret**.
+  minuter i stället. Medan kortet visas står den gamla takten kvar högst
+  upp; när man stänger det hoppar siffran upp, blinkar grönt och visar hur
+  mycket mer det blev (samma sak för luckor som ger något för alltid).
+  Alla nissar finns i **nisseregistret**.
 - **Jobb på våningarna** ⭐: bredvid klappmaskinen finns ibland en gul knapp.
   Trycker man på den får man göra ett kort jobb (15–20 sekunder): hamra
   spikar, slå in paket med papper, snöre, etikett och rosett, baka

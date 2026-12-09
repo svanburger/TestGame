@@ -1508,7 +1508,40 @@ function stangModal() {
   const f = modalStangd;
   modalStangd = null;
   if (f) f();
+  if (!ko.length) visaNyTakt();   // (kommer det ett kort efter luckan väntar vi tills det är stängt)
   setTimeout(nastaIKo, 250);
+}
+
+// ---------- Nya nissar och luckor som ger något för alltid ----------
+//  Medan man läser kortet visar siffran högst upp den gamla takten. När rutan
+//  stängs hoppar den upp, blinkar och visar hur mycket mer det blev.
+let taktFore = null;   // takten (utan boostar) innan kortet, eller null
+function frysTakt() {
+  if (taktFore == null) taktFore = perSekTotal(false);
+}
+function visaNyTakt() {
+  if (taktFore == null) return;
+  const fore = taktFore;
+  taktFore = null;
+  const efter = perSekTotal(false);
+  if (efter <= fore * 1.0001) return;
+  // Ökningen i den takt som syns (med boostarna som gäller just nu)
+  const okning = perSekTotal() * (1 - fore / efter);
+  uppdateraHud();
+  const p = el.persek;
+  p.classList.remove("okat");
+  void p.getBoundingClientRect();
+  p.classList.add("okat");
+  // "+X/s" som glider ner under siffran (ovanpå allt, så att den syns över HUD:en)
+  const r = p.getBoundingClientRect();
+  const plus = document.createElement("div");
+  plus.className = "hudplus";
+  plus.textContent = `+${fmt(okning, true)}/s`;
+  plus.style.left = r.left + "px";
+  plus.style.top = r.bottom + 4 + "px";
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 2200);
+  LJUD.pling();
 }
 
 function iKo(f) {
@@ -1683,6 +1716,7 @@ function valjLucka(nr, i) {
 
 function tillampaEffekt(e) {
   const nu = Date.now();
+  if (e.kort || e.perm) frysTakt();
   if (e.klappar) geKlappar(minuterKlappar(e.klappar));
   if (e.kostar) S.klappar = Math.max(0, S.klappar - minuterKostnad(e.kostar));
   if (e.boost) {
@@ -1837,6 +1871,7 @@ function visaPost() {
 function oppnaKuvert() {
   if (S.post <= 0) return;
   S.post--;
+  frysTakt();
   const n = slumpaNisse();
   const res = geKort(n.id);
   spara();
@@ -2305,8 +2340,9 @@ function satt(nyckel, element, text, html = false) {
 
 function uppdateraHud() {
   satt("antal", el.antal, fmt(S.klappar, false, true));
-  const ps = perSekTotal();
-  const boostad = ps > perSekTotal(false) * 1.001;
+  // Medan ett nytt kort visas står den gamla takten kvar (se frysTakt)
+  const ps = perSekTotal() * (taktFore != null ? Math.min(1, taktFore / Math.max(1e-9, perSekTotal(false))) : 1);
+  const boostad = perSekTotal() > perSekTotal(false) * 1.001;
   satt("persek", el.persek, t(`+${fmt(ps, true, true)} klappar i sekunden`, `+${fmt(ps, true, true)} presents per second`));
   el.persek.classList.toggle("boostad", boostad);
 
