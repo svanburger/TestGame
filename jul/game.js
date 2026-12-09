@@ -1868,8 +1868,12 @@ function visaPost() {
     <p class="liten">${t("Tryck på kuvertet", "Tap the envelope")}${S.post > 1 ? ` · ${S.post} ${t("brev", "letters")}` : ""}</p>`);
 }
 
+// Hindrar att ett snabbt dubbeltryck öppnar två brev (då syns bara det andra kortet)
+let kuvertOppnas = false;
+
 function oppnaKuvert() {
-  if (S.post <= 0) return;
+  if (kuvertOppnas || S.post <= 0) return;
+  kuvertOppnas = true;
   S.post--;
   frysTakt();
   const n = slumpaNisse();
@@ -1878,7 +1882,7 @@ function oppnaKuvert() {
   LJUD.virvel();
   const k = ruta.querySelector(".kuvert");
   if (k) k.style.animation = "skaka .15s linear infinite";
-  setTimeout(() => visaKortAvslojande(res), 800);
+  setTimeout(() => { kuvertOppnas = false; visaKortAvslojande(res); }, 800);
 }
 
 function visaNisse(id, { tillbaka = false } = {}) {
