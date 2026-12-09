@@ -854,6 +854,9 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   minuter i stället. Medan kortet visas står den gamla takten kvar högst
   upp; när man stänger det hoppar siffran upp, blinkar grönt och visar hur
   mycket mer det blev (samma sak för luckor som ger något för alltid).
+  Klapparna från ett MAX-kort räknas direkt men syns högst upp först när
+  kortet stängs: då blinkar antalet grönt, "+X 🎁" glider fram och det
+  plingar.
   Alla nissar finns i **nisseregistret**.
 - **Jobb på våningarna** ⭐: bredvid klappmaskinen finns ibland en gul knapp.
   Trycker man på den får man göra ett kort jobb (15–20 sekunder): hamra
