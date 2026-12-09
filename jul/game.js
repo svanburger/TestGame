@@ -1515,32 +1515,43 @@ function stangModal() {
 // ---------- Nya nissar och luckor som ger något för alltid ----------
 //  Medan man läser kortet visar siffran högst upp den gamla takten. När rutan
 //  stängs hoppar den upp, blinkar och visar hur mycket mer det blev.
+//  Samma sak med paketen man får för ett kort som redan har max: de räknas
+//  direkt (så att de inte kan försvinna), men syns högst upp först när kortet stängs.
 let taktFore = null;   // takten (utan boostar) innan kortet, eller null
+let doldaKlappar = 0;  // paket från max-kort som inte visas högst upp än
 function frysTakt() {
   if (taktFore == null) taktFore = perSekTotal(false);
 }
 function visaNyTakt() {
-  if (taktFore == null) return;
-  const fore = taktFore;
-  taktFore = null;
-  const efter = perSekTotal(false);
-  if (efter <= fore * 1.0001) return;
-  // Ökningen i den takt som syns (med boostarna som gäller just nu)
-  const okning = perSekTotal() * (1 - fore / efter);
+  const dolda = doldaKlappar;
+  doldaKlappar = 0;
+  let okning = 0;
+  if (taktFore != null) {
+    const fore = taktFore;
+    taktFore = null;
+    const efter = perSekTotal(false);
+    // Ökningen i den takt som syns (med boostarna som gäller just nu)
+    if (efter > fore * 1.0001) okning = perSekTotal() * (1 - fore / efter);
+  }
+  if (!dolda && !okning) return;
   uppdateraHud();
-  const p = el.persek;
-  p.classList.remove("okat");
-  void p.getBoundingClientRect();
-  p.classList.add("okat");
-  // "+X/s" som glider ner under siffran (ovanpå allt, så att den syns över HUD:en)
-  const r = p.getBoundingClientRect();
-  const plus = document.createElement("div");
-  plus.className = "hudplus";
-  plus.textContent = `+${fmt(okning, true)}/s`;
-  plus.style.left = r.left + "px";
-  plus.style.top = r.bottom + 4 + "px";
-  document.body.appendChild(plus);
-  setTimeout(() => plus.remove(), 2200);
+  // "+X" som glider ner under siffrorna (ovanpå allt, så att den syns över HUD:en)
+  let y = el.persek.getBoundingClientRect().bottom + 4;
+  const blinka = (mal, text) => {
+    mal.classList.remove("okat");
+    void mal.getBoundingClientRect();
+    mal.classList.add("okat");
+    const plus = document.createElement("div");
+    plus.className = "hudplus";
+    plus.textContent = text;
+    plus.style.left = el.persek.getBoundingClientRect().left + "px";
+    plus.style.top = y + "px";
+    y += 34;
+    document.body.appendChild(plus);
+    setTimeout(() => plus.remove(), 2200);
+  };
+  if (dolda) blinka(el.antal.parentElement, `+${fmt(dolda, false, true)} 🎁`);
+  if (okning) blinka(el.persek, `+${fmt(okning, true)}/s`);
   LJUD.pling();
 }
 
@@ -1795,6 +1806,7 @@ function geKort(id) {
     // Redan max (kan hända med ett kort från en lucka): klappar i stället
     const klappar = minuterKlappar(INSTALLNINGAR.kortMaxMinuter);
     geKlappar(klappar);
+    doldaKlappar += klappar;   // syns högst upp när kortet stängs (se visaNyTakt)
     return { id, max: true, klappar };
   }
   S.kort[id] = (S.kort[id] || 0) + 1;
@@ -2343,7 +2355,7 @@ function satt(nyckel, element, text, html = false) {
 }
 
 function uppdateraHud() {
-  satt("antal", el.antal, fmt(S.klappar, false, true));
+  satt("antal", el.antal, fmt(Math.max(0, S.klappar - doldaKlappar), false, true));
   // Medan ett nytt kort visas står den gamla takten kvar (se frysTakt)
   const ps = perSekTotal() * (taktFore != null ? Math.min(1, taktFore / Math.max(1e-9, perSekTotal(false))) : 1);
   const boostad = perSekTotal() > perSekTotal(false) * 1.001;

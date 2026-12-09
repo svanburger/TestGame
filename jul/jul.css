@@ -149,7 +149,7 @@ button { font-family: inherit; color: inherit; }
 @keyframes hopp { 40% { transform: scale(1.07); } }
 .persek { margin-top: 6px; font-size: 18px; font-weight: 800; color: #bfe0ff; white-space: nowrap; }
 .persek.boostad { color: #ffe680; }
-.persek.okat { animation: okat 1.4s ease-out; transform-origin: left center; }
+.persek.okat, .antal.okat { animation: okat 1.4s ease-out; transform-origin: left center; }
 .hudplus { position: fixed; z-index: 45; pointer-events: none; font-weight: 900; font-size: 26px; color: #9cff8a; text-shadow: 0 2px 0 #1d4a1d, 0 0 12px rgba(0,0,0,.6); white-space: nowrap; animation: hudplus 2.2s ease-out forwards; }
 @keyframes hudplus { 0% { opacity: 0; transform: translateY(-8px) scale(.8); } 12% { opacity: 1; transform: translateY(0) scale(1.1); } 70% { opacity: 1; transform: translateY(14px) scale(1); } 100% { opacity: 0; transform: translateY(28px); } }
 @keyframes okat { 0% { transform: scale(1); } 15% { transform: scale(1.08); color: #9cff8a; text-shadow: 0 0 14px #9cff8a; } 60% { color: #9cff8a; } 100% { transform: scale(1); } }
