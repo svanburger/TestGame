@@ -832,6 +832,10 @@ stund varje dag, och nissarna jobbar vidare när man inte spelar.
   order ger också en julstjärna ⭐, högst 5 om dagen
   (`orderStjarnorPerDag` i `game.js`). Så kan man fortsätta samla stjärnor
   efter att släden har åkt.
+  En order om att uppgradera väljer bara våningar som gör minst 10 % av
+  klapparna (`orderMinAndel`), och kräver aldrig fler nivåer än man kan köpa
+  för 20 minuters klappar (`orderMaxMinuter`). Så blir den aldrig en dyr
+  spärr. En gammal order som inte uppfyller det byts ut när spelet startar.
 - **Julkalendern** 📅: varje dag i december öppnas en ny lucka (de man har
   missat går att öppna i efterhand, och resten av året är alla öppna). I
   varje lucka händer något, till exempel att Nissefacket strejkar för gröt,

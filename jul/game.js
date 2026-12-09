@@ -53,7 +53,9 @@ const INSTALLNINGAR = {
   guldrenKlappar: 5,        // ... eller ge lika många klappar som verkstaden gör på 5 minuter (med boostarna som gäller just då)
   dagsmalMinuter: 15,       // dagens leverans: så många minuter av verkstadens klappar (räknat när dagen börjar)
   dagsmalMinst: 2e6,        // ... men aldrig mindre än så här
-  orderStjarnorPerDag: 5,   // extrauppdrag: varje klar order ger en julstjärna, högst så här många om dagen
+  orderStjarnorPerDag: 5,
+  orderMinAndel: 10,        // en order om att uppgradera väljer bara våningar som gör minst så här många % av klapparna ...
+  orderMaxMinuter: 20,      // ... och kräver aldrig fler nivåer än man kan köpa för så här många minuters klappar   // extrauppdrag: varje klar order ger en julstjärna, högst så här många om dagen
   leveransStjarnor: 10,     // julstjärnor för dagens leverans (plus det man träffar på slädturen)
   julaftonStjarnor: 25,     // ... och på julafton
   oppnarDag: [1, 1, 2, 3, 5, 7, 10, 13, 16, 19],  // vilken dag i december varje våning får öppnas
@@ -1017,10 +1019,43 @@ function maskinJobbar(i) {
 }
 
 // Hur stor del av verkstadens klappar våningen gör (utan boostar, så att det inte hoppar när ett jobb är igång)
-function andelText(i) {
+function andelAv(i) {
   const total = perSekTotal(false);
-  const andel = total > 0 ? perSek(i, false) / total * 100 : 0;
+  return total > 0 ? perSek(i, false) / total * 100 : 0;
+}
+function andelText(i) {
+  const andel = andelAv(i);
   return andel > 0 && andel < 1 ? "<1 %" : Math.round(andel) + " %";
+}
+
+// Våningar som är värda att uppgradera för en order: de som gör en rejäl del av
+// klapparna (annars lockar ordern en att köpa dyra nivåer som nästan inte ger något).
+// Någon våning gör alltid minst 10 %, så listan blir aldrig tom.
+function storaVaningar() {
+  const oppna = [];
+  S.nivaer.forEach((n, i) => { if (n > 0) oppna.push(i); });
+  const stora = oppna.filter((i) => andelAv(i) >= INSTALLNINGAR.orderMinAndel);
+  return stora.length ? stora : oppna;
+}
+
+// Vilken nivå en order kan be om på våningen: nästa milstolpe om den är nära, annars
+// 5–10 nivåer till – men aldrig mer än man kan köpa för orderMaxMinuter av verkstadens
+// klappar (utan boostar). 0 om inte ens en nivå ryms.
+function orderMal(avd) {
+  const n = S.nivaer[avd], m = nastaMilstolpe(n);
+  const budget = perSekTotal(false) * 60 * INSTALLNINGAR.orderMaxMinuter;
+  if (m - n <= 15 && kostnad(avd, m - n) <= budget) return m;
+  let rad = 0;
+  while (rad < 10 && kostnad(avd, rad + 1) <= budget) rad++;
+  return rad > 0 ? n + Math.min(rad, 5 + randInt(6)) : 0;
+}
+
+// En order om att uppgradera som inte längre är rimlig: en liten våning, eller för dyr
+function orderOrimlig(o) {
+  if (!o || o.typ !== "niva" || o.forst != null || !S.nivaer[o.avd]) return false;
+  if (!storaVaningar().includes(o.avd)) return true;
+  const kvar = o.mal - S.nivaer[o.avd];
+  return kvar > 0 && kostnad(o.avd, kvar) > perSekTotal(false) * 60 * INSTALLNINGAR.orderMaxMinuter;
 }
 
 // Skylten, knappen och farten på en våning
@@ -1347,17 +1382,12 @@ function startVarde(typ) {
 
 function slumpOrder() {
   const ps = Math.max(1, perSekTotal(false));
-  const oppna = [];
-  S.nivaer.forEach((n, i) => { if (n > 0) oppna.push(i); });
+  const nivaVal = storaVaningar().map((avd) => ({ avd, mal: orderMal(avd) })).filter((x) => x.mal > 0);
   const val = [
     () => ({ typ: "klappar", mal: rund(ps * rand(150, 300)), ort: randInt(ORTER.length) }),
-    () => {
-      const avd = valj(oppna);
-      const n = S.nivaer[avd], m = nastaMilstolpe(n);
-      return { typ: "niva", avd, mal: m - n <= 15 ? m : n + 5 + randInt(6) };
-    },
     () => ({ typ: "tryck", mal: 20 + 5 * randInt(9) }),
   ];
+  if (nivaVal.length) val.push(() => ({ typ: "niva", ...valj(nivaVal) }));
   if (S.orderNr % 4 === 2) val.push(() => ({ typ: "guldren", mal: 1 }));
   if (S.fixade > 0) val.push(() => ({ typ: "fixa", mal: 2 + randInt(3) }));
   if (S.brevKlara > 0 || S.brev > 0) val.push(() => ({ typ: "brev", mal: 1 }));
@@ -2893,7 +2923,8 @@ function forbered() {
   ladda();
   raknaBonus();
   nyDag = kollaDag();
-  if (!S.order) nyOrder();
+  // En gammal order om att uppgradera en liten våning (eller för dyrt) byts mot en ny
+  if (!S.order || orderOrimlig(S.order)) nyOrder();
   visaKopLage();
   ritaByggnad();
   storlekSno();
