@@ -64,7 +64,7 @@ const Jobb = (function () {
 
   let el, canvas, c, startRuta, slutRuta, poangEl, tidEl, titelEl;
   let W = 0, H = 0, X0 = 0, B = 0, dpr = 1;   // W: spelytans bredd, X0: var den börjar, B: hela skärmens bredd (bakgrunden)
-  let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0, skak = 0;
+  let spel = null, val = null, korning = false, tid = 0, poang = 0, forra = 0, bildruta = 0, skak = 0;
   let saker = [], gnistor = [], texter = [];
   let korgX = 0.5, korgMal = 0.5, nastaSak = 0;
   let paket = null, senastTryck = 0, kakor = [];
@@ -111,9 +111,14 @@ const Jobb = (function () {
     addEventListener("resize", storlek);
   }
 
+  // Dubbel upplösning på skärmar med små pixlar, men högst runt 4 miljoner
+  // pixlar per bild. En stor retinaskärm blir annars väldigt varm.
+  function upplosning(b, h) {
+    return Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(4e6 / (b * h))));
+  }
+
   function storlek() {
     if (!el) return;
-    dpr = Math.min(2, devicePixelRatio || 1);
     H = innerHeight;
     // På en dator blir spelytan smalare (men aldrig smalare än den är hög)
     const dator = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -121,6 +126,7 @@ const Jobb = (function () {
     X0 = Math.round((innerWidth - W) / 2);
     B = innerWidth;
     el.style.setProperty("--sida", X0 + "px");
+    dpr = upplosning(B, H);
     canvas.width = B * dpr;
     canvas.height = H * dpr;
     if (spel && spel.typ === "baka") placeraKakor();
@@ -295,11 +301,13 @@ const Jobb = (function () {
   // ---------- Varje bildruta ----------
   function steg(nu) {
     if (!el || el.hidden) return;
+    // Skärmar med 120 Hz behöver inte rita varje bild: högst ungefär 60 i sekunden
+    if (nu - forra < 1000 / 65) { bildruta = requestAnimationFrame(steg); return; }
     const dt = Math.min(0.05, (nu - forra) / 1000 || 0);
     forra = nu;
     if (korning) uppdatera(dt);
     rita(nu / 1000);
-    requestAnimationFrame(steg);
+    bildruta = requestAnimationFrame(steg);
   }
 
   function uppdatera(dt) {
@@ -730,7 +738,8 @@ const Jobb = (function () {
       poangEl.textContent = "0 ⭐";
       tidEl.style.width = "100%";
       forra = performance.now();
-      requestAnimationFrame(steg);
+      cancelAnimationFrame(bildruta);
+      bildruta = requestAnimationFrame(steg);
     },
   };
   return api;

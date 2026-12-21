@@ -55,6 +55,13 @@ button { font-family: inherit; color: inherit; }
 @keyframes inflytt { from { transform: scale(.85); opacity: 0; } }
 
 /* Nissarna och maskinerna rör sig */
+/* ...men bara där man ser dem. Varje rörelse i bilden får webbläsaren att rita
+   om hela verkstaden, så våningar utanför skärmen (.vilar) och allt som ligger
+   under en ruta som täcker verkstaden står still. Annars blir datorn varm. */
+#byggnad .vilar, #byggnad .vilar *,
+body:has(#startskarm:not([hidden]), #pausmeny:not([hidden]), #jobbspel:not([hidden]), #sladtur:not([hidden])) #byggnad * {
+  animation-play-state: paused !important;
+}
 .n-ga { animation: n-ga 7s linear infinite alternate; }
 @keyframes n-ga { to { transform: translateX(var(--d, 160px)); } }
 .n-gung { animation: n-gung .42s ease-in-out infinite alternate; }

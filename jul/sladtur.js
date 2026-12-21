@@ -65,7 +65,7 @@ const Sladtur = (function () {
   let W = 0, H = 0, u = 1, oy = 0, dpr = 1;
   let hus = [], klappar = [], gnistor = [], texter = [], flingor = [];
   let varldX = 0, sladY = 200, sladBas = 200, tid = 0, senastSlapp = -9, korning = false, slutX = 0;
-  let traffar = 0, guldstjarnor = 0, val = null, forra = 0, temaNu = "by";
+  let traffar = 0, guldstjarnor = 0, val = null, forra = 0, bildruta = 0, temaNu = "by";
 
   function bygg() {
     el = document.createElement("div");
@@ -111,11 +111,17 @@ const Sladtur = (function () {
     addEventListener("resize", storlek);
   }
 
+  // Dubbel upplösning på skärmar med små pixlar, men högst runt 4 miljoner
+  // pixlar per bild. En stor retinaskärm blir annars väldigt varm.
+  function upplosning(b, h) {
+    return Math.min(2, devicePixelRatio || 1, Math.max(1, Math.sqrt(4e6 / (b * h))));
+  }
+
   function storlek() {
     if (!el) return;
-    dpr = Math.min(2, devicePixelRatio || 1);
     W = innerWidth;
     H = innerHeight;
+    dpr = upplosning(W, H);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     // Banan är 600 enheter hög, men minst synligBredd enheter bred. På en
@@ -194,6 +200,8 @@ const Sladtur = (function () {
   // ---------- Varje bildruta ----------
   function steg(nu) {
     if (!el || el.hidden) return;
+    // Skärmar med 120 Hz behöver inte rita varje bild: högst ungefär 60 i sekunden
+    if (nu - forra < 1000 / 65) { bildruta = requestAnimationFrame(steg); return; }
     const dt = Math.min(0.05, (nu - forra) / 1000 || 0);
     forra = nu;
     if (korning) {
@@ -204,7 +212,7 @@ const Sladtur = (function () {
       if (varldX > slutX) avsluta();
     }
     rita();
-    requestAnimationFrame(steg);
+    bildruta = requestAnimationFrame(steg);
   }
 
   function uppdatera(dt) {
@@ -619,7 +627,8 @@ const Sladtur = (function () {
       framsteg.firstElementChild.style.width = "0%";
       framsteg.lastElementChild.style.left = "0%";
       forra = performance.now();
-      requestAnimationFrame(steg);
+      cancelAnimationFrame(bildruta);
+      bildruta = requestAnimationFrame(steg);
     },
   };
 })();

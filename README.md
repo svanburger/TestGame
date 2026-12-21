@@ -925,6 +925,13 @@ ett hemligt id, så två som heter likadant på olika enheter blandas inte ihop
 (djuret gör att man ser skillnad). Finns det bara en spelare och webbläsaren
 får spela ljud direkt börjar spelet med en gång.
 
+**Ström:** animationerna i verkstaden (nissar, maskiner, ljusslingor) står
+still på våningar som inte syns på skärmen och när pausmenyn, slädturen, ett
+jobb eller startskärmen täcker verkstaden. Snön ritas högst 30 gånger i
+sekunden, och slädturen och jobben ritas högst cirka 60 gånger i sekunden och
+med högst runt 4 miljoner pixlar. Annars blir en dator med stor skärm varm och
+batteriet tar slut fort.
+
 **Supabase:** för att varje spelare ska ha en enda rad på topplistan på nätet
 måste hela `supabase.sql` köras igen i Supabase (SQL Editor → New query →
 klistra in → Run). Tills dess läggs varje leverans till som en ny rad, som förut.
