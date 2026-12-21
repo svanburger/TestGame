@@ -927,6 +927,7 @@ function ritaByggnad() {
       <path d="M 96 -24 L 150 -40" stroke="#6b4428" stroke-width="3"/>
     </g></g>`;
 
+  bevakaSynliga();
   ritat = [];
   for (let i = 0; i < oppna; i++) ritat[i] = { nissar: -1, ui: "" };
   ritaTakskylt();
@@ -934,6 +935,17 @@ function ritaByggnad() {
   uppdateraVaningar(true);
   ritaMaskiner();
   ritaAllaHandelser();
+}
+
+// Våningar som inte syns på skärmen får klassen "vilar", så att deras
+// animationer står still (se jul.css). Det sparar mycket ström.
+const synlighet = window.IntersectionObserver ? new IntersectionObserver((poster) => {
+  for (const p of poster) p.target.classList.toggle("vilar", !p.isIntersecting);
+}, { rootMargin: "150px 0px" }) : null;
+function bevakaSynliga() {
+  if (!synlighet) return;
+  synlighet.disconnect();
+  for (const g of svg.querySelectorAll(":scope > g, #sladeNere")) synlighet.observe(g);
 }
 
 function beraknaUiSkala() {
@@ -2354,6 +2366,14 @@ function satt(nyckel, element, text, html = false) {
   else element.textContent = text;
 }
 
+// Staplarna ändras bara när det syns (en tiondels procent), inte varje bildruta
+function sattBredd(nyckel, element, andel) {
+  const bredd = (andel * 100).toFixed(1) + "%";
+  if (senast[nyckel] === bredd) return;
+  senast[nyckel] = bredd;
+  element.style.width = bredd;
+}
+
 function uppdateraHud() {
   satt("antal", el.antal, fmt(Math.max(0, S.klappar - doldaKlappar), false, true));
   // Medan ett nytt kort visas står den gamla takten kvar (se frysTakt)
@@ -2367,7 +2387,7 @@ function uppdateraHud() {
     const andel = Math.max(0, Math.min(1, orderAndel(o)));
     satt("orderText", el.orderText, andel >= 1 ? t(`Klar! Tryck här: ${beloningText(o.beloning)}`, `Done! Tap here: ${beloningText(o.beloning)}`) : orderText(o));
     satt("orderProcent", el.orderProcent, Math.floor(andel * 100) + " %");
-    el.orderStapel.style.width = andel * 100 + "%";
+    sattBredd("orderStapel", el.orderStapel, andel);
     el.order.classList.toggle("klar", andel >= 1);
   }
 
@@ -2389,7 +2409,7 @@ function uppdateraHud() {
           : t(`Gör ${fmt(S.dag.mal)} nya 🎁 i dag`, `Make ${fmt(S.dag.mal)} new 🎁 today`));
     const ja = klar ? 1 : Math.min(1, S.dag.gjort / S.dag.mal);
     satt("julmalProcent", el.julmalProcent, klar ? "✔" : Math.floor(ja * 100) + " %");
-    el.julmalStapel.style.width = ja * 100 + "%";
+    sattBredd("julmalStapel", el.julmalStapel, ja);
     el.julmal.classList.toggle("redo", redo);
     el.julmal.classList.toggle("levererat", klar);
     const nere = $("sladeNere");
@@ -2423,15 +2443,20 @@ if (window.ResizeObserver) new ResizeObserver(matHud).observe(hud);
 const sno = $("sno");
 const snoCtx = sno.getContext("2d");
 let flingor = [];
+// Snön ritas i vanlig upplösning (flingorna är ändå suddiga prickar) och
+// högst 30 gånger i sekunden. Det räcker för ögat och sparar mycket ström.
+let snoTid = 0;
 function storlekSno() {
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  sno.width = innerWidth * dpr;
-  sno.height = innerHeight * dpr;
-  snoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sno.width = innerWidth;
+  sno.height = innerHeight;
   const antal = Math.round(Math.min(110, innerWidth * innerHeight / 9000));
   flingor = Array.from({ length: antal }, () => ({ x: rand(0, innerWidth), y: rand(0, innerHeight), r: rand(1, 3.2), v: rand(18, 50), s: rand(0, 6) }));
 }
 function ritaSno(dt, tid) {
+  snoTid += dt;
+  if (snoTid < 1 / 31) return;
+  dt = Math.min(snoTid, 0.1);
+  snoTid = 0;
   snoCtx.clearRect(0, 0, innerWidth, innerHeight);
   snoCtx.fillStyle = "rgba(255,255,255,.85)";
   snoCtx.beginPath();
@@ -2941,7 +2966,8 @@ function loop(nu) {
   handelseTick(nu, dt);
   besokTick(nu);
   if (!panel.hidden) placeraSpot();
-  ritaSno(dt, nu);
+  // Under slädturen, jobbspelen och pausmenyn syns inte snön (eller ska stå still)
+  if (pausmeny.hidden && !sladenIgang && !Jobb.igang) ritaSno(dt, nu);
   requestAnimationFrame(loop);
 }
 
