@@ -55,13 +55,11 @@ button { font-family: inherit; color: inherit; }
 @keyframes inflytt { from { transform: scale(.85); opacity: 0; } }
 
 /* Nissarna och maskinerna rör sig */
-/* ...men bara där man ser dem. Varje rörelse i bilden får webbläsaren att rita
-   om hela verkstaden, så våningar utanför skärmen (.vilar) och allt som ligger
-   under en ruta som täcker verkstaden står still. Annars blir datorn varm. */
-#byggnad .vilar, #byggnad .vilar *,
-body:has(#startskarm:not([hidden]), #pausmeny:not([hidden]), #jobbspel:not([hidden]), #sladtur:not([hidden])) #byggnad * {
-  animation-play-state: paused !important;
-}
+/* ...men inte i full fart: game.js pausar de ständiga animationerna och
+   flyttar fram dem 20 gånger i sekunden, och bara de som syns (se
+   flyttaAnimationer och BILDER_PER_SEK). Innan spelet har börjat står
+   verkstaden helt still bakom startskärmen. */
+body:has(#startskarm:not([hidden])) #byggnad * { animation-play-state: paused; }
 .n-ga { animation: n-ga 7s linear infinite alternate; }
 @keyframes n-ga { to { transform: translateX(var(--d, 160px)); } }
 .n-gung { animation: n-gung .42s ease-in-out infinite alternate; }
@@ -179,7 +177,9 @@ body:has(#startskarm:not([hidden]), #pausmeny:not([hidden]), #jobbspel:not([hidd
 .hudkort .procent { color: var(--gron); }
 .hudkort .text { margin: 3px 0 7px; font-size: 17px; font-weight: 800; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .hudkort .stapel { height: 11px; border-radius: 6px; background: #e8dccb; overflow: hidden; }
-.hudkort .stapel > div { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(#7ed36a, #3fa34a); transition: width .3s; }
+/* Stapeln är alltid full bredd och skjuts in från vänster med transform
+   (game.js, sattBredd): då behöver webbläsaren inte räkna om sidan. */
+.hudkort .stapel > div { height: 100%; width: 100%; transform: translateX(-100%); border-radius: 6px; background: linear-gradient(#7ed36a, #3fa34a); transition: transform .3s; }
 #julmalStapel { background: linear-gradient(#ff7a6a, #d4302c); }
 #order.klar { background: linear-gradient(#fff3a8, #ffd23f); animation: klarpuls 1.2s ease-in-out infinite; }
 #order.klar .rubrik { color: #7a4a00; }

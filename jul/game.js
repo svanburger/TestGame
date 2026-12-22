@@ -942,6 +942,25 @@ function ritaByggnad() {
 const synlighet = window.IntersectionObserver ? new IntersectionObserver((poster) => {
   for (const p of poster) p.target.classList.toggle("vilar", !p.isIntersecting);
 }, { rootMargin: "150px 0px" }) : null;
+// Spelets ständiga animationer (nissar, maskiner, ljusslingor, blinkande
+// ögon) pausas, och loopen flyttar fram dem BILDER_PER_SEK gånger i sekunden:
+// bara de som syns. Varje rörelse i en SVG-bild får webbläsaren att räkna om
+// och rita om sidan, och annars blev det upp till 120 gånger i sekunden.
+// Korta engångsrörelser (ett kort som vänds) går som vanligt. Listan görs om
+// när det kommer nya element eller en klass ändras.
+let rorliga = null;
+new MutationObserver((lista) => {
+  if (rorliga && lista.some((m) => m.type === "attributes" || [...m.addedNodes].some((n) => n.nodeType === 1))) rorliga = null;
+}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+function flyttaAnimationer(nu) {
+  if (!document.getAnimations) return;   // gamla webbläsare: då går allt som förut
+  if (!rorliga) {
+    rorliga = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.getTiming().iterations === Infinity &&
+      !a.effect.target.closest("#startskarm, #pausmeny, #jobbspel, #sladtur"));
+    for (const a of rorliga) a.pause();
+  }
+  for (const a of rorliga) if (!a.effect.target.closest(".vilar")) a.currentTime = nu;
+}
 function bevakaSynliga() {
   if (!synlighet) return;
   synlighet.disconnect();
@@ -2366,12 +2385,13 @@ function satt(nyckel, element, text, html = false) {
   else element.textContent = text;
 }
 
-// Staplarna ändras bara när det syns (en tiondels procent), inte varje bildruta
+// Staplarna ändras bara när det syns (en tiondels procent), inte varje bildruta.
+// De flyttas med transform (se jul.css), så att sidan inte behöver räknas om.
 function sattBredd(nyckel, element, andel) {
-  const bredd = (andel * 100).toFixed(1) + "%";
-  if (senast[nyckel] === bredd) return;
-  senast[nyckel] = bredd;
-  element.style.width = bredd;
+  const flytt = `translateX(${(andel * 100 - 100).toFixed(1)}%)`;
+  if (senast[nyckel] === flytt) return;
+  senast[nyckel] = flytt;
+  element.style.transform = flytt;
 }
 
 function uppdateraHud() {
@@ -2444,8 +2464,7 @@ const sno = $("sno");
 const snoCtx = sno.getContext("2d");
 let flingor = [];
 // Snön ritas i vanlig upplösning (flingorna är ändå suddiga prickar) och
-// högst 30 gånger i sekunden. Det räcker för ögat och sparar mycket ström.
-let snoTid = 0;
+// bara när verkstaden rör sig (se BILDER_PER_SEK). Det sparar mycket ström.
 function storlekSno() {
   sno.width = innerWidth;
   sno.height = innerHeight;
@@ -2453,10 +2472,6 @@ function storlekSno() {
   flingor = Array.from({ length: antal }, () => ({ x: rand(0, innerWidth), y: rand(0, innerHeight), r: rand(1, 3.2), v: rand(18, 50), s: rand(0, 6) }));
 }
 function ritaSno(dt, tid) {
-  snoTid += dt;
-  if (snoTid < 1 / 31) return;
-  dt = Math.min(snoTid, 0.1);
-  snoTid = 0;
   snoCtx.clearRect(0, 0, innerWidth, innerHeight);
   snoCtx.fillStyle = "rgba(255,255,255,.85)";
   snoCtx.beginPath();
@@ -2724,7 +2739,8 @@ function visaProblemKnapp() {
   for (const k in handelser) {
     if (!vaningSyns(Number(k)) && !HANDELSE_TYPER[handelser[k].typ].rorlig) { i = Number(k); break; }
   }
-  if (i < 0) { problemKnapp.hidden = true; problemVaning = -1; return; }
+  // (sätts bara när det ändras: varje ändring får webbläsaren att räkna om sidan)
+  if (i < 0) { if (!problemKnapp.hidden) problemKnapp.hidden = true; problemVaning = -1; return; }
   if (i === problemVaning && !problemKnapp.hidden) return;
   problemVaning = i;
   const g = $("v" + i);
@@ -2921,6 +2937,13 @@ besokKnapp.addEventListener("click", () => { LJUD.papper(); visaBesok(); });
 // ---------------------------------------------------------------------
 let forraTid = performance.now(), sparTimer = 0, uiTimer = 0, rensTimer = 0;
 
+// Hur många gånger i sekunden spelet (nissarna, snön och siffrorna) rör sig.
+// Skärmen uppdateras 60–120 gånger i sekunden, men varje gång bilden ändras
+// får webbläsaren räkna om och rita om hela verkstaden. 20 räcker för ögat
+// och gör att datorn inte blir varm (30 ser lite mjukare ut men drar mer).
+// Guldrenen, minispelen och slädturen rör sig ändå i full fart.
+const BILDER_PER_SEK = 20;
+
 function loop(nu) {
   let dt = (nu - forraTid) / 1000;
   forraTid = nu;
@@ -2933,6 +2956,12 @@ function loop(nu) {
   geKlappar(perSekTotal() * dt);
 
   uppdateraHud();
+  if (!panel.hidden) placeraSpot();
+  // Under slädturen, jobbspelen och pausmenyn står verkstaden och snön still
+  if (pausmeny.hidden && !sladenIgang && !Jobb.igang) {
+    flyttaAnimationer(nu);
+    ritaSno(Math.min(dt, 0.1), nu);
+  }
   uiTimer += dt;
   if (uiTimer > 0.25) {
     uiTimer = 0;
@@ -2965,10 +2994,10 @@ function loop(nu) {
 
   handelseTick(nu, dt);
   besokTick(nu);
-  if (!panel.hidden) placeraSpot();
-  // Under slädturen, jobbspelen och pausmenyn syns inte snön (eller ska stå still)
-  if (pausmeny.hidden && !sladenIgang && !Jobb.igang) ritaSno(dt, nu);
-  requestAnimationFrame(loop);
+  // Nästa varv om ungefär 1/BILDER_PER_SEK sekund, vid nästa bildruta.
+  // (requestAnimationFrame gör att loopen står still när fliken är gömd.)
+  if (guldrenFlyger) requestAnimationFrame(loop);
+  else setTimeout(() => requestAnimationFrame(loop), 1000 / BILDER_PER_SEK - 6);
 }
 
 document.addEventListener("visibilitychange", () => {
