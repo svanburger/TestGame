@@ -2944,6 +2944,21 @@ let forraTid = performance.now(), sparTimer = 0, uiTimer = 0, rensTimer = 0;
 // Guldrenen, minispelen och slädturen rör sig ändå i full fart.
 const BILDER_PER_SEK = 20;
 
+// Vila: står spelet öppet utan att någon rör musen, trycker eller skriver på
+// VILA_EFTER sekunder (eller ligger fönstret bakom ett annat), står nissarna
+// och snön still och siffrorna räknas upp två gånger i sekunden. Allt vaknar
+// vid nästa rörelse. Annars drar en flik som bara står öppen lika mycket
+// ström som när någon spelar.
+const VILA_EFTER = 60;
+let senastAktiv = performance.now();
+for (const typ of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"]) {
+  addEventListener(typ, () => { senastAktiv = performance.now(); }, { capture: true, passive: true });
+}
+addEventListener("focus", () => { senastAktiv = performance.now(); });
+function vilar(nu) {
+  return nu - senastAktiv > VILA_EFTER * 1000 || !document.hasFocus();
+}
+
 function loop(nu) {
   let dt = (nu - forraTid) / 1000;
   forraTid = nu;
@@ -2957,8 +2972,10 @@ function loop(nu) {
 
   uppdateraHud();
   if (!panel.hidden) placeraSpot();
-  // Under slädturen, jobbspelen och pausmenyn står verkstaden och snön still
-  if (pausmeny.hidden && !sladenIgang && !Jobb.igang) {
+  // Under slädturen, jobbspelen och pausmenyn står verkstaden och snön still,
+  // och när ingen har rört spelet på en stund (se VILA_EFTER)
+  const sover = vilar(nu);
+  if (!sover && pausmeny.hidden && !sladenIgang && !Jobb.igang) {
     flyttaAnimationer(nu);
     ritaSno(Math.min(dt, 0.1), nu);
   }
@@ -2997,7 +3014,7 @@ function loop(nu) {
   // Nästa varv om ungefär 1/BILDER_PER_SEK sekund, vid nästa bildruta.
   // (requestAnimationFrame gör att loopen står still när fliken är gömd.)
   if (guldrenFlyger) requestAnimationFrame(loop);
-  else setTimeout(() => requestAnimationFrame(loop), 1000 / BILDER_PER_SEK - 6);
+  else setTimeout(() => requestAnimationFrame(loop), sover ? 500 : 1000 / BILDER_PER_SEK - 6);
 }
 
 document.addEventListener("visibilitychange", () => {
