@@ -925,6 +925,184 @@ ett hemligt id, så två som heter likadant på olika enheter blandas inte ihop
 (djuret gör att man ser skillnad). Finns det bara en spelare och webbläsaren
 får spela ljud direkt börjar spelet med en gång.
 
+**Ström:** varje gång något rör sig i en SVG-bild får webbläsaren räkna om
+och rita om sidan. Därför rör sig spelet bara 20 gånger i sekunden
+(`BILDER_PER_SEK` i `jul/game.js`), inte 60–120 som skärmen: huvudloopen går
+i den takten, och de ständiga animationerna (nissar, maskiner, ljusslingor,
+blinkande ögon) pausas och flyttas fram av loopen (`flyttaAnimationer`).
+Korta engångsrörelser, guldrenen, slädturen och jobben går i full fart.
+Våningar som inte syns på skärmen står helt still, liksom allt under
+pausmenyn, slädturen, jobben och startskärmen. Slädturen och jobben ritas
+högst cirka 60 gånger i sekunden och med högst runt 4 miljoner pixlar.
+Staplarna i HUD:en flyttas med `transform`. Utan det här blir en dator varm
+och batteriet tar slut fort.
+
+**Supabase:** topplistan sparar nu också nivån. Kör hela `supabase.sql`
+igen i Supabase (SQL Editor → New query → klistra in → Run). Tills dess
+sparas resultaten ändå, men utan nivå.
+
+## Ensamma hemma på lördag 🏠
+
+Ett äventyr i 3D (kapitel 1–3). Storyn finns i `aventyr/STORY.md`. Man
+väljer två syskon och spelar en eller två.
+
+| | Xbox-handkontroll | iPad | Dator (spelare 1 / spelare 2) |
+|---|---|---|---|
+| Gå | Vänster spak eller styrkorset | Joysticken | WASD / piltangenterna |
+| Hoppa | A | HOPP | Mellanslag / höger Shift |
+| Gör något, prata | X | Knappen i mitten | F eller T / Enter |
+| Byt barn (en spelare) | Y | 🔄 | C |
+| Vrid kameran | Höger spak | Dra med fingret | Q och E |
+| Paus | Menyknappen (☰) | ⏸ | P eller Esc |
+| Välja i menyerna | Styrkorset och A | Tryck | Mus eller Tab och Enter |
+
+Med två spelare har man en handkontroll var på Xboxen (den första är
+spelare 1 🔵). På iPaden har spelare 1 joysticken till vänster och
+spelare 2 den till höger. Flyttar spaken en muspekare på Xboxen ska
+handkontrollen ställas in som spelkontroll i Edge.
+
+## Tomtens verkstad AB 🎅
+
+Tomten är sjukskriven (”akut julutmattning”), så nu är det du som är chef
+för verkstaden. Spelet är gjort för att räcka hela december: man spelar en
+stund varje dag, och nissarna jobbar vidare när man inte spelar.
+
+- **Tryck på klappmaskinen** (den stora röda knappen mitt på varje våning)
+  så blir det klappar 🎁. Siffran högst upp är alla klappar man har, och
+  under den står hur många nissarna gör i sekunden.
+- **Dagens leverans** 🛷: varje dag i december ska släden till ett nytt
+  ställe (Kiruna, Göteborg, London, Kairo, Rio, Månen ... och hela världen
+  på julafton). Kortet högst upp visar dagen, stället och hur många klappar
+  som behövs. Målet är ungefär en kvarts klappar, och bara nya klappar som
+  görs medan man spelar räknas (klapparna man redan har räknas inte, dem
+  köper man saker för). Kortet visar hur många nya som är kvar att göra. När målet är nått hoppar släden nere vid marken:
+  tryck på den och **kör släden själv** över hustaken. Släden flyger av sig
+  själv, och man trycker när en skorsten är under den. Banan ser ut som
+  stället man åker till (by, stad, strand, öken, nordpol eller månen).
+  Guldskorstenar ger guldstjärnor. Sedan flyger släden över verkstaden,
+  dagen får en stämpel och man ser vart släden ska i morgon. Man får
+  **julstjärnor** ⭐ (10 för leveransen, 25 på julafton, en för var tredje
+  klapp i en skorsten och en för varje guldskorsten), och varje stjärna gör
+  allt 5 % fortare för alltid. Släden åker en gång per dag, men verkstaden
+  börjar aldrig om. Turen går att köra igen på skoj. Julstjärnorna kommer
+  med på topplistan.
+- **Missade dagar** 📅: har man inte spelat några dagar kan man ta igen dem.
+  När dagens leverans är klar trycker man på leveranskortet och väljer en
+  missad dag. Den blir dagens leverans (med ett nytt mål efter hur fort
+  verkstaden går nu), och man kör släden dit och får julstjärnor som vanligt.
+  Varje dag kan levereras en gång.
+- **Uppgradera** med den gröna knappen på varje våning (grå = inte råd än).
+  Vid nivå 10, 25, 50, 100 ... går våningen **dubbelt så fort** och en ny
+  nisse börjar. Stapeln på skylten visar hur långt det är kvar.
+  Skylten visar också hur stor del av verkstadens klappar våningen gör
+  (🎁 38 %, utan boostar). Ett jobb gör mest nytta på den största våningen.
+  Under knappen står hur mycket fler klappar i sekunden köpet ger, alltså
+  hur mycket siffran högst upp ökar.
+  Knappen **×1** nere till höger byter till ×10 och Max.
+- **Nya våningar** öppnas längst ner, där byggnadsställningen står:
+  Inslagningen, Pepparkaksfabriken, Strumpstickeriet, Renstallet,
+  Black Friday-lagret, IT-avdelningen, Konsultfirman, Poddstudion och
+  Rymdbasen. De får öppnas efter hand i december (1, 1, 2, 3, 5, 7, 10, 13,
+  16 och 19 december, `oppnarDag` i `game.js`). Innan dess väntar de på
+  bygglov.
+- **Dagens order** 📦 är ett mål i taget. Är den klar blir kortet gult, och
+  man trycker på det för att få belöningen. **Extrauppdrag:** varje klar
+  order ger också en julstjärna ⭐, högst 5 om dagen
+  (`orderStjarnorPerDag` i `game.js`). Så kan man fortsätta samla stjärnor
+  efter att släden har åkt.
+  En order om att uppgradera väljer bara våningar som gör minst 10 % av
+  klapparna (`orderMinAndel`), och kräver aldrig fler nivåer än man kan köpa
+  för 20 minuters klappar (`orderMaxMinuter`). Så blir den aldrig en dyr
+  spärr. En gammal order som inte uppfyller det byts ut när spelet startar.
+- **Julkalendern** 📅: varje dag i december öppnas en ny lucka (de man har
+  missat går att öppna i efterhand, och resten av året är alla öppna). I
+  varje lucka händer något, till exempel att Nissefacket strejkar för gröt,
+  att konsulten vill ”effektivisera julglädjen” eller att renarna kräver
+  friskvårdsbidrag. Man väljer mellan två saker, och det man väljer gör att
+  det går fortare eller långsammare en stund, eller ger något för alltid.
+- **Nisseposten** 🧝: i brev från ordrar, luckor och guldrenen finns nissar
+  att samla. Det finns 26 nissar (vanliga, ovanliga, sällsynta och
+  legendariska), och var och en ger en bonus. Får man samma nisse igen går
+  den upp i nivå: 1, 3, 6, 10 och 15 kort ger nivå 1–5. Kortet visar hur
+  många som behövs till nästa nivå, och **MAX** på nivå 5. När man öppnar
+  nisseposten står det om kortet gav en ny nivå ("Förut: …") eller ingen
+  ökning den här gången (och vad nästa nivå ger). Nissar som har MAX kommer
+  inte längre i nisseposten; är en hel grupp klar fördelas dess chans på de
+  andra. Ger en lucka ett kort på en nisse med MAX får man klappar för 10
+  minuter i stället. Medan kortet visas står den gamla takten kvar högst
+  upp; när man stänger det hoppar siffran upp, blinkar grönt och visar hur
+  mycket mer det blev (samma sak för luckor som ger något för alltid).
+  Klapparna från ett MAX-kort räknas direkt men syns högst upp först när
+  kortet stängs: då blinkar antalet grönt, "+X 🎁" glider fram och det
+  plingar.
+  Alla nissar finns i **nisseregistret**.
+- **Jobb på våningarna** ⭐: bredvid klappmaskinen finns ibland en gul knapp.
+  Trycker man på den får man göra ett kort jobb (15–20 sekunder): hamra
+  spikar, slå in paket med papper, snöre, etikett och rosett, baka
+  pepparkakor tills de är gyllene, fånga garn, mata renarna, fånga paket,
+  laga buggar, fånga idéer, pipa bort svordomarna i podden eller styra
+  raketen mellan stjärnor och meteoriter. Man får 1–3 stjärnor, och våningen går 2–4 gånger fortare i tre
+  minuter. Sedan dröjer det fyra minuter innan våningen har ett nytt jobb.
+  På en dator med mus eller styrplatta är spelytan bara 70 % av skärmens
+  bredd (aldrig smalare än den är hög), så att pekaren hinner över.
+  Bakgrunden fyller ändå hela skärmen. Korgen
+  i fångstspelen följer musen utan att man behöver hålla in knappen.
+- **Önskebrev** 📮: var fjärde minut kommer ett brev från ett barn (högst tre
+  väntar i brevlådan, också när man inte spelar). Barnet har ritat vad hen
+  önskar sig, så man behöver inte kunna läsa. Sedan bygger man leksaken
+  själv: vad det är (robot, bil, nalle eller raket), färgen och något extra
+  (vingar, krona, rosett eller stjärnor). Barnet blir alltid glatt, men ju
+  mer som stämmer, desto fler klappar. Stämmer allt blir det nissepost också.
+- **Besök i receptionen** 🔔: var femte till nionde minut står någon och vill
+  göra affärer. Riskkapitalisten Viktor Växt (Hockeyklubban Ventures, i
+  fleeceväst) ger massor av klappar direkt men vill ha en bit av allt ni gör,
+  vill att kurvan ska se ut som en hockeyklubba eller att Påskharen ska köpa
+  verkstaden. Säljaren Sixten Sälj säljer synergikaffe, klappar på blockkedjan,
+  AI-nissen och Rudolfmynt, och lovar alltid enorm avkastning (ROI). Köper man
+  något räknar revisorn Rut ut den riktiga avkastningen efteråt och jämför med
+  vad Sixten lovade. Vissa köp lönar sig, andra inte alls. Besökaren väntar
+  en och en halv minut.
+- **Det händer saker i verkstaden**: en nisse somnar 💤, det börjar brinna 🔥,
+  en maskin går sönder 🔧, konsulten Kenneth smyger iväg med en säck klappar
+  💼 eller en ren rymmer 🦌. Våningen gör hälften så många klappar tills man
+  har fixat det. Tryck på det som händer (elden och maskinen behöver flera
+  tryck, Kenneth och renen måste man hinna fånga). Den som fixar får klappar
+  och en rolig replik. Händer det på en våning man inte ser kommer en röd
+  knapp längst ner som scrollar dit.
+- **Guldrenen** 🦌 flyger förbi ibland. Fångar man den blir det guldrush
+  (allt går 5 gånger fortare, även ovanpå jobb och andra boostar), klappar
+  (lika många som verkstaden gör på 5 minuter i den takt som gäller just då)
+  eller nissepost. Den börjar utanför skärmen, så den syns inte i förväg.
+- **När man kommer tillbaka** står det vad nissarna har gjort medan man var
+  borta (högst 8 timmar, fler med vissa nissar), och lite nyheter från
+  verkstaden.
+- **Nya nissar**: när en våning får en ny nisse säger Gunnel något om den
+  nyanställda (”Hon har många paket i luften”), och när det går dubbelt så
+  fort har Kenneth en förklaring (”Synergierna har slagit in”).
+
+Spelet sparas på enheten (`localStorage`, nyckeln `jul`). Siffrorna för
+våningarna står högst upp i `jul/game.js`, och alla texter (luckor,
+nissar, ordrar och nyheter) står i `jul/texter.js`. Grafiken finns i
+`jul/grafik.js`, slädturen i `jul/sladtur.js`, jobben på
+våningarna i `jul/jobb.js` och önskebreven i `jul/brev.js`.
+
+**Spelare:** varje person på enheten har en egen verkstad. Startskärmen
+frågar *Vem spelar?*; man trycker på sitt namn eller på *➕ Ny spelare* (namn
+och ett djur). Två spelare på samma enhet får inte heta likadant. *Ändra
+spelare* byter namn eller tar bort en spelare, och *👤 Byt spelare* finns i
+pausmenyn. *🔄 Börja om* i pausmenyn gäller bara den som spelar (spelet frågar
+först). Ett gammalt sparat spel blir den första spelaren.
+
+**Ljud:** i pausmenyn kan man stänga av ♪ musiken, 🗣️ rösterna och 🔔
+effekterna (tryck, pling, fanfarer, minispelen och slädturen) var för sig.
+Valen gäller hela enheten.
+
+På topplistan står spelarens djur och namn (till exempel *🦊 Andreas*), och
+varje spelare har bara en rad som uppdateras efter varje leverans. Spelaren har
+ett hemligt id, så två som heter likadant på olika enheter blandas inte ihop
+(djuret gör att man ser skillnad). Finns det bara en spelare och webbläsaren
+får spela ljud direkt börjar spelet med en gång.
+
 **Ström:** animationerna i verkstaden (nissar, maskiner, ljusslingor) står
 still på våningar som inte syns på skärmen och när pausmenyn, slädturen, ett
 jobb eller startskärmen täcker verkstaden. Snön ritas högst 30 gånger i
