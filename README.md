@@ -934,8 +934,11 @@ Korta engångsrörelser, guldrenen, slädturen och jobben går i full fart.
 Våningar som inte syns på skärmen står helt still, liksom allt under
 pausmenyn, slädturen, jobben och startskärmen. Slädturen och jobben ritas
 högst cirka 60 gånger i sekunden och med högst runt 4 miljoner pixlar.
-Staplarna i HUD:en flyttas med `transform`. Utan det här blir en dator varm
-och batteriet tar slut fort.
+Staplarna i HUD:en flyttas med `transform`. Står spelet öppet utan att någon
+rör musen, trycker eller skriver på en minut (`VILA_EFTER`), eller ligger
+fönstret bakom ett annat, står nissarna och snön still tills någon rör spelet
+igen (siffrorna räknas upp ändå). Utan det här blir en dator varm och
+batteriet tar slut fort.
 
 **Supabase:** topplistan sparar nu också nivån. Kör hela `supabase.sql`
 igen i Supabase (SQL Editor → New query → klistra in → Run). Tills dess
