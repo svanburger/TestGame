@@ -73,7 +73,7 @@ const B = {x: 1.75, z: 0, v: 0, a: 0, ratt: 0, gung: 0}, lage = {antalStopp: INS
 const spak = {id: null, x: 0, y: 0, ox: 0, oy: 0}, tang = {};
 // Börje är en man av få ord: högst en replik var 25:e sekund, och samma replik tidigast efter två minuter
 const BILD = {Gerd: 'gerd', 'Radio Fjärhälla': 'radio', Växeln: 'vaxeln', ...Object.fromEntries(Object.entries(FIGURER).map(([id, d]) => [d.namn, id]))};
-const bubbla = (vem, text) => { $('vemprat').textContent = vem; $('bubbla').querySelector('img').src = `fig/${BILD[vem] || 'borje'}.png`; $('replik').textContent = text; $('bubbla').hidden = false; };
+const bubbla = (vem, text) => { $('bubbla').classList.toggle('lang', text.length > 95); $('vemprat').textContent = vem; $('bubbla').querySelector('img').src = `fig/${BILD[vem] || 'borje'}.png`; $('replik').textContent = text; $('bubbla').hidden = false; };
 const sagda = {}, sag = (n, tvinga) => { if (!tvinga && (L.talar() || lage.tid < lage.tystTill || lage.tid - (sagda[n] ?? -999) < 120)) return; sagda[n] = lage.tid; bubbla('Börje', L.REPLIKER[n]); const t = L.prata(n); lage.pratTill = lage.tid + t; lage.tystTill = lage.tid + t + 25; };
 // En replik ur manus.js: visas alltid som text, och läses upp om den är inläst. Svarar nej om någon annan pratar.
 const lasUpp = (n, tvinga) => {
@@ -133,7 +133,7 @@ const visaGava = (i, k) => { gavan.o?.removeFromParent(); const o = gavan.o = ga
 const gavaIvag = (f, ratt) => { const o = gavan.o; if (!o) return; if (!ratt) { o.removeFromParent(); gavan.o = null; return; } s.attach(o); f.getWorldPosition(gavan.fran); gavan.fran.y = 3.4; gavan.t = .001; o.scale.setScalar(1.15); };
 const flyttaGava = dt => {
   const o = gavan.o; if (!o || !gavan.t) return; if (gavan.t >= 1) { if (Math.abs(o.position.z - B.z) > 40) { o.removeFromParent(); gavan.o = null; } return; }
-  gavan.t = Math.min(1, gavan.t + dt / 1.3); const t = gavan.t; gavan.till.set(gerd.position.x + .1, .1, gerd.position.z + 1.05); o.position.lerpVectors(gavan.fran, gavan.till, t); o.position.y += Math.sin(t * Math.PI) * 3.2; o.rotation.set(0, t * 9.4, 0);
+  gavan.t = Math.min(1, gavan.t + dt / 1.3); const t = gavan.t; gavan.till.set(gerd.position.x + .1, .1, gerd.position.z - 1.25); o.position.lerpVectors(gavan.fran, gavan.till, t); o.position.y += Math.sin(t * Math.PI) * 3.2; o.rotation.set(0, t * 9.4, 0);
   if (t === 1) { o.rotation.y = 1.2; gerd.userData.hopp = 1; L.poangljud(true); plus('Gerd hade önskat sig en!', gerd); sen(.4, () => lasUpp('gava/' + dra1('gava', 4))); }
 };
 const kran = byggKran({handel, sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => omorganisera()}), K = kran.K, hinder = byggHinder({s, B, plus, poang, saker: vag.saker});
@@ -168,7 +168,7 @@ const visaFilm = async val => {
   $('slut').hidden = true; document.body.classList.add('film'); $('laddar').hidden = false; L.spelaLat(-1);
   const redo = await Promise.race([Promise.all([introKlart, L.hamtaFilmljud(val.ljud), laddaFigur(fram().figur), ...(val.figurer || []).map(laddaFigur)]).then(() => true, () => false), new Promise(f => setTimeout(f, 15000, false))]);
   await L.tolkaIntroljud(); $('laddar').hidden = true; if (redo) await new Promise(f => { film = byggIntro(r, {...val, du: fram().figur, kla: kladBil}); film.starta(f); });
-  film = null; document.body.classList.remove('film'); kladBil(); if (lat >= 0) L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length));
+  film = null; document.body.classList.remove('film'); kladBil(); if (lat >= 0) L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length)); else L.spelaLat(-1);
 };
 // Det som händer mellan turerna: ett nytt kärl, en upphandling eller finalen. Räknas först när det är klart.
 const klarHandelse = () => { fram().handelser++; P.sparaFramsteg(); lage.handelse = null; };

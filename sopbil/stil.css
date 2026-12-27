@@ -97,7 +97,7 @@ body:has(#slut:not([hidden])) #radio{display:none}
 .matare{position:relative;height:26px;border-radius:13px;background:#123b3722;overflow:hidden;margin:4px 0 10px}.matare i{position:absolute;inset:0 auto 0 0;background:#ffb51f;border-radius:13px}.matare b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px}
 #depadrag{position:fixed;inset:auto;width:60px;height:auto;transform:translate(-50%,-70%) rotate(-6deg);pointer-events:none;z-index:9;opacity:.75;filter:drop-shadow(0 6px 5px #0005)}#depadrag.ratt{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
 #depa-upph{margin:auto 0;padding:16px 20px;max-height:100%;overflow:auto}#depa-upph h2{margin:0;font-size:26px}#depa-upph p{margin:6px 0 14px}#depa-upph p small{display:block;font-weight:600;color:#12665e;font-size:15px}#depa-upph p b{font-size:20px;font-weight:600;line-height:1.22}#upph-val .vara{min-height:150px}#upph-val .pris{font-weight:600;font-size:13px;color:#1d7f42}
-#start-depa{min-height:52px;padding:0 18px;font-weight:600;border-radius:26px}
+#start-depa,#se-intro,#kor{white-space:nowrap}#start-depa{min-height:52px;padding:0 18px;font-weight:600;border-radius:26px}
 #slutrubrik{display:flex;gap:14px;align-items:center}#slutbild{width:84px;height:84px;border-radius:50%;background:#f2b64a;flex:none}#slut #diplomet{margin:0 0 6px;font-weight:700;font-size:18px}
 #laddar{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:#12665e;color:#fff8e8;font-weight:700;font-size:24px}#provlada small{width:100%;background:none;min-height:0;padding:0}
 @media(max-height:400px){.varor{gap:6px}#depaflikar button{min-height:44px}#depaflikar small{font-size:10.5px}.vara{min-height:72px}}
@@ -105,3 +105,4 @@ body:has(#slut:not([hidden])) #radio{display:none}
 .puls{animation:puls 1.1s ease-in-out infinite alternate;background:#ffcf3f!important}@keyframes puls{to{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.puls{animation:none}}
 body:has(#skylten.visa) #radio{visibility:hidden}
 @media(min-height:700px){#depa-butik,#depa-upph{zoom:1.3}#depa-hoger{width:min(54vw,760px)}#slut .kort{zoom:1.25}}
+#bubbla.lang{max-width:min(500px,52vw)}#bubbla.lang b,#bubbla.lang{font-size:15px;line-height:1.2}
