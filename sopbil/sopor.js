@@ -1,0 +1,39 @@
+// =====================================================================
+//  SOPOR – vad som ligger i kärlen på varje gata.
+//  [vad det är, varför det hör dit]. Sorteringen följer svenska kommuners
+//  guider. Lägg inte till sådant som sorteras olika i olika kommuner
+//  (presentpapper, sand, ljusstumpar).
+// =====================================================================
+export const FACKNAMN = {mat: 'Matavfall', papper: 'Pappersförpackning', plast: 'Plastförpackning', rest: 'Restavfall'};
+export const SOPOR = {
+  skola: {
+    mat: [['Halvätna bananer', 'Skalet också. Det blir biogas.'], ['Fiskgratäng, orörd', 'All mat räknas, även den ingen ville ha.'], ['Äppelskruttar', 'De blir biogas och jord.']],
+    papper: [['Mjölkkartonger', 'Skölj, platta till och skruva av korken.'], ['Kartongen från nya skrivaren', 'Platta till den. Skrivaren fungerar inte.'], ['Papperspåsar från bageriet', 'Smulorna är matavfall.']],
+    plast: [['Chipspåsar', 'De är av plast, fast de glittrar.'], ['Godispåsar från i lördags', 'Tomma påsar är plastförpackningar.'], ['Schampoflaskor från gympan', 'Oöppnade. Töm dem först.']],
+    rest: [['Pennor utan bläck', 'Pennan är av plast men ingen förpackning.'], ['Tuggummi från bänkarna', 'Går inte att återvinna. Vi har frågat.'], ['Plastfickor', 'Plast, men ingen förpackning. Alltså rest.']],
+    pant: true, // burkar på vägen
+    lardom: 'Burkar med pant ska aldrig i soporna. Panta dem.',
+  },
+  affar: {
+    mat: [['Lunchlådor från i måndags', 'Maten hit. Lådan för sig.'], ['Kaffesump, 40 liter', 'Bokslut. Kaffesump är matavfall.'], ['Frukt från fruktkorgen', 'Ingen tar den sista. Eller den första.']],
+    papper: [['Skokartonger', 'Platta till dem, så ryms fler.'], ['Papperskassar', 'De är förpackningar. Använd dem gärna igen först.'], ['Pizzakartonger', 'Skrapa ur resterna först.']],
+    plast: [['Bubbelplast', 'Poppa klart först. Sedan plast.'], ['Plastpåsar från rean', 'Mjuk plast räknas också.'], ['Salladslådor', 'Töm dem. Dressingen också.']],
+    rest: [['Söndermalda kvitton', 'Kvitton är inte vanligt papper. De är rest.'], ['Post-it-lappar', '"RING YNGVE". Klistret gör dem till rest.'], ['Kuvert', 'Klistret igen. Kuvert är rest.']],
+    lardom: 'Kvitton, kuvert och post-it-lappar är rest, inte papper.',
+  },
+  vinter: {
+    mat: [['Clementinskal', 'Elva kilo. Allt är matavfall.'], ['Julskinka från i fjol', 'Matavfall. Håll andan.'], ['Pepparkakshus, rasat', 'Det saknade bygglov. Matavfall.']],
+    papper: [['Paketkartonger', 'Platta till dem och ta bort snöret.'], ['Glöggkartonger', 'Skölj, platta till och skruva av korken.'], ['Äggkartonger', 'De av papper hör hit.']],
+    plast: [['Bubbelplast från julklappar', 'Den skyddade ett par strumpor.'], ['Skumgodispåsar', 'Tomma. Såklart.'], ['Frigolit från teven', 'Det är plast, fast det ser ut som snö.']],
+    rest: [['Presentsnören', 'De trasslar in sig i maskinerna. Alltså rest.'], ['Blöjor', 'Rest. Alltid rest.'], ['Årets tandborstar', 'Plast, men ingen förpackning. Alltså rest.']],
+    lardom: 'Presentsnören är rest. De fastnar i sorteringsmaskinen.',
+  },
+  strand: {
+    pant: true,
+    mat: [['Räkskal', 'Matavfall. Gärna snabbt.'], ['Vattenmelonskal', 'Tungt, men det blir biogas.'], ['Korv som blev svart', 'Grillat eller kolat, det är matavfall.']],
+    papper: [['Glasskartonger', 'Skölj och platta till.'], ['Pappersmuggar', 'De är förpackningar, om de är tomma.'], ['Pizzakartonger', 'Skrapa ur resterna. Måsarna hjälper till.']],
+    plast: [['Solkrämsflaskor', 'Tomma flaskor är plastförpackningar.'], ['Chipspåsar', 'Skaka ur sanden.'], ['Bärkassar', 'Tomma plastpåsar hör hit.']],
+    rest: [['En badboll med hål', 'En leksak är ingen förpackning. Alltså rest.'], ['Snus och tuggummi', 'Rest. Inte i sanden.'], ['En spade utan skaft', 'Leksak av plast. Ingen förpackning, alltså rest.']],
+    lardom: 'Bara förpackningar är plaståtervinning. Badbollen är rest.',
+  },
+};

@@ -25,6 +25,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `bajsbyn/`   | Spelet "Bajsbyn", i 3D: banor, jakten, kedjan och lugnt läge. |
 | `skidor/`    | Skidspelet "Det går utför med Morfar": fyra backar och en oändlig. |
 | `matte/`     | Mattespelet "Katten Görans matteresa". Specifikationen finns i `matte/SPEC.md`. |
+| `sopbil/`    | "Ett kärl till", i 3D. Finns bara på svenska. Styrningen finns i `spel.js`, gatan i `varld.js`, bilen och armen i `bil.js`, klon man styr och facken i `kran.js`, figurerna i `figur.js` och `fig/`, ljuden i `ljud.js` och `ljud/`, spelarna och resultaten i `spelare.js`. Öppna `sopbil/?mat` för att se bilder per sekund. Figurerna görs med `verktyg/skulpt.py` och packas med `verktyg/packa.py`. Använder en egen, nyare Three.js i `sopbil/lib/`. |
 | `test3d/`    | Testsida för 3D (inte i menyn): visar vad iPad/Xbox klarar. |
 | `three.min.js` | Three.js r159, som 3D-spelen använder (MIT-licens, se `three-LICENSE.txt`). |
 
