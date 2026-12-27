@@ -54,17 +54,24 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   function borja(nr, omorgFran, antal, plats) {
     K.antal = antal; K.plats = plats; K.nasta = null; K.bar = 0;
     K.pa = true; K.nr = nr; K.in = 0; K.x = 2.7; K.z = 1.9; K.vx = K.vz = K.gx = K.gz = K.wx = K.wz = 0; K.ner = 0; K.kar = null; K.fas = null; K.klocka = K.tid = 14 + K.antal * 6.5; K.klara = K.ratt = 0; K.vantaUt = 0; K.bytt = false;
-    const st = kvar(); if (nr >= 2 && st.length) { gaslage.k = st[(nr * 7) % st.length]; gaslage.k.userData.gas = 1; gaslage.flyr = 0; } if (nr >= omorgFran) byt(); return st.length;
+    const st = kvar(); if (nr >= 2 && st.length) { gaslage.k = st[(nr * 7) % st.length]; gaslage.k.userData.gas = 1; gaslage.flyr = 0; } K.org = 0; K.nyorg = false; if (nr === omorgFran || nr === omorgFran + 2) byt(); return st.length;
   }
   // Omorganisation: facken byter plats
-  function byt() { const f = bil.fack, forr = f.map(a => a.userData.z); let z; do z = [...forr].sort(() => Math.random() - .5); while (z.filter((a, i) => a === forr[i]).length > 1); f.forEach((a, i) => { a.userData.z = z[i]; a.userData.studs = 1; }); L.ton(330, .12, .1, 'square'); L.ton(494, .2, .1, 'square', .13); omorg(); }
+  function byt() { const f = bil.fack, forr = f.map(a => a.userData.z); let z; do z = [...forr].sort(() => Math.random() - .5); while (z.filter((a, i) => a === forr[i]).length > 1); f.forEach((a, i) => { a.userData.fran = forr[i]; a.userData.z = z[i]; a.userData.landat = z[i] === forr[i]; }); f.filter(a => !a.userData.landat).forEach((a, i) => { a.userData.ordning = i; }); K.org = .001; K.nyorg = true; }
+  // Klon står still medan facken lyfter, flyttar sig och landar ett i taget, så att man hinner se vart de tar vägen
+  const ORGSTART = 1.1, ORGMELLAN = .55, ORGFLYTT = 1.1;
+  function flyttaFack(dt) {
+    if (K.in < 1) return; if (K.org < .01) { L.ton(330, .16, .1, 'triangle'); L.ton(494, .28, .1, 'triangle', .17); omorg(); } K.org += dt; let kvar = false;
+    for (const f of bil.fack) { const u = f.userData; if (u.landat) continue; const p = klam((K.org - ORGSTART - u.ordning * ORGMELLAN) / ORGFLYTT, 0, 1); f.position.z = u.fran + (u.z - u.fran) * mjuk(p); f.position.y = Math.sin(p * Math.PI) * (.8 + u.ordning * .15); if (p < 1) kvar = true; else { f.position.y = 0; u.landat = true; u.studs = .6; L.duns(); } }
+    if (!kvar) K.org = 0;
+  }
 
   const over = () => { const p = punkt(); if (Math.abs(p.x) > 1.32) return null; return bil.fack.find(f => Math.abs(f.userData.z - p.z) < .56) || null; };
   // Kärlen står på rad, så det gör mindre att man hamnar fel på djupet än i sidled
   const under = (max = KRAN.hjalp) => { let b = null, d = max; for (const k of kvar()) { const p = lokal(k), q = Math.hypot((p.x - K.x) * .65, p.z - K.z); if (q < d) { d = q; b = k; } } return b; };
 
   function tryck() {
-    if (!K.pa || K.fas || K.in < 1) return;
+    if (!K.pa || K.fas || K.org || K.in < 1) return;
     if (!K.kar) { if (K.x < 1.8) { L.duns(); return; } K.fas = 'ner'; K.t = 0; K.sikte = under(); return; }
     if (K.x > 1.75) { slapp(false); L.duns(); return; }
     // Det är läget när man trycker som räknas, inte vart kärlet hinner gunga sen
@@ -76,7 +83,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     k.userData.flyg = {t: 0, p: k.position.clone(), q: k.quaternion.clone(), h: tomd ? 2.2 : .6}; if (tomd) L.brus(.35, 500, .25, .8);
   }
   function tommes() {
-    const k = K.kar, sort = k.userData.sort, f = K.mal, m = bil.grepp.getWorldPosition(new T.Vector3()); m.y -= .5; hall(m, sort, false, f ? 2.7 : .1); L.skrammel(); K.klara++;
+    const k = K.kar, sort = k.userData.sort, f = K.mal, m = bil.grepp.getWorldPosition(new T.Vector3()); m.y -= .5; hall(m, sort, false, f ? 2.7 : .1); L.skrammel(); K.klara++; K.nyorg = false;
     if (f && f.userData.sort === sort) {
       const mitt = K.avst < .17, n = 10 * K.flyt + (mitt ? 10 : 0); K.ratt++; poang(n); plus((mitt ? 'Mitt i prick! ' : 'Rätt fack! ') + '+' + n, f); f.userData.studs = 1; L.poangljud(mitt); for (let i = 0; i < K.flyt; i++) setTimeout(() => L.plopp(i * 2 + 3), 260 + i * 70); K.flyt = Math.min(KRAN.maxFlyt, K.flyt + 1); K.bastaFlyt = Math.max(K.bastaFlyt, K.flyt);
       sopor.ratt(sort);
@@ -90,7 +97,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     // Joystick: höger = framåt längs bilen, ner = ut mot kärlen (kameran står på trottoarsidan)
     if (K.pa) K.in = Math.min(1, K.in + dt / .8); else K.in = Math.max(0, K.in - dt / .8);
     const kurva = v => Math.abs(v) < .1 ? 0 : Math.sign(v) * Math.pow((Math.abs(v) - .1) / .9, 1 + KRAN.mjuk); jx = kurva(jx); jy = kurva(jy);
-    const fri = K.pa && K.in === 1 && K.fas !== 'ner' && K.fas !== 'tom', mx = fri ? jy * KRAN.fart : 0, mz = fri ? -jx * KRAN.fart : 0, fx = K.vx, fz = K.vz, a = KRAN.acc * dt;
+    const fri = K.pa && K.in === 1 && !K.org && K.fas !== 'ner' && K.fas !== 'tom', mx = fri ? jy * KRAN.fart : 0, mz = fri ? -jx * KRAN.fart : 0, fx = K.vx, fz = K.vz, a = KRAN.acc * dt;
     K.vx += klam(mx - K.vx, -a, a); K.vz += klam(mz - K.vz, -a, a);
     K.x += K.vx * dt; K.z += K.vz * dt; if (K.x < XMIN || K.x > XMAX) { K.x = klam(K.x, XMIN, XMAX); K.vx = 0; } if (K.z < ZMIN || K.z > ZMAX) { K.z = klam(K.z, ZMIN, ZMAX); K.vz = 0; }
     // vinden knuffar på det som hänger
@@ -109,7 +116,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     else if (K.fas === 'tom') {
       if (K.mal) { K.x += (0 - K.x) * Math.min(1, dt * 9); K.z += (K.mal.userData.z - K.z) * Math.min(1, dt * 9); K.vx = K.vz = 0; } K.gx *= 1 - Math.min(1, dt * 9); K.gz *= 1 - Math.min(1, dt * 9); K.wx = K.wz = 0;
       K.t += dt / .55; bil.grepp.rotation.z = Math.PI * mjuk(Math.min(1, K.t / .55)); if (K.kar) K.kar.userData.lock.rotation.x = -2 * klam((K.t - .3) * 3, 0, 1);
-      if (K.t > .5 && !K.gjort) { K.gjort = true; tommes(); } if (K.t >= 1) { slapp(true); bil.grepp.rotation.z = 0; K.o = .3; K.fas = null; if (K.nr >= 5 && K.klara === 2 && !K.bytt) { K.bytt = true; byt(); } }
+      if (K.t > .5 && !K.gjort) { K.gjort = true; tommes(); } if (K.t >= 1) { slapp(true); bil.grepp.rotation.z = 0; K.o = .3; K.fas = null; }
     }
     if (!K.kar && K.fas !== 'ner') K.o = .3;
     if (K.kar && K.hall < 1) { K.hall = Math.min(1, K.hall + dt * 6); K.kar.position.lerpVectors(K.kar.userData.fp, HP, K.hall); K.kar.quaternion.slerpQuaternions(K.kar.userData.fq, HQ, K.hall); }
@@ -117,7 +124,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     const h = hojd(K.x) + (1.95 + (K.kar || K.sikte ? .05 : 0) - hojd(K.x)) * K.ner, i = mjuk(K.in), W = {z: K.z, y: 0, u: K.x - BX, v: h - BY, o: K.o}, p = {gx: K.gx * i, gz: K.gz * i}; for (const n in W) p[n] = VILA[n] + (W[n] - VILA[n]) * i; bil.satt(p);
     L.armljud(K.pa ? Math.min(1, Math.hypot(K.vx, K.vz) / KRAN.fart + (K.fas ? .6 : 0)) : 0);
 
-    for (const f of bil.fack) { const u = f.userData; f.position.z += (u.z - f.position.z) * Math.min(1, dt * 7); u.studs = Math.max(0, u.studs - dt * 2); f.position.y = Math.sin(u.studs * Math.PI) ** 2 * .22; }
+    if (K.org) flyttaFack(dt); else for (const f of bil.fack) { const u = f.userData; f.position.z += (u.z - f.position.z) * Math.min(1, dt * 7); u.studs = Math.max(0, u.studs - dt * 2); f.position.y = Math.sin(u.studs * Math.PI) ** 2 * .22; }
     // markören
     mark.visible = K.pa && K.in > .9 && K.fas !== 'tom'; let lage = null; kant.visible = false;
     if (mark.visible) {
@@ -133,7 +140,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     // Pilen pekar på nästa kärl. När kärlet hänger i klon pekar den på rätt fack: direkt vid första stoppet, sedan bara om det dröjer.
     K.bar = K.kar ? (K.bar || 0) + dt : 0; pil.visible = false;
     if (K.pa && K.in > .9 && K.fas !== 'tom') {
-      const m = K.kar ? (K.nr === 1 || K.bar > 5) && bil.fack.find(f => f.userData.sort === K.kar.userData.sort) : K.fas ? null : K.nasta;
+      const m = K.kar ? (K.nr === 1 || K.nyorg || K.bar > 5) && bil.fack.find(f => f.userData.sort === K.kar.userData.sort) : K.fas ? null : K.nasta;
       if (m) { m.getWorldPosition(pil.position); K.pilT = (K.pilT || 0) + dt; pil.position.y += (K.kar ? 3.85 : 1.75) + Math.abs(Math.sin(K.pilT * 3.6)) * .3; pil.rotation.y = K.pilT * 1.5; pil.visible = true; }
     }
     { let i = 0; if (K.pa) for (const k of vag.karl()) if (k.userData.tomd && !k.userData.flyg && k.userData.id.startsWith(K.plats + ':') && bockar[i]) { const b = bockar[i++]; k.getWorldPosition(b.position); b.position.y += 1.95; b.visible = true; } for (; i < bockar.length; i++) bockar[i].visible = false; }
@@ -148,11 +155,11 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     if (gaslage.k) { const k = gaslage.k, t = K.klocka * 5; const upp = Math.max(0, Math.sin(t * .5)); k.getWorldPosition(G1.position); G1.position.y += .25 + upp * .42; G1.rotation.set(0, Math.PI / 2 + Math.sin(t) * .4, 0); G1.visible = upp > .02; k.userData.lock.rotation.x = -upp * 1.1; k.rotation.z = upp > 0 ? 0 : Math.sin(t * 8) * .04; }
     else if (gaslage.flyr > 0) { gaslage.flyr -= dt; G1.visible = gaslage.flyr > 0; G1.position.addScaledVector(gaslage.v, dt); G1.rotation.y = 2.6; for (const w of G1.userData.vingar) w.rotation.z = w.userData.sida * Math.sin(gaslage.flyr * 34) * 1.1; }
 
-    if (K.pa && K.in === 1) { if (K.klocka > 0) K.klocka -= dt; if (!K.fas && !K.kar && !aterstar().length) K.vantaUt += dt; else K.vantaUt = 0; }
+    if (K.pa && K.in === 1) { if (K.klocka > 0 && !K.org) K.klocka -= dt; if (!K.fas && !K.kar && !aterstar().length) K.vantaUt += dt; else K.vantaUt = 0; }
     return lage;
   }
   const HP = new T.Vector3(0, -.98, 0), HQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2), UPP = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion();
-  const sluta = () => { if (K.kar) slapp(false); K.pa = false; K.fas = null; K.ner = 0; if (gaslage.k) flyGas(true); };
+  const sluta = () => { if (K.kar) slapp(false); K.pa = false; K.fas = null; K.org = 0; K.ner = 0; if (gaslage.k) flyGas(true); };
   const nollstall = () => { K.flyt = K.bastaFlyt = 1; bil.fack.forEach((f, i) => { f.userData.z = FACKZ[i]; }); };
   return {K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
 }

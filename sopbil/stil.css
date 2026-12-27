@@ -63,3 +63,13 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 #film-kudos{position:absolute;left:var(--v);top:var(--t);min-width:190px}#film-kudos[hidden],#kudosinfo[hidden]{display:none}#film-kudos p{margin:0;font-size:20px}#film-kudos svg{width:28px;height:28px;fill:#e8791c;vertical-align:-4px;margin-right:8px}#film-tal{font-size:34px;line-height:1}
 #film-rader,#kudosinfo ul{list-style:none;margin:0;padding:0}#film-rader li,#kudosinfo li{display:flex;justify-content:space-between;gap:18px;font-size:18px;padding-top:4px}#film-rader b{color:#1d7f42}#film-rader .fel b{color:#b3261e}
 #kudos{cursor:pointer}#kudosinfo{position:fixed;left:var(--v);top:calc(var(--t) + 6px);z-index:6;width:min(330px,60vw);max-height:88vh;overflow:auto;padding:14px 20px}#kudosinfo h2{margin:0;font-size:22px}#kudosinfo p{margin:2px 0 4px}
+/* spelare, paus och topplista */
+#hoger a,.rutknappar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center}#hoger a{min-height:44px}#hoger .pastart{display:none}.start #hoger .pastart{display:inline-flex;align-items:center;font-weight:600}.film #hoger .pastart{display:none}
+.ruta{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0f4b4599;padding:var(--t) var(--h) var(--b) var(--v)}.ruta .kort{padding:16px 24px;width:min(520px,88vw);max-height:100%;overflow:auto}.ruta h2{margin:0;font-size:30px}.ruta p{margin:4px 0 12px}
+.stor{min-height:54px;padding:0 28px;border-radius:27px;background:#ffb51f;font-weight:700;font-size:21px;color:#3c2700;box-shadow:0 4px 0 #0003}#fortsatt{width:100%}
+.rutknappar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rutknappar>*{min-height:44px;padding:0 16px;border-radius:22px;background:#123b3718;font-weight:600;font-size:16px}
+#namnruta{place-items:start center}#namnform label{display:block;font-weight:700;font-size:22px;margin-bottom:8px}#namnform .rad{display:flex;gap:10px}#namnform p{margin:10px 0 8px;font-size:15px}#kanda:empty{display:none}
+#namnfalt{flex:1;min-width:0;height:54px;border:3px solid #12665e;border-radius:16px;padding:0 14px;font:600 20px Fredoka,system-ui,sans-serif;color:#123b37;background:#fff;-webkit-user-select:text;user-select:text;touch-action:manipulation}#utan-namn{min-height:44px;background:none;text-decoration:underline;padding:0;font-size:16px}
+#slut #platsen{display:inline-block;background:#ffcf3f;border-radius:12px;padding:4px 12px;font-weight:700;margin:0 0 8px}
+#skylten small{font-size:18px}
+#kudosinfo{z-index:9}

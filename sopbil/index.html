@@ -2,8 +2,10 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Ett kärl till, provkörning</title>
-<meta name="claude:search" content="En första spelbar provbit av ett 3D-spel om sopsortering. Man kör en gul sopbil längs en höstig villagata, stannar vid kärlen, styr robotarmen och tömmer varje kärl i rätt fack. Skylten uppe till höger visar hur bra enheten orkar med grafiken.">
+<title>Ett kärl till</title>
+<meta name="description" content="Kör sopbil i Fjärhälla och töm varje kärl i rätt fack.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +17,7 @@
 <canvas id="duk"></canvas>
 
 <div id="kudos" class="kort spel" role="button" tabindex="0" aria-label="Kudos. Visa hur man får dem" aria-expanded="false" aria-controls="kudosinfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10V3.500a1.500 1.500 0 0 1 3 0V10V4.500a1.500 1.500 0 0 1 3 0V11V7a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.600-1.200-6-3.500L3.300 14.300a1.500 1.500 0 0 1 2.500-1.700L7 14z"/></svg><b id="poang">0</b> kudos<br><small id="antal">Stopp 1 av 5</small><div id="flyt"></div><div id="tid" hidden><i></i></div></div>
-<div id="hoger"><button id="radio" class="kort spel" aria-pressed="false">Radio: av</button><button id="volknapp" class="kort" aria-expanded="false" aria-controls="volym">Volym</button><button id="matning" class="kort">Mäter</button></div>
+<div id="hoger"><button id="vem" class="kort pastart">Vem spelar?</button><button class="kort pastart" data-topplista="sopbil">Topplista</button><a class="kort pastart" href="../">Fler spel</a><button id="radio" class="kort spel" aria-pressed="false">Radio: av</button><button id="volknapp" class="kort" aria-expanded="false" aria-controls="volym">Volym</button><button id="paus" class="kort spel">Paus</button><button id="matning" class="kort" hidden>Mäter</button></div>
 <div id="kudosinfo" class="kort" hidden><h2>Så får du kudos</h2><p>Kommunens sätt att säga tack, utan att det kostar något.</p><ul><li>Rätt fack<b>+10</b></li><li>Flera rätt i rad<b>+20 till +50</b></li><li>Mitt i prick i facket<b>+10</b></li><li>Perfekt parkerat<b>+20</b></li><li>Pantburk<b>+10</b></li><li>Soppåse på vägen<b>+5</b></li><li>Krock<b>−10</b></li></ul></div>
 <div id="volym" class="kort" hidden><label>Röster och ljud<input type="range" id="v-ljud" min="0" max="100" step="5"></label><label>Musik<input type="range" id="v-musik" min="0" max="100" step="5"></label></div>
 <div id="bubbla" class="kort" hidden><img src="fig/borje.png" alt=""><span><small>Börje</small><br><b id="replik"></b></span></div>
@@ -35,8 +37,13 @@
   <div id="turer" role="group" aria-label="Välj gata"></div>
   <div id="starta"><button id="kor" disabled>Laddar 0 %</button><button id="se-intro" class="kort" hidden>Se introt</button></div>
 </main>
-<section id="slut" hidden><div class="kort"><h2>Turen är klar</h2><p id="titel"></p><dl id="siffror"></dl><p id="lardom"></p><div id="val"><button id="igen">Kör om</button><button id="nasta"></button></div></div></section>
+<section id="pausruta" class="ruta" hidden><div class="kort"><h2>Rast</h2><p>Den är inplanerad.</p><button id="fortsatt" class="stor">Fortsätt</button><div class="rutknappar"><button id="om">Börja om gatan</button><button id="pausregler">Så får du kudos</button><button data-topplista="sopbil" id="pauslista">Topplista</button><button class="till-start">Byt gata</button><a href="../">Fler spel</a></div></div></section>
+<section id="namnruta" class="ruta" hidden><form id="namnform" class="kort" autocomplete="off"><label for="namnfalt">Vem är det som kör?</label><div class="rad"><input id="namnfalt" name="smeknamn" type="text" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Ditt förnamn"><button class="stor">Klar</button></div><div id="kanda" class="rutknappar"></div><p>Alla som spelar kan se namnet på topplistan. Skriv bara förnamnet.</p><button type="button" id="utan-namn">Spela utan namn</button></form></section>
+<section id="slut" hidden><div class="kort"><h2>Turen är klar</h2><p id="titel"></p><p id="platsen" hidden></p><dl id="siffror"></dl><p id="lardom"></p><div id="val"><button id="igen">Kör om</button><button id="nasta"></button></div><div class="rutknappar"><button id="slutlista" data-topplista="sopbil">Topplista</button><button id="slutnamn">Skriv ditt namn</button><button class="till-start">Byt gata</button><a href="../">Fler spel</a></div></div></section>
 <div id="vrid"><b>Vrid telefonen</b>Sopfordonet får inte plats på höjden.</div>
+<script>window.SPRAK = 'sv'; window.t = sv => sv; // spelet finns bara på svenska</script>
+<script src="../topplista.js"></script>
+<script src="../offline.js"></script>
 <script type="module" src="spel.js"></script>
 </body>
 </html>

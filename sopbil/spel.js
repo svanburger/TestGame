@@ -12,6 +12,7 @@ import {TURER} from './turer.js';
 import {SOPOR, FACKNAMN} from './sopor.js';
 import {laddaFigur, figur} from './figur.js';
 import {byggIntro, hamtaIntro} from './intro.js';
+import * as P from './spelare.js';
 import * as L from './ljud.js';
 
 // Det man oftast vill ändra
@@ -51,8 +52,8 @@ const vp3 = new T.Vector3();
 // En text som hoppar upp. "vid" är en sak i världen som den ska synas vid.
 const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vid.getWorldPosition(vp3); vp3.y += 4; vp3.project(kam); p.style.left = klam(vp3.x * 50 + 50, 22, 72) + '%'; p.style.top = klam(50 - vp3.y * 50, 16, 62) + '%'; } else { p.style.left = '50%'; p.style.top = '30%'; } p.classList.remove('visa'); void p.offsetWidth; p.classList.add('visa'); };
 const poang = n => { lage.poang = Math.max(0, lage.poang + n); $('poang').textContent = lage.poang; };
-let skyltTid = 0; const skylta = (a, b = '') => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = 2.6; };
-const ORG = ['Facken har bytt plats. Det heter omorganisation.', 'Ny omorganisation. Den förra var tydligen ett förslag.', 'Facken har bytt plats igen, efter önskemål från ingen.'];
+let skyltTid = 0; const skylta = (a, b = '', tid = 3.2) => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = tid; };
+const ORG = ['Facken byter plats. Titta var din färg hamnar.', 'Facken byter plats igen. Den förra var tydligen ett förslag.', 'Facken byter plats, efter önskemål från ingen.'];
 // Vad som ligger i kärlen: visas när man lyfter, och förklaras när man tömt
 const SORTFARG = {mat: '#7a4b2a', papper: '#2f74c4', plast: '#f07f1d', rest: '#2b3036'}, lada = {nr: {}, sak: null, tid: 0, pant: 0};
 const visaSopa = (rubrik, text, sort, tid) => { const e = $('sopa'); e.firstChild.textContent = rubrik; e.lastChild.textContent = text; e.style.setProperty('--sort', SORTFARG[sort]); e.hidden = false; lada.tid = tid; };
@@ -66,10 +67,11 @@ const sopor = {
   fel: sort => visaSopa(lada.sak[0], 'Fel fack. Det här är ' + FACKNAMN[sort].toLowerCase() + '.', sort, 4),
 };
 const lasSopor = () => { if (!vantar) return; if (lage.tid > vantar.till || lage.slut) { vantar = null; return; } if (lage.tid < (lage.pratTill || 0)) return; const v = vantar; vantar = null; L.prataSopa(v.namn, () => !lage.slut); };
-let orgNr = 0; const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length])}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
+let orgNr = 0; const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length], 5.5)}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
 
 // ---------- styrning ----------
 // Introt visas första gången man spelar. Politikerna hämtas i bakgrunden medan startsidan syns.
+const lasFlagga = n => { try { return localStorage.getItem(n); } catch { return 'ja'; } };
 let film = null; const introKlart = hamtaIntro().then(() => { $('se-intro').hidden = false; return true; }, () => false);
 const hoppaIn = () => { lage.kor = true; lage.t0 = lage.tid; forsta = true; sag('hoppa-in', true); setTimeout(() => { borje.visible = idris.visible = false; }, 700); };
 const visaIntro = async () => {
@@ -80,7 +82,8 @@ const visaIntro = async () => {
 };
 $('film').onclick = e => { if (e.target.closest('#film-over')) film?.sluta(); else film?.tryck(); };
 $('se-intro').onclick = visaIntro;
-$('kor').onclick = () => { let sedd = true; try { sedd = localStorage.getItem('sopbil-intro'); } catch {} if (!sedd) return visaIntro(); document.body.classList.remove('start'); L.starta().then(hoppaIn, hoppaIn); radio(gatansLat(0)); };
+const borjaSpela = () => { if (!lasFlagga('sopbil-intro')) return visaIntro(); document.body.classList.remove('start'); L.starta().then(hoppaIn, hoppaIn); radio(gatansLat(0)); };
+$('kor').onclick = () => P.vald() ? borjaSpela() : P.fragaNamn(borjaSpela);
 $('igen').onclick = () => nyTur(lage.tur); $('nasta').onclick = () => nyTur((lage.tur + 1) % TURER.length);
 const I = document.querySelector('#spak i');
 addEventListener('pointerdown', e => { if (!lage.kor || e.target.closest('button') || e.clientX > innerWidth * .5 || spak.id !== null) return; const k = $('spak').getBoundingClientRect(); spak.id = e.pointerId; spak.ox = k.left + k.width / 2; spak.oy = k.top + k.height / 2; if (Math.hypot(e.clientX - spak.ox, e.clientY - spak.oy) > k.width) { spak.ox = e.clientX; spak.oy = e.clientY; } dra(e); });
@@ -99,11 +102,18 @@ const tut = () => { L.tuta(TURER[lage.tur].natt); if (TURER[lage.tur].natt && !l
 const knapp = () => { if (lage.slut) return; if (K.pa) kran.tryck(); else if (lage.redo) parkera(); else tut(); };
 $('lilla').addEventListener('pointerdown', e => { e.preventDefault(); tut(); }); // Man får lämna kärl kvar, men bara om man trycker två gånger
 $('kor-vidare').onclick = () => { if (K.fas) return; const q = kran.aterstar().length; if (q && !(lage.lamna > lage.tid)) { lage.lamna = lage.tid + 4; $('kor-vidare').textContent = `${q} kärl kvar. Lämna ändå?`; return; } klartStopp(); };
-for (const n of ['pointerup', 'touchend']) addEventListener(n, L.vack);
+for (const n of ['pointerup', 'touchend']) addEventListener(n, () => { if (!lage.paus) L.vack(); });
 $('stor').addEventListener('pointerdown', e => { e.preventDefault(); if (lage.kor) knapp(); }); $('stor').onclick = e => { if (e.detail === 0 && lage.kor) knapp(); };
 let lat = -1; const radio = nr => { lat = nr >= L.LATAR.length ? -1 : nr; $('radio').setAttribute('aria-pressed', lat >= 0); $('radio').textContent = 'Radio: ' + (lat < 0 ? 'av' : L.LATAR[lat][1]); L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length)); };
 $('radio').onclick = () => radio(lat + 1);
-document.addEventListener('visibilitychange', () => L.paus(document.hidden));
+// Paus: spelet står still, och pausar av sig självt om man byter app
+const paus = pa => { if (pa && (!lage.kor || lage.slut || film)) return; lage.paus = pa; $('pausruta').hidden = !pa; L.paus(pa); };
+$('paus').onclick = () => paus(true); $('fortsatt').onclick = () => paus(false);
+$('om').onclick = () => { paus(false); kran.sluta(); lage.fram = null; nyTur(lage.tur); };
+$('pausregler').onclick = () => setTimeout(kudosinfo, 0, true);
+for (const b of document.querySelectorAll('.till-start')) b.onclick = () => location.reload();
+addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') paus(!lage.paus); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { paus(true); L.paus(true); } else if (!lage.paus) L.paus(false); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------- stoppen ----------
@@ -123,9 +133,13 @@ function klartStopp() {
   if (!K.pa) return; lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); lage.lamna = 0;
 }
 const visaFlyt = () => { const f = $('flyt'); while (f.children.length < KRAN.maxFlyt) f.append(document.createElement('i')); [...f.children].forEach((e, i) => e.classList.toggle('pa', i < K.flyt)); };
+// Som egen sida (utan de andra spelen) finns varken topplista eller meny
+if (!window.Topplista) for (const e of document.querySelectorAll('[data-topplista],a[href="../"]')) e.hidden = true;
+const visaPlats = n => { $('platsen').hidden = !n; $('platsen').textContent = `Plats ${n} på topplistan för ${TURER[lage.tur].namn}`; $('slutnamn').hidden = !!P.spelare(); };
+$('slutnamn').onclick = () => P.fragaNamn(() => { if (P.spelare()) visaPlats(P.resultat(TURER[lage.tur].lista, lage.poang)); });
 const TITLAR = [[0, 'Kärlpraktikant'], [350, 'Kärlassistent'], [600, 'Kärlhandläggare'], [850, 'Senior kärlhandläggare'], [1100, 'Diplomerad kärlstrateg']];
 function slut() {
-  lage.slut = true; const nyckel = 'sopbil-rekord-' + lage.tur; let rekord = 0; try { rekord = +localStorage.getItem(nyckel) || 0; if (lage.poang > rekord) localStorage.setItem(nyckel, lage.poang); } catch {}
+  lage.slut = true; const lista = TURER[lage.tur].lista, rekord = P.rekord(lista); visaPlats(P.resultat(lista, lage.poang)); $('slutlista').dataset.topplista = lista;
   $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord!' : '');
   $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord på gatan', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${lage.antal}`], ['Längsta flyt', '×' + K.bastaFlyt], SOPOR[TURER[lage.tur].sopor].pant ? ['Pantburkar', lage.pant] : ['Hundpåsar', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
   $('lardom').textContent = SOPOR[TURER[lage.tur].sopor].lardom; $('nasta').textContent = 'Nästa: ' + TURER[(lage.tur + 1) % TURER.length].namn; $('slut').hidden = false; sag('ett-varv-till', true);
@@ -214,7 +228,7 @@ function uppdatera(dt) {
   if (lage.lamna && lage.lamna < lage.tid) { lage.lamna = 0; } if (!lage.lamna && $('kor-vidare').textContent !== 'Kör vidare') $('kor-vidare').textContent = 'Kör vidare';
   visaAntal();
   const svar = kran.uppdatera(dt, jx, jy); if (K.pa && K.vantaUt > .7) klartStopp();
-  const stor = $('stor'), text = K.pa ? K.kar ? 'TÖM' : 'GREPP' : lage.redo ? 'ARM' : 'TUT', klass = K.pa ? svar === 'ratt' || svar === 'grepp' ? 'redo' : '' : lage.redo ? 'redo' : '';
+  const stor = $('stor'), text = K.pa ? K.org ? 'TITTA' : K.kar ? 'TÖM' : 'GREPP' : lage.redo ? 'ARM' : 'TUT', klass = K.pa ? K.org ? '' : svar === 'ratt' || svar === 'grepp' ? 'redo' : '' : lage.redo ? 'redo' : '';
   if (lage.rop !== text + klass) { lage.rop = text + klass; stor.textContent = text; stor.className = 'spel ' + klass; document.body.classList.toggle('kran', K.pa); $('lilla').hidden = $('kor-vidare').hidden = $('tid').hidden = !K.pa; }
   if (K.pa) { $('tid').firstChild.style.transform = `scaleX(${Math.max(0, K.klocka / (K.tid || 1))})`; if (lage.flytVisat !== K.flyt) { lage.flytVisat = K.flyt; visaFlyt(); } }
   if (snoflingor.visible) { const p = snoflingor.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (1.6 + i % 5 * .3), x = p.getX(i) + dt * (.8 + Math.sin(t + i) * .7); if (y < 0) y += 16; if (x > 22) x -= 44; p.setXY(i, x, y); } p.needsUpdate = true; snoflingor.position.z = kp.z + 4; }
@@ -252,6 +266,7 @@ $('kudos').onclick = () => kudosinfo(true); $('kudos').onkeydown = e => { if (e.
 addEventListener('pointerdown', () => { if (!$('kudosinfo').hidden) kudosinfo(false); });
 $('volknapp').onclick = () => { const h = $('volym').hidden = !$('volym').hidden; $('volknapp').setAttribute('aria-expanded', !h); };
 addEventListener('pointerdown', e => { if (!$('volym').hidden && !e.target.closest('#volym,#volknapp')) $('volknapp').click(); });
+$('matning').hidden = !new URLSearchParams(location.search).has('mat'); // öppna sopbil/?mat för att se bilder per sekund
 $('matning').onclick = () => { mat.visa = !mat.visa; $('matning').textContent = mat.visa ? 'Mäter' : 'fps'; };
 function matt(ms) {
   mat.n++; mat.t += ms; mat.samst = Math.max(mat.samst, ms); if (mat.t < 1000) return;
@@ -261,8 +276,8 @@ function matt(ms) {
 }
 let senast = 0;
 function bilden(nu) {
-  requestAnimationFrame(bilden); const ms = nu - senast; senast = nu; if (ms > 1000 || document.hidden) return;
+  requestAnimationFrame(bilden); const ms = nu - senast; senast = nu; if (ms > 1000 || document.hidden || lage.paus) return;
   r.info.reset(); if (film) { film.uppdatera(Math.min(ms / 1000, .05)); if (film) r.render(film.s, film.kam); } else { uppdatera(Math.min(ms / 1000, .05)); r.render(s, kam); } matt(ms);
 }
 requestAnimationFrame(t => { senast = t; requestAnimationFrame(bilden); });
-window.prov = {get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester
+window.prov = {slut, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester

@@ -11,8 +11,8 @@ import {TURER} from './turer.js';
 import * as L from './ljud.js';
 
 const FOLK = [
-  ['fax', 'Framåt Som Förr', 'Vill återinföra framtiden från 1987'], ['rosa', 'Invigningspartiet', 'Klipper band. Oklart till vad'], ['bo', 'Halva Listan', 'Vill ha hälften av allt. Har fått Bo'],
-  ['viveka', 'Rondellpartiet', 'Kommer alltid tillbaka till frågan'], ['brun', 'Förstudiepartiet', 'Har inte tagit ställning till sitt namn'], ['lila', 'Bänkpartiet', 'Reser sig ogärna för en omröstning'], ['gron', 'Söndagspartiet', 'Vill ha två söndagar i veckan'],
+  ['fax', 'Framåt Som Förr'], ['rosa', 'Invigningspartiet'], ['bo', 'Halva Listan'],
+  ['viveka', 'Rondellpartiet'], ['brun', 'Förstudiepartiet'], ['lila', 'Bänkpartiet'], ['gron', 'Söndagspartiet'],
 ];
 const $ = id => document.getElementById(id), mjuk = k => k * k * (3 - 2 * k), slump = (a, b) => a + Math.random() * (b - a);
 const PARTI = {fax: 'fax', rosa: 'rosa', bo: 'halva', viveka: 'rondell', brun: 'forstudie', lila: 'bank', gron: 'sondag'}; // figur → ljudfil
@@ -60,12 +60,12 @@ export function byggIntro(r) {
     {rost: 'talat', prat: 'viveka', vem: 'Viveka Rundlöf, kommunalråd', text: 'Fjärhällabor! Ni har talat. Och med ett halvt mandats marginal har vi hört er!', kam: nara('viveka', .5)},
     {tid: 3.4, rost: 'bo', vem: 'Halva mandatet', text: 'Bo. Går vid lunch.', kam: nara('bo', -.4), gor: () => { vem.bo.userData.titta = [.75, .38]; for (let i = 0; i < 6; i++) setTimeout(() => L.brus(.03, 2600, .16, 8), i * 480); }},
     {rost: 'sju', prat: 'viveka', vem: 'Viveka', text: 'Vi är sju partier. Vi tycker olika om allt.', kam: [[-1.2, 3.6, 11], [0, 3, -3], 34], mot: [[1.2, 3.6, 10], [0, 3, -3], 34], gor: () => alla([[-.9, 0], [.8, -.1], [-.7, .1], [0, 0], [.9, 0], [-.8, -.15], [.9, .1]])},
-    ...FOLK.map(([n, parti, text], i) => ({rost: PARTI[n], paus: .35, vem: parti, text, kam: nara(n, -.35), mot: nara(n, .35), gor: () => { alla(null); L.plopp(i * 2); }})),
+    ...FOLK.map(([n, parti], i) => ({rost: PARTI[n], paus: .3, vem: `Parti ${i + 1} av 7`, text: parti, kam: nara(n, -.35), mot: nara(n, .35), gor: () => { alla(null); L.plopp(i * 2); }})),
     {rost: 'hall', paus: 2, prat: 'viveka', vem: 'Viveka', text: 'Men idag tittar vi åt samma håll!', kam: [[0, 3.5, 9.6], [0, 3, -3], 36], gor: () => alla([[.9, 0], [-.8, 0], [.6, .3], [0, 0], [-.9, -.2], [.9, 0], [-.6, .2]]), efter: [-.3, () => { alla([[-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [.8, 0]]); L.plopp(4); }]},
     {rost: 'glans', prat: 'viveka', vem: 'Viveka', text: 'Fjärhälla ska tillbaka till sina glansdagar!', kam: nara('viveka', -.4), gor: () => alla(null)},
     {rost: 'utreder', paus: 1.1, prat: 'brun', vem: 'Förstudiepartiet', text: 'Vi utreder när de var.', kam: nara('brun', .3)},
     {rost: 'morgondag', paus: 2.7, prat: 'viveka', vem: 'Viveka', text: 'Vi ska vinna Årets Morgondag! Och nyckeln till morgondagen är\u00a0…', kam: [[0, 3.2, 10.5], [0, 2, -1], 32], mot: [[0, 2.4, 7.6], [0, 1.4, 0], 32], efter: [-.1, () => { for (let i = 0; i < 34; i++) setTimeout(() => L.brus(.06, 330, .1 + i * .009, .8), i * 78); }]},
-    {tid: 4.6, rost: 'karl', prat: 'viveka', vem: 'Viveka', text: '… fyra kärl!', kam: [[0, 2.2, 7.8], [0, 1.2, 0], 34], mot: [[0, 1.9, 7], [0, 1, 0], 34], gor: () => { S.skynke = .001; L.poangljud(true); }, sen: [3, () => L.snatter()]},
+    {tid: 3.4, rost: 'karl', prat: 'viveka', vem: 'Viveka', text: '… fyra kärl!', kam: [[0, 2.2, 7.8], [0, 1.2, 0], 34], mot: [[0, 1.9, 7], [0, 1, 0], 34], gor: () => { S.skynke = .001; L.poangljud(true); }},
     {rost: 'utan', paus: .2, prat: 'viveka', vem: 'Viveka', text: 'Men vi klarar det inte utan er. Inte utan dig. Och framför allt inte utan\u00a0…', kam: [[-4.6, 2.3, 1.2], [-3.4, 1.5, 5.2], 38], mot: [[2.1, 2.2, 1.6], [3.1, 1.6, 5.2], 36], ljus: 1},
     {tid: 3.4, rost: 'dig', vem: 'Viveka', text: '… dig! Diplomerad kärlstrateg!', kam: [[2.7, 1.95, 1.4], [3.25, 1.6, 5.2], 32], mot: [[2.8, 1.9, 2.2], [3.25, 1.68, 5.2], 30], ljus: 1, gor: () => { S.konf = 1; konf.visible = true; L.poangljud(true); du.userData.titta = [.15, 0]; }, efter: [-.4, hurra]},
     {rost: 'du', paus: .5, vem: 'Det här är du', text: 'Första dagen på jobbet. 200 poäng på utbildningen, varav 15 i backning.', kam: [[2.8, 1.9, 2.2], [3.25, 1.68, 5.2], 30], mot: [[2.6, 2, .6], [3.25, 1.45, 5.2], 32], ljus: 1},
