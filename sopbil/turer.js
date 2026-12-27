@@ -16,7 +16,7 @@ export const TURER = [
     karl: [3, 5, 4, 5, 5], blanda: true, trafik: true, hinder: ['bil', 'gass', 'bil', 'arbete'], omorg: 3,
   },
   {
-    namn: 'Snögatan', text: 'Halt på vägen, och kärlen blåser runt.', sopor: 'vinter',
+    namn: 'Snögatan', text: 'Halt på vägen, och kärlen blåser runt.', sopor: 'vinter', lat: 'alla-har-samma-vita-hatt',
     himmel: [[.93, .9, .92], [.72, .82, .92], [.42, .6, .8]], dimma: 0xe3e8ee, sol: [0xfff0dc, 2.3], fyll: [0xe6f0ff, 0xb9c4d4, 1.35], miljo: .85, sno: true, halt: true, vind: 2.6,
     lov: [0xdfe8ee, 0xc9d8dc, 0xf1f5f8, 0x9db8a8, 0xd5e0e6], gras: '#eef3f7', vag: '#a4abb4', gang: '#dfe5ea', fonster: 1.1, tak: 0xf3f6f9,
     karl: [4, 5, 3, 5, 5], blanda: true, hinder: ['driva', 'slalom', 'gass', 'slalom'], omorg: 2,
