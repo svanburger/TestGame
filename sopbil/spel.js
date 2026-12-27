@@ -235,7 +235,7 @@ function uppdatera(dt) {
   }
   // stoppet och kranen
   const mitt = stoppMitt(lage.stoppNr), fel = B.z + ZON - mitt; zon.visible = lage.kor && !K.pa && !lage.slut && lage.stopp < INSTALLNINGAR.stopp; zon.position.set(1.9, 0, mitt); 
-  if (fri && B.z < mitt - ZON - 14) { lage.gjorda.add(lage.stoppNr); lage.stoppNr = nastaStopp(); }
+  if (fri && B.z < mitt - ZON - 14) { lage.gjorda.add(lage.stoppNr); lage.stoppNr = nastaStopp(); skylta('Du körde förbi!', 'Det gör inget. Det står fler kärl längre fram.', 4); }
   lage.redo = zon.visible && fri && Math.abs(fel) < 2.6 && Math.abs(B.v) < 1.2 && kran.kvar().length > 0;
   // Hela rutan blir grön när man står rätt, alltså när knappen ARM fungerar
   zonfarg.color.set(lage.redo ? 0x2fe06a : 0xfff2a8); kantfarg.color.set(lage.redo ? 0x2fe06a : 0xffffff); zonfarg.opacity = (lage.redo ? .5 : .26) + Math.sin(t * 4) * .08;
