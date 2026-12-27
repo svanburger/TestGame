@@ -19,7 +19,8 @@ const $ = id => document.getElementById(id), mjuk = k => k * k * (3 - 2 * k), sl
 const PARTI = {fax: 'fax', rosa: 'rosa', bo: 'halva', viveka: 'rondell', brun: 'forstudie', lila: 'bank', gron: 'sondag'}; // figur → ljudfil
 export const hamtaIntro = () => Promise.all([...FOLK.map(f => laddaFigur(f[0])), L.hamtaIntroljud(['kommunhuset', 'talat', 'sju', ...Object.values(PARTI), 'hall', 'glans', 'utreder', 'morgondag', 'karl', 'utan', 'dig', 'du', 'kudos', 'kudos-vad', 'kudos-hur', 'vag', 'borje', 'borje-sager'])]);
 
-export function byggIntro(r) {
+// val gör samma scen till en annan film: {manus, sorter, du, extra, kla}. Se filmer.js.
+export function byggIntro(r, val = {}) {
   const s = new T.Scene(), kam = new T.PerspectiveCamera(32, 2, .3, 300), sol = ljus(r, s), fasta = G(null); sol.satTema(TURER[0]); sol.flytta(0); s.fog.near = 60; s.fog.far = 200;
   // kommunhuset
   const kant = M(0xd9c8a8), puts = M(0xfbf6ea), f = fasta; add(f, new T.PlaneGeometry(120, 120), M(0xb9ab98), 0, 0, 0, -Math.PI / 2);
@@ -36,11 +37,12 @@ export function byggIntro(r) {
   const vepa = G(s, 0, 6.05, -4.9); skylt(vepa, 7.6, 1.2, (c, w, h) => { c.fillStyle = '#12665e'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 40); c.fill(); c.fillStyle = '#fff6df'; F(c, 134); c.textAlign = 'center'; c.fillText('Närmare än du tror', w / 2, h * .63, w * .92); }, 0, 0, 0);
   // folket
   const rad = FOLK.map(([n], i) => { const g = figur(s, n, (i - 3) * 1.5, 1.55, -3.4 + (i === 3 ? .5 : Math.abs(i - 3) * -.08), 0); g.userData.namn = n; return g; }), vem = Object.fromEntries(rad.map(g => [g.userData.namn, g]));
-  const du = figur(s, 'idris', 3.3, 0, 5.2, Math.PI - .25), gerd = figur(s, 'gerd', -3.6, 0, 5, Math.PI + .3), borje = figur(s, 'borje', -.8, 0, 4.2, 0), gass = [-5, 4.5, 5.4].map((x, i) => { const g = gas(); g.position.set(x, 0, 5.6 + i % 2 * .5); g.rotation.y = Math.PI + (i - 1) * .3; g.scale.setScalar(1.1); s.add(g); return g; });
+  const du = figur(s, val.du || 'idris', 3.3, 0, 5.2, Math.PI - .25), gerd = figur(s, 'gerd', -3.6, 0, 5, Math.PI + .3), borje = figur(s, 'borje', -.8, 0, 4.2, 0), gass = [-5, 4.5, 5.4].map((x, i) => { const g = gas(); g.position.set(x, 0, 5.6 + i % 2 * .5); g.rotation.y = Math.PI + (i - 1) * .3; g.scale.setScalar(1.1); s.add(g); return g; });
   const band = [-1, 1].map(q => { const g = G(s, q * 5.75, 2.25, -1.6); box(g, 5.75, .3, .05, .02, M(0xd42f3c, {roughness: .35}), -q * 2.875, 0, 0); return g; });
-  SORTER.forEach((t, i) => { const k = karl(t); k.position.set(-2.1 + i * 1.4, 0, .9); s.add(k); });
-  const skynke = G(s, 0, 0, .9); { const m = M(0x12665e, {roughness: .75}); box(skynke, 6.1, 1.55, 1.35, .22, m, 0, .82, 0); for (let i = 0; i < 13; i++) cyl(skynke, .13, .2, 1.4, m, -3 + i * .5, .72, .66); box(skynke, 6.3, .14, 1.6, .06, M(0xffb51f), 0, .1, 0); bak(skynke); }
-  borje.visible = false; const lastbil = byggBil(s).g; lastbil.position.set(-26, 0, 2.6); lastbil.rotation.y = Math.PI / 2;
+  const sorter = val.sorter || SORTER, bredd = sorter.length / 4, av = 1.4 * Math.min(1, 6.6 / sorter.length), karlen = sorter.map((t, i) => { const k = karl(t); k.position.set((i - (sorter.length - 1) / 2) * av, 0, .9); s.add(k); return k; });
+  const skynke = G(s, 0, 0, .9); { const m = M(0x12665e, {roughness: .75}); box(skynke, 6.1, 1.55, 1.35, .22, m, 0, .82, 0); for (let i = 0; i < 13; i++) cyl(skynke, .13, .2, 1.4, m, -3 + i * .5, .72, .66); box(skynke, 6.3, .14, 1.6, .06, M(0xffb51f), 0, .1, 0); bak(skynke); skynke.scale.x = bredd * av / 1.4; }
+  borje.visible = false; const bilen = byggBil(s), lastbil = bilen.g; val.kla?.(bilen);
+  const extra = Object.fromEntries(Object.entries(val.extra || {}).map(([n, [x, z, ry = 0, k = 1]]) => { const f = figur(s, n, x, 0, z, ry); f.scale.setScalar(k); f.userData.namn = n; return [n, f]; })); lastbil.position.set(-26, 0, 2.6); lastbil.rotation.y = Math.PI / 2;
   const konf = new T.InstancedMesh(new T.PlaneGeometry(.13, .2), new T.MeshBasicMaterial({side: T.DoubleSide}), 130), kp = [], o = new T.Object3D(); konf.frustumCulled = false; konf.visible = false; s.add(konf);
   for (let i = 0; i < 130; i++) { kp.push({x: slump(-8, 8), y: slump(6, 15), z: slump(-2, 7), v: slump(1.6, 3), r: slump(0, 9)}); konf.setColorAt(i, new T.Color([0xffb51f, 0x12665e, 0xe8518a, 0x2f8fe0, 0xfff6df][i % 5])); }
 
@@ -56,7 +58,7 @@ export function byggIntro(r) {
 
   // Manuset: vem, vad, vilken ljudfil (rost) och varifrån kameran tittar. Tagningen varar så länge rösten talar plus "paus", men minst "tid".
   // sen = [sekunder, gör], efter = [sekunder efter att rösten tystnat, gör]. "mot" = dit kameran glider under tagningen.
-  const TAGNINGAR = [
+  const TAGNINGAR = val.manus ? val.manus({s, vem, rad, du, gerd, borje, gass, karlen, extra, S, alla, nara, hurra, vepa, konf, lastbil, skynke, band}) : [
     {tid: 3.6, rost: 'kommunhuset', vem: 'Fjärhälla', text: 'Kommunhuset, fem i lunch.', kam: [[0, 6.2, 21], [0, 5.4, -4], 34], mot: [[0, 4.4, 15], [0, 4, -4], 34]},
     {rost: 'talat', prat: 'viveka', vem: 'Viveka Rundlöf, kommunalråd', text: 'Fjärhällabor! Ni har talat. Och med ett halvt mandats marginal har vi hört er!', kam: nara('viveka', .5)},
     {rost: 'sju', prat: 'viveka', vem: 'Viveka', text: 'Vi är sju partier. Vi tycker olika om allt.', kam: [[-1.2, 3.6, 11], [0, 3, -3], 34], mot: [[1.2, 3.6, 10], [0, 3, -3], 34], gor: () => alla([[-.9, 0], [.8, -.1], [-.7, .1], [0, 0], [.9, 0], [-.8, -.15], [.9, .1]])},
@@ -79,9 +81,9 @@ export function byggIntro(r) {
   ];
   let steg = [], nr = -1, talTill = 0, langd = 1, t = 0, tid = 0, klar = null, sen = null; const A = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3(), E = new T.Vector3();
   function nasta() {
-    nr++; t = 0; const g = TAGNINGAR[nr]; if (!g) return sluta(); const d = L.prataIntro(g.rost); talTill = d || 1 + g.text.length * .058; langd = Math.max(g.tid || 0, talTill + (g.paus ?? .6)); sen = g.sen || (g.efter && [Math.max(.1, talTill + g.efter[0]), g.efter[1]]) || null; steg = [...(g.steg || [])]; $('film-kudos').hidden = !g.kudos; motljus.intensity = g.ljus ? 2.6 : 0; $('film-vem').textContent = g.vem; $('film-text').textContent = g.text; g.gor?.();
+    nr++; t = 0; const g = TAGNINGAR[nr]; if (!g) return sluta(); const d = g.rost ? L.prataIntro(g.rost) : 0; talTill = d || 1 + g.text.length * .058; langd = Math.max(g.tid || 0, talTill + (g.paus ?? .6)); sen = g.sen || (g.efter && [Math.max(.1, talTill + g.efter[0]), g.efter[1]]) || null; steg = [...(g.steg || [])]; $('film-kudos').hidden = !g.kudos; motljus.intensity = g.ljus ? 2.6 : 0; $('film-vem').textContent = g.vem; $('film-text').textContent = g.text; g.gor?.();
   }
-  function sluta() { if (!klar) return; const k = klar; klar = null; L.tystna(); $('film').hidden = $('film-kudos').hidden = true; k(); s.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); sol.sol.shadow.map?.dispose(); }
+  function sluta() { if (!klar) return; const k = klar; klar = null; L.tystna(); $('film').hidden = $('film-kudos').hidden = true; k(); s.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); } }); sol.sol.shadow.map?.dispose(); }
   return {
     s, kam, TAGNINGAR, lage: () => nr, langd: () => langd, get pa() { return !!klar; },
     starta: slut => { klar = slut; $('film').hidden = false; nasta(); },
@@ -89,9 +91,9 @@ export function byggIntro(r) {
     uppdatera(dt) {
       if (!klar) return; t += dt; tid += dt; let g = TAGNINGAR[nr]; if (sen && t > sen[0]) { sen[1](); sen = null; } while (steg.length && t > steg[0][0]) steg.shift()[1](); if (t > langd) { nasta(); if (!klar) return; g = TAGNINGAR[nr]; }
       const k = mjuk(Math.min(1, t / langd)), m = g.mot || g.kam; A.set(...g.kam[0]).lerp(C.set(...m[0]), k); D.set(...g.kam[1]).lerp(E.set(...m[1]), k); kam.position.copy(A); kam.lookAt(D); kam.fov = g.kam[2] + (m[2] - g.kam[2]) * k; kam.aspect = duk.clientWidth / duk.clientHeight; kam.updateProjectionMatrix();
-      for (const f of rad) f.userData.liv(tid, g.prat === f.userData.namn && t < talTill); borje.userData.liv(tid, g.prat === 'borje' && t < talTill); for (const f of [du, gerd]) { f.userData.liv(tid, false); f.position.y = S.konf ? Math.abs(Math.sin(tid * 6 + f.position.x)) * .14 : 0; }
+      for (const f of rad) f.userData.liv(tid, (g.prat === 'alla' || g.prat === f.userData.namn) && t < talTill); borje.userData.liv(tid, (g.prat === 'alla' || g.prat === 'borje') && t < talTill); for (const [n, f] of Object.entries(extra)) { f.userData.liv(tid, (g.prat === n || g.prat === 'alla') && t < talTill); f.position.y = (f.userData.uppe || 0) + (S.hopp ? Math.abs(Math.sin(tid * 5 + f.position.x * 2)) * .16 : 0); } g.varje?.(dt, t, tid); for (const f of [du, gerd]) { f.userData.liv(tid, (g.prat === 'alla' || g.prat === (f === gerd ? 'gerd' : 'du')) && t < talTill); f.position.y = S.konf || S.hopp ? Math.abs(Math.sin(tid * 6 + f.position.x)) * .14 : 0; }
       gass.forEach((q, i) => { q.position.y = S.konf ? Math.abs(Math.sin(tid * 9 + i)) * .18 : 0; });
-      if (S.skynke && skynke.visible) { S.skynke += dt; const q = S.skynke; skynke.position.set(-q * q * 9, q * 5.5, .9 + q * 1.5); skynke.rotation.z = q * 1.1; skynke.scale.set(1 - q * .25, 1 + q * .4, 1); if (q > 1.5) skynke.visible = false; }
+      if (S.skynke && skynke.visible) { S.skynke += dt; const q = S.skynke; skynke.position.set(-q * q * 9, q * 5.5, .9 + q * 1.5); skynke.rotation.z = q * 1.1; skynke.scale.set((1 - q * .25) * bredd * av / 1.4, 1 + q * .4, 1); if (q > 1.5) skynke.visible = false; }
       if (S.band) { S.band += dt; band.forEach((b, i) => { const q = Math.min(1, S.band * 1.6); b.rotation.z = (i ? 1 : -1) * q * q * 1.45; b.scale.x = 1 - q * .72; }); vepa.rotation.z = Math.min(.16, Math.max(0, S.band - .6) * .5); }
       if (S.bil) { S.bil += dt; lastbil.position.x = -26 + mjuk(Math.min(1, S.bil / 4.6)) * 18.5; }
       if (S.konf) { kp.forEach((q, i) => { q.y -= q.v * dt; if (q.y < .03) q.y = .03; o.position.set(q.x + Math.sin(tid * 2 + q.r) * .3, q.y, q.z); if (q.y > .05) o.rotation.set(tid * 3 + q.r, tid * 2, q.r); else o.rotation.set(-Math.PI / 2, 0, q.r); o.updateMatrix(); konf.setMatrixAt(i, o.matrix); }); konf.instanceMatrix.needsUpdate = true; }

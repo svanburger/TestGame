@@ -1,0 +1,17 @@
+// =====================================================================
+//  GÅVOR – det som ligger i ekkärlet. Någon har önskat sig det, så det
+//  slängs inte utan flyger hem till den som vill ha det.
+// =====================================================================
+import * as T from 'three';
+import {M, lack, krom, svart, gummi, add, box, cyl, klot, G, bak} from './delar.js';
+
+const bygg = [
+  g => { const b = M(0xb9814a, {roughness: 1}), l = M(0xe8c79a, {roughness: 1}); klot(g, .3, b, 0, .34, 0).scale.set(1, 1.1, .85); klot(g, .2, l, 0, .34, .12).scale.set(1, 1.1, .8); klot(g, .25, b, 0, .84, 0); klot(g, .12, l, 0, .79, .19); klot(g, .045, svart, 0, .83, .3); for (const q of [-1, 1]) { klot(g, .1, b, q * .19, 1.04, 0); klot(g, .03, svart, q * .09, .91, .22); klot(g, .12, b, q * .3, .45, .08).scale.set(.8, 1.5, .8); klot(g, .13, b, q * .18, .1, .16).scale.set(.9, .9, 1.4); } box(g, .3, .1, .08, .03, lack(0xd8352c), 0, .63, .2); },
+  g => { cyl(g, .24, .28, .08, krom, 0, .05, 0); cyl(g, .035, .035, .8, krom, 0, .45, 0); add(g, new T.CylinderGeometry(.2, .42, .42, 24, 1, true), new T.MeshStandardMaterial({color: 0xffd98a, emissive: 0xffb84a, emissiveIntensity: .9, side: T.DoubleSide, roughness: .8}), 0, .98, 0); klot(g, .12, M(0xfff3cf, {emissive: 0xffe2a0, emissiveIntensity: 3}), 0, .92, 0); },
+  g => { const r = lack(0x2f8fe0); for (const z of [-.45, .45]) { add(g, new T.TorusGeometry(.3, .045, 10, 24), gummi, 0, .33, z, 0, Math.PI / 2); add(g, new T.TorusGeometry(.24, .015, 6, 20), krom, 0, .33, z, 0, Math.PI / 2); cyl(g, .05, .05, .12, krom, 0, .33, z, 0, 0, Math.PI / 2); } const ror = (a, b) => { const A = new T.Vector3(0, ...a), B = new T.Vector3(0, ...b), o = cyl(g, .035, .035, A.distanceTo(B), r, 0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); }; ror([.33, -.45], [.72, -.18]); ror([.33, -.45], [.3, -.02]); ror([.3, -.02], [.72, -.18]); ror([.3, -.02], [.74, .3]); ror([.72, -.18], [.74, .3]); ror([.33, .45], [.92, .26]); box(g, .14, .07, .26, .03, svart, 0, .82, -.2); cyl(g, .025, .025, .5, krom, 0, .94, .25, 0, 0, Math.PI / 2); klot(g, .06, lack(0xd8352c), .12, 1, .27); },
+  g => { const t = M(0xa86a34, {roughness: .6}); for (const q of [-1, 1]) { add(g, new T.TorusGeometry(.7, .035, 8, 20, 1.3), t, q * .28, .72, 0, 0, Math.PI / 2, -Math.PI / 2 - .65); for (const z of [-.24, .24]) cyl(g, .03, .03, .44, t, q * .28, .27, z); cyl(g, .025, .025, .8, t, q * .26, .85, -.32, -.2); box(g, .05, .04, .5, .02, t, q * .3, .72, 0); } box(g, .62, .06, .58, .03, t, 0, .48, 0); for (let i = 0; i < 5; i++) box(g, .05, .66, .03, .01, t, -.2 + i * .1, .85, -.33, -.2); box(g, .62, .12, .05, .03, t, 0, 1.2, -.4, -.2); box(g, .5, .1, .46, .05, M(0xd8352c, {roughness: .95}), 0, .54, .02); },
+];
+const mallar = [];
+export const gava = i => { if (!mallar[i]) { const g = G(null); bygg[i](g); mallar[i] = bak(g); } return mallar[i].clone(); };
+// Termosen på vägen. Med rutinen "Riskbedömd fika" får den en egen kon.
+let termosmall; export const termos = () => { if (!termosmall) { const g = G(null), r = lack(0xd8352c); cyl(g, .24, .24, .8, r, 0, .5, 0); cyl(g, .25, .25, .1, krom, 0, .12, 0); cyl(g, .245, .245, .08, krom, 0, .7, 0); cyl(g, .16, .2, .24, M(0xf3ead6), 0, 1.02, 0); add(g, new T.TorusGeometry(.17, .04, 8, 16), M(0xf3ead6), .27, .5, 0); klot(g, .1, M(0xffffff, {roughness: 1}), .05, 1.35, 0); klot(g, .14, M(0xffffff, {roughness: 1}), -.03, 1.58, 0); termosmall = bak(g); } return termosmall.clone(); };

@@ -36,17 +36,29 @@ export function byggHinder({s, B, plus, poang, saker}) {
     if (typ === 'arbete') arbete(1, z);
     if (typ === 'slalom') { arbete(1, z + 8); arbete(-1, z - 10); gr.z = z - 14; }
     if (typ === 'bil') { const g = bilen(i); alla.add(g); g.position.set(2.65, 0, z); g.rotation.y = Math.PI + .04; fast(g, 2.65, z, .92, 2.05, 'bil', gr); }
+    // Rondellen med konstverket Riktning: tre stora pilar som pekar åt var sitt håll. Rätt väg är på höger sida.
+    if (typ === 'rondell') {
+      const g = G(alla, 0, 0, z), asf = add(g, new T.CircleGeometry(6.35, 48), M(0x5f5f63, {roughness: .97}), 0, .128, 0, -Math.PI / 2), linje = add(g, new T.RingGeometry(6, 6.14, 48), M(0xf1ece0), 0, .136, 0, -Math.PI / 2); asf.castShadow = linje.castShadow = false;
+      cyl(g, 1.75, 1.85, .3, M(0xc9c1b4), 0, .2, 0); cyl(g, 1.6, 1.62, .34, M(0x86a552, {roughness: 1}), 0, .22, 0); for (let i = 0; i < 9; i++) klot(g, .13, M([0xe8518a, 0xffcf3f, 0xffffff][i % 3]), Math.cos(i * .7) * 1.35, .46, Math.sin(i * .7) * 1.35); bak(g); asf.receiveShadow = true;
+      const u = G(g, 0, .35, 0); cyl(u, .11, .16, 3.6, krom, 0, 1.8, 0); const pil = (y, ry, f, lut) => { const p = G(u, 0, y, 0, ry), m = lack(f); p.rotation.z = lut; box(p, 1.7, .3, .2, .06, m, .55, 0, 0); const k = add(p, new T.ConeGeometry(.42, .7, 4), m, 1.7, 0, 0, 0, 0, -Math.PI / 2); k.scale.z = .4; }; pil(3.3, .5, 0xd8352c, .12); pil(2.55, 2.7, 0xffcf3f, -.1); pil(1.85, 4.5, 0x2f8fe0, .2); bak(u);
+      grupper.pop(); fasta.push({g, u, x: 0, z, typ: 'rondell', w: 0});
+    }
     if (typ === 'driva') for (const [x, dz] of [[1.9, 4], [-1.6, -7]]) { const g = G(alla, x, 0, z + dz), v = M(0xf5f8fb, {roughness: 1}); klot(g, 1.2, v, 0, 0, 0).scale.set(1.3, .3, 1); klot(g, .8, v, .7, .02, .4).scale.set(1, .38, 1); bak(g); fast(g, x, z + dz, 1.4, 1, 'driva', gr); }
   }
-  function ny(tur, mitt) { // mitt(i) = var stopp nummer i ligger
+  function ny(tur, mitt, rondell) { // mitt(i) = var stopp nummer i ligger
     alla.clear(); fasta.length = koner.length = grupper.length = 0; trafik = null; tNasta = 3; const gass = [];
-    tur.hinder.forEach((t, i) => { const z = mitt(i) - 23; if (t === 'gass') gass.push(z); else if (t) lagg(t, z, i); });
+    const lista = [...tur.hinder]; if (rondell) lista[1] = 'rondell'; lista.forEach((t, i) => { const z = mitt(i) - 23; if (t === 'gass') gass.push(z); else if (t) lagg(t, z, i); });
     if (tur.trafik) { trafik = bilen(1); trafik.visible = false; alla.add(trafik); } return gass;
   }
   function uppdatera(dt, t) {
     let gupp = 0;
     for (const f of fasta) {
       if (f.typ === 'bil') glid(f, dt);
+      if (f.typ === 'rondell') {
+        f.u.rotation.y += f.w * dt; f.w *= 1 - Math.min(1, dt * .6); const dz = B.z - f.z, px = 3 - Math.abs(B.x), pa = px > 0 && Math.abs(dz) < 5.4;
+        if (pa && Math.abs(B.v) > .5) { gupp = 1; B.v *= 1 - dt * .8; if (!f.tagen) { f.tagen = true; f.w = 14; L.duns(); L.skrammel(); saker.stank('blad', 20, 0, .7, f.z, 1, 0, -B.v); plus('Riktning har bytt riktning'); } }
+        if (!f.klar && dz < -1) { f.klar = true; if (!f.tagen) { if (B.x > 0) { poang(15); plus('Rätt håll i rondellen! +15'); L.plopp(5); L.plopp(9); } else plus('Fel håll. Men vackert kört.'); } } continue;
+      }
       if (f.rivet) { f.ft += dt; const k = Math.min(1, f.ft / .5); f.g.rotation.x = -f.hall * k * k * 1.5; f.g.position.y = Math.sin(k * Math.PI) * .9 + k * .08; f.g.position.z = f.gz - f.hall * k * 2.2; if (Math.abs(B.x - f.x) < 2.2 && Math.abs(B.z - f.z) < 4.6 && Math.abs(B.v) > 1) gupp = 1; continue; }
       const dx = B.x - f.x, dz = B.z + .3 - f.z, px = f.hx + 1.3 - Math.abs(dx), pz = f.hz + 4.2 - Math.abs(dz); if (px <= 0 || pz <= 0) continue;
       if (f.typ === 'driva') { if (B.v > 3) { B.v -= B.v * dt * 2.6; gupp = 1; if (!f.tagen) { f.tagen = true; saker.stank('sno', 30, f.x, .6, f.z, .9, 0, -B.v); L.brus(.5, 700, .3, .5); plus('Snödriva!'); } } continue; }

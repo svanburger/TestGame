@@ -4,7 +4,6 @@
 //  guider. Lägg inte till sådant som sorteras olika i olika kommuner
 //  (presentpapper, sand, ljusstumpar).
 // =====================================================================
-export const FACKNAMN = {mat: 'Matavfall', papper: 'Pappersförpackning', plast: 'Plastförpackning', rest: 'Restavfall'};
 export const SOPOR = {
   skola: {
     mat: [['Halvätna bananer', 'Skalet också. Det blir biogas.'], ['Fiskgratäng, orörd', 'All mat räknas, även den ingen ville ha.'], ['Äppelskruttar', 'De blir biogas och jord.']],
@@ -37,6 +36,16 @@ export const SOPOR = {
     lardom: 'Bara förpackningar är plaståtervinning. Badbollen är rest.',
   },
 };
+
+// Kärlen som kommer till senare har samma innehåll på alla gator. Samma ordning som ljud/sopor/glas-0.mp3 och framåt.
+export const NYASOPOR = {
+  glas: [['Syltburkar', 'Skölj dem. Locket är metall.'], ['Saftflaskor', 'Glas kan återvinnas hur många gånger som helst.'], ['Gurkburkar', 'Gurkan är matavfall. Spadet häller du ut.'], ['Parfymflaskor', 'Tomma. Det luktar kommunalråd.']],
+  metall: [['Konservburkar', 'Vik in locket, så skär sig ingen.'], ['Kaviartuber', 'Kläm ur det sista. Skruva av korken.'], ['Kapsyler och lock', 'Små, men de räknas. Vi har räknat.'], ['En bit av konstverket Riktning', 'Den pekade mot kiosken.']],
+  kanske: [['En sladd till något', 'Egentligen elavfall. Men tänk om den behövs.'], ['En ensam strumpa', 'Egentligen textil. Men den andra kan komma hem.'], ['Ett spel utan tärning', 'Egentligen rest. Men det finns ju tärningar.'], ['En bruksanvisning till något annat', 'Vi bestämmer på torsdag.']],
+  ek: [['En nalle', 'Inget skräp. Någon har önskat sig en.'], ['En lampa som lyser', 'Den ska inte slängas. Den ska flytta.'], ['En cykel', 'För liten för den som växte. Lagom för någon annan.'], ['En gungstol', 'Den gungar fortfarande. Det räcker.']],
+};
+// Sista uppdraget: priset kommer inpackat
+SOPOR.pris = {papper: [['Kartongen som priset kom i', 'Platta till den. Den var större än priset.']], plast: [['Frigolit runt priset', 'Det är plast, fast det ser ut som snö.']], metall: [['Metallband, fyra stycken', 'Priset hade kunnat rymma.']], kanske: [['Själva priset', 'Var ska det stå? Vi bestämmer på torsdag.']], lardom: 'Även framtiden kommer inpackad i frigolit.'};
 
 // Gerd på gatan. Samma ordning som ljud/gerd/undan-0.mp3 och framåt.
 export const GERD = {

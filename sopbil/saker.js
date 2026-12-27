@@ -40,7 +40,7 @@ const sorter = lov => ({
     farg: g => { for (let k = 0; k < 7; k += 2) box(g, .3, 2.1, 1.7, .03, VIT, -.9 + k * .3, 1.15, 0); for (const q of [-1, 1]) box(g, 1.35, .1, 2.05, .04, VIT, q * .55, 2.5, 0, 0, 0, -q * .62); }},
   boll: {r: .3, h: .3, trog: 1, hur: 'spark', flis: 0, sker: 'sno', ord: ['Mål!', 'Avspark'], fast: g => { klot(g, .3, LJUS, 0, .3, 0); cyl(g, .305, .305, .1, M(0xd8473a), 0, .3, 0); }},
 });
-const FLISOR = {lov: null, brev: [0xffffff, 0xf4ecd8, 0xcfe2f5], glas: [0xfff0b8, 0xdfeaf0], sno: [0xffffff, 0xeef4fa], tra: [0xfbf6ea, 0x8a5a3a], rok: [0xe8e4dc, 0xcfcac0], jord: [0x7a5a3a, 0x6a4d32]};
+const FLISOR = {lov: null, brev: [0xffffff, 0xf4ecd8, 0xcfe2f5], glas: [0xfff0b8, 0xdfeaf0], sno: [0xffffff, 0xeef4fa], tra: [0xfbf6ea, 0x8a5a3a], rok: [0xe8e4dc, 0xcfcac0], jord: [0x7a5a3a, 0x6a4d32], blad: [0xe8518a, 0xffcf3f, 0xffffff, 0x7da544], band: [0xe2304a, 0xffcf3f, 0xffffff]};
 // Samma ordning som ljud/hus/hus-0.mp3 och framåt
 export const HUSORD = ['Ingen hemma.', 'De är på möte.', 'Vi har redan bredband.', 'Kom igen på torsdag.', 'Vi köper inget.', 'Har ni bokat tid?', 'Dörren är öppen. Väggen är stängd.', 'Ställ den vid häcken. Jaså, den är borta.'];
 const HORN = new T.Vector3(0, 1, 0), NOLL = new T.Matrix4().makeScale(0, 0, 0);
