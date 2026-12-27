@@ -10,7 +10,7 @@ import {byggKran, KRAN} from './kran.js';
 import {byggHinder} from './hinder.js';
 import {TURER, GATOR, TORGET} from './turer.js';
 import {SOPOR, NYASOPOR} from './sopor.js';
-import {FARG, NAMN, KORT, NYA, handelse, dagensSorter} from './sorter.js';
+import {ALLA, FARG, NAMN, KORT, NYA, handelse, dagensSorter} from './sorter.js';
 import {styrka, FIGURER, DIPLOM, MILSTOLPAR, bolag} from './affar.js';
 import {byggDepa} from './depa.js';
 import {gava, termos} from './gavor.js';
@@ -203,6 +203,7 @@ function peka(x, y) {
   if (nara(gerd, .9, .9)) { gerd.userData.hopp = 1; L.plopp(7); gerdSager('hej', 3); return 'gerd'; }
   if (flock[0].visible && flock.some(g => nara(g, .7, .7))) { L.snatter(); return 'gas'; }
   if (nara(bil.g, 2, 2.4)) { tut(); return 'bil'; }
+  const vagn = bil.slap.find(v => nara(v.g, 1.2, 1.1)); if (vagn) { vagn.studs = 1; L.duns(); L.plopp(4); return 'slap'; }
   const k = K.pa ? null : vag.karl().find(k => !k.userData.fall && !k.userData.flyg && nara(k, .7, .7)); if (k) { k.userData.vagg = .7; L.skrammel(); return 'karl'; }
   const f = hinder.fasta.find(f => f.typ === 'bil' && nara(f.g, .8, 1.5)); if (f) { hinder.larm(); return 'parkerad'; }
   const a = vag.saker.traff(ray); if (a) { vag.saker.peta(a); return a.d.namn; }
@@ -296,7 +297,7 @@ const snoflingor = new T.Points(new T.BufferGeometry().setAttribute('position', 
 // strålkastare på natten: två ljusfläckar på vägen
 const stralar = G(bil.g); { const m = new T.MeshBasicMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 100, 4, 64, 70, 64); g.addColorStop(0, 'rgba(255,235,180,.75)'); g.addColorStop(1, 'rgba(255,225,160,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })()}); for (const q of [-1, 1]) { const o = new T.Mesh(new T.PlaneGeometry(4.4, 13).rotateX(-Math.PI / 2), m); o.position.set(q * .9, .05, -10.2); stralar.add(o); } stralar.visible = false; }
 function valjGata(i) {
-  const t = TURER[i], f = fram(); lage.tur = i; lage.antalStopp = t.stopp || INSTALLNINGAR.stopp; lage.sorter = t.sorter ? {a: t.sorter, b: t.sorter, maste: null} : dagensSorter(f.nya, f.final); vag.satTema(t); vag.satSorter(lage.sorter); K.snabb = 1 + .9 * styrka(f.verktyg.arm); K.tyngd = 0; kran.nollstall(); lage.fikor = t.lista ? [2 + Math.floor(Math.random() * 2) * 3, ...(RUT('fika') ? [8, 11] : [])] : []; lage.fika = 0; sol.satTema(t); K.vind = t.vind || 0; snoflingor.visible = !!t.sno; stralar.visible = !!t.natt; Object.assign(B, {x: 1.75, z: 0, v: 0, a: 0, va: 0, ratt: 0}); vag.uppdatera(0); lage.gassZ = hinder.ny(t, n => stoppMitt(1 + n * 3), t.lista && [...lage.sorter.a, ...lage.sorter.b].includes('metall'));
+  const t = TURER[i], f = fram(); lage.tur = i; lage.antalStopp = t.stopp || INSTALLNINGAR.stopp; lage.sorter = t.sorter ? {a: t.sorter, b: t.sorter, maste: null} : dagensSorter(f.nya, f.final); vag.satTema(t); vag.satSorter(lage.sorter); K.snabb = 1 + .9 * styrka(f.verktyg.arm); K.tyngd = 0; kran.nollstall(); bil.satSlap(ALLA.slice(0, 4 + f.nya).filter(o => !bil.fack.some(k => k.userData.sort === o))); lage.fikor = t.lista ? [2 + Math.floor(Math.random() * 2) * 3, ...(RUT('fika') ? [8, 11] : [])] : []; lage.fika = 0; sol.satTema(t); K.vind = t.vind || 0; snoflingor.visible = !!t.sno; stralar.visible = !!t.natt; Object.assign(B, {x: 1.75, z: 0, v: 0, a: 0, va: 0, ratt: 0}); vag.uppdatera(0); lage.gassZ = hinder.ny(t, n => stoppMitt(1 + n * 3), t.lista && [...lage.sorter.a, ...lage.sorter.b].includes('metall'));
   [...$('turer').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); lagda.clear(); for (const p of [...pasar, ...flock, ...burkar, ...fikor]) p.visible = false; { const te = TURER[i].sopor; L.hamtaSopor([...new Set([...lage.sorter.a, ...lage.sorter.b])].flatMap(o => innehall(te, o).map((_, n) => `${sopnamn(te, o)}-${n}`))); } gerd.position.set(5.6, .1, -20);
 }
 // En gata kan ha en egen låt. Har man stängt av radion förblir den av.
@@ -373,11 +374,11 @@ function uppdatera(dt) {
   B.a -= B.v / 5 * Math.tan(B.ratt) * dt; B.a = klam(B.a, -.6, .6);
   // Bilen rätar inte upp sig själv. Den står kvar snett tills man svänger tillbaka.
   const halt = TURER[lage.tur].halt; B.va = halt ? B.va + (B.a - B.va) * Math.min(1, dt * 2.3) : B.a; B.x -= Math.sin(B.va) * B.v * dt; B.z -= Math.cos(B.va) * B.v * dt;
-  const skak = lage.kor && !lage.slut ? hinder.uppdatera(dt, t) : 0; if (skak && !lage.skakade) bsteg(4); lage.skakade = skak;
+  const skak = lage.kor && !lage.slut ? hinder.uppdatera(dt, t, bil.slap) : 0; if (skak && !lage.skakade) bsteg(4); lage.skakade = skak;
   // Man får köra av vägen, ända fram till husen. Nosen stannar vid trappan.
   { const nos = B.x - Math.sin(B.a) * 3.6, m = klam(nos, -9.4, 9.4); if (m !== nos) { if (Math.abs(B.v) > 2 && fri) { const q = Math.sign(nos), i = Math.round((-B.z - 7.5) / RUTA); if ((q > 0 || !TURER[lage.tur].hav) && Math.abs(B.z - 3.6 + i * RUTA + 7.5) < 5) { vag.saker.hus(q * 14.5, -i * RUTA - 7.5); } } B.x = klam(B.x + m - nos, -8.6, 8.6); } else B.x = klam(B.x, -8.6, 8.6); }
   const gras = klam((Math.abs(B.x) - 3.6) / 1.2, 0, 1); if (gras && lage.kor) B.v *= 1 - gras * Math.min(1, dt * .35);
-  B.v *= vag.saker.uppdatera(dt, B, fri);
+  bil.draSlap(B, dt, K.pa); B.v *= vag.saker.uppdatera(dt, B, fri, bil.slap);
   const g = bil.g; g.position.set(B.x, gras * .1, B.z); g.rotation.y = B.a;
   B.gung += ((B.v - forr) / Math.max(dt, .001) * .004 - B.gung) * Math.min(1, dt * 6); bil.kaross.rotation.x = B.gung; bil.kaross.position.y = Math.sin(t * 34) * .006 * (lage.kor ? 1 : 0) + (skak * .12 + gras * .05 * Math.min(1, Math.abs(B.v) / 5)) * Math.abs(Math.sin(t * 19)); bil.kaross.rotation.z = -B.ratt * B.v * .006 - K.tyngd; bil.liv(t);
   for (const h of bil.hjul) { h.r.rotation.x -= B.v / .8 * dt; if (h.fram) h.w.rotation.y = -B.ratt; }
@@ -422,11 +423,11 @@ function uppdatera(dt) {
 }
 // ---------- kameran ----------
 // (kp och kt är där kameran är, vp och vt dit den vill)
-let fikaSyn = 0; const kp = new T.Vector3(), kt = new T.Vector3(), vp = new T.Vector3(), vt = new T.Vector3(); let forsta = true, lutar = 0;
+let fikaSyn = 0, langd = 0; const kp = new T.Vector3(), kt = new T.Vector3(), vp = new T.Vector3(), vt = new T.Vector3(); let forsta = true, lutar = 0;
 function kamera(dt) {
   if (!lage.kor) { vp.set(.9 + Math.sin(lage.tid * .3) * .15, 1.75, -10.6); vt.set(2.1, 1.75, -5); }
-  else { lutar += ((K.pa ? 1 : 0) - lutar) * Math.min(1, dt * 2.6); const q = mjuk(klam(lutar, 0, 1)), x = B.x * .75, kz = (K.z - 1.95) * .22;
-    vp.set(x + blanda(1.6, 9, q), blanda(10, 6.7, q), B.z + blanda(12.6, 2.7 + kz, q)); vt.set(x + blanda(.5, .3, q), blanda(0, 2.55, q), B.z + blanda(-13.5, 1.95 + kz, q)); vp.sub(vt).multiplyScalar(lins(blanda(54 + (fikaSyn += ((lage.fika > lage.tid ? 9 : 0) - fikaSyn) * Math.min(1, dt * 3)), 60, q))).add(vt); }
+  else { lutar += ((K.pa ? 1 : 0) - lutar) * Math.min(1, dt * 2.6); const q = mjuk(klam(lutar, 0, 1)), x = B.x * .75, kz = (K.z - 1.95) * .22; langd += (bil.slap.length - langd) * Math.min(1, dt * 2); // kameran backar lite för varje vagn på släpet
+    vp.set(x + blanda(1.6, 9, q), blanda(10 + langd * 1.1, 6.7, q), B.z + blanda(12.6 + langd * 1.5, 2.7 + kz, q)); vt.set(x + blanda(.5, .3, q), blanda(0, 2.55, q), B.z + blanda(-13.5 + langd * 1.5, 1.95 + kz, q)); vp.sub(vt).multiplyScalar(lins(blanda(54 + (fikaSyn += ((lage.fika > lage.tid ? 9 : 0) - fikaSyn) * Math.min(1, dt * 3)), 60, q))).add(vt); }
   if (lage.kor) { // fingrets vridning: runt bilen, och upp eller ner
     if (blick.id === null) blick.g *= 1 - Math.min(1, dt * (Math.abs(B.v) > 1 ? 1.6 : 0)); const mx = B.x, mz = B.z, dx = vp.x - mx, dz = vp.z - mz, c = Math.cos(blick.g), n = Math.sin(blick.g); vp.set(mx + dx * c + dz * n, vp.y + blick.h * 11, mz - dx * n + dz * c); const ax = vt.x - mx, az = vt.z - mz; vt.set(mx + ax * c + az * n, vt.y, mz - ax * n + az * c); }
   const k = forsta ? 1 : 1 - Math.exp(-dt * (lage.kor && lage.tid - lage.t0 < 2.5 ? 2.2 : 7)); kp.lerp(vp, k); kt.lerp(vt, k); forsta = false; kam.position.copy(kp); kam.lookAt(kt);

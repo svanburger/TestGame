@@ -8,7 +8,7 @@ export const FARG = {mat: 0x7a4b2a, papper: 0x2f74c4, plast: 0xf0862b, rest: 0x3
 // Vad som far ut när man tömmer
 export const SKRAP = {mat: [0x7a4b2a, 0x7da544, 0xd8473a], papper: [0xe9e2d0, 0xc8b58c, 0x9cc3e6], plast: [0xf0862b, 0xf4d03a, 0x6bc4e0], rest: [0x3b4147, 0x6a6f76, 0x9b7f8f], glas: [0x3fae6a, 0xd9f0e4, 0x8a5a2a], metall: [0xc9d2da, 0x9aa4ae, 0xd8473a], kanske: [0x9a5fc4, 0xf4d03a, 0x6bc4e0], ek: [0xe0b878, 0xb98a4a, 0x7da544]};
 export const NAMN = {mat: 'Matavfall', papper: 'Pappersförpackning', plast: 'Plastförpackning', rest: 'Restavfall', glas: 'Glasförpackning', metall: 'Metall', kanske: 'Kanske', ek: 'Kärl, ek'};
-export const KORT = {mat: 'mat', papper: 'papper', plast: 'plast', rest: 'rest', glas: 'glas', metall: 'metall', kanske: 'Kanske', ek: 'ek'};
+export const KORT = {mat: 'mat', papper: 'papper', plast: 'plast', rest: 'restavfall', glas: 'glas', metall: 'metall', kanske: 'Kanske', ek: 'ek'};
 
 // Kommunens nya kärl. regel visas som skylt första turen, tips förklarar vad man gör.
 export const NYA = [

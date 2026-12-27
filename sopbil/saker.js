@@ -99,14 +99,16 @@ export function byggSaker(s, lov, slotAntal) {
   const hus = (x, z) => { if (tid - husT < 1.2) return; husT = tid; stank('rok', 9, x, 7.4, z, .3); for (const d of [0, .2, .4]) L.ton(150, .07, .22, 'triangle', d); tyst = tid + 2.6; svara({x, y: 1, z}); };
 
   const p1 = new T.Vector3(), u4 = new T.Quaternion();
-  function uppdatera(dt, B, kor) {
+  function uppdatera(dt, B, kor, slap = []) {
     tid += dt; let broms = 1;
     // bilens låda: 1,35 åt sidan, 4,2 framåt och 4,4 bakåt
     if (kor && Math.abs(B.v) > .3) { const c = Math.cos(B.a), n = Math.sin(B.a), vx = -Math.sin(B.va ?? B.a) * B.v, vz = -Math.cos(B.va ?? B.a) * B.v;
       for (const l of lista) for (const a of l) {
         const dx = a.p.x - B.x, dz = a.p.z - B.z; if (dz > 7 || dz < -7 || a.lage === 'borta' || a.p.y > 1.6 || (a.lage !== 'star' && a.lage !== 'skakar' && !(a.d.hur === 'spark' && a.t > .25))) continue;
         const lx = dx * c - dz * n, lz = dx * n + dz * c, r = a.d.r * a.k; if (Math.abs(lx) < 1.35 + r && lz > -4.2 - r && lz < 4.4 + r) { if (a.lage === 'skakar' && a.d.namn === 'trad' && Math.abs(B.v) < 2.5) continue; broms *= riv(a, vx, vz, Math.sign(lx) || 1); }
-      } }
+      }
+      // Släpet svänger med och river det som står i vägen, men bromsar inte bilen
+      for (const v of slap) { const c = Math.cos(v.a), n = Math.sin(v.a); for (const l of lista) for (const a of l) { const dx = a.p.x - v.x, dz = a.p.z - v.z; if (dz > 3 || dz < -3 || a.lage !== 'star' || a.p.y > 1.6) continue; const r = a.d.r * a.k; if (Math.abs(dx * c - dz * n) < 1.15 + r && Math.abs(dx * n + dz * c) < .8 + r) { riv(a, vx * .7, vz * .7, Math.sign(dx) || 1); v.studs = .8; } } } }
     for (const a of aktiva) {
       a.t += dt;
       if (a.lage === 'skakar') { const e = Math.max(0, 1 - a.t / .9); a.q.setFromAxisAngle(a.ax, Math.sin(a.t * 24) * .13 * e * e).multiply(a.q0); if (!e) { a.q.copy(a.q0); a.lage = 'star'; aktiva.delete(a); } }

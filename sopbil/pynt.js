@@ -35,16 +35,16 @@ export function markebild(n) {
 }
 export const markeIkon = n => { const b = markebild(n); return b.t.image; };
 
-// Det som sitter på hyttens tak. userData.snurr(t) rör på det.
-const tak = {};
+// Det som sitter på hyttens tak. userData.snurr(t) rör på det. Byggs nytt varje gång: filmerna har en egen bil,
+// och delar två bilar på samma banan försvinner den från den ena.
 export function takpynt(n) {
-  if (!n || n === 'inget') return null; if (tak[n]) return tak[n]; const g = G(null), rorlig = () => { const q = G(g); q.userData.rorlig = true; return q; };
+  if (!n || n === 'inget') return null; const g = G(null), rorlig = () => { const q = G(g); q.userData.rorlig = true; return q; };
   if (n === 'anka') { const u = rorlig(), a = lack(0xffcf2e), o = lack(0xf07a1f); klot(u, .5, a, 0, .42, .1).scale.set(.95, .75, 1.2); klot(u, .33, a, 0, 1, -.3); box(u, .3, .1, .26, .05, o, 0, .96, -.64); add(u, new T.ConeGeometry(.2, .4, 12), a, 0, .62, .72, .9); for (const q of [-1, 1]) { klot(u, .055, svart, q * .15, 1.09, -.56); klot(u, .24, a, q * .42, .45, .15).scale.set(.4, .7, 1.1); } bak(u); g.userData.snurr = t => { u.rotation.z = Math.sin(t * 3) * .08; u.position.y = Math.abs(Math.sin(t * 3)) * .04; }; }
-  if (n === 'banan') { const a = lack(0xffd42e); for (let i = 0; i < 9; i++) { const v = -.95 + i * .2375, r = .24 * Math.sqrt(1 - (i - 4) ** 2 / 26); const k = klot(g, r, a, 0, 1.28 - Math.cos(v) * 1.02, Math.sin(v) * 1.02); k.scale.set(1, 1, 1.35); k.rotation.x = -v; } cyl(g, .05, .08, .24, M(0x6a4a20), 0, .78, -.98, -.9); klot(g, .07, M(0x4a3418), 0, .74, .93); bak(g); }
+  if (n === 'banan') { const a = lack(0xffd42e); for (let i = 0; i < 9; i++) { const v = -.95 + i * .2375, r = .24 * Math.sqrt(1 - (i - 4) ** 2 / 26); const k = klot(g, r, a, 0, 1.28 - Math.cos(v) * 1.02, Math.sin(v) * 1.02); k.scale.set(1, 1, 1.35); k.rotation.x = -v; } cyl(g, .05, .08, .24, M(0x6a4a20), 0, .78, -.98, -.9); klot(g, .07, M(0x4a3418), 0, .74, .93); bak(g); g.rotation.y = Math.PI / 2; } // på tvären, så att den syns bakifrån
   if (n === 'propeller') { cyl(g, .07, .1, .7, krom, 0, .35, 0); klot(g, .13, lack(0xd8352c), 0, .78, 0); const u = rorlig(); u.position.y = .74; for (let i = 0; i < 3; i++) { const b = G(u, 0, 0, 0, i * 2.094); box(b, 1.15, .04, .22, .02, lack([0xffcf2e, 0x2f8fe0, 0xe2304a][i]), .62, 0, 0, .25); } bak(u); bak(g); g.userData.snurr = t => { u.rotation.y = t * 9; }; }
   if (n === 'krona') { const a = M(0xf2bd2e, {metalness: .85, roughness: .25}); cyl(g, .52, .47, .3, a, 0, .2, 0); for (let i = 0; i < 8; i++) { const v = i * .785, x = Math.cos(v) * .48, z = Math.sin(v) * .48; add(g, new T.ConeGeometry(.15, .5, 8), a, x, .55, z); klot(g, .075, lack([0xd8352c, 0x2f8fe0, 0x4fae3f, 0xe8518a][i % 4]), x, .84, z); klot(g, .055, lack([0x2f8fe0, 0xe8518a][i % 2]), Math.cos(v + .39) * .51, .2, Math.sin(v + .39) * .51); } klot(g, .42, lack(0x9a2f3a), 0, .3, 0); bak(g); }
   if (n === 'tarta') { const v = lack(0xfff6ea), r = lack(0xf08ab0); cyl(g, .6, .6, .34, r, 0, .2, 0); cyl(g, .62, .62, .08, v, 0, .39, 0); cyl(g, .4, .4, .3, r, 0, .56, 0); cyl(g, .42, .42, .07, v, 0, .73, 0); for (let i = 0; i < 10; i++) { const a = i * .628; klot(g, .075, v, Math.cos(a) * .58, .36, Math.sin(a) * .58); if (i % 2) klot(g, .08, lack(0xd8352c), Math.cos(a) * .3, .8, Math.sin(a) * .3); } cyl(g, .035, .035, .3, lack(0x2f8fe0), 0, .9, 0); klot(g, .06, M(0xffd060, {emissive: 0xffa020, emissiveIntensity: 3}), 0, 1.1, 0).scale.y = 1.6; bak(g); }
   if (n === 'disco') { cyl(g, .05, .09, .5, krom, 0, .25, 0); const u = rorlig(); u.position.y = .95; add(u, new T.IcosahedronGeometry(.5, 3), new T.MeshStandardMaterial({color: 0xf4f7ff, metalness: 1, roughness: .12, flatShading: true})); bak(g); g.userData.snurr = t => { u.rotation.y = t * 1.6; }; }
   if (n === 'pris') { const gl = new T.MeshPhysicalMaterial({color: 0xbfe6f5, roughness: .05, metalness: .3, clearcoat: 1, emissive: 0x3a88b0, emissiveIntensity: .25}); box(g, .7, .22, .5, .05, svart, 0, .13, 0); const u = rorlig(); u.position.y = .3; add(u, new T.OctahedronGeometry(.42, 0), gl, 0, .5, 0).scale.set(.8, 1.25, .8); g.userData.snurr = t => { u.rotation.y = t; }; bak(g); }
-  return tak[n] = g;
+  return g;
 }

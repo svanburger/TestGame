@@ -34,7 +34,7 @@ const visaNamn = () => { $('vem').textContent = aktiv ? `${aktiv.namn} spelar. B
 
 function valj(namn) {
   namn = namn.trim().replace(/\s+/g, ' ').slice(0, LANGST); if (!namn) return;
-  aktiv = alla.find(s => s.namn.toLowerCase() === namn.toLowerCase()); if (!aktiv) { alla.push(aktiv = {id: nyttId(), namn, rekord: {}}); if (gastF.totalt) { aktiv.framsteg = gastF; gastF = NYTT(); try { localStorage.removeItem('sopbil-gast'); } catch {} } } // gästens framsteg följer med
+  aktiv = alla.find(s => s.namn.toLowerCase() === namn.toLowerCase()); if (!aktiv) { alla.push(aktiv = {id: nyttId(), namn, rekord: {}}); if (gastF.totalt || gastF.pant || JSON.stringify(gastF.ager) !== JSON.stringify(NYTT().ager)) { aktiv.framsteg = gastF; gastF = NYTT(); try { localStorage.removeItem('sopbil-gast'); } catch {} } } // gästens framsteg följer med
   alla = [aktiv, ...alla.filter(s => s !== aktiv)]; gast = false; stang(true);
 }
 function stang(valt) { if (valt) { spara(); visaNamn(); } document.activeElement?.blur(); $('namnruta').hidden = true; const k = klar; klar = null; if (valt) { bytt(); k?.(); } }

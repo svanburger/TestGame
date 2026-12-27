@@ -50,7 +50,7 @@ export function byggHinder({s, B, plus, poang, saker}) {
     const lista = [...tur.hinder]; if (rondell) lista[1] = 'rondell'; lista.forEach((t, i) => { const z = mitt(i) - 23; if (t === 'gass') gass.push(z); else if (t) lagg(t, z, i); });
     if (tur.trafik) { trafik = bilen(1); trafik.visible = false; alla.add(trafik); } return gass;
   }
-  function uppdatera(dt, t) {
+  function uppdatera(dt, t, slap = []) {
     let gupp = 0;
     for (const f of fasta) {
       if (f.typ === 'bil') glid(f, dt);
@@ -67,6 +67,8 @@ export function byggHinder({s, B, plus, poang, saker}) {
       else { f.rivet = true; f.ft = 0; f.hall = hall; f.gz = f.g.position.z; B.v *= .7; saker.stank('jord', 22, f.x, .5, f.z, .7, 0, -B.v); saker.stank('tra', 8, f.x, 1, f.z, .7, 0, -B.v); }
       if (t - krockT > 2.5) { krockT = t; L.duns(); L.skrammel(); poang(-10); if (f.typ === 'bil') { plus('Den var parkerad. −10'); larm(); } else plus('Där grävde de. −10'); } else L.duns();
     }
+    // Släpet knuffar undan parkerade bilar
+    if (Math.abs(B.v) > 1.5) for (const v of slap) for (const f of fasta) if (f.typ === 'bil' && t > f.nasta && Math.abs(f.x - v.x) < 1.95 && Math.abs(f.z - v.z) < 2.7) { f.nasta = t + .7; f.v.set((Math.sign(f.x - v.x) || 1) * 3.2, 1.4, -B.v * .3); f.w = Math.sign(f.x - v.x) || 1; v.studs = .8; L.duns(); larm(); }
     for (const k of koner) {
       if (k.v) { if (k.tid > 0) { k.tid -= dt; k.v.y -= 12 * dt; k.g.position.addScaledVector(k.v, dt); k.g.rotation.x += dt * 9 * Math.min(1, k.tid); k.g.rotation.z += dt * 7 * Math.min(1, k.tid); if (k.g.position.y < .15) { k.g.position.y = .15; k.v.y = Math.abs(k.v.y) * .4; k.v.x *= .7; k.v.z *= .7; } } continue; }
       const p = k.g.position; if (Math.abs(p.x - B.x) < 1.5 && p.z > B.z - 4.1 && p.z < B.z + 4.3) { k.v = new T.Vector3((p.x - B.x) * 2.5 + (p.x > 0 ? 2 : -2), 4.5, -Math.abs(B.v) * 1.1 - 1); k.tid = 2; if (!k.grupp.rord) plus('Konen hade företräde'); k.grupp.rord = true; L.duns(); }

@@ -43,7 +43,7 @@ export const MANUS = {
   'sopor/metall-3': ['vax', 'En bit av konstverket Riktning. Den pekade mot kiosken.'],
   'sopor/kanske-0': ['vax', 'En sladd till något. Egentligen elavfall. Men tänk om den behövs.'],
   'sopor/kanske-1': ['vax', 'En ensam strumpa. Egentligen textil. Men den andra kan komma hem.'],
-  'sopor/kanske-2': ['vax', 'Ett spel utan tärning. Egentligen rest. Men det finns ju tärningar.'],
+  'sopor/kanske-2': ['vax', 'Ett spel utan tärning. Egentligen restavfall. Men det finns ju tärningar.'],
   'sopor/kanske-3': ['vax', 'En bruksanvisning till något annat. Vi bestämmer på torsdag.'],
   'sopor/ek-0': ['vax', 'En nalle. Ingen skräp. Någon har önskat sig en.'],
   'sopor/ek-1': ['vax', 'En lampa som lyser. Den ska inte slängas. Den ska flytta.'],

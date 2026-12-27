@@ -60,12 +60,31 @@ export function byggBil(s) {
   const blink = [-1, 1].map(q => cyl(kaross, .15, .18, .3, new T.MeshStandardMaterial({color: 0xff8a00, emissive: 0xff7a00, emissiveIntensity: 2, roughness: .2}), q * .75, 3.72, -2.6));
 
   // ---------- facken: färgad ram och skylt som kan byta plats, och byta sort ----------
-  const fack = SORTER.map((t, i) => {
-    const f = G(kaross, 0, 0, FACKZ[i]), m = M(0xfffffe, {roughness: .4});
+  const gorFack = (i, t, foralder) => {
+    const f = G(foralder, 0, 0, FACKZ[i] || 0), m = M(0xfffffe, {roughness: .4});
     for (const q of [-1, 1]) { box(f, 2.62, .16, .12, .05, m, 0, 3.55, q * .5); box(f, .2, .16, 1.1, .05, m, q * 1.22, 3.55, 0); }
     box(f, 2.2, .05, 1, .02, m, 0, 2.62, 0); box(f, .08, .62, .98, .035, m, 1.34, 3.16, 0); bak(f); const ram = f.children[0], sk = skylt(f, .56, .56, () => {}, 1.39, 3.16, 0, Math.PI / 2, 260);
-    f.userData = {sort: null, z: FACKZ[i], studs: 0, satSort: n => { if (f.userData.sort === n) return; f.userData.sort = n; fyllFarg(ram.geometry, FARG[n]); sk.material.map = ikonbild(n); sk.material.needsUpdate = true; }}; f.userData.satSort(t); return f;
+    f.userData = {sort: null, z: FACKZ[i] || 0, studs: 0, satSort: n => { if (f.userData.sort === n) return; f.userData.sort = n; fyllFarg(ram.geometry, FARG[n]); sk.material.map = ikonbild(n); sk.material.needsUpdate = true; }}; f.userData.satSort(t); return f;
+  }, fack = SORTER.map((t, i) => gorFack(i, t, kaross));
+
+  // ---------- släpet: en vagn för varje kärl utöver de fyra. Där åker facken som vilar i dag ----------
+  const vagnar = ['Långt fordon', 'Längre fordon', 'För långt fordon', 'Utredning pågår'].map((ord, i) => {
+    const v = G(s), k = G(v); v.visible = false; box(k, 1.9, .2, 1.36, .06, svart, 0, .72, 0); box(k, .16, .14, 1, .05, stal, 0, .72, -1); klot(k, .13, krom, 0, .74, -1.42);
+    box(k, 2.1, .86, 1.36, .14, cr, 0, 1.22, 0); box(k, 2.16, .36, 1.3, .1, tl, 0, 1.02, 0); for (const q of [-1, 1]) { box(k, .34, .1, 1.05, .05, gul, q * 1.12, 1.03, 0); box(k, .22, .2, .06, .04, M(0xd42020, {emissive: 0xff2010, emissiveIntensity: .7}), q * .86, .92, .7); } bak(k);
+    skylt(k, 1.5, .44, (c, w, h) => { c.fillStyle = '#ffcf3f'; c.beginPath(); c.roundRect(3, 3, w - 6, h - 6, 14); c.fill(); c.fillStyle = '#3c2700'; F(c, h * .5); c.textAlign = 'center'; c.fillText(ord, w / 2, h * .67, w * .92); }, 0, 1.32, .705);
+    const f = gorFack(-1, SORTER[0], v); f.scale.setScalar(.8); f.position.y = -.62; const h = [-1, 1].map(q => { const r = G(v, q * 1.1, .45, 0); add(r, new T.TorusGeometry(.31, .14, 12, 26), gummi, 0, 0, 0, 0, Math.PI / 2).scale.z = 1.3; cyl(r, .26, .26, .26, gul, 0, 0, 0, 0, 0, Math.PI / 2); for (let j = 0; j < 5; j++) klot(r, .035, krom, q * .14, Math.cos(j * 1.257) * .16, Math.sin(j * 1.257) * .16); bak(r); return r; });
+    return {g: v, k, fack: f, h, a: 0, studs: 0, x: 0, z: 0};
   });
+  const HAK = 4.45, DRAG = 1.45, BAK = .62; let sist = null; // dragkulan på bilen, dragstångens längd och avståndet till nästa krok
+  // Vilka sorter som åker med på släpet
+  const satSlap = sorter => { sist = null; vagnar.forEach((v, i) => { v.g.visible = i < sorter.length; if (sorter[i]) v.fack.userData.satSort(sorter[i]); }); };
+  // Varje vagn vrider sig efter den framför, lika mycket framåt som bakåt. Då kan släpet aldrig vika sig eller fastna.
+  const draSlap = (B, dt, rak) => {
+    const ny = !sist, dx = ny ? 0 : B.x - sist.x, dz = ny ? 0 : B.z - sist.z, vag = Math.hypot(dx, dz), langt = vag > 8, hall = Math.sign(-dz) || 1; sist = {x: B.x, z: B.z}; let x = B.x + Math.sin(B.a) * HAK, z = B.z + Math.cos(B.a) * HAK, a = B.a;
+    for (const v of vagnar) { if (!v.g.visible) break;
+      if (ny || langt) v.a = a; v.a += (a - v.a) * Math.min(1, vag / (DRAG * 1.35) + (rak ? dt * 3 : 0)); v.a = a + Math.min(.9, Math.max(-.9, v.a - a)); v.x = x + Math.sin(v.a) * DRAG; v.z = z + Math.cos(v.a) * DRAG; v.studs = Math.max(0, v.studs - dt * 2);
+      v.g.position.set(v.x, Math.sin(v.studs * Math.PI) ** 2 * .35 + (Math.abs(v.x) > 3.9 ? .1 : 0), v.z); v.g.rotation.y = v.a; for (const r of v.h) if (!langt) r.rotation.x -= vag * hall / .45; x = v.x + Math.sin(v.a) * BAK; z = v.z + Math.cos(v.a) * BAK; a = v.a; }
+  };
 
   // ---------- armen ----------
   const vagn = G(kaross, BX, BY, 0), sockel = G(vagn); box(sockel, .5, .34, .7, .1, stal, 0, -.36, 0); cyl(sockel, .24, .3, .4, stal, 0, -.12, 0); cyl(sockel, .24, .24, .5, krom, 0, 0, 0, Math.PI / 2); bak(sockel);
@@ -83,8 +102,8 @@ export function byggBil(s) {
 
   // ---------- utseende: lack, mönster, klistermärken, takpynt och bolagets dekal ----------
   // De tre lackfärgerna letas upp en gång i de hopslagna formerna och byts sedan direkt, utan att bilen byggs om
-  const malade = []; for (const del of [kaross, ...hjul.map(h => h.r)]) del.traverse(o => { const c = o.isMesh && o.geometry.attributes.color; if (!c || fack.some(f => f === o.parent)) return; const l = [[], [], []]; LACK.gul.f.map(bytes).forEach((b, n) => { for (let i = 0; i < c.count; i++) if (c.getX(i) * 255 + .5 << 0 === b[0] && c.getY(i) * 255 + .5 << 0 === b[1] && c.getZ(i) * 255 + .5 << 0 === b[2]) l[n].push(i); }); if (l.some(x => x.length)) malade.push([c, l]); });
-  const ytor = G(kaross), markesgrupp = G(kaross), taket = G(kaross, 0, 3.5, -2.75); ytor.userData.rorlig = markesgrupp.userData.rorlig = taket.userData.rorlig = true; let forra = '', snurr = null;
+  const malade = []; for (const del of [kaross, ...hjul.map(h => h.r), ...vagnar.flatMap(v => [v.k, ...v.h])]) del.traverse(o => { const c = o.isMesh && o.geometry.attributes.color; if (!c || fack.some(f => f === o.parent)) return; const l = [[], [], []]; LACK.gul.f.map(bytes).forEach((b, n) => { for (let i = 0; i < c.count; i++) if (c.getX(i) * 255 + .5 << 0 === b[0] && c.getY(i) * 255 + .5 << 0 === b[1] && c.getZ(i) * 255 + .5 << 0 === b[2]) l[n].push(i); }); if (l.some(x => x.length)) malade.push([c, l]); });
+  const ytor = G(kaross), markesgrupp = G(kaross), taket = G(kaross, 0, 3.5, -2.75); ytor.userData.rorlig = markesgrupp.userData.rorlig = taket.userData.rorlig = true; let forra = '', snurr = null, takNu = 'inget';
   const yta = (w, h, map, x, y, z, ry) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({map, transparent: true, roughness: .4, polygonOffset: true, polygonOffsetFactor: -1})); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; ytor.add(o); };
   const satMarken = lista => { markesgrupp.clear(); for (const k of lista) markesgrupp.add(gorMarke(k)); };
   const satUtseende = u => {
@@ -92,7 +111,7 @@ export function byggBil(s) {
       forra = nyckel; const f = LACK[u.lack].f.map(bytes); for (const [c, l] of malade) { l.forEach((ix, n) => { for (const i of ix) { c.array[i * 4] = f[n][0]; c.array[i * 4 + 1] = f[n][1]; c.array[i * 4 + 2] = f[n][2]; } }); c.needsUpdate = true; }
       for (const o of ytor.children) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } ytor.clear(); if (u.monster !== 'inget') for (const q of [-1, 1]) { yta(4.3, 1.36, monsterbild(u.monster, 4.3, 1.36, q), q * 1.325, 2.62, 1.95, q * Math.PI / 2); yta(1.7, .55, monsterbild(u.monster, 1.7, .55, q), q * 1.3, 2.02, -2.75, q * Math.PI / 2); }
     }
-    satMarken(u.marken); taket.clear(); snurr = null; const p = takpynt(u.tak); if (p) { taket.add(p); snurr = p.userData.snurr; }
+    satMarken(u.marken); if (takNu !== u.tak) { takNu = u.tak; taket.clear(); snurr = null; const p = takpynt(u.tak); if (p) { taket.add(p); snurr = p.userData.snurr; } }
     satBolag(u.bolag, u.forraBolag, LACK[u.lack].f[2]);
   };
   let bolagsnyckel = ''; const satBolag = (namn, gammalt, farg) => {
@@ -104,7 +123,7 @@ export function byggBil(s) {
     }); d.material.needsUpdate = true; }
   };
   satBolag('Rent Generellt', '', LACK.gul.f[2]); satFin(2);
-  return {g, kaross, hjul, blink, hand, grepp, satt, fack, satUtseende, satMarken, markesgrupp, liv: t => { if (snurr) snurr(t); }};
+  return {g, kaross, hjul, blink, hand, grepp, satt, fack, satUtseende, satMarken, markesgrupp, vagnar, satSlap, draSlap, get slap() { return vagnar.filter(v => v.g.visible); }, liv: t => { if (snurr) snurr(t); }};
 }
 const bytes = h => { const f = new T.Color(h); return [f.r, f.g, f.b].map(v => Math.trunc(v * 255)); };
 const fyllFarg = (g, h) => { const c = g.attributes.color, [a, b, d] = bytes(h); for (let i = 0; i < c.count; i++) { c.array[i * 4] = a; c.array[i * 4 + 1] = b; c.array[i * 4 + 2] = d; } c.needsUpdate = true; };

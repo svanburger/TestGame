@@ -68,12 +68,14 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
   // Omorganisation: facken byter plats
   function byt(ska) {
     const in_ = ska.filter(t => !bil.fack.some(f => f.userData.sort === t)), ut = bil.fack.filter(f => !ska.includes(f.userData.sort)); K.bytte = in_.map((t, i) => [ut[i].userData.sort, t]);
+    ut.forEach((a, i) => { a.userData.vagn = bil.slap.find(v => v.fack.userData.sort === in_[i]) || null; }); // ett fack från släpet byter plats med ett på bilen
     const f = bil.fack, forr = f.map(a => a.userData.z); let z; do z = [...forr].sort(() => Math.random() - .5); while (z.filter((a, i) => a === forr[i]).length > 1); f.forEach((a, i) => { a.userData.fran = forr[i]; a.userData.z = z[i]; a.userData.blir = in_[ut.indexOf(a)] || null; a.userData.landat = z[i] === forr[i] && !a.userData.blir; }); f.filter(a => !a.userData.landat).forEach((a, i) => { a.userData.ordning = i; }); K.org = .001; K.nyorg = true; }
   // Klon står still medan facken lyfter, flyttar sig och landar ett i taget, så att man hinner se vart de tar vägen
   const ORGSTART = 1.1, ORGMELLAN = .55, ORGFLYTT = 1.1;
   function flyttaFack(dt) {
     if (K.in < 1) return; if (K.org < .01) { omorg(); } K.org += dt; let kvar = false;
-    for (const f of bil.fack) { const u = f.userData; if (u.landat) continue; const p = klam((K.org - ORGSTART - u.ordning * ORGMELLAN) / ORGFLYTT, 0, 1); f.position.z = u.fran + (u.z - u.fran) * mjuk(p); f.position.y = Math.sin(p * Math.PI) * (.8 + u.ordning * .15); if (p > .5 && u.blir) { u.satSort(u.blir); u.blir = null; } if (p < 1) kvar = true; else { f.position.y = 0; u.landat = true; u.studs = .6; L.duns(); } }
+    for (const f of bil.fack) { const u = f.userData; if (u.landat) continue; const p = klam((K.org - ORGSTART - u.ordning * ORGMELLAN) / (u.vagn ? 1.9 : ORGFLYTT), 0, 1); const bort = u.vagn, q = mjuk(p); if (bort) { const vz = bil.kaross.worldToLocal(bort.g.getWorldPosition(new T.Vector3())).z; f.position.z = p < .5 ? u.fran + (vz - u.fran) * mjuk(p * 2) : vz + (u.z - vz) * mjuk(p * 2 - 1); f.position.y = Math.sin(p * Math.PI) * 1.5 - Math.sin(p * Math.PI) ** 6 * .9; } else { f.position.z = u.fran + (u.z - u.fran) * q; f.position.y = Math.sin(p * Math.PI) * (.8 + u.ordning * .15); }
+      if (p > .5 && u.blir) { if (bort) { bort.fack.userData.satSort(u.sort); bort.studs = 1; L.duns(); } u.satSort(u.blir); u.blir = null; } if (p < 1) kvar = true; else { u.vagn = null; f.position.y = 0; u.landat = true; u.studs = .6; L.duns(); } }
     if (!kvar) K.org = 0;
   }
 
@@ -177,6 +179,6 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
   }
   const HP = new T.Vector3(0, -.98, 0), HQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2), UPP = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion();
   const sluta = () => { if (K.kar) slapp(false); K.pa = false; K.fas = null; K.org = 0; K.ner = 0; if (gaslage.k) flyGas(true); };
-  const nollstall = () => { K.flyt = K.bastaFlyt = 1; K.prick = 0; K.ringer = 0; const l = vag.sorterVid(1); bil.fack.forEach((f, i) => { f.userData.z = FACKZ[i]; f.userData.blir = null; f.userData.satSort(l[i]); }); };
+  const nollstall = () => { K.flyt = K.bastaFlyt = 1; K.prick = 0; K.ringer = 0; const l = vag.sorterVid(1); bil.fack.forEach((f, i) => { f.userData.z = FACKZ[i]; f.userData.blir = f.userData.vagn = null; f.userData.satSort(l[i]); }); };
   return {finns, K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
 }
