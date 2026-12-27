@@ -59,8 +59,10 @@ export const duns = () => { if (!c) return; const t = c.currentTime, o = c.creat
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
 export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => ton(f, .16, .09, 'triangle', i * .08));
 // Spelar en replik och sänker radion under tiden. Bara en röst i taget. Svarar med längden i sekunder.
-function spela(b, v) {
-  tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b; k.connect(g); k.start(); tal = {k, g, slut: t + b.duration};
+function spela(b, v, dorr) {
+  tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b;
+  if (dorr) { const d = c.createBiquadFilter(); d.type = 'lowpass'; d.frequency.value = 2400; k.connect(d); d.connect(g); } else k.connect(g); // som genom en dörr
+  k.start(); tal = {k, g, slut: t + b.duration};
   const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(UNDERTAL, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
 }
 export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK, t, .3); } tal = null; }
@@ -71,6 +73,13 @@ const sopklipp = {};
 export const hamtaSopor = namn => { for (const n of namn) sopklipp[n] ??= fetch(`ljud/sopor/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
 // Introts repliker. Svarar med längden, eller 0 om rösten inte kan höras.
 const introklipp = {};
+// Gerd och de som bor i husen. Svarar med längden, eller 0 om någon annan pratar eller rösten saknas.
+const gatklipp = {};
+export const hamtaGatan = namn => { for (const n of namn) gatklipp[n] ??= fetch(`ljud/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
+export async function prataGatan(n, giltig) {
+  if (!c || talar()) return 0; let b = await gatklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); gatklipp[n] = Promise.resolve(b); }
+  return b && giltig() && !talar() ? spela(b, 1.15, n.startsWith('hus')) : 0;
+}
 export const hamtaIntroljud = namn => Promise.all(namn.map(async n => { introklipp[n] ??= await fetch(`ljud/intro/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
 export const tolkaIntroljud = () => Promise.all(Object.keys(introklipp).map(async n => { const b = introklipp[n]; if (c && b instanceof ArrayBuffer) introklipp[n] = await c.decodeAudioData(b).catch(() => null); }));
 export const prataIntro = n => { const b = introklipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.2) : 0; };
@@ -92,6 +101,13 @@ export function spelaJingel(sen) {
   gorRadio(); jingel = (jingel + Math.floor(Math.random() * 4)) % 5 + 1; /* aldrig samma två gånger i rad */ radio.onended = radio.onerror = () => { radio.onended = radio.onerror = null; sen(); };
   radio.spelar = true; radio.src = `ljud/jingel-${jingel}.mp3`; radio.play().catch(() => {}); return jingel;
 }
+// När något går sönder: löv prasslar, glas klirrar, trä knakar och papper fladdrar
+export const kras = (typ, stor = false, v = 1) => {
+  if (typ === 'lov' || typ === 'brev' || typ === 'sno') for (let i = 0; i < 3; i++) setTimeout(() => brus(.16, typ === 'sno' ? 900 : 2600 + Math.random() * 1500, .3 * v, .8), i * 60);
+  if (typ === 'glas') for (let i = 0; i < 5; i++) ton(2100 + Math.random() * 2200, .12, .05 * v, 'triangle', i * .05);
+  if (typ === 'tra' || stor) for (let i = 0; i < 4; i++) setTimeout(() => brus(.06, 350 + Math.random() * 700, .5 * v, 4), i * 55);
+  if (v === 1) duns();
+};
 export const snatter = () => { for (const [d, f] of [[0, 420], [.13, 360], [.3, 440]]) { ton(f, .11, .1, 'sawtooth', d); ton(f * 1.5, .1, .05, 'square', d + .01); } };
 export const plopp = n => ton(500 * Math.pow(2, Math.min(n, 14) / 12), .11, .1, 'triangle');
 export const fel = () => { ton(196, .22, .13, 'sawtooth'); ton(139, .4, .13, 'sawtooth', .2); };

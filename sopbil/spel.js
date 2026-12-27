@@ -12,6 +12,8 @@ import {TURER} from './turer.js';
 import {SOPOR, FACKNAMN} from './sopor.js';
 import {laddaFigur, figur} from './figur.js';
 import {byggIntro, hamtaIntro} from './intro.js';
+import {HUSORD} from './saker.js';
+import {GERD} from './sopor.js';
 import * as P from './spelare.js';
 import * as L from './ljud.js';
 
@@ -55,7 +57,8 @@ try {
 const B = {x: 1.75, z: 0, v: 0, a: 0, ratt: 0, gung: 0}, lage = {kor: false, tid: 0, poang: 0, antal: 0, stilla: 0, sagt: 0, tystTill: 0, stopp: 0, tur: 0, ratt: 0, pasar: 0, pant: 0, rad: 0, pasT: -9, rop: ''};
 const spak = {id: null, x: 0, y: 0, ox: 0, oy: 0}, tang = {};
 // Börje är en man av få ord: högst en replik var 25:e sekund, och samma replik tidigast efter två minuter
-const sagda = {}, sag = (n, tvinga) => { if (!tvinga && (L.talar() || lage.tid < lage.tystTill || lage.tid - (sagda[n] ?? -999) < 120)) return; sagda[n] = lage.tid; $('replik').textContent = L.REPLIKER[n]; $('bubbla').hidden = false; const t = L.prata(n); lage.pratTill = lage.tid + t; lage.tystTill = lage.tid + t + 25; };
+const bubbla = (vem, text) => { $('vemprat').textContent = vem; $('bubbla').querySelector('img').src = vem === 'Gerd' ? 'fig/gerd.png' : 'fig/borje.png'; $('replik').textContent = text; $('bubbla').hidden = false; };
+const sagda = {}, sag = (n, tvinga) => { if (!tvinga && (L.talar() || lage.tid < lage.tystTill || lage.tid - (sagda[n] ?? -999) < 120)) return; sagda[n] = lage.tid; bubbla('Börje', L.REPLIKER[n]); const t = L.prata(n); lage.pratTill = lage.tid + t; lage.tystTill = lage.tid + t + 25; };
 const vp3 = new T.Vector3();
 // En text som hoppar upp. "vid" är en sak i världen som den ska synas vid.
 const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vid.getWorldPosition(vp3); vp3.y += 4; vp3.project(kam); p.style.left = klam(vp3.x * 50 + 50, 22, 72) + '%'; p.style.top = klam(50 - vp3.y * 50, 16, 62) + '%'; } else { p.style.left = '50%'; p.style.top = '30%'; } p.classList.remove('visa'); void p.offsetWidth; p.classList.add('visa'); };
@@ -82,7 +85,18 @@ const sopor = {
 const lasSopor = () => { if (!vantar) return; if (lage.tid > vantar.till || lage.slut) { vantar = null; return; } if (lage.tid < (lage.pratTill || 0)) return; const v = vantar; vantar = null; L.prataSopa(v.namn, () => !lage.slut); };
 // Skylten och rösten säger samma sak. Börje och Växelns sopprat väntar tills det är sagt.
 let orgNr = 0; const omorganisera = () => { const n = orgNr++ % L.OMORG.length, tid = L.prata('omorg-' + n); skylta('Omorganisation!', L.OMORG[n], Math.max(5.5, tid + .5)); $('bubbla').hidden = true; lage.pratTill = lage.tid + tid; lage.tystTill = Math.max(lage.tystTill || 0, lage.pratTill + 3); };
-const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => omorganisera()}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
+const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => omorganisera()}), K = kran.K, hinder = byggHinder({s, B, plus, poang, saker: vag.saker});
+// De som bor i husen svarar genom dörren
+const vid = p => ({getWorldPosition: v => v.set(p.x, p.y, p.z)});
+vag.saker.svara = p => { const i = dra1('hus', HUSORD.length); plus(HUSORD[i], vid(p)); L.prataGatan('hus/hus-' + i, () => !lage.slut); };
+// Gerd: hon säger något när hon hoppar undan, när man hälsar på henne och när man river något i närheten
+let gerdT = -99; const gerdSager = (sort, minst) => {
+  if (lage.tid - gerdT < minst || L.talar() || lage.tid < (lage.pratTill || 0) || lage.slut || !lage.kor) return; const i = dra1('gerd' + sort, GERD[sort].length), nar = gerdT = lage.tid;
+  L.prataGatan(`gerd/${sort}-${i}`, () => !lage.slut && gerdT === nar).then(t => { if (lage.slut || (!t && L.talar())) return; bubbla('Gerd', GERD[sort][i]); lage.pratTill = lage.tid + (t || 2.6); lage.tystTill = Math.max(lage.tystTill || 0, lage.pratTill + 3); });
+};
+vag.saker.naraRiv = () => { if (Math.abs(gerd.position.z - B.z) < 24) gerdSager('riv', 14); };
+L.hamtaGatan([...HUSORD.map((_, i) => 'hus/hus-' + i), ...Object.entries(GERD).flatMap(([k, l]) => l.map((_, i) => `gerd/${k}-${i}`))]);
+vag.saker.meddela = (t, p) => plus(t, vid(p));
 
 // ---------- styrning ----------
 // Introt visas första gången man spelar. Politikerna hämtas i bakgrunden medan startsidan syns.
@@ -110,6 +124,20 @@ const blick = {id: null, x: 0, y: 0, g: 0, h: 0}; try { blick.h = +localStorage.
 addEventListener('pointerdown', e => { if (!lage.kor || e.target.closest('button,#slut,#volym') || e.clientX <= innerWidth * .5 || blick.id !== null) return; blick.id = e.pointerId; blick.x = e.clientX; blick.y = e.clientY; });
 addEventListener('pointermove', e => { if (e.pointerId !== blick.id) return; blick.g = klam(blick.g - (e.clientX - blick.x) * .005, -1.1, 1.1); blick.h = klam(blick.h + (e.clientY - blick.y) * .004, -.3, .6); blick.x = e.clientX; blick.y = e.clientY; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === blick.id) { blick.id = null; try { localStorage.setItem('sopbil-kamera', blick.h.toFixed(3)); } catch {} } });
+// Ett snabbt tryck på något i världen petar på det
+const straleR = new T.Raycaster(), v2 = new T.Vector2(), v3 = new T.Vector3(); let tryckt = null;
+function peka(x, y) {
+  v2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); kam.updateMatrixWorld(); straleR.setFromCamera(v2, kam); const ray = straleR.ray, nara = (o, h, rad) => { o.getWorldPosition(v3); v3.y += h; return o.visible && ray.distanceToPoint(v3) < rad; };
+  if (nara(gerd, .9, .9)) { gerd.userData.hopp = 1; L.plopp(7); gerdSager('hej', 3); return 'gerd'; }
+  if (flock[0].visible && flock.some(g => nara(g, .7, .7))) { L.snatter(); return 'gas'; }
+  if (nara(bil.g, 2, 2.4)) { tut(); return 'bil'; }
+  const k = K.pa ? null : vag.karl().find(k => !k.userData.fall && !k.userData.flyg && nara(k, .7, .7)); if (k) { k.userData.vagg = .7; L.skrammel(); return 'karl'; }
+  const f = hinder.fasta.find(f => f.typ === 'bil' && nara(f.g, .8, 1.5)); if (f) { hinder.larm(); return 'parkerad'; }
+  const a = vag.saker.traff(ray); if (a) { vag.saker.peta(a); return a.d.namn; }
+  for (let i = Math.floor(-B.z / RUTA) - 1; i < -B.z / RUTA + 5; i++) for (const q of [-1, 1]) if ((q > 0 || !TURER[lage.tur].hav) && ray.distanceToPoint(v3.set(q * 14.5, 3, -i * RUTA - 7.5)) < 4) { vag.saker.hus(q * 14.5, -i * RUTA - 7.5); return 'hus'; }
+}
+addEventListener('pointerdown', e => { const k = $('spak').getBoundingClientRect(); tryckt = lage.kor && !lage.paus && !lage.slut && e.target === $('duk') && Math.hypot(e.clientX - k.left - k.width / 2, e.clientY - k.top - k.height / 2) > k.width * .6 ? {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now()} : null; });
+addEventListener('pointerup', e => { const p = tryckt; if (!p || p.id !== e.pointerId) return; tryckt = null; if (performance.now() - p.t < 300 && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14) peka(p.x, p.y); });
 const TANG = {ArrowUp: 'f', w: 'f', ArrowDown: 'b', s: 'b', ArrowLeft: 'v', a: 'v', ArrowRight: 'h', d: 'h'};
 addEventListener('keydown', e => { if (TANG[e.key]) { tang[TANG[e.key]] = 1; e.preventDefault(); } if (e.key === ' ' && lage.kor && !e.repeat) { e.preventDefault(); knapp(); } });
 addEventListener('keyup', e => { if (TANG[e.key]) tang[TANG[e.key]] = 0; });
@@ -176,7 +204,7 @@ $('slutnamn').onclick = () => P.fragaNamn(() => { if (P.spelare()) visaPlats(P.r
 const TITLAR = [[0, 'Kärlpraktikant'], [350, 'Kärlassistent'], [600, 'Kärlhandläggare'], [850, 'Senior kärlhandläggare'], [1100, 'Diplomerad kärlstrateg']];
 function slut() {
   lage.slut = true; skyltTid = 0; $('skylten').classList.remove('visa'); const lista = TURER[lage.tur].lista, rekord = P.rekord(lista); visaPlats(P.resultat(lista, lage.poang)); $('slutlista').dataset.topplista = lista;
-  $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord!' : '');
+  $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord' : '') + (vag.saker.rivna ? `. ${vag.saker.rivna} ${vag.saker.rivna === 1 ? 'skadeanmälan' : 'skadeanmälningar'}.` : '');
   $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord på gatan', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${lage.antal}`], ['Längsta flyt', '×' + K.bastaFlyt], SOPOR[TURER[lage.tur].sopor].pant ? ['Pantburkar', lage.pant] : ['Hundpåsar', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
   $('lardom').textContent = SOPOR[TURER[lage.tur].sopor].lardom; $('nasta').textContent = 'Nästa: ' + TURER[(lage.tur + 1) % TURER.length].namn; $('slut').hidden = false; sag('ett-varv-till', true);
 }
@@ -231,17 +259,20 @@ valjGata(0);
 // ---------- varje bild ----------
 function uppdatera(dt) {
   lage.tid += dt; const t = lage.tid, pratar = t < (lage.pratTill || 0);
-  const fri = lage.kor && !K.pa && !lage.slut && K.in < .5, gassAv = vagen(dt); let gasp = fri ? klam(-(Math.abs(spak.y) > .12 ? spak.y : 0) + (tang.f || 0) - (tang.b || 0), -1, 1) : 0, jx = klam(spak.x + (tang.h || 0) - (tang.v || 0), -1, 1), jy = klam(spak.y + (tang.b || 0) - (tang.f || 0), -1, 1), sv = fri ? jx : 0; if (gassAv < 9 && gassAv > -2 && gasp > 0) gasp = Math.min(gasp, Math.max(0, (gassAv - 1.6) / 9)); const gas = gasp;
+  const fri = lage.kor && !K.pa && !lage.slut && K.in < .5, gassAv = vagen(dt); let gasp = fri ? klam(-(Math.abs(spak.y) > .12 ? spak.y : 0) + (tang.f || 0) - (tang.b || 0), -1, 1) : 0, jx = klam(spak.x + (tang.h || 0) - (tang.v || 0), -1, 1), jy = klam(spak.y + (tang.b || 0) - (tang.f || 0), -1, 1), sv = fri ? jx : 0; if (gassAv < 9 && gassAv > -2 && gasp > 0 && Math.abs(B.x) < 5) gasp = Math.min(gasp, Math.max(0, (gassAv - 1.6) / 9)); const gas = gasp;
   const vill = gas > 0 ? gas * INSTALLNINGAR.toppfart : gas * INSTALLNINGAR.backfart, okar = Math.abs(vill) > Math.abs(B.v) && vill * B.v >= 0;
   const forr = B.v; B.v += klam(vill - B.v, -(okar ? INSTALLNINGAR.gas : INSTALLNINGAR.broms) * dt, (okar ? INSTALLNINGAR.gas : INSTALLNINGAR.broms) * dt);
   B.ratt += (sv * Math.abs(sv) * INSTALLNINGAR.styrning - B.ratt) * Math.min(1, dt * 7); 
   B.a -= B.v / 5 * Math.tan(B.ratt) * dt; B.a = klam(B.a, -.6, .6);
-  // Bilen rätar upp sig själv lite, så att de minsta också klarar att köra rakt
-  if (Math.abs(sv) < .15) B.a *= 1 - Math.min(1, Math.abs(B.v) * .22 * dt);
+  // Bilen rätar inte upp sig själv. Den står kvar snett tills man svänger tillbaka.
   const halt = TURER[lage.tur].halt; B.va = halt ? B.va + (B.a - B.va) * Math.min(1, dt * 2.3) : B.a; B.x -= Math.sin(B.va) * B.v * dt; B.z -= Math.cos(B.va) * B.v * dt;
-  const skak = lage.kor && !lage.slut ? hinder.uppdatera(dt, t) : 0; if (Math.abs(B.x) > 3.2) { B.x = klam(B.x, -3.2, 3.2); B.a *= 1 - Math.min(1, dt * 4); }
-  const g = bil.g; g.position.set(B.x, 0, B.z); g.rotation.y = B.a;
-  B.gung += ((B.v - forr) / Math.max(dt, .001) * .004 - B.gung) * Math.min(1, dt * 6); bil.kaross.rotation.x = B.gung; bil.kaross.position.y = Math.sin(t * 34) * .006 * (lage.kor ? 1 : 0) + skak * Math.abs(Math.sin(t * 19)) * .12; bil.kaross.rotation.z = -B.ratt * B.v * .006;
+  const skak = lage.kor && !lage.slut ? hinder.uppdatera(dt, t) : 0; 
+  // Man får köra av vägen, ända fram till husen. Nosen stannar vid trappan.
+  { const nos = B.x - Math.sin(B.a) * 3.6, m = klam(nos, -9.4, 9.4); if (m !== nos) { if (Math.abs(B.v) > 2 && fri) { const q = Math.sign(nos), i = Math.round((-B.z - 7.5) / RUTA); if ((q > 0 || !TURER[lage.tur].hav) && Math.abs(B.z - 3.6 + i * RUTA + 7.5) < 5) { vag.saker.hus(q * 14.5, -i * RUTA - 7.5); } } B.x = klam(B.x + m - nos, -8.6, 8.6); } else B.x = klam(B.x, -8.6, 8.6); }
+  const gras = klam((Math.abs(B.x) - 3.6) / 1.2, 0, 1); if (gras && lage.kor) B.v *= 1 - gras * Math.min(1, dt * .35);
+  B.v *= vag.saker.uppdatera(dt, B, fri);
+  const g = bil.g; g.position.set(B.x, gras * .1, B.z); g.rotation.y = B.a;
+  B.gung += ((B.v - forr) / Math.max(dt, .001) * .004 - B.gung) * Math.min(1, dt * 6); bil.kaross.rotation.x = B.gung; bil.kaross.position.y = Math.sin(t * 34) * .006 * (lage.kor ? 1 : 0) + (skak * .12 + gras * .05 * Math.min(1, Math.abs(B.v) / 5)) * Math.abs(Math.sin(t * 19)); bil.kaross.rotation.z = -B.ratt * B.v * .006;
   for (const h of bil.hjul) { h.r.rotation.x -= B.v / .8 * dt; if (h.fram) h.w.rotation.y = -B.ratt; }
   const bl = K.pa || B.v < -.1; bil.blink.forEach((b, i) => { b.material.emissiveIntensity = bl ? (Math.sin(t * 9 + i * Math.PI) > 0 ? 4 : .3) : .8; });
   if (B.v < -.3 && t > (lage.pip || 0)) { L.ton(1050, .32, .035, 'square'); lage.pip = t + .75; }
@@ -255,8 +286,8 @@ function uppdatera(dt) {
   }
   // stoppet och kranen
   const mitt = stoppMitt(lage.stoppNr), fel = B.z + ZON - mitt; zon.visible = lage.kor && !K.pa && !lage.slut && lage.stopp < INSTALLNINGAR.stopp; zon.position.set(1.9, 0, mitt); 
-  if (fri && B.z < mitt - ZON - 14) { lage.gjorda.add(lage.stoppNr); lage.stoppNr = nastaStopp(); skylta('Du körde förbi!', 'Det gör inget. Det står fler kärl längre fram.', 4); }
-  lage.redo = zon.visible && fri && Math.abs(fel) < 2.6 && Math.abs(B.v) < 1.2 && kran.kvar().length > 0;
+  if (fri && B.z < mitt - ZON - 14) { lage.gjorda.add(lage.stoppNr); lage.stoppNr = nastaStopp(); skylta('Du körde förbi!', 'Det står fler kärl längre fram.', 4); }
+  lage.redo = zon.visible && fri && Math.abs(fel) < 2.6 && Math.abs(B.v) < 1.2 && B.x > -3.3 && B.x < 4 && kran.kvar().length > 0;
   // Hela rutan blir grön när man står rätt, alltså när knappen ARM fungerar
   zonfarg.color.set(lage.redo ? 0x2fe06a : 0xfff2a8); kantfarg.color.set(lage.redo ? 0x2fe06a : 0xffffff); zonfarg.opacity = (lage.redo ? .5 : .26) + Math.sin(t * 4) * .08;
   // Bilen rullar själv den sista biten in i rutan, så att klon alltid når alla kärl
@@ -273,7 +304,9 @@ function uppdatera(dt) {
   if (skyltTid > 0) { skyltTid -= dt; if (skyltTid <= 0) $('skylten').classList.remove('visa'); }
 
   // folk
-  for (const f of folk) if (f.visible) { f.userData.liv(t, pratar && f === borje); const h = f.userData.hopp || 0; if (h > 0) { f.userData.hopp = h - dt * 2.4; f.position.y = (f === gerd ? .1 : 0) + Math.max(0, Math.sin(h * Math.PI)) * .3; } }
+  for (const f of folk) if (f.visible) { f.userData.liv(t, pratar && (f === borje || (f === gerd && $('vemprat').textContent === 'Gerd'))); const h = f.userData.hopp || 0; if (h > 0) { f.userData.hopp = h - dt * 2.4; f.position.y = (f === gerd ? .1 : 0) + Math.max(0, Math.sin(h * Math.PI)) * .3; } }
+  // Gerd hinner alltid undan. Hon har varit med förr.
+  { const p = gerd.position, dz = B.z - p.z, nara = lage.kor && dz > -5.5 && dz < 15, vill = nara && B.x > 2.6 ? Math.max(5.6, B.x + 3.3) : 5.6; if (vill > p.x + .3 && !gerd.userData.undan) { gerd.userData.undan = true; gerd.userData.hopp = 1; plus('Gerd var snabbare', gerd); gerdSager('undan', 4); } else if (lage.kor && !K.pa && dz > 0 && dz < 11 && Math.abs(B.v) < 9) gerdSager('hej', 25); if (!nara) gerd.userData.undan = false; p.x += (vill - p.x) * Math.min(1, dt * (vill > p.x ? 6 : 1.2)); if (nara && dz < 5.5 && B.x > 2.6) p.x = Math.max(p.x, B.x + 2.3); }
   if (gerd.position.z > B.z + 14) gerd.position.z = -(Math.floor(-B.z / 16) + 4) * 16 - 4.6;
   if (!pratar && !$('bubbla').hidden && t > (lage.pratTill || 0) + .8) $('bubbla').hidden = true;
   if (lage.kor) { lage.stilla = Math.abs(B.v) < .1 && !lage.slut && !jx && !jy ? lage.stilla + dt : 0; if (lage.stilla > 45 && !K.pa) { sag('int-brattom'); lage.stilla = 0; } }
@@ -314,4 +347,4 @@ function bilden(nu) {
   r.info.reset(); if (film) { film.uppdatera(Math.min(ms / 1000, .05)); if (film) r.render(film.s, film.kam); } else { if (!lage.paus) uppdatera(Math.min(ms / 1000, .05)); r.render(s, kam); } matt(ms);
 }
 requestAnimationFrame(t => { senast = t; requestAnimationFrame(bilden); });
-window.prov = {slut, storlek, sopor, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester
+window.prov = {r, peka, gerd, kam, slut, storlek, sopor, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester
