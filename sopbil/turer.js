@@ -22,7 +22,7 @@ export const TURER = [
     karl: [4, 5, 3, 5, 5], blanda: true, hinder: ['driva', 'slalom', 'gass', 'slalom'], omorg: 2,
   },
   {
-    namn: 'Strandvägen', text: 'Sol, hav och allt på en gång.', sopor: 'strand',
+    namn: 'Strandvägen', text: 'Sol, hav och allt på en gång.', sopor: 'strand', lat: 'sopor-i-solen',
     himmel: [[.86, .95, 1], [.4, .75, .98], [.1, .45, .88]], dimma: 0xcfeafb, sol: [0xfff3d6, 3.9], fyll: [0xd4ecff, 0xd9c79a, 1.5], miljo: 1.05, hav: true,
     lov: [0x4f9a3f, 0x6cb54a, 0x3f8a4a, 0x8cc255, 0x5aa646], gras: '#8fbf55', vag: '#6b6a6a', gang: '#e0cfa4', fonster: .2,
     karl: [5, 4, 5, 5, 5], blanda: true, trafik: true, vind: 1.2, hinder: ['bil', 'arbete', 'gass', 'bil'], omorg: 2,
