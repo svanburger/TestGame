@@ -29,8 +29,16 @@ const r = new T.WebGLRenderer({canvas: $('duk'), antialias: true, stencil: true,
 r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.14; r.info.autoReset = false;
 const s = new T.Scene(), kam = new T.PerspectiveCamera(46, 2, .3, 300);
 let skarpa = Math.min(devicePixelRatio, INSTALLNINGAR.skarpaMax);
-const storlek = () => { r.setPixelRatio(skarpa); r.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix(); };
-addEventListener('resize', storlek);
+// iPhone kan ge gamla mått när man vrider telefonen. Därför jämförs storleken med duken på skärmen i varje bild,
+// i stället för att lita på att webbläsaren säger till. Annars ser spelet utdraget ut.
+let bredd = 0, hojd = 0, ritadSkarpa = 0;
+const storlek = () => {
+  const w = $('duk').clientWidth, h = $('duk').clientHeight; if (!w || !h || (w === bredd && h === hojd && skarpa === ritadSkarpa)) return false;
+  bredd = w; hojd = h; ritadSkarpa = skarpa; r.setPixelRatio(skarpa); r.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); return true;
+};
+// Breda skärmar drar ut det som är nära kanterna. Då används en längre lins, och kameran backar lika mycket, så att bilen blir lika stor.
+const MAXBREDD = Math.tan(43 * Math.PI / 180); // halva bildvinkeln på bredden, som mest
+const lins = fov => { const a = Math.tan(fov * Math.PI / 360), b = Math.min(a, MAXBREDD / kam.aspect), ny = Math.atan(b) * 360 / Math.PI; if (Math.abs(kam.fov - ny) > .01) { kam.fov = ny; kam.updateProjectionMatrix(); } return a / b; };
 
 // ---------- ladda ----------
 let klart = 0; const steg = 6, framsteg = () => { $('kor').textContent = `Laddar ${Math.round(++klart / steg * 100)} %`; };
@@ -257,7 +265,7 @@ const kp = new T.Vector3(), kt = new T.Vector3(), vp = new T.Vector3(), vt = new
 function kamera(dt) {
   if (!lage.kor) { vp.set(.9 + Math.sin(lage.tid * .3) * .15, 1.75, -10.6); vt.set(2.1, 1.75, -5); }
   else { lutar += ((K.pa ? 1 : 0) - lutar) * Math.min(1, dt * 2.6); const q = mjuk(klam(lutar, 0, 1)), x = B.x * .75, kz = (K.z - 1.95) * .22;
-    vp.set(x + blanda(1.6, 9, q), blanda(10, 6.7, q), B.z + blanda(12.6, 2.7 + kz, q)); vt.set(x + blanda(.5, .3, q), blanda(0, 2.55, q), B.z + blanda(-13.5, 1.95 + kz, q)); const fov = blanda(54, 60, q); if (Math.abs(kam.fov - fov) > .01) { kam.fov = fov; kam.updateProjectionMatrix(); } }
+    vp.set(x + blanda(1.6, 9, q), blanda(10, 6.7, q), B.z + blanda(12.6, 2.7 + kz, q)); vt.set(x + blanda(.5, .3, q), blanda(0, 2.55, q), B.z + blanda(-13.5, 1.95 + kz, q)); vp.sub(vt).multiplyScalar(lins(blanda(54, 60, q))).add(vt); }
   if (lage.kor) { // fingrets vridning: runt bilen, och upp eller ner
     if (blick.id === null) blick.g *= 1 - Math.min(1, dt * (Math.abs(B.v) > 1 ? 1.6 : 0)); const mx = B.x, mz = B.z, dx = vp.x - mx, dz = vp.z - mz, c = Math.cos(blick.g), n = Math.sin(blick.g); vp.set(mx + dx * c + dz * n, vp.y + blick.h * 11, mz - dx * n + dz * c); const ax = vt.x - mx, az = vt.z - mz; vt.set(mx + ax * c + az * n, vt.y, mz - ax * n + az * c); }
   const k = forsta ? 1 : 1 - Math.exp(-dt * (lage.kor && lage.tid - lage.t0 < 2.5 ? 2.2 : 7)); kp.lerp(vp, k); kt.lerp(vt, k); forsta = false; kam.position.copy(kp); kam.lookAt(kt);
@@ -284,8 +292,8 @@ function matt(ms) {
 }
 let senast = 0;
 function bilden(nu) {
-  requestAnimationFrame(bilden); const ms = nu - senast; senast = nu; if (ms > 1000 || document.hidden || lage.paus) return;
-  r.info.reset(); if (film) { film.uppdatera(Math.min(ms / 1000, .05)); if (film) r.render(film.s, film.kam); } else { uppdatera(Math.min(ms / 1000, .05)); r.render(s, kam); } matt(ms);
+  requestAnimationFrame(bilden); const ms = nu - senast; senast = nu; if (ms > 1000 || document.hidden || (!storlek() && lage.paus)) return;
+  r.info.reset(); if (film) { film.uppdatera(Math.min(ms / 1000, .05)); if (film) r.render(film.s, film.kam); } else { if (!lage.paus) uppdatera(Math.min(ms / 1000, .05)); r.render(s, kam); } matt(ms);
 }
 requestAnimationFrame(t => { senast = t; requestAnimationFrame(bilden); });
-window.prov = {slut, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester
+window.prov = {slut, storlek, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester

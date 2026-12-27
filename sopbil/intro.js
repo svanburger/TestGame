@@ -10,6 +10,7 @@ import {laddaFigur, figur} from './figur.js';
 import {TURER} from './turer.js';
 import * as L from './ljud.js';
 
+const duk = document.getElementById('duk');
 const FOLK = [
   ['fax', 'Framåt Som Förr'], ['rosa', 'Invigningspartiet'], ['bo', 'Halva Listan'],
   ['viveka', 'Rondellpartiet'], ['brun', 'Förstudiepartiet'], ['lila', 'Bänkpartiet'], ['gron', 'Söndagspartiet'],
@@ -87,7 +88,7 @@ export function byggIntro(r) {
     tryck: () => { if (t > .35) nasta(); }, sluta,
     uppdatera(dt) {
       if (!klar) return; t += dt; tid += dt; let g = TAGNINGAR[nr]; if (sen && t > sen[0]) { sen[1](); sen = null; } while (steg.length && t > steg[0][0]) steg.shift()[1](); if (t > langd) { nasta(); if (!klar) return; g = TAGNINGAR[nr]; }
-      const k = mjuk(Math.min(1, t / langd)), m = g.mot || g.kam; A.set(...g.kam[0]).lerp(C.set(...m[0]), k); D.set(...g.kam[1]).lerp(E.set(...m[1]), k); kam.position.copy(A); kam.lookAt(D); kam.fov = g.kam[2] + (m[2] - g.kam[2]) * k; kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix();
+      const k = mjuk(Math.min(1, t / langd)), m = g.mot || g.kam; A.set(...g.kam[0]).lerp(C.set(...m[0]), k); D.set(...g.kam[1]).lerp(E.set(...m[1]), k); kam.position.copy(A); kam.lookAt(D); kam.fov = g.kam[2] + (m[2] - g.kam[2]) * k; kam.aspect = duk.clientWidth / duk.clientHeight; kam.updateProjectionMatrix();
       for (const f of rad) f.userData.liv(tid, g.prat === f.userData.namn && t < talTill); borje.userData.liv(tid, g.prat === 'borje' && t < talTill); for (const f of [du, gerd]) { f.userData.liv(tid, false); f.position.y = S.konf ? Math.abs(Math.sin(tid * 6 + f.position.x)) * .14 : 0; }
       gass.forEach((q, i) => { q.position.y = S.konf ? Math.abs(Math.sin(tid * 9 + i)) * .18 : 0; });
       if (S.skynke && skynke.visible) { S.skynke += dt; const q = S.skynke; skynke.position.set(-q * q * 9, q * 5.5, .9 + q * 1.5); skynke.rotation.z = q * 1.1; skynke.scale.set(1 - q * .25, 1 + q * .4, 1); if (q > 1.5) skynke.visible = false; }
