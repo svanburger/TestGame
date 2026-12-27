@@ -64,11 +64,29 @@ export function karl(t) {
   const g = mallar[t].clone(); g.userData = {sort: t, lock: g.children.find(b => b.userData.rorlig)}; return g;
 }
 
-// Kontur som följer kärlets form: samma form, lite större, där bara baksidorna syns
+// Kontur som följer kärlets siluett. Kärlets egen form ritas först osynligt som schablon (stencil),
+// sedan samma form utvidgad lika många bildpunkter åt alla håll: en fast kant och ett svagt sken utanför.
 export function kontur() {
-  const g = G(null), m = new T.MeshBasicMaterial({color: 0xffffff, side: T.BackSide, fog: false, toneMapped: false}), sh = new T.Shape(); sh.moveTo(-.3, 0); sh.lineTo(.3, 0); sh.lineTo(.4, 1.18); sh.lineTo(-.4, 1.18);
-  const kr = new T.ExtrudeGeometry(sh, {depth: .62, bevelEnabled: true, bevelSize: .14, bevelThickness: .14, bevelSegments: 3}); kr.translate(0, 0, -.31);
-  for (const o of [add(g, kr, m, 0, .14, 0), box(g, 1.17, .32, 1.1, .1, m, 0, 1.45, .03)]) o.castShadow = o.receiveShadow = false; g.userData.m = m; return g;
+  const g = karl('rest'), farg = {value: new T.Color(1, 1, 1)}, steg = {value: new T.Vector2()}, lager = [], bitar = [];
+  const mat = (px, a) => new T.ShaderMaterial({
+    uniforms: {farg, steg, px: {value: px}, a: {value: a}}, transparent: true, depthWrite: false, depthTest: px > 0, colorWrite: px > 0, side: T.DoubleSide,
+    stencilWrite: true, stencilRef: 1, stencilFunc: px > 0 ? T.NotEqualStencilFunc : T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp, stencilFail: T.KeepStencilOp, stencilZFail: T.KeepStencilOp,
+    // Djupet flyttas en halvmeter mot kameran, så att marken inte äter upp kanten men armen fortfarande syns framför
+    vertexShader: 'uniform vec2 steg; uniform float px; void main() { vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; vec4 q = projectionMatrix * (v + vec4(0., 0., .5, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; vec2 n = (normalMatrix * normal).xy; gl_Position.xy += n / max(length(n), .001) * steg * px * gl_Position.w; }',
+    fragmentShader: 'uniform vec3 farg; uniform float a; void main() { gl_FragColor = vec4(farg, a); }',
+  });
+  const mask = mat(0, 0), kant = mat(3.5, 1), sken = mat(8, .3); g.traverse(o => { if (o.isMesh) bitar.push(o); });
+  for (const o of bitar) {
+    if (o.material.map) { o.removeFromParent(); continue; }
+    // Hörn som delas av flera ytor får samma riktning, annars spricker kanten där
+    const geo = new T.BufferGeometry(), p = o.geometry.attributes.position, n = o.geometry.attributes.normal, sum = new Map(), nyckel = i => `${Math.round(p.getX(i) * 500)},${Math.round(p.getY(i) * 500)},${Math.round(p.getZ(i) * 500)}`, v = new T.Vector3(), ut = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const k = nyckel(i); if (!sum.has(k)) sum.set(k, new T.Vector3()); sum.get(k).add(v.fromBufferAttribute(n, i)); }
+    for (let i = 0; i < p.count; i++) sum.get(nyckel(i)).clone().normalize().toArray(ut, i * 3);
+    geo.setAttribute('position', p); geo.setAttribute('normal', new T.BufferAttribute(ut, 3)); geo.setIndex(o.geometry.index);
+    [mask, kant, sken].forEach((m, i) => { const l = new T.Mesh(geo, m); l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); l.renderOrder = 6 + i; l.frustumCulled = false; o.parent.add(l); lager.push(l); }); o.removeFromParent();
+  }
+  g.userData.farg = h => farg.value.setRGB((h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255);
+  g.userData.matt = (b, h) => steg.value.set(2 / b, 2 / h); return g;
 }
 
 // ---------- träd, häckar, hus ----------

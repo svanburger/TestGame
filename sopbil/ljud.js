@@ -3,7 +3,7 @@
 //  fram i webbläsaren, rösten är färdiga ljudfiler i ljud/.
 // =====================================================================
 let c, ut, ljudVol, musikVol, tal = null, motor, motorVol, arm, armVol, radioVol, brusbuf, mork, radio, tyst, armK = 0, knarrTid = 0;
-const klipp = {};
+const klipp = {}, MUSIK = .6; // MUSIK = radions styrka när reglaget står på max
 export const REPLIKER = {
   'hoppa-in': 'Hoppa in. Dä ä tisdag.', 'jo-da-gick': 'Jo. Dä gick.', 'int-bra': 'Int bra. Men dä gick.',
   'missa-tunna': 'Du missa tunna. Men du skrämde\'na.', 'ett-varv-till': 'Ta ett varv till. Ja ha börja trivas.', 'int-brattom': 'Sopor ha int bråttom. Dom ä redan slängd.',
@@ -12,7 +12,7 @@ export const REPLIKER = {
 export const hamtaRoster = () => Promise.all(Object.keys(REPLIKER).map(async n => { klipp[n] = await fetch(`ljud/${n}.mp3`).then(r => r.arrayBuffer()).catch(() => null); }));
 
 // Volymen går genom Web Audio, eftersom iPhone inte låter webbsidor ändra volymen på en ljudspelare
-let nivaer = {ljud: 1, musik: 1};
+let nivaer = {ljud: 1, musik: .7};
 export function volym(n) { nivaer = n; if (!c) return; ljudVol.gain.setTargetAtTime(n.ljud ** 1.6, c.currentTime, .03); musikVol.gain.setTargetAtTime(n.musik ** 1.6, c.currentTime, .03); }
 const vol = (v, till) => { const g = c.createGain(); g.gain.value = v; g.connect(till); return g; };
 export async function starta() {
@@ -20,7 +20,9 @@ export async function starta() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   if (!tyst) { tyst = new Audio('ljud/tyst.mp3'); tyst.loop = true; } tyst.play().catch(() => {});
   if (c) return c.resume();
-  c = new (window.AudioContext || window.webkitAudioContext)(); c.resume(); ut = c.createDynamicsCompressor(); ljudVol = c.createGain(); musikVol = c.createGain(); volym(nivaer); ut.connect(ljudVol).connect(c.destination); musikVol.connect(c.destination);
+  c = new (window.AudioContext || window.webkitAudioContext)(); c.resume(); ut = c.createDynamicsCompressor(); ljudVol = c.createGain(); musikVol = c.createGain(); volym(nivaer);
+  const tak = c.createDynamicsCompressor(); tak.threshold.value = -3; tak.knee.value = 0; tak.ratio.value = 20; tak.attack.value = .002; tak.release.value = .15; tak.connect(c.destination); // så att hög musik och röst ihop inte spricker
+  ut.connect(ljudVol).connect(tak); musikVol.connect(tak);
   brusbuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = brusbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const lag = c.createBiquadFilter(); lag.type = 'lowpass'; lag.frequency.value = 190; motorVol = vol(0, ut); lag.connect(motorVol);
   motor = [1, 1.51, .5].map((k, i) => { const o = c.createOscillator(); o.type = i === 1 ? 'triangle' : 'sawtooth'; o.frequency.value = 40 * k; o.connect(vol(i === 1 ? .25 : .5, lag)); o.start(); return [o, k]; });
@@ -28,7 +30,7 @@ export async function starta() {
   mork = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); { const m = mork.getChannelData(0); let v = 0; for (let i = 0; i < m.length; i++) { v = (v + .02 * (Math.random() * 2 - 1)) / 1.02; m[i] = v * 3.5 * Math.min(1, i / 4000, (m.length - i) / 4000 + .15); } }
   armVol = vol(0, ut); const kalla = (buf, typ, f, q, v) => { const n = c.createBufferSource(); n.buffer = buf; n.loop = true; const b = c.createBiquadFilter(); b.type = typ; b.frequency.value = f; b.Q.value = q; n.connect(b).connect(vol(v, armVol)); n.start(0, Math.random()); return b; };
   kalla(mork, 'lowpass', 190, .7, 1.5); arm = kalla(brusbuf, 'bandpass', 1100, .6, .10); kalla(mork, 'bandpass', 520, 1.2, .9);
-  radioVol = vol(.16, musikVol);
+  radioVol = vol(MUSIK, musikVol);
   await Promise.all(Object.entries(klipp).map(async ([n, b]) => { if (b) klipp[n] = await c.decodeAudioData(b).catch(() => null); }));
 }
 // Webbläsaren kan stänga av ljudet när som helst. Varje tryck på skärmen väcker det igen.
@@ -57,21 +59,29 @@ export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEa
 // Spelar en replik och sänker radion under tiden. Bara en röst i taget. Svarar med längden i sekunder.
 function spela(b, v) {
   tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b; k.connect(g); k.start(); tal = {k, g, slut: t + b.duration};
-  const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(.035, t, .1); r.setTargetAtTime(.16, t + b.duration, .4); return b.duration;
+  const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK * .22, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
 }
-export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(.16, t, .3); } tal = null; }
+export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK, t, .3); } tal = null; }
 export const talar = () => !!(c && tal && tal.slut > c.currentTime);
 export function prata(n) { const b = klipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.1) : 2.6; }
 // Växelns repliker om soporna hämtas när gatan väljs, så att starten inte blir tyngre
 const sopklipp = {};
 export const hamtaSopor = namn => { for (const n of namn) sopklipp[n] ??= fetch(`ljud/sopor/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
+// Introts repliker. Svarar med längden, eller 0 om rösten inte kan höras.
+const introklipp = {};
+export const hamtaIntroljud = namn => Promise.all(namn.map(async n => { introklipp[n] ??= await fetch(`ljud/intro/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
+export const tolkaIntroljud = () => Promise.all(Object.keys(introklipp).map(async n => { const b = introklipp[n]; if (c && b instanceof ArrayBuffer) introklipp[n] = await c.decodeAudioData(b).catch(() => null); }));
+export const prataIntro = n => { const b = introklipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.2) : 0; };
 export async function prataSopa(n, giltig) {
   if (!c) return; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } if (b && giltig()) spela(b, 1.15);
 }
 export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning'], ['alla-har-samma-vita-hatt', 'Alla har samma vita hatt'], ['da-gick', 'Dä gick']];
+// iPhone låter bara en spelare starta av sig själv om den redan har startats av ett tryck. Därför väcks radion tyst när introt börjar.
+const gorRadio = () => { if (!radio) { radio = new Audio(); c.createMediaElementSource(radio).connect(radioVol); } };
+export const vackRadio = () => { gorRadio(); radio.src = 'ljud/tyst.mp3'; radio.play().catch(() => {}); };
 // nr = vilken låt, -1 = av. nasta() körs när låten är slut.
 export function spelaLat(nr, nasta) {
-  if (!radio) { radio = new Audio(); c.createMediaElementSource(radio).connect(radioVol); radio.onended = () => nasta(); }
+  gorRadio(); radio.onended = () => nasta();
   radio.spelar = nr >= 0; if (nr < 0) return radio.pause(); radio.src = `ljud/lat-${LATAR[nr][0]}.mp3`; radio.play().catch(() => {});
 }
 export const snatter = () => { for (const [d, f] of [[0, 420], [.13, 360], [.3, 440]]) { ton(f, .11, .1, 'sawtooth', d); ton(f * 1.5, .1, .05, 'square', d + .01); } };

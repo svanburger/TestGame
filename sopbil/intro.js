@@ -15,7 +15,8 @@ const FOLK = [
   ['viveka', 'Rondellpartiet', 'Kommer alltid tillbaka till frågan'], ['brun', 'Förstudiepartiet', 'Har inte tagit ställning till sitt namn'], ['lila', 'Bänkpartiet', 'Reser sig ogärna för en omröstning'], ['gron', 'Söndagspartiet', 'Vill ha två söndagar i veckan'],
 ];
 const $ = id => document.getElementById(id), mjuk = k => k * k * (3 - 2 * k), slump = (a, b) => a + Math.random() * (b - a);
-export const hamtaIntro = () => Promise.all(FOLK.map(f => laddaFigur(f[0])));
+const PARTI = {fax: 'fax', rosa: 'rosa', bo: 'halva', viveka: 'rondell', brun: 'forstudie', lila: 'bank', gron: 'sondag'}; // figur → ljudfil
+export const hamtaIntro = () => Promise.all([...FOLK.map(f => laddaFigur(f[0])), L.hamtaIntroljud(['kommunhuset', 'talat', 'bo', 'sju', ...Object.values(PARTI), 'hall', 'glans', 'utreder', 'morgondag', 'karl', 'utan', 'dig', 'poang', 'vag'])]);
 
 export function byggIntro(r) {
   const s = new T.Scene(), kam = new T.PerspectiveCamera(32, 2, .3, 300), sol = ljus(r, s), fasta = G(null); sol.satTema(TURER[0]); sol.flytta(0); s.fog.near = 60; s.fog.far = 200;
@@ -48,35 +49,37 @@ export function byggIntro(r) {
   const nara = (n, x = 0, h = 0) => { const p = vem[n].position; return [[p.x + x, 3.35 + h, p.z + 5.2], [p.x, 3.15 + h, p.z], 30]; };
   const hurra = () => { for (let i = 0; i < 16; i++) setTimeout(() => L.brus(.22, slump(700, 1700), .07, 1.1), i * 95 + slump(0, 50)); };
 
-  // Manuset: vem, vad, hur länge och varifrån kameran tittar. "mot" = dit kameran glider under tagningen.
+  // Manuset: vem, vad, vilken ljudfil (rost) och varifrån kameran tittar. Tagningen varar så länge rösten talar plus "paus", men minst "tid".
+  // sen = [sekunder, gör], efter = [sekunder efter att rösten tystnat, gör]. "mot" = dit kameran glider under tagningen.
   const TAGNINGAR = [
-    {tid: 3.6, vem: 'Fjärhälla', text: 'Kommunhuset, fem i lunch.', kam: [[0, 6.2, 21], [0, 5.4, -4], 34], mot: [[0, 4.4, 15], [0, 4, -4], 34]},
-    {prat: 'viveka', vem: 'Viveka Rundlöf, kommunalråd', text: 'Fjärhällabor! Ni har talat. Och med ett halvt mandats marginal har vi hört er!', kam: nara('viveka', .5)},
-    {tid: 3.4, vem: 'Halva mandatet', text: 'Bo. Går vid lunch.', kam: nara('bo', -.4), gor: () => { vem.bo.userData.titta = [.75, .38]; for (let i = 0; i < 6; i++) setTimeout(() => L.brus(.03, 2600, .16, 8), i * 480); }},
-    {prat: 'viveka', vem: 'Viveka', text: 'Vi är sju partier. Vi tycker olika om allt.', kam: [[-1.2, 3.6, 11], [0, 3, -3], 34], mot: [[1.2, 3.6, 10], [0, 3, -3], 34], gor: () => alla([[-.9, 0], [.8, -.1], [-.7, .1], [0, 0], [.9, 0], [-.8, -.15], [.9, .1]])},
-    ...FOLK.map(([n, parti, text], i) => ({tid: 2.5, vem: parti, text, kam: nara(n, -.35), mot: nara(n, .35), gor: () => { alla(null); L.plopp(i * 2); }})),
-    {prat: 'viveka', vem: 'Viveka', text: 'Men idag tittar vi åt samma håll!', kam: [[0, 3.5, 9.6], [0, 3, -3], 36], gor: () => alla([[.9, 0], [-.8, 0], [.6, .3], [0, 0], [-.9, -.2], [.9, 0], [-.6, .2]]), sen: [2.1, () => { alla([[-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [.8, 0]]); L.plopp(4); }]},
-    {prat: 'viveka', vem: 'Viveka', text: 'Fjärhälla ska tillbaka till sina glansdagar!', kam: nara('viveka', -.4), gor: () => alla(null)},
-    {prat: 'brun', vem: 'Förstudiepartiet', text: 'Vi utreder när de var.', kam: nara('brun', .3)},
-    {prat: 'viveka', vem: 'Viveka', text: 'Vi ska vinna Årets Morgondag! Och nyckeln till morgondagen är\u00a0…', kam: [[0, 3.2, 10.5], [0, 2, -1], 32], mot: [[0, 2.4, 7.6], [0, 1.4, 0], 32], sen: [1.6, () => { for (let i = 0; i < 34; i++) setTimeout(() => L.brus(.06, 330, .1 + i * .009, .8), i * 78); }]},
-    {tid: 4.2, prat: 'viveka', vem: 'Viveka', text: '… fyra kärl!', kam: [[0, 2.2, 7.8], [0, 1.2, 0], 34], mot: [[0, 1.9, 7], [0, 1, 0], 34], gor: () => { S.skynke = .001; L.poangljud(true); }, sen: [2.3, () => L.snatter()]},
-    {prat: 'viveka', vem: 'Viveka', text: 'Men vi klarar det inte utan er. Inte utan dig. Och framför allt inte utan\u00a0…', kam: [[-4.6, 2.3, 1.2], [-3.4, 1.5, 5.2], 38], mot: [[2.1, 2.2, 1.6], [3.1, 1.6, 5.2], 36], ljus: 1},
-    {tid: 4.6, vem: 'Du', text: 'Diplomerad kärlstrateg! 200 poäng, varav 15 i backning.', kam: [[2.7, 1.95, 1.4], [3.25, 1.6, 5.2], 32], mot: [[2.8, 1.9, 2.2], [3.25, 1.68, 5.2], 30], ljus: 1, gor: () => { S.konf = 1; konf.visible = true; hurra(); L.poangljud(true); du.userData.titta = [.15, 0]; }},
-    {tid: 6, vem: 'Rent Generellt AB', text: 'Upphandlat, godkänt och på väg.', kam: [[1.5, 3.4, 15], [-1.5, 2, 0], 38], mot: [[1, 3.2, 14], [-2, 2, 0], 38], gor: () => { S.band = .001; S.bil = .001; hurra(); L.duns(); for (let i = 0; i < 7; i++) setTimeout(() => L.ton(1050, .3, .05, 'sine'), i * 620); }, sen: [4.6, () => { L.duns(); L.skrammel(); }]},
+    {tid: 3.6, rost: 'kommunhuset', vem: 'Fjärhälla', text: 'Kommunhuset, fem i lunch.', kam: [[0, 6.2, 21], [0, 5.4, -4], 34], mot: [[0, 4.4, 15], [0, 4, -4], 34]},
+    {rost: 'talat', prat: 'viveka', vem: 'Viveka Rundlöf, kommunalråd', text: 'Fjärhällabor! Ni har talat. Och med ett halvt mandats marginal har vi hört er!', kam: nara('viveka', .5)},
+    {tid: 3.4, rost: 'bo', vem: 'Halva mandatet', text: 'Bo. Går vid lunch.', kam: nara('bo', -.4), gor: () => { vem.bo.userData.titta = [.75, .38]; for (let i = 0; i < 6; i++) setTimeout(() => L.brus(.03, 2600, .16, 8), i * 480); }},
+    {rost: 'sju', prat: 'viveka', vem: 'Viveka', text: 'Vi är sju partier. Vi tycker olika om allt.', kam: [[-1.2, 3.6, 11], [0, 3, -3], 34], mot: [[1.2, 3.6, 10], [0, 3, -3], 34], gor: () => alla([[-.9, 0], [.8, -.1], [-.7, .1], [0, 0], [.9, 0], [-.8, -.15], [.9, .1]])},
+    ...FOLK.map(([n, parti, text], i) => ({rost: PARTI[n], paus: .35, vem: parti, text, kam: nara(n, -.35), mot: nara(n, .35), gor: () => { alla(null); L.plopp(i * 2); }})),
+    {rost: 'hall', paus: 2, prat: 'viveka', vem: 'Viveka', text: 'Men idag tittar vi åt samma håll!', kam: [[0, 3.5, 9.6], [0, 3, -3], 36], gor: () => alla([[.9, 0], [-.8, 0], [.6, .3], [0, 0], [-.9, -.2], [.9, 0], [-.6, .2]]), efter: [-.3, () => { alla([[-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [.8, 0]]); L.plopp(4); }]},
+    {rost: 'glans', prat: 'viveka', vem: 'Viveka', text: 'Fjärhälla ska tillbaka till sina glansdagar!', kam: nara('viveka', -.4), gor: () => alla(null)},
+    {rost: 'utreder', paus: 1.1, prat: 'brun', vem: 'Förstudiepartiet', text: 'Vi utreder när de var.', kam: nara('brun', .3)},
+    {rost: 'morgondag', paus: 2.7, prat: 'viveka', vem: 'Viveka', text: 'Vi ska vinna Årets Morgondag! Och nyckeln till morgondagen är\u00a0…', kam: [[0, 3.2, 10.5], [0, 2, -1], 32], mot: [[0, 2.4, 7.6], [0, 1.4, 0], 32], efter: [-.1, () => { for (let i = 0; i < 34; i++) setTimeout(() => L.brus(.06, 330, .1 + i * .009, .8), i * 78); }]},
+    {tid: 4.6, rost: 'karl', prat: 'viveka', vem: 'Viveka', text: '… fyra kärl!', kam: [[0, 2.2, 7.8], [0, 1.2, 0], 34], mot: [[0, 1.9, 7], [0, 1, 0], 34], gor: () => { S.skynke = .001; L.poangljud(true); }, sen: [3, () => L.snatter()]},
+    {rost: 'utan', paus: .2, prat: 'viveka', vem: 'Viveka', text: 'Men vi klarar det inte utan er. Inte utan dig. Och framför allt inte utan\u00a0…', kam: [[-4.6, 2.3, 1.2], [-3.4, 1.5, 5.2], 38], mot: [[2.1, 2.2, 1.6], [3.1, 1.6, 5.2], 36], ljus: 1},
+    {tid: 3.4, rost: 'dig', vem: 'Viveka', text: '… dig! Diplomerad kärlstrateg!', kam: [[2.7, 1.95, 1.4], [3.25, 1.6, 5.2], 32], mot: [[2.8, 1.9, 2.2], [3.25, 1.68, 5.2], 30], ljus: 1, gor: () => { S.konf = 1; konf.visible = true; L.poangljud(true); du.userData.titta = [.15, 0]; }, efter: [-.4, hurra]},
+    {rost: 'poang', vem: 'Du', text: '200 poäng, varav 15 i backning.', kam: [[2.8, 1.9, 2.2], [3.25, 1.68, 5.2], 30], mot: [[2.85, 1.9, 2.5], [3.25, 1.7, 5.2], 30], ljus: 1},
+    {tid: 6, rost: 'vag', vem: 'Rent Generellt AB', text: 'Upphandlat, godkänt och på väg.', kam: [[1.5, 3.4, 15], [-1.5, 2, 0], 38], mot: [[1, 3.2, 14], [-2, 2, 0], 38], gor: () => { S.band = .001; S.bil = .001; hurra(); L.duns(); for (let i = 0; i < 7; i++) setTimeout(() => L.ton(1050, .3, .05, 'sine'), i * 620); }, sen: [4.6, () => { L.duns(); L.skrammel(); }]},
   ];
-  let nr = -1, t = 0, tid = 0, klar = null, sen = null; const A = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3(), E = new T.Vector3();
+  let nr = -1, talTill = 0, langd = 1, t = 0, tid = 0, klar = null, sen = null; const A = new T.Vector3(), C = new T.Vector3(), D = new T.Vector3(), E = new T.Vector3();
   function nasta() {
-    nr++; t = 0; const g = TAGNINGAR[nr]; if (!g) return sluta(); g.tid ??= 1.7 + g.text.length * .058; sen = g.sen || null; motljus.intensity = g.ljus ? 2.6 : 0; $('film-vem').textContent = g.vem; $('film-text').textContent = g.text; g.gor?.();
+    nr++; t = 0; const g = TAGNINGAR[nr]; if (!g) return sluta(); const d = L.prataIntro(g.rost); talTill = d || 1 + g.text.length * .058; langd = Math.max(g.tid || 0, talTill + (g.paus ?? .6)); sen = g.sen || (g.efter && [Math.max(.1, talTill + g.efter[0]), g.efter[1]]) || null; motljus.intensity = g.ljus ? 2.6 : 0; $('film-vem').textContent = g.vem; $('film-text').textContent = g.text; g.gor?.();
   }
-  function sluta() { if (!klar) return; const k = klar; klar = null; $('film').hidden = true; k(); s.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); sol.sol.shadow.map?.dispose(); }
+  function sluta() { if (!klar) return; const k = klar; klar = null; L.tystna(); $('film').hidden = true; k(); s.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); sol.sol.shadow.map?.dispose(); }
   return {
-    s, kam, TAGNINGAR, lage: () => nr, get pa() { return !!klar; },
+    s, kam, TAGNINGAR, lage: () => nr, langd: () => langd, get pa() { return !!klar; },
     starta: slut => { klar = slut; $('film').hidden = false; nasta(); },
     tryck: () => { if (t > .35) nasta(); }, sluta,
     uppdatera(dt) {
-      if (!klar) return; t += dt; tid += dt; let g = TAGNINGAR[nr]; if (sen && t > sen[0]) { sen[1](); sen = null; } if (t > g.tid) { nasta(); if (!klar) return; g = TAGNINGAR[nr]; }
-      const k = mjuk(Math.min(1, t / g.tid)), m = g.mot || g.kam; A.set(...g.kam[0]).lerp(C.set(...m[0]), k); D.set(...g.kam[1]).lerp(E.set(...m[1]), k); kam.position.copy(A); kam.lookAt(D); kam.fov = g.kam[2] + (m[2] - g.kam[2]) * k; kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix();
-      for (const f of rad) f.userData.liv(tid, g.prat === f.userData.namn && t < g.tid - .9); for (const f of [du, gerd]) { f.userData.liv(tid, false); f.position.y = S.konf ? Math.abs(Math.sin(tid * 6 + f.position.x)) * .14 : 0; }
+      if (!klar) return; t += dt; tid += dt; let g = TAGNINGAR[nr]; if (sen && t > sen[0]) { sen[1](); sen = null; } if (t > langd) { nasta(); if (!klar) return; g = TAGNINGAR[nr]; }
+      const k = mjuk(Math.min(1, t / langd)), m = g.mot || g.kam; A.set(...g.kam[0]).lerp(C.set(...m[0]), k); D.set(...g.kam[1]).lerp(E.set(...m[1]), k); kam.position.copy(A); kam.lookAt(D); kam.fov = g.kam[2] + (m[2] - g.kam[2]) * k; kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix();
+      for (const f of rad) f.userData.liv(tid, g.prat === f.userData.namn && t < talTill); for (const f of [du, gerd]) { f.userData.liv(tid, false); f.position.y = S.konf ? Math.abs(Math.sin(tid * 6 + f.position.x)) * .14 : 0; }
       gass.forEach((q, i) => { q.position.y = S.konf ? Math.abs(Math.sin(tid * 9 + i)) * .18 : 0; });
       if (S.skynke && skynke.visible) { S.skynke += dt; const q = S.skynke; skynke.position.set(-q * q * 9, q * 5.5, .9 + q * 1.5); skynke.rotation.z = q * 1.1; skynke.scale.set(1 - q * .25, 1 + q * .4, 1); if (q > 1.5) skynke.visible = false; }
       if (S.band) { S.band += dt; band.forEach((b, i) => { const q = Math.min(1, S.band * 1.6); b.rotation.z = (i ? 1 : -1) * q * q * 1.45; b.scale.x = 1 - q * .72; }); vepa.rotation.z = Math.min(.16, Math.max(0, S.band - .6) * .5); }

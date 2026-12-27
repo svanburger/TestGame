@@ -24,7 +24,7 @@ const INSTALLNINGAR = {
 const $ = id => document.getElementById(id), klam = (v, a, b) => Math.min(b, Math.max(a, v)), mjuk = t => t * t * (3 - 2 * t), blanda = (a, b, t) => a + (b - a) * t;
 
 // ---------- 3D ----------
-const r = new T.WebGLRenderer({canvas: $('duk'), antialias: true, powerPreference: 'high-performance'});
+const r = new T.WebGLRenderer({canvas: $('duk'), antialias: true, stencil: true, powerPreference: 'high-performance'});
 r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.14; r.info.autoReset = false;
 const s = new T.Scene(), kam = new T.PerspectiveCamera(46, 2, .3, 300);
 let skarpa = Math.min(devicePixelRatio, INSTALLNINGAR.skarpaMax);
@@ -73,10 +73,10 @@ let orgNr = 0; const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus
 let film = null; const introKlart = hamtaIntro().then(() => { $('se-intro').hidden = false; return true; }, () => false);
 const hoppaIn = () => { lage.kor = true; lage.t0 = lage.tid; forsta = true; sag('hoppa-in', true); setTimeout(() => { borje.visible = idris.visible = false; }, 700); };
 const visaIntro = async () => {
-  document.body.classList.remove('start'); document.body.classList.add('film'); const ljudet = L.starta(); radio(gatansLat(0));
+  document.body.classList.remove('start'); document.body.classList.add('film'); const ljudet = L.starta(); L.vackRadio(); // ingen musik under introt
   const redo = await Promise.race([introKlart, new Promise(f => setTimeout(f, 6000, false))]); await ljudet.catch(() => {});
-  const slut = () => { film = null; document.body.classList.remove('film'); try { localStorage.setItem('sopbil-intro', 'sedd'); } catch {} hoppaIn(); };
-  if (!redo) return slut(); film = byggIntro(r); film.starta(slut);
+  const slut = () => { film = null; document.body.classList.remove('film'); try { localStorage.setItem('sopbil-intro', 'sedd'); } catch {} hoppaIn(); radio(gatansLat(0)); };
+  if (!redo) return slut(); await L.tolkaIntroljud(); film = byggIntro(r); film.starta(slut);
 };
 $('film').onclick = e => { if (e.target.closest('#film-over')) film?.sluta(); else film?.tryck(); };
 $('se-intro').onclick = visaIntro;
@@ -97,7 +97,8 @@ addEventListener('keydown', e => { if (TANG[e.key]) { tang[TANG[e.key]] = 1; e.p
 addEventListener('keyup', e => { if (TANG[e.key]) tang[TANG[e.key]] = 0; });
 const tut = () => { L.tuta(TURER[lage.tur].natt); if (TURER[lage.tur].natt && !lage.tystTut) { lage.tystTut = true; plus('(tut)'); } for (const f of folk) f.userData.hopp = 1; if (K.pa) kran.tuta(); else lage.tutade = lage.tid; };
 const knapp = () => { if (lage.slut) return; if (K.pa) kran.tryck(); else if (lage.redo) parkera(); else tut(); };
-$('lilla').addEventListener('pointerdown', e => { e.preventDefault(); tut(); }); $('kor-vidare').onclick = () => { if (!K.fas) klartStopp(); };
+$('lilla').addEventListener('pointerdown', e => { e.preventDefault(); tut(); }); // Man får lämna kärl kvar, men bara om man trycker två gånger
+$('kor-vidare').onclick = () => { if (K.fas) return; const q = kran.aterstar().length; if (q && !(lage.lamna > lage.tid)) { lage.lamna = lage.tid + 4; $('kor-vidare').textContent = `${q} kärl kvar. Lämna ändå?`; return; } klartStopp(); };
 for (const n of ['pointerup', 'touchend']) addEventListener(n, L.vack);
 $('stor').addEventListener('pointerdown', e => { e.preventDefault(); if (lage.kor) knapp(); }); $('stor').onclick = e => { if (e.detail === 0 && lage.kor) knapp(); };
 let lat = -1; const radio = nr => { lat = nr >= L.LATAR.length ? -1 : nr; $('radio').setAttribute('aria-pressed', lat >= 0); $('radio').textContent = 'Radio: ' + (lat < 0 ? 'av' : L.LATAR[lat][1]); L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length)); };
@@ -111,13 +112,15 @@ const zon = G(s), zonfarg = new T.MeshBasicMaterial({color: 0xfff2a8, transparen
 { const p = (w, d, m, x, z) => { const o = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); o.position.set(x, .022, z); zon.add(o); }; p(3.1, 8.7, zonfarg, 0, 0); for (const q of [-1, 1]) { p(.12, 8.7, kantfarg, q * 1.55, 0); p(3.2, .12, kantfarg, 0, q * 4.35); } }
 const nastaStopp = () => { let n = Math.max(1, Math.floor(-(B.z + 6) / RUTA)); while (!arStopp(n) || lage.gjorda.has(n) || stoppMitt(n) > B.z + 9) n++; return n; };
 function parkera() {
-  lage.redo = false; B.v = 0; B.ratt = 0; lage.stopp++; const fel = Math.abs(B.z + ZON - stoppMitt(lage.stoppNr)), tot = vag.rad(lage.stoppNr).length, n = kran.borja(lage.stopp, TURER[lage.tur].omorg, tot); lage.antal += tot; if (!sagda.farger) sag('farger', true);
-  if (fel < INSTALLNINGAR.parkering) { poang(20); plus('Perfekt parkerat! +20'); L.poangljud(true); } else if (n < tot) skylta(`Du når ${n} av ${tot} kärl`, 'Stanna mitt i rutan nästa gång.');
+  lage.redo = false; B.v = 0; B.ratt = 0; lage.stopp++; const fel = Math.abs(B.z + ZON - stoppMitt(lage.stoppNr)), tot = vag.rad(lage.stoppNr).length; kran.borja(lage.stopp, TURER[lage.tur].omorg, tot, lage.stoppNr); lage.antal += tot; lage.fram = {t: 0, x: B.x, z: B.z, a: B.a, tx: klam(B.x, 1.4, 2.1), tz: stoppMitt(lage.stoppNr) - ZON}; if (!sagda.farger) sag('farger', true);
+  if (fel < INSTALLNINGAR.parkering) { poang(20); plus('Perfekt parkerat! +20'); L.poangljud(true); }
   if (lage.stopp === 1 && lage.tur === 0) skylta('Styr klon med spaken', 'Töm varje kärl i facket med samma färg.'); else if (lage.stopp === 1 && K.vind > 2) skylta('Det blåser', 'Vänta in rätt läge innan du tömmer.'); else if (lage.stopp === 2 && lage.tur === 0) skylta('Det rör sig i ett kärl', 'Tuta innan du lyfter det.'); visaFlyt();
 }
+// Hur många kärl som är kvar visas i rutan uppe till vänster
+const visaAntal = () => { const q = kran.aterstar().length, x = K.pa ? `${K.antal - q} av ${K.antal} kärl tömda` : `Stopp ${Math.min(lage.stopp + 1, INSTALLNINGAR.stopp)} av ${INSTALLNINGAR.stopp}`; if (lage.antalText !== x) { lage.antalText = x; $('antal').textContent = x; } };
 function klartStopp() {
   lage.ratt += K.ratt; const b = K.ratt === K.antal ? Math.ceil(Math.max(0, K.klocka)) : 0; if (b) { poang(b); plus(`Alla rätt! Tidsbonus +${b}`); L.poangljud(true); }
-  if (!K.pa) return; lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); $('antal').textContent = `Stopp ${Math.min(lage.stopp + 1, INSTALLNINGAR.stopp)} av ${INSTALLNINGAR.stopp}`;
+  if (!K.pa) return; lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); lage.lamna = 0;
 }
 const visaFlyt = () => { const f = $('flyt'); while (f.children.length < KRAN.maxFlyt) f.append(document.createElement('i')); [...f.children].forEach((e, i) => e.classList.toggle('pa', i < K.flyt)); };
 const TITLAR = [[0, 'Kärlpraktikant'], [350, 'Kärlassistent'], [600, 'Kärlhandläggare'], [850, 'Senior kärlhandläggare'], [1100, 'Diplomerad kärlstrateg']];
@@ -136,7 +139,7 @@ function valjGata(i) {
 }
 // En gata kan ha en egen låt. Har man stängt av radion förblir den av.
 const gatansLat = annars => { const n = L.LATAR.findIndex(l => l[0] === TURER[lage.tur].lat); return n < 0 ? annars : n; };
-function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat)); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
+function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat)); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
 lage.gjorda = new Set(); lage.stoppNr = 1; visaFlyt();
 $('turer').append(...TURER.map((t, i) => Object.assign(document.createElement('button'), {textContent: t.namn, onclick: () => valjGata(i)})));
 
@@ -201,9 +204,15 @@ function uppdatera(dt) {
     if (!fri || u.flyg) continue; const p = kran.lokal(k); if (p.x < 1.75 && p.x > -2 && p.z > -4.3 && p.z < 4.6 && Math.abs(B.v) > .4) { u.fall = .001; u.hall = B.v > 0 ? 1 : -1; L.duns(); L.skrammel(); B.v *= .5; sag('missa-tunna'); }
   }
   // stoppet och kranen
-  const mitt = stoppMitt(lage.stoppNr), fel = B.z + ZON - mitt; zon.visible = lage.kor && !K.pa && !lage.slut && lage.stopp < INSTALLNINGAR.stopp; zon.position.set(1.9, 0, mitt); const inne = Math.abs(fel) < INSTALLNINGAR.parkering; zonfarg.color.set(inne ? 0x5dff8a : 0xfff2a8); zonfarg.opacity = .26 + Math.sin(t * 4) * .08;
+  const mitt = stoppMitt(lage.stoppNr), fel = B.z + ZON - mitt; zon.visible = lage.kor && !K.pa && !lage.slut && lage.stopp < INSTALLNINGAR.stopp; zon.position.set(1.9, 0, mitt); 
   if (fri && B.z < mitt - ZON - 14) { lage.gjorda.add(lage.stoppNr); lage.stoppNr = nastaStopp(); }
   lage.redo = zon.visible && fri && Math.abs(fel) < 2.6 && Math.abs(B.v) < 1.2 && kran.kvar().length > 0;
+  // Hela rutan blir grön när man står rätt, alltså när knappen ARM fungerar
+  zonfarg.color.set(lage.redo ? 0x2fe06a : 0xfff2a8); kantfarg.color.set(lage.redo ? 0x2fe06a : 0xffffff); zonfarg.opacity = (lage.redo ? .5 : .26) + Math.sin(t * 4) * .08;
+  // Bilen rullar själv den sista biten in i rutan, så att klon alltid når alla kärl
+  if (lage.fram) { const f = lage.fram, k = mjuk(Math.min(1, f.t += dt / .8)); B.x = f.x + (f.tx - f.x) * k; B.z = f.z + (f.tz - f.z) * k; B.a = B.va = f.a * (1 - k); B.v = 0; if (f.t >= 1) lage.fram = null; }
+  if (lage.lamna && lage.lamna < lage.tid) { lage.lamna = 0; } if (!lage.lamna && $('kor-vidare').textContent !== 'Kör vidare') $('kor-vidare').textContent = 'Kör vidare';
+  visaAntal();
   const svar = kran.uppdatera(dt, jx, jy); if (K.pa && K.vantaUt > .7) klartStopp();
   const stor = $('stor'), text = K.pa ? K.kar ? 'TÖM' : 'GREPP' : lage.redo ? 'ARM' : 'TUT', klass = K.pa ? svar === 'ratt' || svar === 'grepp' ? 'redo' : '' : lage.redo ? 'redo' : '';
   if (lage.rop !== text + klass) { lage.rop = text + klass; stor.textContent = text; stor.className = 'spel ' + klass; document.body.classList.toggle('kran', K.pa); $('lilla').hidden = $('kor-vidare').hidden = $('tid').hidden = !K.pa; }
@@ -235,7 +244,7 @@ function kamera(dt) {
 // ---------- mätning och automatisk skärpa ----------
 const mat = {n: 0, t: 0, samst: 0, langsam: 0, snabb: 0, visa: true};
 // Volymen: två reglage som sparas
-const niva = {ljud: 1, musik: 1}; try { Object.assign(niva, JSON.parse(localStorage.getItem('sopbil-volym') || '{}')); } catch {}
+const niva = {ljud: 1, musik: .7}; try { Object.assign(niva, JSON.parse(localStorage.getItem('sopbil-volym') || '{}')); } catch {}
 for (const n of ['ljud', 'musik']) { const e = $('v-' + n); e.value = niva[n] * 100; e.oninput = () => { niva[n] = e.value / 100; L.volym({...niva}); try { localStorage.setItem('sopbil-volym', JSON.stringify(niva)); } catch {} }; e.onchange = () => { if (n === 'ljud') L.plopp(5); }; } L.volym({...niva});
 $('volknapp').onclick = () => { const h = $('volym').hidden = !$('volym').hidden; $('volknapp').setAttribute('aria-expanded', !h); };
 addEventListener('pointerdown', e => { if (!$('volym').hidden && !e.target.closest('#volym,#volknapp')) $('volknapp').click(); });

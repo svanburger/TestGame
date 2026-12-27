@@ -5,6 +5,7 @@
 //  Det ska tömmas i facket med samma färg. Tomma kärl kastas tillbaka.
 // =====================================================================
 import * as T from 'three';
+import {G, box, add, bild} from './delar.js';
 import {BX, BY, GREPP, FACKZ, VILA} from './bil.js';
 import {RUTA, gas, kontur} from './varld.js';
 import * as L from './ljud.js';
@@ -25,6 +26,8 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   const lokal = k => { k.getWorldPosition(v3); return bil.kaross.worldToLocal(v3).clone(); };
   const nabar = k => { if (k.userData.tomd || k.userData.fall || k.userData.flyg) return null; const p = lokal(k); return p.x > 1.75 && p.x < XMAX + .3 && p.z > ZMIN - .35 && p.z < ZMAX + .35 ? p : null; };
   const kvar = () => vag.karl().filter(k => k !== K.kar && nabar(k));
+  // Alla kärl vid stoppet som inte är tömda, även de som ligger ner, flyger eller hänger i klon
+  const aterstar = () => vag.karl().filter(k => !k.userData.tomd && k.userData.id.startsWith(K.plats + ':'));
   // Där kärlet faktiskt hänger, med gunget inräknat
   const punkt = () => ({x: K.x + Math.sin(K.gx) * KRAN.gung, z: K.z + Math.sin(K.gz) * KRAN.gung});
 
@@ -32,8 +35,12 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   const mm = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .95, depthTest: false}), mark = new T.Mesh(new T.RingGeometry(.36, .47, 36).rotateX(-Math.PI / 2), mm); mark.renderOrder = 9; mark.visible = false; bil.kaross.add(mark);
   const prick = new T.Mesh(new T.CircleGeometry(.09, 16).rotateX(-Math.PI / 2), mm); prick.renderOrder = 9; mark.add(prick);
 
-  // konturen runt kärlet: vit = närmast, grön = nu går det att gripa
+  // konturen runt kärlet som står på tur: vit = hit ska du, grön = nu går det att gripa
   const kant = kontur(); kant.visible = false; s.add(kant);
+  // pilen som pekar ut nästa kärl, eller rätt fack
+  const pil = G(s); { const m = new T.MeshStandardMaterial({color: 0xffc22e, roughness: .45, emissive: 0xffa000, emissiveIntensity: .35}); box(pil, .2, .34, .2, .06, m, 0, .52, 0); const k = add(pil, new T.ConeGeometry(.3, .4, 4), m, 0, .2, 0, Math.PI); k.rotation.y = Math.PI / 4; pil.visible = false; }
+  // grön bock på kärl som är tömda
+  const bockar = [0, 1, 2, 3, 4, 5].map(() => { const o = new T.Sprite(new T.SpriteMaterial({map: bild(128, 128, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.fillStyle = '#2fb85c'; c.beginPath(); c.arc(64, 64, 50, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 15; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(41, 66); c.lineTo(57, 82); c.lineTo(88, 47); c.stroke(); })})); o.scale.setScalar(.5); o.visible = false; s.add(o); return o; });
 
   // skräpet som faller
   const skrap = [], FARGER = {mat: [0x7a4b2a, 0x7da544, 0xd8473a], papper: [0xe9e2d0, 0xc8b58c, 0x9cc3e6], plast: [0xf0862b, 0xf4d03a, 0x6bc4e0], rest: [0x3b4147, 0x6a6f76, 0x9b7f8f]};
@@ -44,8 +51,8 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   const G1 = gas(); G1.scale.setScalar(.85); G1.visible = false; s.add(G1); const gaslage = {k: null, flyr: 0, v: new T.Vector3()};
   const flyGas = tutad => { const k = gaslage.k; if (!k) return; gaslage.k = null; k.userData.gas = 0; gaslage.flyr = 2.2; gaslage.v.set(2.2, 4.5, -3.5); L.snatter(); k.userData.lock.rotation.x = -1.6; if (tutad) { poang(15); plus('Gåsen evakuerad! +15', k); } else { K.wx += 5; K.wz += 4; plus('Det satt en gås i!', k); } };
 
-  function borja(nr, omorgFran, antal) {
-    K.antal = antal;
+  function borja(nr, omorgFran, antal, plats) {
+    K.antal = antal; K.plats = plats; K.nasta = null; K.bar = 0;
     K.pa = true; K.nr = nr; K.in = 0; K.x = 2.7; K.z = 1.9; K.vx = K.vz = K.gx = K.gz = K.wx = K.wz = 0; K.ner = 0; K.kar = null; K.fas = null; K.klocka = K.tid = 14 + K.antal * 6.5; K.klara = K.ratt = 0; K.vantaUt = 0; K.bytt = false;
     const st = kvar(); if (nr >= 2 && st.length) { gaslage.k = st[(nr * 7) % st.length]; gaslage.k.userData.gas = 1; gaslage.flyr = 0; } if (nr >= omorgFran) byt(); return st.length;
   }
@@ -113,8 +120,23 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     for (const f of bil.fack) { const u = f.userData; f.position.z += (u.z - f.position.z) * Math.min(1, dt * 7); u.studs = Math.max(0, u.studs - dt * 2); f.position.y = Math.sin(u.studs * Math.PI) ** 2 * .22; }
     // markören
     mark.visible = K.pa && K.in > .9 && K.fas !== 'tom'; let lage = null; kant.visible = false;
-    if (mark.visible) { const q = K.kar ? punkt() : K; const pa = q.x < 1.5; const f = K.kar && over(), u = !K.kar && under(), n = !K.kar && !pa && (u || under(1.6)); K.mh = (K.mh ?? .16) + ((pa ? 3.72 : n && Math.hypot(lokal(n).x - K.x, lokal(n).z - K.z) < .8 ? 1.68 : .16) - (K.mh ?? .16)) * Math.min(1, dt * 16); mark.position.set(q.x, K.mh, q.z);
-      if (n) { kant.visible = true; n.getWorldPosition(kant.position); n.getWorldQuaternion(kant.quaternion); kant.userData.m.color.set(u ? 0x3dff74 : 0xffffff); kant.scale.setScalar(u ? 1.02 + Math.sin(K.klocka * 9) * .015 : .97); } mm.color.set(K.kar ? f ? f.userData.sort === K.kar.userData.sort ? 0x5dff8a : 0xff5a4a : 0xffffff : u ? 0x5dff8a : 0xffffff); lage = K.kar ? f && f.userData.sort === K.kar.userData.sort ? 'ratt' : 'bar' : u ? 'grepp' : null; }
+    if (mark.visible) {
+      const q = K.kar ? punkt() : K, pa = q.x < 1.5, f = K.kar && over(), u = !K.kar && under(), ratt = f && f.userData.sort === K.kar.userData.sort;
+      // Nästa kärl: det klon är över, annars samma som nyss, annars det närmaste
+      if (!K.kar) { const st = kvar(); if (u) K.nasta = u; else if (!st.includes(K.nasta)) { K.nasta = null; let d = 99; for (const k of st) { const p = lokal(k), a = Math.hypot(p.x - K.x, p.z - K.z); if (a < d) { d = a; K.nasta = k; } } } } else K.nasta = null;
+      const n = K.nasta, nara = n && Math.hypot(lokal(n).x - K.x, lokal(n).z - K.z) < 1.1;
+      K.mh = (K.mh ?? .16) + ((pa ? 3.72 : nara ? 1.68 : .16) - (K.mh ?? .16)) * Math.min(1, dt * 16); mark.position.set(q.x, K.mh, q.z);
+      mm.color.set(K.kar && f ? ratt ? 0x5dff8a : 0xff5a4a : 0xffffff); mark.visible = !u; // över ett kärl räcker den gröna konturen
+      if (n) { kant.visible = true; n.getWorldPosition(kant.position); n.getWorldQuaternion(kant.quaternion); kant.userData.lock.rotation.x = n.userData.lock.rotation.x; kant.userData.farg(u ? 0x35e56b : 0xffffff); kant.userData.matt(innerWidth, innerHeight); }
+      lage = K.kar ? ratt ? 'ratt' : 'bar' : u ? 'grepp' : null;
+    }
+    // Pilen pekar på nästa kärl. När kärlet hänger i klon pekar den på rätt fack: direkt vid första stoppet, sedan bara om det dröjer.
+    K.bar = K.kar ? (K.bar || 0) + dt : 0; pil.visible = false;
+    if (K.pa && K.in > .9 && K.fas !== 'tom') {
+      const m = K.kar ? (K.nr === 1 || K.bar > 5) && bil.fack.find(f => f.userData.sort === K.kar.userData.sort) : K.fas ? null : K.nasta;
+      if (m) { m.getWorldPosition(pil.position); K.pilT = (K.pilT || 0) + dt; pil.position.y += (K.kar ? 3.85 : 1.75) + Math.abs(Math.sin(K.pilT * 3.6)) * .3; pil.rotation.y = K.pilT * 1.5; pil.visible = true; }
+    }
+    { let i = 0; if (K.pa) for (const k of vag.karl()) if (k.userData.tomd && !k.userData.flyg && k.userData.id.startsWith(K.plats + ':') && bockar[i]) { const b = bockar[i++]; k.getWorldPosition(b.position); b.position.y += 1.95; b.visible = true; } for (; i < bockar.length; i++) bockar[i].visible = false; }
 
     // skräp, flygande kärl och gåsen
     for (const q of skrap) if (q.o.visible) { q.t -= dt; q.v.y -= 11 * dt; q.o.position.addScaledVector(q.v, dt); q.o.rotation.x += dt * 7; q.o.rotation.z += dt * 5; if (q.o.position.y < q.golv) { if (q.golv > 1 || q.t < 0) q.o.visible = false; else { q.o.position.y = q.golv; q.v.set(0, 0, 0); } } if (q.t < -1.5) q.o.visible = false; }
@@ -126,11 +148,11 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
     if (gaslage.k) { const k = gaslage.k, t = K.klocka * 5; const upp = Math.max(0, Math.sin(t * .5)); k.getWorldPosition(G1.position); G1.position.y += .25 + upp * .42; G1.rotation.set(0, Math.PI / 2 + Math.sin(t) * .4, 0); G1.visible = upp > .02; k.userData.lock.rotation.x = -upp * 1.1; k.rotation.z = upp > 0 ? 0 : Math.sin(t * 8) * .04; }
     else if (gaslage.flyr > 0) { gaslage.flyr -= dt; G1.visible = gaslage.flyr > 0; G1.position.addScaledVector(gaslage.v, dt); G1.rotation.y = 2.6; for (const w of G1.userData.vingar) w.rotation.z = w.userData.sida * Math.sin(gaslage.flyr * 34) * 1.1; }
 
-    if (K.pa && K.in === 1) { if (K.klocka > 0) K.klocka -= dt; if (!K.fas && !K.kar && !kvar().length) K.vantaUt += dt; else K.vantaUt = 0; }
+    if (K.pa && K.in === 1) { if (K.klocka > 0) K.klocka -= dt; if (!K.fas && !K.kar && !aterstar().length) K.vantaUt += dt; else K.vantaUt = 0; }
     return lage;
   }
   const HP = new T.Vector3(0, -.98, 0), HQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2), UPP = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion();
   const sluta = () => { if (K.kar) slapp(false); K.pa = false; K.fas = null; K.ner = 0; if (gaslage.k) flyGas(true); };
   const nollstall = () => { K.flyt = K.bastaFlyt = 1; bil.fack.forEach((f, i) => { f.userData.z = FACKZ[i]; }); };
-  return {K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall};
+  return {K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
 }
