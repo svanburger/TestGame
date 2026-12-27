@@ -62,13 +62,19 @@ const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vi
 const poang = n => { lage.poang = Math.max(0, lage.poang + n); $('poang').textContent = lage.poang; };
 let skyltTid = 0; const skylta = (a, b = '', tid = 3.2) => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = tid; };
 // Vad som ligger i kärlen: visas när man lyfter, och förklaras när man tömt
-const SORTFARG = {mat: '#7a4b2a', papper: '#2f74c4', plast: '#f07f1d', rest: '#2b3036'}, lada = {nr: {}, sak: null, tid: 0, pant: 0};
+const SORTFARG = {mat: '#7a4b2a', papper: '#2f74c4', plast: '#f07f1d', rest: '#2b3036'}, lada = {hord: new Set(), sak: null, tid: 0, pant: 0};
+// Soporna lottas som ur en kortlek: alla sorter kommer en gång innan leken blandas om, och aldrig samma två gånger i rad
+const lekar = {}, dra1 = (nyckel, antal) => {
+  const l = lekar[nyckel] ??= {kort: [], sist: -1};
+  if (!l.kort.length) { l.kort = Array.from({length: antal}, (_, i) => i); for (let i = antal - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l.kort[i], l.kort[j]] = [l.kort[j], l.kort[i]]; } if (antal > 1 && l.kort.at(-1) === l.sist) l.kort.reverse(); }
+  return l.sist = l.kort.pop();
+};
 const visaSopa = (rubrik, text, sort, tid) => { const e = $('sopa'); e.firstChild.textContent = rubrik; e.lastChild.textContent = text; e.style.setProperty('--sort', SORTFARG[sort]); e.hidden = false; lada.tid = tid; };
 let vantar = null; // det Växeln ska säga när Börje har pratat klart
 const sopor = {
   grepp: sort => {
-    const tema = TURER[lage.tur].sopor, l = SOPOR[tema][sort], n = lada.nr[sort] = (lada.nr[sort] ?? -1) + 1, i = n % l.length; lada.sak = l[i]; visaSopa(l[i][0], l[i][1], sort, 99);
-    if (n < l.length) vantar = {namn: `${tema}-${sort}-${i}`, till: lage.tid + 9}; // samma skämt läses bara en gång per tur
+    const tema = TURER[lage.tur].sopor, l = SOPOR[tema][sort], i = dra1(tema + sort, l.length), namn = `${tema}-${sort}-${i}`; lada.sak = l[i]; visaSopa(l[i][0], l[i][1], sort, 99);
+    if (!lada.hord.has(namn)) { lada.hord.add(namn); vantar = {namn, till: lage.tid + 9}; } // samma skämt läses bara en gång per tur
   },
   ratt: () => { lada.tid = 3.5; },
   fel: sort => visaSopa(lada.sak[0], 'Fel fack. Det här är ' + FACKNAMN[sort].toLowerCase() + '.', sort, 4),
@@ -111,7 +117,7 @@ const tut = () => { L.tuta(TURER[lage.tur].natt); if (TURER[lage.tur].natt && !l
 const knapp = () => { if (lage.slut) return; if (K.pa) kran.tryck(); else if (lage.redo) parkera(); else tut(); };
 $('lilla').addEventListener('pointerdown', e => { e.preventDefault(); tut(); }); // Man får lämna kärl kvar, men bara om man trycker två gånger
 $('kor-vidare').onclick = () => { if (K.fas) return; const q = kran.aterstar().length; if (q && !(lage.lamna > lage.tid)) { lage.lamna = lage.tid + 4; $('kor-vidare').textContent = `${q} kärl kvar. Lämna ändå?`; return; } klartStopp(); };
-for (const n of ['pointerup', 'touchend']) addEventListener(n, () => { if (!lage.paus) L.vack(); });
+for (const n of ['pointerup', 'touchend']) addEventListener(n, L.vack);
 $('stor').addEventListener('pointerdown', e => { e.preventDefault(); if (lage.kor) knapp(); }); $('stor').onclick = e => { if (e.detail === 0 && lage.kor) knapp(); };
 // Radion. En jingel spelas före låten när man byter gata, och efter varannan låt som får spela klart.
 let lat = -1, iJingel = false, sedanJingel = 0;
@@ -122,14 +128,21 @@ const radio = (nr, jingel = false) => {
   radiotext(lat < 0 ? 'av' : L.LATAR[lat][1]); L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length, ++sedanJingel >= 2));
 };
 $('radio').onclick = () => radio(iJingel ? lat : lat + 1);
-// Paus: spelet står still, och pausar av sig självt om man byter app
-const paus = pa => { if (pa && (!lage.kor || lage.slut || film)) return; lage.paus = pa; $('pausruta').hidden = !pa; L.paus(pa); };
-$('paus').onclick = () => paus(true); $('fortsatt').onclick = () => paus(false);
-$('om').onclick = () => { paus(false); kran.sluta(); lage.fram = null; nyTur(lage.tur); };
-$('pausregler').onclick = () => setTimeout(kudosinfo, 0, true);
+// Menyn: spelet står still så länge den är öppen, men musiken fortsätter så att man hör volymen.
+// Den öppnas av sig själv om man byter app mitt i en tur.
+const meny = visa => {
+  if (visa && film) return; lage.paus = visa; $('meny').hidden = !visa; if (!visa) return;
+  for (const e of document.querySelectorAll('.ibland')) e.hidden = !lage.kor;
+  $('fortsatt').textContent = lage.kor && !lage.slut ? '▶ Fortsätt' : 'Stäng'; L.fart(0, 0); L.armljud(0);
+};
+$('menyknapp').onclick = () => meny(true); $('fortsatt').onclick = () => meny(false);
+$('meny').addEventListener('click', e => { if (e.target === $('meny')) meny(false); });
+$('meny-spelare').onclick = () => P.fragaNamn();
+$('om').onclick = () => { meny(false); kran.sluta(); lage.fram = null; nyTur(lage.tur); };
+$('menyregler').onclick = () => setTimeout(kudosinfo, 0, true);
 for (const b of document.querySelectorAll('.till-start')) b.onclick = () => location.reload();
-addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') paus(!lage.paus); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { paus(true); L.paus(true); } else if (!lage.paus) L.paus(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') meny(!lage.paus); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && lage.kor && !lage.slut) meny(true); L.paus(document.hidden); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------- stoppen ----------
@@ -153,7 +166,7 @@ const visaAntal = () => {
 };
 function klartStopp() {
   lage.ratt += K.ratt; const b = K.ratt === K.antal ? Math.ceil(Math.max(0, K.klocka)) : 0; if (b) { poang(b); plus(`Alla rätt! Tidsbonus +${b}`); L.poangljud(true); }
-  if (!K.pa) return; lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); if (lage.stopp === INSTALLNINGAR.stopp - 1) skylta('Ett stopp kvar!', 'Kör fram till nästa vita ruta.', 4); lage.lamna = 0;
+  if (!K.pa) return; lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(() => { if (lage.stopp >= INSTALLNINGAR.stopp) slut(); }, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); if (lage.stopp === INSTALLNINGAR.stopp - 1) skylta('Ett stopp kvar!', 'Kör fram till nästa vita ruta.', 4); lage.lamna = 0;
 }
 const visaStreck = (n, av) => { const f = $('flyt'); f.classList.toggle('stopp', !K.pa); f.dataset.text = K.pa ? 'Flyt' : ''; f.replaceChildren(...Array.from({length: av}, (_, i) => Object.assign(document.createElement('i'), {className: i < n ? 'pa' : ''}))); };
 // Som egen sida (utan de andra spelen) finns varken topplista eller meny
@@ -162,7 +175,7 @@ const visaPlats = n => { $('platsen').hidden = !n; $('platsen').textContent = `P
 $('slutnamn').onclick = () => P.fragaNamn(() => { if (P.spelare()) visaPlats(P.resultat(TURER[lage.tur].lista, lage.poang)); });
 const TITLAR = [[0, 'Kärlpraktikant'], [350, 'Kärlassistent'], [600, 'Kärlhandläggare'], [850, 'Senior kärlhandläggare'], [1100, 'Diplomerad kärlstrateg']];
 function slut() {
-  lage.slut = true; const lista = TURER[lage.tur].lista, rekord = P.rekord(lista); visaPlats(P.resultat(lista, lage.poang)); $('slutlista').dataset.topplista = lista;
+  lage.slut = true; skyltTid = 0; $('skylten').classList.remove('visa'); const lista = TURER[lage.tur].lista, rekord = P.rekord(lista); visaPlats(P.resultat(lista, lage.poang)); $('slutlista').dataset.topplista = lista;
   $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord!' : '');
   $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord på gatan', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${lage.antal}`], ['Längsta flyt', '×' + K.bastaFlyt], SOPOR[TURER[lage.tur].sopor].pant ? ['Pantburkar', lage.pant] : ['Hundpåsar', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
   $('lardom').textContent = SOPOR[TURER[lage.tur].sopor].lardom; $('nasta').textContent = 'Nästa: ' + TURER[(lage.tur + 1) % TURER.length].namn; $('slut').hidden = false; sag('ett-varv-till', true);
@@ -176,7 +189,7 @@ function valjGata(i) {
 }
 // En gata kan ha en egen låt. Har man stängt av radion förblir den av.
 const gatansLat = annars => { const n = L.LATAR.findIndex(l => l[0] === TURER[lage.tur].lat); return n < 0 ? annars : n; };
-function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat), true); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
+function nyTur(i) { $('slut').hidden = true; lada.hord.clear(); lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat), true); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
 lage.gjorda = new Set(); lage.stoppNr = 1;
 $('turer').append(...TURER.map((t, i) => Object.assign(document.createElement('button'), {textContent: t.namn, onclick: () => valjGata(i)})));
 
@@ -287,8 +300,6 @@ for (const n of ['ljud', 'musik']) { const e = $('v-' + n); e.value = niva[n] * 
 const kudosinfo = visa => { $('kudosinfo').hidden = !visa; $('kudos').setAttribute('aria-expanded', visa); };
 $('kudos').onclick = () => kudosinfo(true); $('kudos').onkeydown = e => { if (e.key === 'Enter') kudosinfo($('kudosinfo').hidden); };
 addEventListener('pointerdown', () => { if (!$('kudosinfo').hidden) kudosinfo(false); });
-$('volknapp').onclick = () => { const h = $('volym').hidden = !$('volym').hidden; $('volknapp').setAttribute('aria-expanded', !h); };
-addEventListener('pointerdown', e => { if (!$('volym').hidden && !e.target.closest('#volym,#volknapp')) $('volknapp').click(); });
 $('matning').hidden = !new URLSearchParams(location.search).has('mat'); // öppna sopbil/?mat för att se bilder per sekund
 $('matning').onclick = () => { mat.visa = !mat.visa; $('matning').textContent = mat.visa ? 'Mäter' : 'fps'; };
 function matt(ms) {
@@ -303,4 +314,4 @@ function bilden(nu) {
   r.info.reset(); if (film) { film.uppdatera(Math.min(ms / 1000, .05)); if (film) r.render(film.s, film.kam); } else { if (!lage.paus) uppdatera(Math.min(ms / 1000, .05)); r.render(s, kam); } matt(ms);
 }
 requestAnimationFrame(t => { senast = t; requestAnimationFrame(bilden); });
-window.prov = {slut, storlek, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester
+window.prov = {slut, storlek, sopor, get film() { return film; }, ritaFilm: () => { r.info.reset(); r.render(film.s, film.kam); return {...r.info.render}; }, B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester

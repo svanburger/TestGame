@@ -187,6 +187,7 @@ export function gas() { // nosen pekar mot +z
 }
 
 export function gata(s) {
+  let lott = 0; // ny ordning på kärlen varje tur
   const slott = [], N = FRAM + BAK, tomda = new Set(), VAR = 6; let mall = [];
   // Marken är några få stora plan som följer med bilen
   const fast = G(s), plan = (w, m, x, y, l = 384) => { const o = add(fast, new T.PlaneGeometry(w, l), m, x, y, -40, -Math.PI / 2); o.castShadow = false; return o; };
@@ -196,14 +197,14 @@ export function gata(s) {
   for (let i = 0; i < N; i++) { const l = {nr: null, g: G(s), hus: [], karl: [...SORTER, ...SORTER].map(karl)}; l.g.add(...l.karl); slott.push(l); }
   // Byter gata: bygger nya hus och träd i turens färger
   const satTema = t => {
-    tema = t; LOV.splice(0, 9, ...t.lov.map(c => M(c, {roughness: 1}))); fro = 7; const slang = g => g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); mall.forEach(slang); slang(fond); fond.clear(); mall = [...Array(VAR).keys()].map(rutmall);
+    tema = t; lott = Math.random() * 100; LOV.splice(0, 9, ...t.lov.map(c => M(c, {roughness: 1}))); fro = 7; const slang = g => g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); mall.forEach(slang); slang(fond); fond.clear(); mall = [...Array(VAR).keys()].map(rutmall);
     for (const [m, f, sp, n, u, v] of [[mGras, t.gras, .16, 5000, 75, 96], [mVag, t.vag, .22, 6000, 2, 96], [mGang, t.gang, .14, 3000, 1, 168]]) { m.map?.dispose(); m.map = brus(f, sp, n); m.map.repeat.set(u, v); m.needsUpdate = true; } mVag.roughness = t.sno ? .45 : .97; hav.visible = !!t.hav;
     for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; if (t.hav && Math.sin(a) < -.1) continue; trad(fond, Math.sin(a) * R(74, 96), -Math.cos(a) * R(74, 96), R(2.6, 4), i % 5, true); add(fond, langt, LOV[i % 3], Math.sin(a) * 72, 1, -Math.cos(a) * 72).scale.set(5.5, 4.2, 3.5); } bak(fond); fond.traverse(o => { o.castShadow = false; });
     for (const l of slott) { l.g.remove(...l.hus); l.hus = mall.map(m => m.clone()); l.g.add(...l.hus); l.nr = null; } tomda.clear();
   };
   // Vilka kärl som står vid ett stopp, i ordning. Listan börjar om efter sista stoppet, för den som har kört förbi några.
   const rad = nr => {
-    const i = (nr - 1) / 3, n = tema.karl[i % tema.karl.length]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + tema.karl.length) * 1e4; return x - Math.floor(x); }; const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) o.length = n; if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, 4 + Math.floor(f(8) * 4)); return o;
+    const i = (nr - 1) / 3, n = tema.karl[i % tema.karl.length]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + lott) * 1e4; return x - Math.floor(x); }; const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) o.length = n; if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, 4 + Math.floor(f(8) * 4)); return o;
   };
   // Var tredje ruta är ett stopp med fyra kärl. På de andra ligger påsar och ibland gäss.
   const placera = (l, nr) => {
