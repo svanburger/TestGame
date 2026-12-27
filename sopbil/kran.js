@@ -6,13 +6,13 @@
 // =====================================================================
 import * as T from 'three';
 import {BX, BY, GREPP, FACKZ, VILA} from './bil.js';
-import {RUTA, gas} from './varld.js';
+import {RUTA, gas, kontur} from './varld.js';
 import * as L from './ljud.js';
 
 export const KRAN = {
   fart: 4.3, acc: 12, mjuk: .7, // hur fort klon rör sig. Större mjuk = lugnare spak nära mitten
   gung: 1.5, dampning: 2.1,  // längd på gunget, och hur fort det lugnar sig
-  hjalp: .62,                // så nära (meter) måste klon vara för att få tag i kärlet
+  hjalp: .72,                // så nära (meter) måste klon vara för att få tag i kärlet
   maxFlyt: 5,
 };
 const klam = (v, a, b) => Math.min(b, Math.max(a, v)), mjuk = t => t * t * (3 - 2 * t), v3 = new T.Vector3();
@@ -32,6 +32,9 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   const mm = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .95, depthTest: false}), mark = new T.Mesh(new T.RingGeometry(.36, .47, 36).rotateX(-Math.PI / 2), mm); mark.renderOrder = 9; mark.visible = false; bil.kaross.add(mark);
   const prick = new T.Mesh(new T.CircleGeometry(.09, 16).rotateX(-Math.PI / 2), mm); prick.renderOrder = 9; mark.add(prick);
 
+  // konturen runt kärlet: vit = närmast, grön = nu går det att gripa
+  const kant = kontur(); kant.visible = false; s.add(kant);
+
   // skräpet som faller
   const skrap = [], FARGER = {mat: [0x7a4b2a, 0x7da544, 0xd8473a], papper: [0xe9e2d0, 0xc8b58c, 0x9cc3e6], plast: [0xf0862b, 0xf4d03a, 0x6bc4e0], rest: [0x3b4147, 0x6a6f76, 0x9b7f8f]};
   { const g = new T.BoxGeometry(.2, .16, .22); for (let i = 0; i < 26; i++) { const o = new T.Mesh(g, new T.MeshStandardMaterial({roughness: .7})); o.visible = false; o.castShadow = true; s.add(o); skrap.push({o, v: new T.Vector3(), t: 0, golv: 0}); } }
@@ -50,7 +53,8 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   function byt() { const f = bil.fack, forr = f.map(a => a.userData.z); let z; do z = [...forr].sort(() => Math.random() - .5); while (z.filter((a, i) => a === forr[i]).length > 1); f.forEach((a, i) => { a.userData.z = z[i]; a.userData.studs = 1; }); L.ton(330, .12, .1, 'square'); L.ton(494, .2, .1, 'square', .13); omorg(); }
 
   const over = () => { const p = punkt(); if (Math.abs(p.x) > 1.32) return null; return bil.fack.find(f => Math.abs(f.userData.z - p.z) < .56) || null; };
-  const under = () => { let b = null, d = KRAN.hjalp; for (const k of kvar()) { const p = lokal(k), q = Math.hypot(p.x - K.x, p.z - K.z); if (q < d) { d = q; b = k; } } return b; };
+  // Kärlen står på rad, så det gör mindre att man hamnar fel på djupet än i sidled
+  const under = (max = KRAN.hjalp) => { let b = null, d = max; for (const k of kvar()) { const p = lokal(k), q = Math.hypot((p.x - K.x) * .65, p.z - K.z); if (q < d) { d = q; b = k; } } return b; };
 
   function tryck() {
     if (!K.pa || K.fas || K.in < 1) return;
@@ -108,8 +112,9 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
 
     for (const f of bil.fack) { const u = f.userData; f.position.z += (u.z - f.position.z) * Math.min(1, dt * 7); u.studs = Math.max(0, u.studs - dt * 2); f.position.y = Math.sin(u.studs * Math.PI) ** 2 * .22; }
     // markören
-    mark.visible = K.pa && K.in > .9 && K.fas !== 'tom'; let lage = null;
-    if (mark.visible) { const q = K.kar ? punkt() : K; const pa = q.x < 1.5; mark.position.set(q.x, pa ? 3.72 : .16, q.z); const f = K.kar && over(), u = !K.kar && under(); mm.color.set(K.kar ? f ? f.userData.sort === K.kar.userData.sort ? 0x5dff8a : 0xff5a4a : 0xffffff : u ? 0x5dff8a : 0xffffff); lage = K.kar ? f && f.userData.sort === K.kar.userData.sort ? 'ratt' : 'bar' : u ? 'grepp' : null; }
+    mark.visible = K.pa && K.in > .9 && K.fas !== 'tom'; let lage = null; kant.visible = false;
+    if (mark.visible) { const q = K.kar ? punkt() : K; const pa = q.x < 1.5; const f = K.kar && over(), u = !K.kar && under(), n = !K.kar && !pa && (u || under(1.6)); K.mh = (K.mh ?? .16) + ((pa ? 3.72 : n && Math.hypot(lokal(n).x - K.x, lokal(n).z - K.z) < .8 ? 1.68 : .16) - (K.mh ?? .16)) * Math.min(1, dt * 16); mark.position.set(q.x, K.mh, q.z);
+      if (n) { kant.visible = true; n.getWorldPosition(kant.position); n.getWorldQuaternion(kant.quaternion); kant.userData.m.color.set(u ? 0x3dff74 : 0xffffff); kant.scale.setScalar(u ? 1.02 + Math.sin(K.klocka * 9) * .015 : .97); } mm.color.set(K.kar ? f ? f.userData.sort === K.kar.userData.sort ? 0x5dff8a : 0xff5a4a : 0xffffff : u ? 0x5dff8a : 0xffffff); lage = K.kar ? f && f.userData.sort === K.kar.userData.sort ? 'ratt' : 'bar' : u ? 'grepp' : null; }
 
     // skräp, flygande kärl och gåsen
     for (const q of skrap) if (q.o.visible) { q.t -= dt; q.v.y -= 11 * dt; q.o.position.addScaledVector(q.v, dt); q.o.rotation.x += dt * 7; q.o.rotation.z += dt * 5; if (q.o.position.y < q.golv) { if (q.golv > 1 || q.t < 0) q.o.visible = false; else { q.o.position.y = q.golv; q.v.set(0, 0, 0); } } if (q.t < -1.5) q.o.visible = false; }

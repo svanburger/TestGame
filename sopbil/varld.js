@@ -64,6 +64,13 @@ export function karl(t) {
   const g = mallar[t].clone(); g.userData = {sort: t, lock: g.children.find(b => b.userData.rorlig)}; return g;
 }
 
+// Kontur som följer kärlets form: samma form, lite större, där bara baksidorna syns
+export function kontur() {
+  const g = G(null), m = new T.MeshBasicMaterial({color: 0xffffff, side: T.BackSide, fog: false, toneMapped: false}), sh = new T.Shape(); sh.moveTo(-.3, 0); sh.lineTo(.3, 0); sh.lineTo(.4, 1.18); sh.lineTo(-.4, 1.18);
+  const kr = new T.ExtrudeGeometry(sh, {depth: .62, bevelEnabled: true, bevelSize: .14, bevelThickness: .14, bevelSegments: 3}); kr.translate(0, 0, -.31);
+  for (const o of [add(g, kr, m, 0, .14, 0), box(g, 1.17, .32, 1.1, .1, m, 0, 1.45, .03)]) o.castShadow = o.receiveShadow = false; g.userData.m = m; return g;
+}
+
 // ---------- träd, häckar, hus ----------
 const LOV = []; let tema; // lövens färger kommer från turen
 const lovform = (a, b) => {
