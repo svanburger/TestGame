@@ -246,6 +246,10 @@ const mat = {n: 0, t: 0, samst: 0, langsam: 0, snabb: 0, visa: true};
 // Volymen: två reglage som sparas
 const niva = {ljud: 1, musik: .7}; try { Object.assign(niva, JSON.parse(localStorage.getItem('sopbil-volym') || '{}')); } catch {}
 for (const n of ['ljud', 'musik']) { const e = $('v-' + n); e.value = niva[n] * 100; e.oninput = () => { niva[n] = e.value / 100; L.volym({...niva}); try { localStorage.setItem('sopbil-volym', JSON.stringify(niva)); } catch {} }; e.onchange = () => { if (n === 'ljud') L.plopp(5); }; } L.volym({...niva});
+// Tryck på kudosrutan för att se hur man får kudos
+const kudosinfo = visa => { $('kudosinfo').hidden = !visa; $('kudos').setAttribute('aria-expanded', visa); };
+$('kudos').onclick = () => kudosinfo(true); $('kudos').onkeydown = e => { if (e.key === 'Enter') kudosinfo($('kudosinfo').hidden); };
+addEventListener('pointerdown', () => { if (!$('kudosinfo').hidden) kudosinfo(false); });
 $('volknapp').onclick = () => { const h = $('volym').hidden = !$('volym').hidden; $('volknapp').setAttribute('aria-expanded', !h); };
 addEventListener('pointerdown', e => { if (!$('volym').hidden && !e.target.closest('#volym,#volknapp')) $('volknapp').click(); });
 $('matning').onclick = () => { mat.visa = !mat.visa; $('matning').textContent = mat.visa ? 'Mäter' : 'fps'; };

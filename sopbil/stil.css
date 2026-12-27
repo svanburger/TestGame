@@ -59,3 +59,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 #film-over{position:absolute;right:var(--h);top:var(--t);min-height:48px;padding:0 20px;font-weight:600}
 #starta{display:flex;gap:12px;align-items:center}#se-intro{min-height:52px;padding:0 18px;font-weight:600;border-radius:26px}
 .kran #radio{display:none}
+/* vad kudos är */
+#film-kudos{position:absolute;left:var(--v);top:var(--t);min-width:190px}#film-kudos[hidden],#kudosinfo[hidden]{display:none}#film-kudos p{margin:0;font-size:20px}#film-kudos svg{width:28px;height:28px;fill:#e8791c;vertical-align:-4px;margin-right:8px}#film-tal{font-size:34px;line-height:1}
+#film-rader,#kudosinfo ul{list-style:none;margin:0;padding:0}#film-rader li,#kudosinfo li{display:flex;justify-content:space-between;gap:18px;font-size:18px;padding-top:4px}#film-rader b{color:#1d7f42}#film-rader .fel b{color:#b3261e}
+#kudos{cursor:pointer}#kudosinfo{position:fixed;left:var(--v);top:calc(var(--t) + 6px);z-index:6;width:min(330px,60vw);max-height:88vh;overflow:auto;padding:14px 20px}#kudosinfo h2{margin:0;font-size:22px}#kudosinfo p{margin:2px 0 4px}

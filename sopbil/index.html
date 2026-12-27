@@ -14,8 +14,9 @@
 <body class="start">
 <canvas id="duk"></canvas>
 
-<div id="kudos" class="kort spel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10V3.500a1.500 1.500 0 0 1 3 0V10V4.500a1.500 1.500 0 0 1 3 0V11V7a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.600-1.200-6-3.500L3.300 14.300a1.500 1.500 0 0 1 2.500-1.700L7 14z"/></svg><b id="poang">0</b> kudos<br><small id="antal">Stopp 1 av 5</small><div id="flyt"></div><div id="tid" hidden><i></i></div></div>
+<div id="kudos" class="kort spel" role="button" tabindex="0" aria-label="Kudos. Visa hur man får dem" aria-expanded="false" aria-controls="kudosinfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10V3.500a1.500 1.500 0 0 1 3 0V10V4.500a1.500 1.500 0 0 1 3 0V11V7a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.600-1.200-6-3.500L3.300 14.300a1.500 1.500 0 0 1 2.500-1.700L7 14z"/></svg><b id="poang">0</b> kudos<br><small id="antal">Stopp 1 av 5</small><div id="flyt"></div><div id="tid" hidden><i></i></div></div>
 <div id="hoger"><button id="radio" class="kort spel" aria-pressed="false">Radio: av</button><button id="volknapp" class="kort" aria-expanded="false" aria-controls="volym">Volym</button><button id="matning" class="kort">Mäter</button></div>
+<div id="kudosinfo" class="kort" hidden><h2>Så får du kudos</h2><p>Kommunens sätt att säga tack, utan att det kostar något.</p><ul><li>Rätt fack<b>+10</b></li><li>Flera rätt i rad<b>+20 till +50</b></li><li>Mitt i prick i facket<b>+10</b></li><li>Perfekt parkerat<b>+20</b></li><li>Pantburk<b>+10</b></li><li>Soppåse på vägen<b>+5</b></li><li>Krock<b>−10</b></li></ul></div>
 <div id="volym" class="kort" hidden><label>Röster och ljud<input type="range" id="v-ljud" min="0" max="100" step="5"></label><label>Musik<input type="range" id="v-musik" min="0" max="100" step="5"></label></div>
 <div id="bubbla" class="kort" hidden><img src="fig/borje.png" alt=""><span><small>Börje</small><br><b id="replik"></b></span></div>
 <div id="plus" aria-hidden="true"></div>
@@ -26,7 +27,7 @@
 <div id="sopa" class="kort spel" aria-live="polite" hidden><b></b><small></small></div>
 <div id="skylten" aria-live="polite"></div>
 
-<div id="film" hidden><div id="film-rep" class="kort" aria-live="polite"><small id="film-vem"></small><b id="film-text"></b></div><button id="film-over" class="kort">Hoppa över</button></div>
+<div id="film" hidden><div id="film-rep" class="kort" aria-live="polite"><small id="film-vem"></small><b id="film-text"></b></div><div id="film-kudos" class="kort" hidden><p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10V3.500a1.500 1.500 0 0 1 3 0V10V4.500a1.500 1.500 0 0 1 3 0V11V7a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.600-1.200-6-3.500L3.300 14.300a1.500 1.500 0 0 1 2.500-1.700L7 14z"/></svg><b id="film-tal">0</b> kudos</p><ul id="film-rader"></ul></div><button id="film-over" class="kort">Hoppa över</button></div>
 
 <main id="intro">
   <h1>Ett kärl <span>till</span></h1>
