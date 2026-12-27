@@ -201,9 +201,9 @@ export function gata(s) {
     for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; if (t.hav && Math.sin(a) < -.1) continue; trad(fond, Math.sin(a) * R(74, 96), -Math.cos(a) * R(74, 96), R(2.6, 4), i % 5, true); add(fond, langt, LOV[i % 3], Math.sin(a) * 72, 1, -Math.cos(a) * 72).scale.set(5.5, 4.2, 3.5); } bak(fond); fond.traverse(o => { o.castShadow = false; });
     for (const l of slott) { l.g.remove(...l.hus); l.hus = mall.map(m => m.clone()); l.g.add(...l.hus); l.nr = null; } tomda.clear();
   };
-  // Vilka kärl som står vid ett stopp, i ordning
+  // Vilka kärl som står vid ett stopp, i ordning. Listan börjar om efter sista stoppet, för den som har kört förbi några.
   const rad = nr => {
-    const i = (nr - 1) / 3, n = tema.karl[i]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + tema.karl.length) * 1e4; return x - Math.floor(x); }; const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) o.length = n; if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, 4 + Math.floor(f(8) * 4)); return o;
+    const i = (nr - 1) / 3, n = tema.karl[i % tema.karl.length]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + tema.karl.length) * 1e4; return x - Math.floor(x); }; const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) o.length = n; if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, 4 + Math.floor(f(8) * 4)); return o;
   };
   // Var tredje ruta är ett stopp med fyra kärl. På de andra ligger påsar och ibland gäss.
   const placera = (l, nr) => {

@@ -134,7 +134,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
       const n = K.nasta, nara = n && Math.hypot(lokal(n).x - K.x, lokal(n).z - K.z) < 1.1;
       K.mh = (K.mh ?? .16) + ((pa ? 3.72 : nara ? 1.68 : .16) - (K.mh ?? .16)) * Math.min(1, dt * 16); mark.position.set(q.x, K.mh, q.z);
       mm.color.set(K.kar && f ? ratt ? 0x5dff8a : 0xff5a4a : 0xffffff); mark.visible = !u; // över ett kärl räcker den gröna konturen
-      if (n) { kant.visible = true; n.getWorldPosition(kant.position); n.getWorldQuaternion(kant.quaternion); kant.userData.lock.rotation.x = n.userData.lock.rotation.x; kant.userData.farg(u ? 0x35e56b : 0xffffff); kant.userData.matt(innerWidth, innerHeight); }
+      if (n) { kant.visible = true; n.getWorldPosition(kant.position); n.getWorldQuaternion(kant.quaternion); kant.userData.lock.rotation.x = n.userData.lock.rotation.x; kant.userData.farg(u ? 0x35e56b : 0xffffff); const d = document.getElementById('duk'); kant.userData.matt(d.clientWidth, d.clientHeight); }
       lage = K.kar ? ratt ? 'ratt' : 'bar' : u ? 'grepp' : null;
     }
     // Pilen pekar på nästa kärl. När kärlet hänger i klon pekar den på rätt fack: direkt vid första stoppet, sedan bara om det dröjer.

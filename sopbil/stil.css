@@ -75,3 +75,4 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 #kudosinfo{z-index:9}
 #flyt{align-items:center}#flyt[data-text=Flyt]::before{content:'Flyt';font-size:13px;margin-right:4px}#flyt.stopp i.pa{background:#12665e}
 .kran #bubbla{top:calc(var(--t) + 104px)}
+.start #hoger .spel{display:none}
