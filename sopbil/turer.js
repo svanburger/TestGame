@@ -10,7 +10,7 @@ export const TURER = [
     karl: [4, 4, 4, 4, 4], hinder: ['', '', 'gass', 'arbete'], omorg: 3,
   },
   {
-    namn: 'Nattskiftet', text: 'Affärerna har stängt. Kvar är kvittona.', sopor: 'affar',
+    namn: 'Nattskiftet', text: 'Affärerna har stängt. Kvar är kvittona.', sopor: 'affar', lat: 'manen-gar-pa-ta',
     himmel: [[.42, .3, .5], [.13, .16, .36], [.03, .05, .15]], dimma: 0x34365c, sol: [0xb4c8ff, 2.1], fyll: [0x93a4e0, 0x45405a, 1.9], miljo: .9, natt: true,
     lov: [0x3d6a4a, 0x4f7a4a, 0x35593f, 0x8a6a3c, 0x7d4a3a], gras: '#5f7f58', vag: '#55565f', gang: '#8f8a8c', fonster: 2.2,
     karl: [3, 5, 4, 5, 5], blanda: true, trafik: true, hinder: ['bil', 'gass', 'bil', 'arbete'], omorg: 3,

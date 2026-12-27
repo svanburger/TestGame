@@ -63,7 +63,7 @@ const sopor = {
 let orgNr = 0; const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length])}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
 
 // ---------- styrning ----------
-$('kor').onclick = async () => { document.body.classList.remove('start'); lage.kor = true; lage.t0 = lage.tid; L.starta().then(() => sag('hoppa-in', true)); radio(0); setTimeout(() => { borje.visible = idris.visible = false; }, 700); };
+$('kor').onclick = async () => { document.body.classList.remove('start'); lage.kor = true; lage.t0 = lage.tid; L.starta().then(() => sag('hoppa-in', true)); radio(gatansLat(0)); setTimeout(() => { borje.visible = idris.visible = false; }, 700); };
 $('igen').onclick = () => nyTur(lage.tur); $('nasta').onclick = () => nyTur((lage.tur + 1) % TURER.length);
 const I = document.querySelector('#spak i');
 addEventListener('pointerdown', e => { if (!lage.kor || e.target.closest('button') || e.clientX > innerWidth * .5 || spak.id !== null) return; const k = $('spak').getBoundingClientRect(); spak.id = e.pointerId; spak.ox = k.left + k.width / 2; spak.oy = k.top + k.height / 2; if (Math.hypot(e.clientX - spak.ox, e.clientY - spak.oy) > k.width) { spak.ox = e.clientX; spak.oy = e.clientY; } dra(e); });
@@ -117,7 +117,9 @@ function valjGata(i) {
   const t = TURER[i]; lage.tur = i; vag.satTema(t); sol.satTema(t); K.vind = t.vind || 0; snoflingor.visible = !!t.sno; stralar.visible = !!t.natt; Object.assign(B, {x: 1.75, z: 0, v: 0, a: 0, va: 0, ratt: 0}); vag.uppdatera(0); lage.gassZ = hinder.ny(t, n => stoppMitt(1 + n * 3));
   [...$('turer').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); lagda.clear(); for (const p of [...pasar, ...flock]) p.visible = false; gerd.position.set(5.6, .1, -20);
 }
-function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lada.pant = 0; valjGata(i); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
+// En gata kan ha en egen låt. Har man stängt av radion förblir den av.
+const gatansLat = annars => { const n = L.LATAR.findIndex(l => l[0] === TURER[lage.tur].lat); return n < 0 ? annars : n; };
+function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lada.pant = 0; valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat)); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
 lage.gjorda = new Set(); lage.stoppNr = 1; visaFlyt();
 $('turer').append(...TURER.map((t, i) => Object.assign(document.createElement('button'), {textContent: t.namn, onclick: () => valjGata(i)})));
 
