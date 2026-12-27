@@ -9,6 +9,7 @@ import {byggBil} from './bil.js';
 import {byggKran, KRAN} from './kran.js';
 import {byggHinder} from './hinder.js';
 import {TURER} from './turer.js';
+import {SOPOR, FACKNAMN} from './sopor.js';
 import {laddaFigur, figur} from './figur.js';
 import * as L from './ljud.js';
 
@@ -51,7 +52,15 @@ const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vi
 const poang = n => { lage.poang = Math.max(0, lage.poang + n); $('poang').textContent = lage.poang; };
 let skyltTid = 0; const skylta = (a, b = '') => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = 2.6; };
 const ORG = ['Facken har bytt plats. Det heter omorganisation.', 'Ny omorganisation. Den förra var tydligen ett förslag.', 'Facken har bytt plats igen, efter önskemål från ingen.'];
-let orgNr = 0; const kran = byggKran({s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length])}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
+// Vad som ligger i kärlen: visas när man lyfter, och förklaras när man tömt
+const SORTFARG = {mat: '#7a4b2a', papper: '#2f74c4', plast: '#f07f1d', rest: '#2b3036'}, lada = {nr: {}, sak: null, tid: 0, pant: 0};
+const visaSopa = (rubrik, text, sort, tid) => { const e = $('sopa'); e.firstChild.textContent = rubrik; e.lastChild.textContent = text; e.style.setProperty('--sort', SORTFARG[sort]); e.hidden = false; lada.tid = tid; };
+const sopor = {
+  grepp: sort => { const l = SOPOR[TURER[lage.tur].sopor][sort], n = lada.nr[sort] = (lada.nr[sort] ?? -1) + 1; lada.sak = l[n % l.length]; visaSopa(lada.sak[0], FACKNAMN[sort], sort, 99); },
+  ratt: sort => { const p = SOPOR[TURER[lage.tur].sopor].pant; if (p && ++lada.pant % 3 === 0) { poang(5); visaSopa(p, 'Ut med den ur soporna och panta. +5', sort, 3); } else visaSopa(lada.sak[0], lada.sak[1], sort, 3); },
+  fel: sort => visaSopa(lada.sak[0], 'Fel fack. Det här är ' + FACKNAMN[sort].toLowerCase() + '.', sort, 4),
+};
+let orgNr = 0; const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length])}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
 
 // ---------- styrning ----------
 $('kor').onclick = async () => { document.body.classList.remove('start'); lage.kor = true; lage.t0 = lage.tid; L.starta().then(() => sag('hoppa-in', true)); radio(0); setTimeout(() => { borje.visible = idris.visible = false; }, 700); };
@@ -91,7 +100,7 @@ function parkera() {
 }
 function klartStopp() {
   lage.ratt += K.ratt; const b = K.ratt === K.antal ? Math.ceil(Math.max(0, K.klocka)) : 0; if (b) { poang(b); plus(`Alla rätt! Tidsbonus +${b}`); L.poangljud(true); }
-  lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); $('antal').textContent = `Stopp ${Math.min(lage.stopp + 1, INSTALLNINGAR.stopp)} av ${INSTALLNINGAR.stopp}`;
+  if (!K.pa) return; lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); $('antal').textContent = `Stopp ${Math.min(lage.stopp + 1, INSTALLNINGAR.stopp)} av ${INSTALLNINGAR.stopp}`;
 }
 const visaFlyt = () => { const f = $('flyt'); while (f.children.length < KRAN.maxFlyt) f.append(document.createElement('i')); [...f.children].forEach((e, i) => e.classList.toggle('pa', i < K.flyt)); };
 const TITLAR = [[0, 'Kärlpraktikant'], [350, 'Kärlassistent'], [600, 'Kärlhandläggare'], [850, 'Senior kärlhandläggare'], [1100, 'Diplomerad kärlstrateg']];
@@ -99,7 +108,7 @@ function slut() {
   lage.slut = true; const nyckel = 'sopbil-rekord-' + lage.tur; let rekord = 0; try { rekord = +localStorage.getItem(nyckel) || 0; if (lage.poang > rekord) localStorage.setItem(nyckel, lage.poang); } catch {}
   $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord!' : '');
   $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord på gatan', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${lage.antal}`], ['Längsta flyt', '×' + K.bastaFlyt], ['Hundpåsar', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
-  $('nasta').textContent = 'Nästa: ' + TURER[(lage.tur + 1) % TURER.length].namn; $('slut').hidden = false; sag('ett-varv-till', true);
+  $('lardom').textContent = SOPOR[TURER[lage.tur].sopor].lardom; $('nasta').textContent = 'Nästa: ' + TURER[(lage.tur + 1) % TURER.length].namn; $('slut').hidden = false; sag('ett-varv-till', true);
 }
 const snoflingor = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(Float32Array.from({length: 1500}, (_, i) => [Math.random() * 44 - 22, Math.random() * 16, Math.random() * -48][i % 3]), 3)), new T.PointsMaterial({color: 0xffffff, size: .13, transparent: true, opacity: .9})); snoflingor.frustumCulled = false; snoflingor.visible = false; s.add(snoflingor);
 // strålkastare på natten: två ljusfläckar på vägen
@@ -108,7 +117,7 @@ function valjGata(i) {
   const t = TURER[i]; lage.tur = i; vag.satTema(t); sol.satTema(t); K.vind = t.vind || 0; snoflingor.visible = !!t.sno; stralar.visible = !!t.natt; Object.assign(B, {x: 1.75, z: 0, v: 0, a: 0, va: 0, ratt: 0}); vag.uppdatera(0); lage.gassZ = hinder.ny(t, n => stoppMitt(1 + n * 3));
   [...$('turer').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); lagda.clear(); for (const p of [...pasar, ...flock]) p.visible = false; gerd.position.set(5.6, .1, -20);
 }
-function nyTur(i) { $('slut').hidden = true; valjGata(i); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
+function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lada.pant = 0; valjGata(i); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
 lage.gjorda = new Set(); lage.stoppNr = 1; visaFlyt();
 $('turer').append(...TURER.map((t, i) => Object.assign(document.createElement('button'), {textContent: t.namn, onclick: () => valjGata(i)})));
 
@@ -172,6 +181,7 @@ function uppdatera(dt) {
   if (lage.rop !== text + klass) { lage.rop = text + klass; stor.textContent = text; stor.className = 'spel ' + klass; document.body.classList.toggle('kran', K.pa); $('lilla').hidden = $('kor-vidare').hidden = $('tid').hidden = !K.pa; }
   if (K.pa) { $('tid').firstChild.style.transform = `scaleX(${Math.max(0, K.klocka / (K.tid || 1))})`; if (lage.flytVisat !== K.flyt) { lage.flytVisat = K.flyt; visaFlyt(); } }
   if (snoflingor.visible) { const p = snoflingor.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (1.6 + i % 5 * .3), x = p.getX(i) + dt * (.8 + Math.sin(t + i) * .7); if (y < 0) y += 16; if (x > 22) x -= 44; p.setXY(i, x, y); } p.needsUpdate = true; snoflingor.position.z = kp.z + 4; }
+  if (lada.tid > 0) { lada.tid -= dt; if (lada.tid <= 0 || (!K.pa && lada.tid > 4)) { $('sopa').hidden = true; lada.tid = 0; } $('sopa').style.visibility = skyltTid > 0 ? 'hidden' : ''; }
   if (skyltTid > 0) { skyltTid -= dt; if (skyltTid <= 0) $('skylten').classList.remove('visa'); }
 
   // folk

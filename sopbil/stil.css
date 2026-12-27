@@ -48,3 +48,6 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 #turer{display:flex;flex-wrap:wrap;gap:8px}#turer button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff8e8;font-weight:600;box-shadow:0 3px 0 #0003}#turer button[aria-pressed=true]{background:#12665e;color:#fff8e8}
 .start #intro{gap:10px}#intro{width:min(43vw,470px)}#hjalp{font-size:15px}
 @media(max-height:460px){.start h1{font-size:clamp(40px,7.4vw,70px)}}
+/* vad som ligger i kärlet man håller i */
+#sopa{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);padding:7px 18px 8px;text-align:center;width:max-content;max-width:42vw;border-top:7px solid var(--sort,#12665e);font-size:18px;line-height:1.2}#sopa[hidden]{display:none}#sopa b{display:block;font-weight:700}#sopa small{display:block;font-size:14px;font-weight:500}
+#slut #lardom{margin:8px 0 12px;font-weight:600;max-width:400px;border-left:6px solid #ffb31f;padding-left:10px}
