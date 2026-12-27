@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Ett kärl till, provkörning</title>
+<meta name="claude:search" content="En första spelbar provbit av ett 3D-spel om sopsortering. Man kör en gul sopbil längs en höstig villagata, stannar vid kärlen och tömmer dem med robotarmen. Skylten uppe till höger visar hur bra enheten orkar med grafiken.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f0a020">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./lib/three-r188.js"}}</script>
+</head>
+<body class="start">
+<canvas id="duk"></canvas>
+
+<div id="kudos" class="kort spel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10V3.500a1.500 1.500 0 0 1 3 0V10V4.500a1.500 1.500 0 0 1 3 0V11V7a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.600-1.200-6-3.500L3.300 14.300a1.500 1.500 0 0 1 2.500-1.700L7 14z"/></svg><b id="poang">0</b> kudos<br><small id="antal">Inga kärl tömda än</small></div>
+<div id="hoger"><button id="radio" class="kort spel" aria-pressed="false">Radio: av</button><button id="matning" class="kort">Mäter</button></div>
+<div id="bubbla" class="kort" hidden><img src="fig/borje.png" alt=""><span><small>Börje</small><br><b id="replik"></b></span></div>
+<div id="plus" aria-hidden="true"></div>
+<div id="spak" class="spel"><i></i></div>
+<button id="stor" class="spel">TUT</button>
+
+<main id="intro">
+  <h1>Ett kärl <span>till</span></h1>
+  <p id="hjalp">Kör med spaken till vänster. Stanna så att ett kärl lyser grönt och tryck på LYFT.</p>
+  <button id="kor" disabled>Laddar 0 %</button>
+</main>
+<div id="vrid"><b>Vrid telefonen</b>Sopfordonet får inte plats på höjden.</div>
+<script type="module" src="spel.js"></script>
+</body>
+</html>
