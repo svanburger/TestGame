@@ -92,6 +92,13 @@ export function spelaJingel(sen) {
   gorRadio(); jingel = (jingel + Math.floor(Math.random() * 4)) % 5 + 1; /* aldrig samma två gånger i rad */ radio.onended = radio.onerror = () => { radio.onended = radio.onerror = null; sen(); };
   radio.spelar = true; radio.src = `ljud/jingel-${jingel}.mp3`; radio.play().catch(() => {}); return jingel;
 }
+// När något går sönder: löv prasslar, glas klirrar, trä knakar och papper fladdrar
+export const kras = (typ, stor = false, v = 1) => {
+  if (typ === 'lov' || typ === 'brev' || typ === 'sno') for (let i = 0; i < 3; i++) setTimeout(() => brus(.16, typ === 'sno' ? 900 : 2600 + Math.random() * 1500, .3 * v, .8), i * 60);
+  if (typ === 'glas') for (let i = 0; i < 5; i++) ton(2100 + Math.random() * 2200, .12, .05 * v, 'triangle', i * .05);
+  if (typ === 'tra' || stor) for (let i = 0; i < 4; i++) setTimeout(() => brus(.06, 350 + Math.random() * 700, .5 * v, 4), i * 55);
+  if (v === 1) duns();
+};
 export const snatter = () => { for (const [d, f] of [[0, 420], [.13, 360], [.3, 440]]) { ton(f, .11, .1, 'sawtooth', d); ton(f * 1.5, .1, .05, 'square', d + .01); } };
 export const plopp = n => ton(500 * Math.pow(2, Math.min(n, 14) / 12), .11, .1, 'triangle');
 export const fel = () => { ton(196, .22, .13, 'sawtooth'); ton(139, .4, .13, 'sawtooth', .2); };
