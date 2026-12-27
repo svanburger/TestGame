@@ -55,7 +55,7 @@ export function prata(n) {
   const b = klipp[n]; if (!c || !(b instanceof AudioBuffer)) return 2.6;
   const s = c.createBufferSource(); s.buffer = b; s.connect(vol(1.1, ut)); s.start(); radioVol.gain.setTargetAtTime(.04, c.currentTime, .1); radioVol.gain.setTargetAtTime(.16, c.currentTime + b.duration, .4); return b.duration;
 }
-export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen']];
+export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning']];
 // nr = vilken låt, -1 = av. nasta() körs när låten är slut.
 export function spelaLat(nr, nasta) {
   if (!radio) { radio = new Audio(); c.createMediaElementSource(radio).connect(radioVol); radio.onended = () => nasta(); }
