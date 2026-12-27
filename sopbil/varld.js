@@ -10,7 +10,7 @@ import {M, plast, stal, gummi, krom, add, box, cyl, klot, G, F, bild, skylt, bak
 
 export const RUTA = 16, FRAM = 7, BAK = 3;
 export const SORTER = ['mat', 'papper', 'plast', 'rest'];
-const FARG = {mat: 0x7a4b2a, papper: 0x2f74c4, plast: 0xf0862b, rest: 0x3b4147};
+export const FARG = {mat: 0x7a4b2a, papper: 0x2f74c4, plast: 0xf0862b, rest: 0x3b4147};
 
 let fro = 7;
 const R = (a = 0, b = 1) => { fro = (fro * 16807) % 2147483647; return a + (b - a) * fro / 2147483647; };
@@ -35,7 +35,7 @@ export function ljus(r, s) {
 }
 
 // ---------- kärl ----------
-function ikon(c, t, w) {
+export function ikon(c, t, w) {
   c.strokeStyle = c.fillStyle = '#fff'; c.lineCap = c.lineJoin = 'round'; c.translate(w / 2, w / 2); c.scale(w / 100, w / 100); c.lineWidth = 7; c.beginPath();
   if (t === 'mat') { c.arc(0, 8, 24, 0, 7); c.fill(); c.beginPath(); c.moveTo(0, -16); c.quadraticCurveTo(4, -32, 16, -34); c.stroke(); }
   if (t === 'papper') { c.strokeRect(-22, -30, 44, 60); for (const y of [-12, 4, 18]) { c.beginPath(); c.moveTo(-10, y); c.lineTo(10, y); c.stroke(); } }
@@ -52,7 +52,7 @@ function karl(t) {
     cyl(g, .035, .035, .7, m, 0, 1.3, -.5, 0, 0, Math.PI / 2);
     const l = G(g, 0, 1.4, -.4); l.userData.rorlig = true; box(l, 1, .13, .92, .06, m, 0, .06, .44); box(l, .4, .06, .14, .03, m, 0, .05, .94); bak(l);
     bak(g);
-    skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .86, .39);
+    skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .86, .39); skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .8, -.385, Math.PI);
     mallar[t] = g;
   }
   const g = mallar[t].clone(); g.userData = {sort: t, lock: g.children.find(b => b.userData.rorlig)}; return g;
@@ -109,7 +109,7 @@ function rutmall(i) {
     for (let z = 0; z < RUTA; z += 4) box(g, .24, .2, 3.96, .05, kant, q * 3.8, .05, -z - 2);
     const h = HUS[(i * 2 + (q > 0 ? 0 : 3)) % 6]; hus(g, q * 14.5, -7.5, -q * Math.PI / 2, ...h);
     hack(g, q * 6.7, -13, 5.6); hack(g, q * 6.7, -3, 5.2); platt(6.6, 1.9, stig, q * 8.6, .02, -7.5);
-    trad(g, q * R(9.6, 11.2), -14.4, R(.95, 1.3), (i + (q > 0 ? 1 : 3)) % 5); trad(g, q * R(20, 24), -R(1, 6), R(1.4, 1.9), (i + 2) % 5, true); trad(g, q * R(19, 25), -R(9, 15), R(1.4, 2), (i + 4) % 5, true);
+    trad(g, q * R(9.8, 11.2), q > 0 ? -2.4 : -14.4, R(.95, 1.3), (i + (q > 0 ? 1 : 3)) % 5); trad(g, q * R(20, 24), -R(1, 6), R(1.4, 1.9), (i + 2) % 5, true); trad(g, q * R(19, 25), -R(9, 15), R(1.4, 2), (i + 4) % 5, true);
     for (let k = 0; k < 14; k++) { const l = add(g, new T.CircleGeometry(R(.05, .11), 5), LOV[3 + k % 2], q * R(2.9, 6), .125, -R(0, RUTA), -Math.PI / 2 + R(-.2, .2), 0, R(0, 3)); l.castShadow = false; if (Math.abs(l.position.x) < 3.9) l.position.y = .02; }
   }
   for (const z of [3, 8.3, 13.6]) platt(.17, 2.2, vit, 0, .013, -z);
@@ -118,6 +118,25 @@ function rutmall(i) {
   if (i % 2 === 0) { cyl(g, .07, .1, 5.6, stal, -5.7, 2.8, -1); box(g, 1.1, .13, .3, .06, stal, -5.2, 5.6, -1); }
   bak(g);
   return g;
+}
+
+export const arStopp = nr => nr > 0 && nr % 3 === 1;
+export const stoppMitt = nr => -nr * RUTA - 11.97; // mitt i kärlraden, i världen
+
+// ---------- hundpåsar och gäss ----------
+let pasmall, gasmall;
+export function pase() {
+  if (!pasmall) { const g = G(null), m = M(0x2d2f38, {roughness: .4}); klot(g, .24, m, 0, .2, 0).scale.y = .85; add(g, new T.ConeGeometry(.12, .2, 10), m, 0, .44, 0, Math.PI); for (const q of [-1, 1]) klot(g, .08, m, q * .09, .57, 0).scale.set(1.4, 1.5, .5); pasmall = bak(g); }
+  return pasmall.clone();
+}
+export function gas() { // nosen pekar mot +z
+  if (!gasmall) {
+    const g = G(null), a = M(0x9a8b7a), b = M(0x26262a), v = M(0xf4efe6); klot(g, .36, a, 0, .62, 0).scale.set(.8, .75, 1.35); klot(g, .2, v, 0, .62, -.42); cyl(g, .075, .1, .75, b, 0, 1.05, .42, .15);
+    klot(g, .14, b, 0, 1.45, .5); klot(g, .09, v, 0, 1.39, .47).scale.set(1.5, .9, .8); add(g, new T.ConeGeometry(.06, .2, 10), b, 0, 1.43, .68, Math.PI / 2); for (const q of [-1, 1]) cyl(g, .025, .025, .38, b, q * .12, .2, 0);
+    for (const q of [-1, 1]) { const w = G(g, q * .22, .75, 0); w.userData = {rorlig: true, sida: q}; klot(w, .3, a, q * .16, -.08, -.06).scale.set(.5, .35, 1.1); bak(w); }
+    gasmall = bak(g);
+  }
+  const g = gasmall.clone(); g.userData.vingar = g.children.filter(c => c.userData.rorlig); return g;
 }
 
 export function gata(s) {
@@ -130,13 +149,13 @@ export function gata(s) {
   for (let i = 0; i < N; i++) slott.push({nr: null, g: G(s), hus: mall.map(m => m.clone()), karl: SORTER.map(karl)});
   for (const l of slott) l.g.add(...l.hus, ...l.karl);
 
-  // Var i rutan kärlen står. Var tredje ruta är utan kärl.
-  const harKarl = nr => ((nr % 3) + 3) % 3 !== 2;
+  // Var tredje ruta är ett stopp med fyra kärl. På de andra ligger påsar och ibland gäss.
+  const harKarl = arStopp;
   const placera = (l, nr) => {
     l.nr = nr; l.g.position.z = -nr * RUTA; const v = ((nr % VAR) + VAR) % VAR; l.hus.forEach((h, i) => { h.visible = i === v; });
     l.karl.forEach((k, i) => {
-      const id = nr + ':' + i, j = Math.sin(nr * 12.9 + i * 78.2); k.visible = harKarl(nr); k.userData.id = id; k.userData.tomd = tomda.has(id); k.userData.fall = 0; k.userData.upptagen = false;
-      l.g.add(k); k.position.set(4.72 + j * .1, .1, -10.1 - i * 1.55); k.rotation.set(0, -Math.PI / 2 + j * .12, 0); k.userData.lock.rotation.x = 0; k.userData.hem = {p: k.position.clone(), r: k.rotation.y};
+      const id = nr + ':' + i, j = Math.sin(nr * 12.9 + i * 78.2); k.visible = harKarl(nr); k.userData.id = id; k.userData.tomd = tomda.has(id); k.userData.fall = 0; k.userData.flyg = null; k.userData.gas = 0;
+      l.g.add(k); k.position.set(4.72 + j * .1, .1, -10.1 - i * 1.25); k.rotation.set(0, -Math.PI / 2 + j * .12, 0); k.userData.lock.rotation.x = 0; k.userData.hem = {p: k.position.clone(), r: k.rotation.y};
     });
   };
   const uppdatera = z => {
