@@ -26,10 +26,11 @@
 
 <main id="intro">
   <h1>Ett kärl <span>till</span></h1>
-  <p id="hjalp">Stanna i rutan vid kärlen. Styr klon med spaken och töm varje kärl i facket med samma färg.</p>
+  <p id="hjalp">Styr klon och töm varje kärl i facket med samma färg. Dra på skärmens högra sida för att vrida kameran.</p>
+  <div id="turer" role="group" aria-label="Välj gata"></div>
   <button id="kor" disabled>Laddar 0 %</button>
 </main>
-<section id="slut" hidden><div class="kort"><h2>Turen är klar</h2><p id="titel"></p><dl id="siffror"></dl><button id="igen">Ett varv till</button></div></section>
+<section id="slut" hidden><div class="kort"><h2>Turen är klar</h2><p id="titel"></p><dl id="siffror"></dl><div id="val"><button id="igen">Kör om</button><button id="nasta"></button></div></div></section>
 <div id="vrid"><b>Vrid telefonen</b>Sopfordonet får inte plats på höjden.</div>
 <script type="module" src="spel.js"></script>
 </body>

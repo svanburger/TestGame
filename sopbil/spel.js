@@ -7,6 +7,8 @@ import {G} from './delar.js';
 import {ljus, gata, pase, gas, arStopp, stoppMitt, RUTA} from './varld.js';
 import {byggBil} from './bil.js';
 import {byggKran, KRAN} from './kran.js';
+import {byggHinder} from './hinder.js';
+import {TURER} from './turer.js';
 import {laddaFigur, figur} from './figur.js';
 import * as L from './ljud.js';
 
@@ -33,7 +35,7 @@ const vanta = () => new Promise(f => setTimeout(f, 0));
 let sol, vag, bil, borje, idris, gerd, folk = [];
 try {
   await Promise.all([Promise.all([500, 600, 700].map(v => document.fonts.load(v + ' 40px Fredoka'))).then(framsteg), ...['borje', 'idris', 'gerd'].map(n => laddaFigur(n).then(framsteg)), L.hamtaRoster().then(framsteg)]);
-  await vanta(); sol = ljus(r, s); vag = gata(s); bil = byggBil(s); framsteg(); await vanta();
+  await vanta(); sol = ljus(r, s); vag = gata(s); vag.satTema(TURER[0]); sol.satTema(TURER[0]); bil = byggBil(s); framsteg(); await vanta();
   borje = figur(s, 'borje', -.1, 0, -5.6, Math.PI + .1); idris = figur(s, 'idris', 1.45, 0, -5.4, Math.PI + .22); gerd = figur(s, 'gerd', 5.6, .1, -20, -1.1); folk = [borje, idris, gerd];
   storlek(); r.compile(s, kam); $('kor').textContent = 'Hoppa in'; $('kor').disabled = false;
 } catch (e) { console.error(e); $('kor').textContent = 'Det gick inte att ladda. Ladda om sidan.'; throw e; }
@@ -41,27 +43,33 @@ try {
 // ---------- läget ----------
 const B = {x: 1.75, z: 0, v: 0, a: 0, ratt: 0, gung: 0}, lage = {kor: false, tid: 0, poang: 0, antal: 0, stilla: 0, sagt: 0, tystTill: 0, stopp: 0, tur: 0, ratt: 0, pasar: 0, rad: 0, pasT: -9, rop: ''};
 const spak = {id: null, x: 0, y: 0, ox: 0, oy: 0}, tang = {};
-const sag = (n, tvinga) => { if (!tvinga && lage.tid < lage.tystTill) return; $('replik').textContent = L.REPLIKER[n]; $('bubbla').hidden = false; const t = L.prata(n); lage.pratTill = lage.tid + t; lage.tystTill = lage.tid + t + 3; lage.stilla = 0; };
+// Börje är en man av få ord: högst en replik var 25:e sekund, och samma replik tidigast efter två minuter
+const sagda = {}, sag = (n, tvinga) => { if (!tvinga && (lage.tid < lage.tystTill || lage.tid - (sagda[n] ?? -999) < 120)) return; sagda[n] = lage.tid; $('replik').textContent = L.REPLIKER[n]; $('bubbla').hidden = false; const t = L.prata(n); lage.pratTill = lage.tid + t; lage.tystTill = lage.tid + t + 25; };
 const vp3 = new T.Vector3();
 // En text som hoppar upp. "vid" är en sak i världen som den ska synas vid.
 const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vid.getWorldPosition(vp3); vp3.y += 4; vp3.project(kam); p.style.left = klam(vp3.x * 50 + 50, 22, 72) + '%'; p.style.top = klam(50 - vp3.y * 50, 16, 62) + '%'; } else { p.style.left = '50%'; p.style.top = '30%'; } p.classList.remove('visa'); void p.offsetWidth; p.classList.add('visa'); };
-const poang = n => { lage.poang += n; $('poang').textContent = lage.poang; };
+const poang = n => { lage.poang = Math.max(0, lage.poang + n); $('poang').textContent = lage.poang; };
 let skyltTid = 0; const skylta = (a, b = '') => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = 2.6; };
 const ORG = ['Facken har bytt plats. Det heter omorganisation.', 'Ny omorganisation. Den förra var tydligen ett förslag.', 'Facken har bytt plats igen, efter önskemål från ingen.'];
-let orgNr = 0; const kran = byggKran({s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length])}), K = kran.K;
+let orgNr = 0; const kran = byggKran({s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length])}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
 
 // ---------- styrning ----------
 $('kor').onclick = async () => { document.body.classList.remove('start'); lage.kor = true; lage.t0 = lage.tid; L.starta().then(() => sag('hoppa-in', true)); radio(0); setTimeout(() => { borje.visible = idris.visible = false; }, 700); };
-$('igen').onclick = () => { $('slut').hidden = true; nyTur(); sag('hoppa-in', true); };
+$('igen').onclick = () => nyTur(lage.tur); $('nasta').onclick = () => nyTur((lage.tur + 1) % TURER.length);
 const I = document.querySelector('#spak i');
-addEventListener('pointerdown', e => { if (!lage.kor || e.target.closest('button') || e.clientX > innerWidth * .55 || spak.id !== null) return; const k = $('spak').getBoundingClientRect(); spak.id = e.pointerId; spak.ox = k.left + k.width / 2; spak.oy = k.top + k.height / 2; if (Math.hypot(e.clientX - spak.ox, e.clientY - spak.oy) > k.width) { spak.ox = e.clientX; spak.oy = e.clientY; } dra(e); });
+addEventListener('pointerdown', e => { if (!lage.kor || e.target.closest('button') || e.clientX > innerWidth * .5 || spak.id !== null) return; const k = $('spak').getBoundingClientRect(); spak.id = e.pointerId; spak.ox = k.left + k.width / 2; spak.oy = k.top + k.height / 2; if (Math.hypot(e.clientX - spak.ox, e.clientY - spak.oy) > k.width) { spak.ox = e.clientX; spak.oy = e.clientY; } dra(e); });
 const dra = e => { if (e.pointerId !== spak.id) return; let x = (e.clientX - spak.ox) / 50, y = (e.clientY - spak.oy) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } spak.x = x; spak.y = y; I.style.transform = `translate(${x * 40}px,${y * 40}px)`; };
 addEventListener('pointermove', dra);
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === spak.id) { spak.id = null; spak.x = spak.y = 0; I.style.transform = ''; } });
+// Dra på högra sidan för att vrida kameran. Höjden sparas, sidled går tillbaka när man kör.
+const blick = {id: null, x: 0, y: 0, g: 0, h: 0}; try { blick.h = +localStorage.getItem('sopbil-kamera') || 0; } catch {}
+addEventListener('pointerdown', e => { if (!lage.kor || e.target.closest('button,#slut') || e.clientX <= innerWidth * .5 || blick.id !== null) return; blick.id = e.pointerId; blick.x = e.clientX; blick.y = e.clientY; });
+addEventListener('pointermove', e => { if (e.pointerId !== blick.id) return; blick.g = klam(blick.g - (e.clientX - blick.x) * .005, -1.1, 1.1); blick.h = klam(blick.h + (e.clientY - blick.y) * .004, -.3, .6); blick.x = e.clientX; blick.y = e.clientY; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === blick.id) { blick.id = null; try { localStorage.setItem('sopbil-kamera', blick.h.toFixed(3)); } catch {} } });
 const TANG = {ArrowUp: 'f', w: 'f', ArrowDown: 'b', s: 'b', ArrowLeft: 'v', a: 'v', ArrowRight: 'h', d: 'h'};
 addEventListener('keydown', e => { if (TANG[e.key]) { tang[TANG[e.key]] = 1; e.preventDefault(); } if (e.key === ' ' && lage.kor && !e.repeat) { e.preventDefault(); knapp(); } });
 addEventListener('keyup', e => { if (TANG[e.key]) tang[TANG[e.key]] = 0; });
-const tut = () => { L.tuta(); for (const f of folk) f.userData.hopp = 1; if (K.pa) kran.tuta(); else lage.tutade = lage.tid; };
+const tut = () => { L.tuta(TURER[lage.tur].natt); if (TURER[lage.tur].natt && !lage.tystTut) { lage.tystTut = true; plus('(tut)'); } for (const f of folk) f.userData.hopp = 1; if (K.pa) kran.tuta(); else lage.tutade = lage.tid; };
 const knapp = () => { if (lage.slut) return; if (K.pa) kran.tryck(); else if (lage.redo) parkera(); else tut(); };
 $('lilla').addEventListener('pointerdown', e => { e.preventDefault(); tut(); }); $('kor-vidare').onclick = () => { if (!K.fas) klartStopp(); };
 for (const n of ['pointerup', 'touchend']) addEventListener(n, L.vack);
@@ -77,39 +85,47 @@ const zon = G(s), zonfarg = new T.MeshBasicMaterial({color: 0xfff2a8, transparen
 { const p = (w, d, m, x, z) => { const o = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); o.position.set(x, .022, z); zon.add(o); }; p(3.1, 8.7, zonfarg, 0, 0); for (const q of [-1, 1]) { p(.12, 8.7, kantfarg, q * 1.55, 0); p(3.2, .12, kantfarg, 0, q * 4.35); } }
 const nastaStopp = () => { let n = Math.max(1, Math.floor(-(B.z + 6) / RUTA)); while (!arStopp(n) || lage.gjorda.has(n) || stoppMitt(n) > B.z + 9) n++; return n; };
 function parkera() {
-  lage.redo = false; B.v = 0; B.ratt = 0; lage.stopp++; const fel = Math.abs(B.z + ZON - stoppMitt(lage.stoppNr)), n = kran.borja(lage.stopp); lage.antal += n;
-  if (fel < INSTALLNINGAR.parkering) { poang(20); plus('Perfekt parkerat! +20'); L.poangljud(true); } else if (n < 4) skylta(`Du når ${n} av 4 kärl`, 'Stanna mitt i rutan nästa gång.');
-  if (lage.stopp === 1) skylta('Styr klon med spaken', 'Töm varje kärl i facket med samma färg.'); else if (lage.stopp === 2) skylta('Det rör sig i ett kärl', 'Tuta innan du lyfter det.'); visaFlyt();
+  lage.redo = false; B.v = 0; B.ratt = 0; lage.stopp++; const fel = Math.abs(B.z + ZON - stoppMitt(lage.stoppNr)), tot = vag.rad(lage.stoppNr).length, n = kran.borja(lage.stopp, TURER[lage.tur].omorg, tot); lage.antal += tot;
+  if (fel < INSTALLNINGAR.parkering) { poang(20); plus('Perfekt parkerat! +20'); L.poangljud(true); } else if (n < tot) skylta(`Du når ${n} av ${tot} kärl`, 'Stanna mitt i rutan nästa gång.');
+  if (lage.stopp === 1 && lage.tur === 0) skylta('Styr klon med spaken', 'Töm varje kärl i facket med samma färg.'); else if (lage.stopp === 1 && K.vind > 2) skylta('Det blåser', 'Vänta in rätt läge innan du tömmer.'); else if (lage.stopp === 2 && lage.tur === 0) skylta('Det rör sig i ett kärl', 'Tuta innan du lyfter det.'); visaFlyt();
 }
 function klartStopp() {
-  lage.ratt += K.ratt; const b = K.ratt === 4 ? Math.ceil(Math.max(0, K.klocka)) : 0; if (b) { poang(b); plus(`Alla rätt! Tidsbonus +${b}`); L.poangljud(true); }
+  lage.ratt += K.ratt; const b = K.ratt === K.antal ? Math.ceil(Math.max(0, K.klocka)) : 0; if (b) { poang(b); plus(`Alla rätt! Tidsbonus +${b}`); L.poangljud(true); }
   lage.gjorda.add(lage.stoppNr); kran.sluta(); lage.stoppNr = nastaStopp(); if (lage.stopp >= INSTALLNINGAR.stopp) setTimeout(slut, 1300); else if (lage.stopp === 1) sag('jo-da-gick'); $('antal').textContent = `Stopp ${Math.min(lage.stopp + 1, INSTALLNINGAR.stopp)} av ${INSTALLNINGAR.stopp}`;
 }
 const visaFlyt = () => { const f = $('flyt'); while (f.children.length < KRAN.maxFlyt) f.append(document.createElement('i')); [...f.children].forEach((e, i) => e.classList.toggle('pa', i < K.flyt)); };
 const TITLAR = [[0, 'Kärlpraktikant'], [350, 'Kärlassistent'], [600, 'Kärlhandläggare'], [850, 'Senior kärlhandläggare'], [1100, 'Diplomerad kärlstrateg']];
 function slut() {
-  lage.slut = true; let rekord = 0; try { rekord = +localStorage.getItem('sopbil-rekord') || 0; if (lage.poang > rekord) localStorage.setItem('sopbil-rekord', lage.poang); } catch {}
+  lage.slut = true; const nyckel = 'sopbil-rekord-' + lage.tur; let rekord = 0; try { rekord = +localStorage.getItem(nyckel) || 0; if (lage.poang > rekord) localStorage.setItem(nyckel, lage.poang); } catch {}
   $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord!' : '');
-  $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${INSTALLNINGAR.stopp * 4}`], ['Längsta flyt', '×' + K.bastaFlyt], ['Hundpåsar', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
-  $('slut').hidden = false; sag('ett-varv-till', true);
+  $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord på gatan', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${lage.antal}`], ['Längsta flyt', '×' + K.bastaFlyt], ['Hundpåsar', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
+  $('nasta').textContent = 'Nästa: ' + TURER[(lage.tur + 1) % TURER.length].namn; $('slut').hidden = false; sag('ett-varv-till', true);
 }
-function nyTur() { Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = nastaStopp(); }
+const snoflingor = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(Float32Array.from({length: 1500}, (_, i) => [Math.random() * 44 - 22, Math.random() * 16, Math.random() * -48][i % 3]), 3)), new T.PointsMaterial({color: 0xffffff, size: .13, transparent: true, opacity: .9})); snoflingor.frustumCulled = false; snoflingor.visible = false; s.add(snoflingor);
+// strålkastare på natten: två ljusfläckar på vägen
+const stralar = G(bil.g); { const m = new T.MeshBasicMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 100, 4, 64, 70, 64); g.addColorStop(0, 'rgba(255,235,180,.75)'); g.addColorStop(1, 'rgba(255,225,160,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })()}); for (const q of [-1, 1]) { const o = new T.Mesh(new T.PlaneGeometry(4.4, 13).rotateX(-Math.PI / 2), m); o.position.set(q * .9, .05, -10.2); stralar.add(o); } stralar.visible = false; }
+function valjGata(i) {
+  const t = TURER[i]; lage.tur = i; vag.satTema(t); sol.satTema(t); K.vind = t.vind || 0; snoflingor.visible = !!t.sno; stralar.visible = !!t.natt; Object.assign(B, {x: 1.75, z: 0, v: 0, a: 0, va: 0, ratt: 0}); vag.uppdatera(0); lage.gassZ = hinder.ny(t, n => stoppMitt(1 + n * 3));
+  [...$('turer').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i)); lagda.clear(); for (const p of [...pasar, ...flock]) p.visible = false; gerd.position.set(5.6, .1, -20);
+}
+function nyTur(i) { $('slut').hidden = true; valjGata(i); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); visaFlyt(); $('antal').textContent = `Stopp 1 av ${INSTALLNINGAR.stopp}`; lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
 lage.gjorda = new Set(); lage.stoppNr = 1; visaFlyt();
+$('turer').append(...TURER.map((t, i) => Object.assign(document.createElement('button'), {textContent: t.namn, onclick: () => valjGata(i)})));
 
 // ---------- hundpåsar och gäss på vägen ----------
-const pasar = [...Array(24)].map(() => { const p = pase(); p.visible = false; p.scale.setScalar(1.5); s.add(p); return p; }), flock = [...Array(5)].map(() => { const g = gas(); g.visible = false; g.scale.setScalar(1.15); s.add(g); return g; });
+const PAS = .62, pasar = [...Array(12)].map(() => { const p = pase(); p.visible = false; p.scale.setScalar(PAS); s.add(p); return p; }), flock = [...Array(5)].map(() => { const g = gas(); g.visible = false; g.scale.setScalar(1.15); s.add(g); return g; });
 const lagda = new Set(); let gasNr = 0, gasGar = 0;
 function vagen(dt) {
   const t = lage.tid, har = Math.floor(-B.z / RUTA);
   for (let n = Math.max(0, har); n < har + 5; n++) {
     if (arStopp(n) || lagda.has(n)) continue; lagda.add(n);
-    for (let i = 0; i < 6; i++) { const p = pasar.find(p => !p.visible); if (!p) break; p.visible = true; p.userData.tagen = 0; p.position.set(Math.sin(n * 2.1 + i * .75) * 2.1, .05, -n * RUTA - 1 - i * 2.4); }
-    if (n % 3 === 0 && n > 2 && !flock[0].visible) { gasNr = n; gasGar = 0; flock.forEach((g, i) => { g.visible = true; g.position.set(-2.6 + i * 1.3, 0, -n * RUTA - 7 + Math.sin(i * 2.3) * 1.1); g.rotation.y = 1.2 + Math.sin(i * 4); }); }
+    for (let i = 0; i < 2; i++) { const p = pasar.find(p => !p.visible); if (!p) break; p.visible = true; p.userData.tagen = 0; p.position.set(Math.sin(n * 2.1 + i * 2.2) * 2.2, .02, -n * RUTA - 2 - i * 8); }
+    const gz = (lage.gassZ || []).find(z => Math.floor(-z / RUTA) === n); if (gz !== undefined && !flock[0].visible) { gasNr = n; gasGar = 0; flock.forEach((g, i) => { g.visible = true; g.position.set(-2.6 + i * 1.3, 0, gz + Math.sin(i * 2.3) * 1.1); g.rotation.y = 1.2 + Math.sin(i * 4); }); }
   }
   for (const p of pasar) if (p.visible) {
-    if (p.userData.tagen) { p.userData.tagen -= dt * 3; p.position.y += dt * 9; p.scale.setScalar(1.5 * Math.max(.01, p.userData.tagen)); if (p.userData.tagen <= .02) { p.visible = false; p.scale.setScalar(1.5); } continue; }
+    if (p.userData.tagen) { p.userData.tagen -= dt * 3; p.position.y += dt * 9; p.scale.setScalar(PAS * Math.max(.01, p.userData.tagen)); if (p.userData.tagen <= .02) { p.visible = false; p.scale.setScalar(PAS); } continue; }
     p.rotation.y = t * 1.6; const dz = p.position.z - B.z; if (dz > 16) p.visible = false;
-    else if (Math.abs(p.position.x - B.x) < 1.5 && dz > -4.2 && dz < 3) { p.userData.tagen = 1; lage.pasar++; poang(2); lage.rad = t - lage.pasT < 1.2 ? lage.rad + 1 : 0; lage.pasT = t; L.plopp(lage.rad); }
+    else if (Math.abs(p.position.x - B.x) < 1.5 && dz > -4.2 && dz < 3) { p.userData.tagen = 1; lage.pasar++; poang(5); lage.rad = t - lage.pasT < 3 ? lage.rad + 1 : 0; lage.pasT = t; L.plopp(lage.rad); }
   }
   // Gässen flyttar sig bara om man tutar
   if (!flock[0].visible) return 99; const av = B.z - 4 - flock[2].position.z;
@@ -120,19 +136,22 @@ function vagen(dt) {
   if (av < 5 && av > -2 && !lage.hint) { lage.hint = true; skylta('Gässen har bygglov', 'Tuta så flyttar de sig.'); } return av;
 }
 
+valjGata(0);
+
 // ---------- varje bild ----------
 function uppdatera(dt) {
   lage.tid += dt; const t = lage.tid, pratar = t < (lage.pratTill || 0);
-  const fri = lage.kor && !K.pa && !lage.slut && K.in < .5, hinder = vagen(dt); let gasp = fri ? klam(-(Math.abs(spak.y) > .12 ? spak.y : 0) + (tang.f || 0) - (tang.b || 0), -1, 1) : 0, jx = klam(spak.x + (tang.h || 0) - (tang.v || 0), -1, 1), jy = klam(spak.y + (tang.b || 0) - (tang.f || 0), -1, 1), sv = fri ? jx : 0; if (hinder < 9 && hinder > -2 && gasp > 0) gasp = Math.min(gasp, Math.max(0, (hinder - 1.6) / 9)); const gas = gasp;
+  const fri = lage.kor && !K.pa && !lage.slut && K.in < .5, gassAv = vagen(dt); let gasp = fri ? klam(-(Math.abs(spak.y) > .12 ? spak.y : 0) + (tang.f || 0) - (tang.b || 0), -1, 1) : 0, jx = klam(spak.x + (tang.h || 0) - (tang.v || 0), -1, 1), jy = klam(spak.y + (tang.b || 0) - (tang.f || 0), -1, 1), sv = fri ? jx : 0; if (gassAv < 9 && gassAv > -2 && gasp > 0) gasp = Math.min(gasp, Math.max(0, (gassAv - 1.6) / 9)); const gas = gasp;
   const vill = gas > 0 ? gas * INSTALLNINGAR.toppfart : gas * INSTALLNINGAR.backfart, okar = Math.abs(vill) > Math.abs(B.v) && vill * B.v >= 0;
   const forr = B.v; B.v += klam(vill - B.v, -(okar ? INSTALLNINGAR.gas : INSTALLNINGAR.broms) * dt, (okar ? INSTALLNINGAR.gas : INSTALLNINGAR.broms) * dt);
   B.ratt += (sv * Math.abs(sv) * INSTALLNINGAR.styrning - B.ratt) * Math.min(1, dt * 7); 
   B.a -= B.v / 5 * Math.tan(B.ratt) * dt; B.a = klam(B.a, -.6, .6);
   // Bilen rätar upp sig själv lite, så att de minsta också klarar att köra rakt
   if (Math.abs(sv) < .15) B.a *= 1 - Math.min(1, Math.abs(B.v) * .22 * dt);
-  B.x -= Math.sin(B.a) * B.v * dt; B.z -= Math.cos(B.a) * B.v * dt; if (Math.abs(B.x) > 3.2) { B.x = klam(B.x, -3.2, 3.2); B.a *= 1 - Math.min(1, dt * 4); }
+  const halt = TURER[lage.tur].halt; B.va = halt ? B.va + (B.a - B.va) * Math.min(1, dt * 2.3) : B.a; B.x -= Math.sin(B.va) * B.v * dt; B.z -= Math.cos(B.va) * B.v * dt;
+  const skak = lage.kor && !lage.slut ? hinder.uppdatera(dt, t) : 0; if (Math.abs(B.x) > 3.2) { B.x = klam(B.x, -3.2, 3.2); B.a *= 1 - Math.min(1, dt * 4); }
   const g = bil.g; g.position.set(B.x, 0, B.z); g.rotation.y = B.a;
-  B.gung += ((B.v - forr) / Math.max(dt, .001) * .004 - B.gung) * Math.min(1, dt * 6); bil.kaross.rotation.x = B.gung; bil.kaross.position.y = Math.sin(t * 34) * .006 * (lage.kor ? 1 : 0); bil.kaross.rotation.z = -B.ratt * B.v * .006;
+  B.gung += ((B.v - forr) / Math.max(dt, .001) * .004 - B.gung) * Math.min(1, dt * 6); bil.kaross.rotation.x = B.gung; bil.kaross.position.y = Math.sin(t * 34) * .006 * (lage.kor ? 1 : 0) + skak * Math.abs(Math.sin(t * 19)) * .12; bil.kaross.rotation.z = -B.ratt * B.v * .006;
   for (const h of bil.hjul) { h.r.rotation.x -= B.v / .8 * dt; if (h.fram) h.w.rotation.y = -B.ratt; }
   const bl = K.pa || B.v < -.1; bil.blink.forEach((b, i) => { b.material.emissiveIntensity = bl ? (Math.sin(t * 9 + i * Math.PI) > 0 ? 4 : .3) : .8; });
   if (B.v < -.3 && t > (lage.pip || 0)) { L.ton(1050, .32, .035, 'square'); lage.pip = t + .75; }
@@ -151,22 +170,26 @@ function uppdatera(dt) {
   const svar = kran.uppdatera(dt, jx, jy); if (K.pa && K.vantaUt > .7) klartStopp();
   const stor = $('stor'), text = K.pa ? K.kar ? 'TÖM' : 'GREPP' : lage.redo ? 'ARM' : 'TUT', klass = K.pa ? svar === 'ratt' || svar === 'grepp' ? 'redo' : '' : lage.redo ? 'redo' : '';
   if (lage.rop !== text + klass) { lage.rop = text + klass; stor.textContent = text; stor.className = 'spel ' + klass; document.body.classList.toggle('kran', K.pa); $('lilla').hidden = $('kor-vidare').hidden = $('tid').hidden = !K.pa; }
-  if (K.pa) { $('tid').firstChild.style.transform = `scaleX(${Math.max(0, K.klocka / KRAN.tid)})`; if (lage.flytVisat !== K.flyt) { lage.flytVisat = K.flyt; visaFlyt(); } }
+  if (K.pa) { $('tid').firstChild.style.transform = `scaleX(${Math.max(0, K.klocka / (K.tid || 1))})`; if (lage.flytVisat !== K.flyt) { lage.flytVisat = K.flyt; visaFlyt(); } }
+  if (snoflingor.visible) { const p = snoflingor.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (1.6 + i % 5 * .3), x = p.getX(i) + dt * (.8 + Math.sin(t + i) * .7); if (y < 0) y += 16; if (x > 22) x -= 44; p.setXY(i, x, y); } p.needsUpdate = true; snoflingor.position.z = kp.z + 4; }
   if (skyltTid > 0) { skyltTid -= dt; if (skyltTid <= 0) $('skylten').classList.remove('visa'); }
 
   // folk
   for (const f of folk) if (f.visible) { f.userData.liv(t, pratar && f === borje); const h = f.userData.hopp || 0; if (h > 0) { f.userData.hopp = h - dt * 2.4; f.position.y = (f === gerd ? .1 : 0) + Math.max(0, Math.sin(h * Math.PI)) * .3; } }
   if (gerd.position.z > B.z + 14) gerd.position.z = -(Math.floor(-B.z / 16) + 4) * 16 - 4.6;
   if (!pratar && !$('bubbla').hidden && t > (lage.pratTill || 0) + .8) $('bubbla').hidden = true;
-  if (lage.kor) { lage.stilla = Math.abs(B.v) < .1 && !lage.slut && !jx && !jy ? lage.stilla + dt : 0; if (lage.stilla > 20) sag('int-brattom'); }
+  if (lage.kor) { lage.stilla = Math.abs(B.v) < .1 && !lage.slut && !jx && !jy ? lage.stilla + dt : 0; if (lage.stilla > 45 && !K.pa) { sag('int-brattom'); lage.stilla = 0; } }
   kamera(dt);
 }
 // ---------- kameran ----------
+// (kp och kt är där kameran är, vp och vt dit den vill)
 const kp = new T.Vector3(), kt = new T.Vector3(), vp = new T.Vector3(), vt = new T.Vector3(); let forsta = true, lutar = 0;
 function kamera(dt) {
   if (!lage.kor) { vp.set(.9 + Math.sin(lage.tid * .3) * .15, 1.75, -10.6); vt.set(2.1, 1.75, -5); }
   else { lutar += ((K.pa ? 1 : 0) - lutar) * Math.min(1, dt * 2.6); const q = mjuk(klam(lutar, 0, 1)), x = B.x * .75, kz = (K.z - 1.95) * .22;
-    vp.set(x + blanda(2.5, 9, q), blanda(5.9, 6.7, q), B.z + blanda(12.4, 2.7 + kz, q)); vt.set(x + blanda(.9, .3, q), blanda(1.3, 2.55, q), B.z + blanda(-6.5, 1.95 + kz, q)); const fov = blanda(46, 60, q); if (Math.abs(kam.fov - fov) > .01) { kam.fov = fov; kam.updateProjectionMatrix(); } }
+    vp.set(x + blanda(1.6, 9, q), blanda(10, 6.7, q), B.z + blanda(12.6, 2.7 + kz, q)); vt.set(x + blanda(.5, .3, q), blanda(0, 2.55, q), B.z + blanda(-13.5, 1.95 + kz, q)); const fov = blanda(54, 60, q); if (Math.abs(kam.fov - fov) > .01) { kam.fov = fov; kam.updateProjectionMatrix(); } }
+  if (lage.kor) { // fingrets vridning: runt bilen, och upp eller ner
+    if (blick.id === null) blick.g *= 1 - Math.min(1, dt * (Math.abs(B.v) > 1 ? 1.6 : 0)); const mx = B.x, mz = B.z, dx = vp.x - mx, dz = vp.z - mz, c = Math.cos(blick.g), n = Math.sin(blick.g); vp.set(mx + dx * c + dz * n, vp.y + blick.h * 11, mz - dx * n + dz * c); const ax = vt.x - mx, az = vt.z - mz; vt.set(mx + ax * c + az * n, vt.y, mz - ax * n + az * c); }
   const k = forsta ? 1 : 1 - Math.exp(-dt * (lage.kor && lage.tid - lage.t0 < 2.5 ? 2.2 : 7)); kp.lerp(vp, k); kt.lerp(vt, k); forsta = false; kam.position.copy(kp); kam.lookAt(kt);
 }
 
@@ -185,4 +208,4 @@ function bilden(nu) {
   uppdatera(Math.min(ms / 1000, .05)); r.info.reset(); r.render(s, kam); matt(ms);
 }
 requestAnimationFrame(t => { senast = t; requestAnimationFrame(bilden); });
-window.prov = {B, K, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester
+window.prov = {B, K, hinder, nyTur, valjGata, blick, lage, vag, bil, kran, uppdatera, knapp, tut, spak, rita: () => { r.info.reset(); r.render(s, kam); return {...r.info.render}; }}; // för automatiska tester

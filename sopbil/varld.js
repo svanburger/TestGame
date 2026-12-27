@@ -17,21 +17,27 @@ const R = (a = 0, b = 1) => { fro = (fro * 16807) % 2147483647; return a + (b - 
 
 // ---------- himmel och ljus ----------
 export function ljus(r, s) {
-  const sky = new T.Mesh(new T.SphereGeometry(250, 32, 20), new T.ShaderMaterial({side: T.BackSide, depthWrite: false, fog: false,
+  const farg = {a: {value: new T.Vector3()}, b: {value: new T.Vector3()}, c: {value: new T.Vector3()}, g: {value: 1}};
+  const sky = new T.Mesh(new T.SphereGeometry(250, 32, 20), new T.ShaderMaterial({uniforms: farg, side: T.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 v;void main(){float h=clamp(v.y,0.,1.);vec3 a=vec3(1.0,.74,.50),b=vec3(.62,.80,.95),c=vec3(.20,.46,.80);
-      vec3 k=mix(a,b,smoothstep(0.,.20,h));k=mix(k,c,smoothstep(.18,.8,h));float d=max(dot(v,normalize(vec3(-.5,.3,-.8))),0.);
-      k+=vec3(1.,.72,.4)*(pow(d,60.)*.9+pow(d,6.)*.22);gl_FragColor=vec4(v.y<0.?vec3(.45,.42,.36):k,1.);}`}));
-  const e = new T.Scene(); e.add(sky.clone());
-  const p = new T.PMREMGenerator(r); s.environment = p.fromScene(e, .02).texture; s.environmentIntensity = .95; p.dispose();
-  s.add(sky); s.fog = new T.Fog(0xf0cfae, 40, 112);
-  s.add(new T.HemisphereLight(0xcfe2ff, 0xb79a70, 1.35));
-  const sol = new T.DirectionalLight(0xffdcae, 3.3); sol.castShadow = true;
+    fragmentShader: `varying vec3 v;uniform vec3 a,b,c;uniform float g;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
+      void main(){float h=clamp(v.y,0.,1.);vec3 k=mix(a,b,smoothstep(0.,.20,h));k=mix(k,c,smoothstep(.18,.8,h));float d=max(dot(v,normalize(vec3(-.5,.3,-.8))),0.);
+      k+=vec3(1.,.72,.4)*(pow(d,60.)*.9+pow(d,6.)*.22)*g;
+      if(g<.1){k+=vec3(1.,.97,.85)*smoothstep(.9985,.9988,d);vec2 q=floor(v.xz/(v.y+.3)*90.);k+=step(.994,h1(q))*step(.12,v.y)*.8;}
+      gl_FragColor=vec4(v.y<0.?a*.6:k,1.);}`}));
+  s.add(sky); s.fog = new T.Fog(0xffffff, 40, 112);
+  const fyll = new T.HemisphereLight(0xffffff, 0xffffff, 1), sol = new T.DirectionalLight(0xffffff, 3); s.add(fyll); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 2.5; sol.shadow.bias = -.0005; sol.shadow.normalBias = .04;
   Object.assign(sol.shadow.camera, {left: -22, right: 22, top: 20, bottom: -20, near: 1, far: 90}); s.add(sol, sol.target);
+  let miljo;
+  const satTema = t => {
+    farg.a.value.set(...t.himmel[0]); farg.b.value.set(...t.himmel[1]); farg.c.value.set(...t.himmel[2]); farg.g.value = t.natt ? 0 : 1; s.fog.color.set(t.dimma); s.fog.near = t.natt ? 30 : 40; s.fog.far = t.sno ? 95 : 112;
+    sol.color.set(t.sol[0]); sol.intensity = t.sol[1]; fyll.color.set(t.fyll[0]); fyll.groundColor.set(t.fyll[1]); fyll.intensity = t.fyll[2];
+    const e = new T.Scene(), k = sky.clone(); k.position.set(0, 0, 0); e.add(k); const p = new T.PMREMGenerator(r), ny = p.fromScene(e, .02); miljo?.dispose(); miljo = ny; s.environment = ny.texture; s.environmentIntensity = t.miljo; p.dispose();
+  };
   // Solen följer bilen, i steg, så att skuggorna inte darrar
   const flytta = (z, start) => { z = Math.round(z / 2) * 2 - 6; sky.position.z = z; sol.position.set(start ? -13 : 15, 27, z + (start ? -26 : 23)); sol.target.position.set(1, 0, z); };
-  flytta(0); return {sol, flytta};
+  flytta(0); return {sol, flytta, satTema};
 }
 
 // ---------- kärl ----------
@@ -59,7 +65,7 @@ function karl(t) {
 }
 
 // ---------- träd, häckar, hus ----------
-const LOV = [0x5f8f3c, 0x7da544, 0x4c7d3a, 0xd08a2c, 0xc85f2a].map(c => M(c, {roughness: 1}));
+const LOV = []; let tema; // lövens färger kommer från turen
 const lovform = (a, b) => {
   const g = new T.SphereGeometry(1, a, b), p = g.attributes.position, v = new T.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + .075 * Math.sin(v.x * 6 + v.y * 5) * Math.cos(v.z * 7) * (1 - v.y * v.y)); p.setXYZ(i, v.x, v.y, v.z); }
@@ -76,6 +82,7 @@ function hack(p, x, z, l) {
   for (let i = 0; i < l * 2.4; i++) add(g, liten, LOV[i % 2 ? 2 : 0], R(-.32, .32), R(.75, 1.12), R(-l / 2 + .2, l / 2 - .2)).scale.setScalar(R(.2, .36));
 }
 function hus(p, x, z, ry, c, tak) {
+  if (tema.tak) tak = tema.tak;
   const g = G(p, x, 0, z, ry), v = M(c), vit = M(0xfbf6ea), t = M(tak), grund = M(0x9b958c);
   box(g, 7.4, .5, 6.4, .08, grund, 0, .25, 0); box(g, 7.2, 3.4, 6.2, .07, v, 0, 2.1, 0);
   for (let i = -11; i <= 11; i++) add(g, new T.BoxGeometry(.06, 3.3, .05), v, i * .315, 2.1, 3.12);
@@ -86,7 +93,7 @@ function hus(p, x, z, ry, c, tak) {
   for (const a of [-3.6, 3.6]) box(g, .24, 3.5, .24, .04, vit, a, 2.1, 3.1);
   for (const a of [-2.25, 2.2]) {
     box(g, 1.45, 1.5, .14, .05, vit, a, 2.4, 3.14);
-    box(g, 1.15, 1.2, .1, .03, M(0x35505c, {roughness: .2, metalness: .3, emissive: 0xffb050, emissiveIntensity: a > 0 ? .6 : .05}), a, 2.4, 3.2);
+    box(g, 1.15, 1.2, .1, .03, M(0x35505c, {roughness: .2, metalness: .3, emissive: 0xffb050, emissiveIntensity: a > 0 ? tema.fonster : tema.natt ? .5 : .05}), a, 2.4, 3.2);
     box(g, .07, 1.2, .06, .02, vit, a, 2.4, 3.27); box(g, 1.15, .07, .06, .02, vit, a, 2.4, 3.27);
     box(g, 1.3, .28, .3, .06, M(0x8a5a3a), a, 1.5, 3.3); for (let i = 0; i < 6; i++) add(g, liten, i % 2 ? M(0xe8506a) : LOV[1], a - .5 + i * .2, 1.72, 3.32).scale.setScalar(.13);
   }
@@ -99,23 +106,38 @@ const brus = (bas, sprid, antal) => { const t = bild(256, 256, (c, w, h) => {
   c.fillStyle = bas; c.fillRect(0, 0, w, h);
   for (let i = 0; i < antal; i++) { c.fillStyle = Math.random() < .5 ? `rgba(255,240,200,${Math.random() * sprid})` : `rgba(20,20,10,${Math.random() * sprid})`; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * w, Math.random() * h, s, s); } });
   t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
-const mark = (bas, sprid, antal, u, v) => { const t = brus(bas, sprid, antal); t.repeat.set(u, v); return new T.MeshStandardMaterial({map: t, roughness: .97}); };
 const HUS = [[0xb5402f, 0x51565e], [0xeac56b, 0x8d4336], [0x7fa3ad, 0x51565e], [0xf1ead9, 0x8d4336], [0xe0b25a, 0x51565e], [0x9db48a, 0x8d4336]];
+
+const ljusring = new T.MeshBasicMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, map: bild(128, 128, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,205,120,.6)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); })});
+function snogubbe(p, x, z, q) {
+  const g = G(p, x, 0, z, -q * Math.PI / 2), v = M(0xfafcfe, {roughness: 1}), k = M(0x2a2a30); klot(g, .62, v, 0, .5, 0); klot(g, .44, v, 0, 1.3, 0); klot(g, .32, v, 0, 1.88, 0); add(g, new T.ConeGeometry(.06, .34, 8), M(0xf07a1f), 0, 1.86, .42, Math.PI / 2);
+  for (const a of [-1, 1]) { klot(g, .045, k, a * .12, 1.98, .28); cyl(g, .025, .025, .8, M(0x5a4030), a * .7, 1.45, 0, 0, 0, a * 1.1); } cyl(g, .36, .36, .05, k, 0, 2.13, 0); cyl(g, .23, .25, .36, k, 0, 2.32, 0); cyl(g, .37, .37, .13, M(0xd8473a), 0, 1.62, 0);
+}
+// Stranden: sand, badhytter, parasoller och båtar i stället för hus på vänster sida
+function strand(p, i) {
+  const vit = M(0xfbf6ea), f = [0xd8473a, 0x2f74c4, 0xe0a62c][i % 3]; const sand = add(p, new T.PlaneGeometry(9, RUTA + .1), M(0xecd9a6, {roughness: 1}), -10.6, .015, -RUTA / 2, -Math.PI / 2); sand.castShadow = false;
+  for (let z = 1; z < RUTA; z += 3) cyl(p, .07, .08, .8, vit, -6.35, .4, -z); box(p, .07, .07, RUTA, .02, vit, -6.35, .72, -RUTA / 2);
+  if (i % 2 === 0) { const g = G(p, -10, 0, -10, Math.PI / 2); for (let k = 0; k < 7; k++) box(g, .3, 2.1, 1.7, .03, k % 2 ? vit : M(f), -.9 + k * .3, 1.15, 0); for (const q of [-1, 1]) box(g, 1.35, .1, 2.05, .04, M(f), q * .55, 2.5, 0, 0, 0, -q * .62); box(g, .7, 1.5, .08, .03, M(0x8a5a3a), 0, .95, .86); }
+  else { cyl(p, .05, .05, 2.5, vit, -9.6, 1.2, -5); for (let k = 0; k < 8; k++) add(p, new T.ConeGeometry(1.5, .6, 2, 1, true, k * Math.PI / 4, Math.PI / 4), k % 2 ? vit : M(f), -9.6, 2.5, -5); box(p, .9, .06, 2, .03, M(0x2f74c4), -10.6, .06, -4.4); klot(p, .28, M(0xffffff), -8.3, .28, -8); }
+  const b = G(p, -24 - i * 7, 0, -4 - i * 1.6, i); box(b, 1.4, .8, 4, .35, vit, 0, .3, 0); cyl(b, .06, .06, 5, M(0x8a5a3a), 0, 2.8, .2); const sg = new T.Shape(); sg.moveTo(0, 0); sg.lineTo(2, 0); sg.lineTo(0, 4); add(b, new T.ExtrudeGeometry(sg, {depth: .04, bevelEnabled: false}), i % 2 ? vit : M(f), .02, 1.1, .1, 0, Math.PI / 2, 0);
+}
 
 function rutmall(i) {
   const g = G(null), kant = M(0xc9c1b4, {roughness: .9}), vit = M(0xf1ece0), stig = M(0xb5a894, {roughness: 1});
   const platt = (w, d, m, x, y, z) => { const o = add(g, new T.PlaneGeometry(w, d), m, x, y, z, -Math.PI / 2); o.castShadow = false; return o; };
   for (const q of [-1, 1]) {
     for (let z = 0; z < RUTA; z += 4) box(g, .24, .2, 3.96, .05, kant, q * 3.8, .05, -z - 2);
+    for (let k = 0; k < 14 && !tema.sno && !tema.hav; k++) { const l = add(g, new T.CircleGeometry(R(.05, .11), 5), LOV[3 + k % 2], q * R(2.9, 6), .125, -R(0, RUTA), -Math.PI / 2 + R(-.2, .2), 0, R(0, 3)); l.castShadow = false; if (Math.abs(l.position.x) < 3.9) l.position.y = .02; }
+    if (tema.hav && q < 0) { strand(g, i); continue; }
     const h = HUS[(i * 2 + (q > 0 ? 0 : 3)) % 6]; hus(g, q * 14.5, -7.5, -q * Math.PI / 2, ...h);
     hack(g, q * 6.7, -13, 5.6); hack(g, q * 6.7, -3, 5.2); platt(6.6, 1.9, stig, q * 8.6, .02, -7.5);
     trad(g, q * R(9.8, 11.2), q > 0 ? -2.4 : -14.4, R(.95, 1.3), (i + (q > 0 ? 1 : 3)) % 5); trad(g, q * R(20, 24), -R(1, 6), R(1.4, 1.9), (i + 2) % 5, true); trad(g, q * R(19, 25), -R(9, 15), R(1.4, 2), (i + 4) % 5, true);
-    for (let k = 0; k < 14; k++) { const l = add(g, new T.CircleGeometry(R(.05, .11), 5), LOV[3 + k % 2], q * R(2.9, 6), .125, -R(0, RUTA), -Math.PI / 2 + R(-.2, .2), 0, R(0, 3)); l.castShadow = false; if (Math.abs(l.position.x) < 3.9) l.position.y = .02; }
+    if (tema.sno) { const v = LOV[2]; for (let k = 0; k < 4; k++) klot(g, .9, v, q * 4.35, .02, -R(0, 7) - k * 2).scale.set(.5, .4, 1.5); if (i % 2 === (q > 0 ? 0 : 1)) snogubbe(g, q * 8.4, -10.6, q); }
   }
   for (const z of [3, 8.3, 13.6]) platt(.17, 2.2, vit, 0, .013, -z);
   // brevlåda och lyktstolpe
   cyl(g, .05, .05, 1.1, stal, 5.75, .55, -9.2); box(g, .3, .34, .5, .08, M([0x2f74c4, 0x2c9c63, 0xd8473a][i % 3], {roughness: .4}), 5.75, 1.2, -9.2);
-  if (i % 2 === 0) { cyl(g, .07, .1, 5.6, stal, -5.7, 2.8, -1); box(g, 1.1, .13, .3, .06, stal, -5.2, 5.6, -1); }
+  if (i % 2 === 0) { cyl(g, .07, .1, 5.6, stal, -5.7, 2.8, -1); box(g, 1.1, .13, .3, .06, stal, -5.2, 5.6, -1); if (tema.natt) { box(g, .7, .06, .24, .02, M(0xffe9b0, {emissive: 0xffd98a, emissiveIntensity: 4}), -5, 5.52, -1); const k = add(g, new T.CircleGeometry(3, 28), ljusring, -4.2, .13, -1, -Math.PI / 2); k.castShadow = k.receiveShadow = false; } }
   bak(g);
   return g;
 }
@@ -140,22 +162,30 @@ export function gas() { // nosen pekar mot +z
 }
 
 export function gata(s) {
-  const slott = [], N = FRAM + BAK, tomda = new Set(), VAR = 6, mall = [...Array(VAR).keys()].map(rutmall);
+  const slott = [], N = FRAM + BAK, tomda = new Set(), VAR = 6; let mall = [];
   // Marken är några få stora plan som följer med bilen
-  const fast = G(s), plan = (w, m, x, y, l = 384) => { const o = add(fast, new T.PlaneGeometry(w, l), m, x, y, -40, -Math.PI / 2); o.castShadow = false; };
-  plan(300, mark('#86a552', .16, 5000, 75, 96), 0, -.03); plan(7.5, mark('#5d5d61', .22, 6000, 2, 96), 0, 0);
-  for (const q of [-1, 1]) plan(2.3, mark('#b5a894', .14, 3000, 1, 168), q * 5.05, .1);
-  const fond = G(s); for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; trad(fond, Math.sin(a) * R(74, 96), -Math.cos(a) * R(74, 96), R(2.6, 4), i % 5, true); add(fond, langt, LOV[i % 3], Math.sin(a) * 72, 1, -Math.cos(a) * 72).scale.set(5.5, 4.2, 3.5); } bak(fond); fond.traverse(o => { o.castShadow = false; });
-  for (let i = 0; i < N; i++) slott.push({nr: null, g: G(s), hus: mall.map(m => m.clone()), karl: SORTER.map(karl)});
-  for (const l of slott) l.g.add(...l.hus, ...l.karl);
-
+  const fast = G(s), plan = (w, m, x, y, l = 384) => { const o = add(fast, new T.PlaneGeometry(w, l), m, x, y, -40, -Math.PI / 2); o.castShadow = false; return o; };
+  const mGras = new T.MeshStandardMaterial({roughness: .97}), mVag = mGras.clone(), mGang = mGras.clone(), hav = plan(260, new T.MeshStandardMaterial({color: 0x2f9ec4, roughness: .12, metalness: .1}), -145, -.02); plan(300, mGras, 0, -.03); plan(7.5, mVag, 0, 0);
+  for (const q of [-1, 1]) plan(2.3, mGang, q * 5.05, .1);
+  const fond = G(s);
+  for (let i = 0; i < N; i++) { const l = {nr: null, g: G(s), hus: [], karl: [...SORTER, ...SORTER].map(karl)}; l.g.add(...l.karl); slott.push(l); }
+  // Byter gata: bygger nya hus och träd i turens färger
+  const satTema = t => {
+    tema = t; LOV.splice(0, 9, ...t.lov.map(c => M(c, {roughness: 1}))); fro = 7; const slang = g => g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); mall.forEach(slang); slang(fond); fond.clear(); mall = [...Array(VAR).keys()].map(rutmall);
+    for (const [m, f, sp, n, u, v] of [[mGras, t.gras, .16, 5000, 75, 96], [mVag, t.vag, .22, 6000, 2, 96], [mGang, t.gang, .14, 3000, 1, 168]]) { m.map?.dispose(); m.map = brus(f, sp, n); m.map.repeat.set(u, v); m.needsUpdate = true; } mVag.roughness = t.sno ? .45 : .97; hav.visible = !!t.hav;
+    for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; if (t.hav && Math.sin(a) < -.1) continue; trad(fond, Math.sin(a) * R(74, 96), -Math.cos(a) * R(74, 96), R(2.6, 4), i % 5, true); add(fond, langt, LOV[i % 3], Math.sin(a) * 72, 1, -Math.cos(a) * 72).scale.set(5.5, 4.2, 3.5); } bak(fond); fond.traverse(o => { o.castShadow = false; });
+    for (const l of slott) { l.g.remove(...l.hus); l.hus = mall.map(m => m.clone()); l.g.add(...l.hus); l.nr = null; } tomda.clear();
+  };
+  // Vilka kärl som står vid ett stopp, i ordning
+  const rad = nr => {
+    const i = (nr - 1) / 3, n = tema.karl[i]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + tema.karl.length) * 1e4; return x - Math.floor(x); }; const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) o.length = n; if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, 4 + Math.floor(f(8) * 4)); return o;
+  };
   // Var tredje ruta är ett stopp med fyra kärl. På de andra ligger påsar och ibland gäss.
-  const harKarl = arStopp;
   const placera = (l, nr) => {
-    l.nr = nr; l.g.position.z = -nr * RUTA; const v = ((nr % VAR) + VAR) % VAR; l.hus.forEach((h, i) => { h.visible = i === v; });
+    l.nr = nr; l.g.position.z = -nr * RUTA; const v = ((nr % VAR) + VAR) % VAR; l.hus.forEach((h, i) => { h.visible = i === v; }); const o = arStopp(nr) ? rad(nr) : [], av = o.length > 4 ? 1.1 : 1.25;
     l.karl.forEach((k, i) => {
-      const id = nr + ':' + i, j = Math.sin(nr * 12.9 + i * 78.2); k.visible = harKarl(nr); k.userData.id = id; k.userData.tomd = tomda.has(id); k.userData.fall = 0; k.userData.flyg = null; k.userData.gas = 0;
-      l.g.add(k); k.position.set(4.72 + j * .1, .1, -10.1 - i * 1.25); k.rotation.set(0, -Math.PI / 2 + j * .12, 0); k.userData.lock.rotation.x = 0; k.userData.hem = {p: k.position.clone(), r: k.rotation.y};
+      const id = nr + ':' + i, j = Math.sin(nr * 12.9 + i * 78.2), n = o.indexOf(i), u = k.userData; k.visible = n >= 0; u.id = id; u.tomd = tomda.has(id); u.fall = 0; u.flyg = null; u.gas = 0; u.vagg = 0;
+      l.g.add(k); k.position.set(4.72 + j * .08, .1, -11.97 - (n - (o.length - 1) / 2) * av); k.rotation.set(0, -Math.PI / 2 + j * .08, 0); u.lock.rotation.x = 0; u.hem = {p: k.position.clone(), r: k.rotation.y};
     });
   };
   const uppdatera = z => {
@@ -163,6 +193,5 @@ export function gata(s) {
     for (let nr = fran; nr < fran + N; nr++) { const l = slott[((nr % N) + N) % N]; if (l.nr !== nr) placera(l, nr); }
     if (tomda.size > 400) tomda.clear();
   };
-  uppdatera(0);
-  return {uppdatera, tomda, karl: () => slott.flatMap(l => l.karl).filter(k => k.visible), slott};
+  return {uppdatera, satTema, rad, tomda, karl: () => slott.flatMap(l => l.karl).filter(k => k.visible), slott};
 }

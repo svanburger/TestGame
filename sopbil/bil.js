@@ -16,7 +16,7 @@ function hager(c, x, y, k, col) {
 export const BX = -1.45, BY = 4.05, L = 2.95;     // fäste och längd på armens två delar
 export const FACKZ = [.27, 1.39, 2.51, 3.63];     // mitten på varje fack, längs bilen
 export const GREPP = .95;                         // från klons nav ner till greppet
-export const VILA = {z: -.3, y: -1.33, u: 4, v: 1.15, o: .1};
+export const VILA = {z: -.3, y: -1.33, u: 5.35, v: .45, o: .1};
 
 export function byggBil(s) {
   satFin(4);

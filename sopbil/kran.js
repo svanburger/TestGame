@@ -10,10 +10,9 @@ import {RUTA, gas} from './varld.js';
 import * as L from './ljud.js';
 
 export const KRAN = {
-  fart: 5.2, acc: 17,        // hur fort klon rör sig
+  fart: 4.3, acc: 12, mjuk: .7, // hur fort klon rör sig. Större mjuk = lugnare spak nära mitten
   gung: 1.5, dampning: 2.1,  // längd på gunget, och hur fort det lugnar sig
   hjalp: .62,                // så nära (meter) måste klon vara för att få tag i kärlet
-  tid: 40,                   // sekunder innan tidsbonusen är slut
   maxFlyt: 5,
 };
 const klam = (v, a, b) => Math.min(b, Math.max(a, v)), mjuk = t => t * t * (3 - 2 * t), v3 = new T.Vector3();
@@ -42,9 +41,10 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg}) {
   const G1 = gas(); G1.scale.setScalar(.85); G1.visible = false; s.add(G1); const gaslage = {k: null, flyr: 0, v: new T.Vector3()};
   const flyGas = tutad => { const k = gaslage.k; if (!k) return; gaslage.k = null; k.userData.gas = 0; gaslage.flyr = 2.2; gaslage.v.set(2.2, 4.5, -3.5); L.snatter(); k.userData.lock.rotation.x = -1.6; if (tutad) { poang(15); plus('Gåsen evakuerad! +15', k); } else { K.wx += 5; K.wz += 4; plus('Det satt en gås i!', k); } };
 
-  function borja(nr) {
-    K.pa = true; K.nr = nr; K.in = 0; K.x = 2.7; K.z = 1.9; K.vx = K.vz = K.gx = K.gz = K.wx = K.wz = 0; K.ner = 0; K.kar = null; K.fas = null; K.klocka = KRAN.tid; K.klara = K.ratt = 0; K.vantaUt = 0; K.bytt = false;
-    const st = kvar(); if (nr >= 2 && st.length) { gaslage.k = st[(nr * 7) % st.length]; gaslage.k.userData.gas = 1; gaslage.flyr = 0; } if (nr >= 3) byt(); return st.length;
+  function borja(nr, omorgFran, antal) {
+    K.antal = antal;
+    K.pa = true; K.nr = nr; K.in = 0; K.x = 2.7; K.z = 1.9; K.vx = K.vz = K.gx = K.gz = K.wx = K.wz = 0; K.ner = 0; K.kar = null; K.fas = null; K.klocka = K.tid = 14 + K.antal * 6.5; K.klara = K.ratt = 0; K.vantaUt = 0; K.bytt = false;
+    const st = kvar(); if (nr >= 2 && st.length) { gaslage.k = st[(nr * 7) % st.length]; gaslage.k.userData.gas = 1; gaslage.flyr = 0; } if (nr >= omorgFran) byt(); return st.length;
   }
   // Omorganisation: facken byter plats
   function byt() { const f = bil.fack, forr = f.map(a => a.userData.z); let z; do z = [...forr].sort(() => Math.random() - .5); while (z.filter((a, i) => a === forr[i]).length > 1); f.forEach((a, i) => { a.userData.z = z[i]; a.userData.studs = 1; }); L.ton(330, .12, .1, 'square'); L.ton(494, .2, .1, 'square', .13); omorg(); }
@@ -77,11 +77,14 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg}) {
   function uppdatera(dt, jx, jy) {
     // Joystick: höger = framåt längs bilen, ner = ut mot kärlen (kameran står på trottoarsidan)
     if (K.pa) K.in = Math.min(1, K.in + dt / .8); else K.in = Math.max(0, K.in - dt / .8);
+    const kurva = v => Math.abs(v) < .1 ? 0 : Math.sign(v) * Math.pow((Math.abs(v) - .1) / .9, 1 + KRAN.mjuk); jx = kurva(jx); jy = kurva(jy);
     const fri = K.pa && K.in === 1 && K.fas !== 'ner' && K.fas !== 'tom', mx = fri ? jy * KRAN.fart : 0, mz = fri ? -jx * KRAN.fart : 0, fx = K.vx, fz = K.vz, a = KRAN.acc * dt;
     K.vx += klam(mx - K.vx, -a, a); K.vz += klam(mz - K.vz, -a, a);
     K.x += K.vx * dt; K.z += K.vz * dt; if (K.x < XMIN || K.x > XMAX) { K.x = klam(K.x, XMIN, XMAX); K.vx = 0; } if (K.z < ZMIN || K.z > ZMAX) { K.z = klam(K.z, ZMIN, ZMAX); K.vz = 0; }
+    // vinden knuffar på det som hänger
+    if (K.vind && K.kar) { K.blas = (K.blas || 0) + dt; K.wx += Math.sin(K.blas * 1.9) * K.vind * dt; K.wz += Math.sin(K.blas * 1.3 + 1) * K.vind * dt; }
     // gunget
-    const tung = K.kar ? .7 : .3, gr = 9.8 / KRAN.gung; K.wx += (-gr * Math.sin(K.gx) - KRAN.dampning * K.wx) * dt - (K.vx - fx) / KRAN.gung * tung; K.wz += (-gr * Math.sin(K.gz) - KRAN.dampning * K.wz) * dt - (K.vz - fz) / KRAN.gung * tung;
+    const tung = K.kar ? .95 : .35, gr = 9.8 / KRAN.gung; K.wx += (-gr * Math.sin(K.gx) - KRAN.dampning * K.wx) * dt - (K.vx - fx) / KRAN.gung * tung; K.wz += (-gr * Math.sin(K.gz) - KRAN.dampning * K.wz) * dt - (K.vz - fz) / KRAN.gung * tung;
     K.gx = klam(K.gx + K.wx * dt, -.75, .75); K.gz = klam(K.gz + K.wz * dt, -.75, .75);
 
     if (K.fas === 'ner') {

@@ -43,4 +43,8 @@ h1{margin:0;font-weight:700;font-size:clamp(46px,9vw,92px);line-height:.88;color
 .kran #bubbla{left:var(--v);bottom:auto;top:calc(var(--t) + 92px);transform:none;max-width:30vw}.kran #bubbla img{width:44px;height:44px}.kran #bubbla b{font-size:15px}
 #slut{position:fixed;inset:0;display:grid;place-items:center;background:#0f4b4599}#slut .kort{padding:16px 26px;min-width:min(420px,80vw);max-height:92vh;overflow:auto}#slut h2{margin:0;font-size:32px}#slut p{margin:2px 0 8px}
 dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{margin:0;font-weight:700;text-align:right}
-#igen{width:100%;min-height:52px;border-radius:26px;background:#ffb51f;font-weight:700;font-size:21px;color:#3c2700;box-shadow:0 4px 0 #0003}
+#val{display:flex;gap:10px}#igen{flex:0 1 auto;padding:0 20px;min-height:52px;border-radius:26px;background:#123b3718;font-weight:600;font-size:17px}
+#nasta{flex:1;padding:0 20px;min-height:52px;border-radius:26px;background:#ffb51f;font-weight:700;font-size:21px;color:#3c2700;box-shadow:0 4px 0 #0003}
+#turer{display:flex;flex-wrap:wrap;gap:8px}#turer button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff8e8;font-weight:600;box-shadow:0 3px 0 #0003}#turer button[aria-pressed=true]{background:#12665e;color:#fff8e8}
+.start #intro{gap:10px}#intro{width:min(43vw,470px)}#hjalp{font-size:15px}
+@media(max-height:460px){.start h1{font-size:clamp(40px,7.4vw,70px)}}
