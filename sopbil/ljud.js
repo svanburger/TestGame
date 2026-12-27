@@ -3,7 +3,7 @@
 //  fram i webbläsaren, rösten är färdiga ljudfiler i ljud/.
 // =====================================================================
 let c, ut, ljudVol, musikVol, tal = null, motor, motorVol, arm, armVol, radioVol, brusbuf, mork, radio, tyst, armK = 0, knarrTid = 0;
-const klipp = {}, MUSIK = .6; // MUSIK = radions styrka när reglaget står på max
+const klipp = {}, MUSIK = 1.2, UNDERTAL = .14; // radions styrka när reglaget står på max, och när någon pratar
 export const REPLIKER = {
   'hoppa-in': 'Hoppa in. Dä ä tisdag.', 'jo-da-gick': 'Jo. Dä gick.', 'int-bra': 'Int bra. Men dä gick.',
   'missa-tunna': 'Du missa tunna. Men du skrämde\'na.', 'ett-varv-till': 'Ta ett varv till. Ja ha börja trivas.', 'int-brattom': 'Sopor ha int bråttom. Dom ä redan slängd.',
@@ -61,7 +61,7 @@ export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEa
 // Spelar en replik och sänker radion under tiden. Bara en röst i taget. Svarar med längden i sekunder.
 function spela(b, v) {
   tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b; k.connect(g); k.start(); tal = {k, g, slut: t + b.duration};
-  const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK * .22, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
+  const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(UNDERTAL, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
 }
 export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK, t, .3); } tal = null; }
 export const talar = () => !!(c && tal && tal.slut > c.currentTime);
@@ -77,7 +77,7 @@ export const prataIntro = n => { const b = introklipp[n]; return c && b instance
 export async function prataSopa(n, giltig) {
   if (!c) return; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } if (b && giltig()) spela(b, 1.15);
 }
-export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning'], ['alla-har-samma-vita-hatt', 'Alla har samma vita hatt'], ['da-gick', 'Dä gick'], ['tva-kronor', 'Två kronor'], ['vi-sjunger-anda', 'Vi sjunger ändå']];
+export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning'], ['alla-har-samma-vita-hatt', 'Alla har samma vita hatt'], ['da-gick', 'Dä gick'], ['tva-kronor', 'Fel fack'], ['vi-sjunger-anda', 'Vi sjunger ändå']];
 // iPhone låter bara en spelare starta av sig själv om den redan har startats av ett tryck. Därför väcks radion tyst när introt börjar.
 const gorRadio = () => { if (!radio) { radio = new Audio(); c.createMediaElementSource(radio).connect(radioVol); } };
 export const vackRadio = () => { gorRadio(); radio.src = 'ljud/tyst.mp3'; radio.play().catch(() => {}); };
