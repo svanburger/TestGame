@@ -16,7 +16,7 @@ const FOLK = [
 ];
 const $ = id => document.getElementById(id), mjuk = k => k * k * (3 - 2 * k), slump = (a, b) => a + Math.random() * (b - a);
 const PARTI = {fax: 'fax', rosa: 'rosa', bo: 'halva', viveka: 'rondell', brun: 'forstudie', lila: 'bank', gron: 'sondag'}; // figur → ljudfil
-export const hamtaIntro = () => Promise.all([...FOLK.map(f => laddaFigur(f[0])), L.hamtaIntroljud(['kommunhuset', 'talat', 'bo', 'sju', ...Object.values(PARTI), 'hall', 'glans', 'utreder', 'morgondag', 'karl', 'utan', 'dig', 'du', 'kudos', 'kudos-vad', 'kudos-hur', 'vag', 'borje', 'borje-sager'])]);
+export const hamtaIntro = () => Promise.all([...FOLK.map(f => laddaFigur(f[0])), L.hamtaIntroljud(['kommunhuset', 'talat', 'sju', ...Object.values(PARTI), 'hall', 'glans', 'utreder', 'morgondag', 'karl', 'utan', 'dig', 'du', 'kudos', 'kudos-vad', 'kudos-hur', 'vag', 'borje', 'borje-sager'])]);
 
 export function byggIntro(r) {
   const s = new T.Scene(), kam = new T.PerspectiveCamera(32, 2, .3, 300), sol = ljus(r, s), fasta = G(null); sol.satTema(TURER[0]); sol.flytta(0); s.fog.near = 60; s.fog.far = 200;
@@ -58,7 +58,6 @@ export function byggIntro(r) {
   const TAGNINGAR = [
     {tid: 3.6, rost: 'kommunhuset', vem: 'Fjärhälla', text: 'Kommunhuset, fem i lunch.', kam: [[0, 6.2, 21], [0, 5.4, -4], 34], mot: [[0, 4.4, 15], [0, 4, -4], 34]},
     {rost: 'talat', prat: 'viveka', vem: 'Viveka Rundlöf, kommunalråd', text: 'Fjärhällabor! Ni har talat. Och med ett halvt mandats marginal har vi hört er!', kam: nara('viveka', .5)},
-    {tid: 3.4, rost: 'bo', vem: 'Halva mandatet', text: 'Bo. Går vid lunch.', kam: nara('bo', -.4), gor: () => { vem.bo.userData.titta = [.75, .38]; for (let i = 0; i < 6; i++) setTimeout(() => L.brus(.03, 2600, .16, 8), i * 480); }},
     {rost: 'sju', prat: 'viveka', vem: 'Viveka', text: 'Vi är sju partier. Vi tycker olika om allt.', kam: [[-1.2, 3.6, 11], [0, 3, -3], 34], mot: [[1.2, 3.6, 10], [0, 3, -3], 34], gor: () => alla([[-.9, 0], [.8, -.1], [-.7, .1], [0, 0], [.9, 0], [-.8, -.15], [.9, .1]])},
     ...FOLK.map(([n, parti], i) => ({rost: PARTI[n], paus: .3, vem: `Parti ${i + 1} av 7`, text: parti, kam: nara(n, -.35), mot: nara(n, .35), gor: () => { alla(null); L.plopp(i * 2); }})),
     {rost: 'hall', paus: 2, prat: 'viveka', vem: 'Viveka', text: 'Men idag tittar vi åt samma håll!', kam: [[0, 3.5, 9.6], [0, 3, -3], 36], gor: () => alla([[.9, 0], [-.8, 0], [.6, .3], [0, 0], [-.9, -.2], [.9, 0], [-.6, .2]]), efter: [-.3, () => { alla([[-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [.8, 0]]); L.plopp(4); }]},

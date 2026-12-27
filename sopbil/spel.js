@@ -53,7 +53,6 @@ const vp3 = new T.Vector3();
 const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vid.getWorldPosition(vp3); vp3.y += 4; vp3.project(kam); p.style.left = klam(vp3.x * 50 + 50, 22, 72) + '%'; p.style.top = klam(50 - vp3.y * 50, 16, 62) + '%'; } else { p.style.left = '50%'; p.style.top = '30%'; } p.classList.remove('visa'); void p.offsetWidth; p.classList.add('visa'); };
 const poang = n => { lage.poang = Math.max(0, lage.poang + n); $('poang').textContent = lage.poang; };
 let skyltTid = 0; const skylta = (a, b = '', tid = 3.2) => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = tid; };
-const ORG = ['Facken byter plats. Titta var din färg hamnar.', 'Facken byter plats igen. Den förra var tydligen ett förslag.', 'Facken byter plats, efter önskemål från ingen.'];
 // Vad som ligger i kärlen: visas när man lyfter, och förklaras när man tömt
 const SORTFARG = {mat: '#7a4b2a', papper: '#2f74c4', plast: '#f07f1d', rest: '#2b3036'}, lada = {nr: {}, sak: null, tid: 0, pant: 0};
 const visaSopa = (rubrik, text, sort, tid) => { const e = $('sopa'); e.firstChild.textContent = rubrik; e.lastChild.textContent = text; e.style.setProperty('--sort', SORTFARG[sort]); e.hidden = false; lada.tid = tid; };
@@ -67,7 +66,9 @@ const sopor = {
   fel: sort => visaSopa(lada.sak[0], 'Fel fack. Det här är ' + FACKNAMN[sort].toLowerCase() + '.', sort, 4),
 };
 const lasSopor = () => { if (!vantar) return; if (lage.tid > vantar.till || lage.slut) { vantar = null; return; } if (lage.tid < (lage.pratTill || 0)) return; const v = vantar; vantar = null; L.prataSopa(v.namn, () => !lage.slut); };
-let orgNr = 0; const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => skylta('Omorganisation!', ORG[orgNr++ % ORG.length], 5.5)}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
+// Skylten och rösten säger samma sak. Börje och Växelns sopprat väntar tills det är sagt.
+let orgNr = 0; const omorganisera = () => { const n = orgNr++ % L.OMORG.length, tid = L.prata('omorg-' + n); skylta('Omorganisation!', L.OMORG[n], Math.max(5.5, tid + .5)); $('bubbla').hidden = true; lage.pratTill = lage.tid + tid; lage.tystTill = Math.max(lage.tystTill || 0, lage.pratTill + 3); };
+const kran = byggKran({sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => omorganisera()}), K = kran.K, hinder = byggHinder({s, B, plus, poang});
 
 // ---------- styrning ----------
 // Introt visas första gången man spelar. Politikerna hämtas i bakgrunden medan startsidan syns.

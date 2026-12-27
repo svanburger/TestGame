@@ -9,7 +9,9 @@ export const REPLIKER = {
   'missa-tunna': 'Du missa tunna. Men du skrämde\'na.', 'ett-varv-till': 'Ta ett varv till. Ja ha börja trivas.', 'int-brattom': 'Sopor ha int bråttom. Dom ä redan slängd.',
   farger: 'Titta på färgen. Brunt kärl i brunt fack. Blått i blått. Svårare än så ä dä int.', pant: 'Burkar på vägen. Dä ä pant. Kör över dom.', pant2: 'Dä blir te bensin.',
 };
-export const hamtaRoster = () => Promise.all(Object.keys(REPLIKER).map(async n => { klipp[n] = await fetch(`ljud/${n}.mp3`).then(r => r.arrayBuffer()).catch(() => null); }));
+// Växeln läser skylten när facken byter plats (omorg-0.mp3 och så vidare)
+export const OMORG = ['Facken byter plats. Titta var din färg hamnar.', 'Facken byter plats igen. Den förra var tydligen ett förslag.', 'Facken byter plats, efter önskemål från ingen.'];
+export const hamtaRoster = () => Promise.all([...Object.keys(REPLIKER), ...OMORG.map((_, i) => 'omorg-' + i)].map(async n => { klipp[n] = await fetch(`ljud/${n}.mp3`).then(r => r.arrayBuffer()).catch(() => null); }));
 
 // Volymen går genom Web Audio, eftersom iPhone inte låter webbsidor ändra volymen på en ljudspelare
 let nivaer = {ljud: 1, musik: .7};

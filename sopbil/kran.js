@@ -61,7 +61,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor}) {
   // Klon står still medan facken lyfter, flyttar sig och landar ett i taget, så att man hinner se vart de tar vägen
   const ORGSTART = 1.1, ORGMELLAN = .55, ORGFLYTT = 1.1;
   function flyttaFack(dt) {
-    if (K.in < 1) return; if (K.org < .01) { L.ton(330, .16, .1, 'triangle'); L.ton(494, .28, .1, 'triangle', .17); omorg(); } K.org += dt; let kvar = false;
+    if (K.in < 1) return; if (K.org < .01) { omorg(); } K.org += dt; let kvar = false;
     for (const f of bil.fack) { const u = f.userData; if (u.landat) continue; const p = klam((K.org - ORGSTART - u.ordning * ORGMELLAN) / ORGFLYTT, 0, 1); f.position.z = u.fran + (u.z - u.fran) * mjuk(p); f.position.y = Math.sin(p * Math.PI) * (.8 + u.ordning * .15); if (p < 1) kvar = true; else { f.position.y = 0; u.landat = true; u.studs = .6; L.duns(); } }
     if (!kvar) K.org = 0;
   }
