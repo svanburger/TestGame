@@ -51,7 +51,6 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 /* vad som ligger i kärlet man håller i */
 #sopa{position:fixed;left:50%;top:var(--t);transform:translateX(-50%);padding:7px 18px 8px;text-align:center;width:max-content;max-width:42vw;border-top:7px solid var(--sort,#12665e);font-size:18px;line-height:1.2}#sopa[hidden]{display:none}#sopa b{display:block;font-weight:700}#sopa small{display:block;font-size:14px;font-weight:500}
 #slut #lardom{margin:8px 0 12px;font-weight:600;max-width:400px;border-left:6px solid #ffb31f;padding-left:10px}
-#volym{position:fixed;right:var(--h);top:calc(var(--t) + 54px);z-index:6;width:min(300px,60vw);display:grid;gap:4px;padding:12px 18px}#volym[hidden]{display:none}#volym label{font-weight:600}#volym input{display:block;width:100%;height:44px;margin:0;accent-color:#12665e;touch-action:none}
 #sopa b{font-size:22px}#sopa small{font-size:17px;line-height:1.25}#sopa{max-width:min(46vw,430px)}
 /* introt */
 #film{position:fixed;inset:0;z-index:5}#film[hidden]{display:none}.film .spel,.film #hoger,.film #bubbla{visibility:hidden}
@@ -66,7 +65,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 /* spelare, paus och topplista */
 #hoger a,.rutknappar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center}#hoger a{min-height:44px}#hoger .pastart{display:none}.start #hoger .pastart{display:inline-flex;align-items:center;font-weight:600}.film #hoger .pastart{display:none}
 .ruta{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0f4b4599;padding:var(--t) var(--h) var(--b) var(--v)}.ruta .kort{padding:16px 24px;width:min(520px,88vw);max-height:100%;overflow:auto}.ruta h2{margin:0;font-size:30px}.ruta p{margin:4px 0 12px}
-.stor{min-height:54px;padding:0 28px;border-radius:27px;background:#ffb51f;font-weight:700;font-size:21px;color:#3c2700;box-shadow:0 4px 0 #0003}#fortsatt{width:100%}
+.stor{min-height:54px;padding:0 28px;border-radius:27px;background:#ffb51f;font-weight:700;font-size:21px;color:#3c2700;box-shadow:0 4px 0 #0003}
 .rutknappar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rutknappar>*{min-height:44px;padding:0 16px;border-radius:22px;background:#123b3718;font-weight:600;font-size:16px}
 #namnruta{place-items:start center}#namnform label{display:block;font-weight:700;font-size:22px;margin-bottom:8px}#namnform .rad{display:flex;gap:10px}#namnform p{margin:10px 0 8px;font-size:15px}#kanda:empty{display:none}
 #namnfalt{flex:1;min-width:0;height:54px;border:3px solid #12665e;border-radius:16px;padding:0 14px;font:600 20px Fredoka,system-ui,sans-serif;color:#123b37;background:#fff;-webkit-user-select:text;user-select:text;touch-action:manipulation}#utan-namn{min-height:44px;background:none;text-decoration:underline;padding:0;font-size:16px}
@@ -76,3 +75,9 @@ dl{display:grid;grid-template-columns:1fr auto;gap:3px 20px;margin:0 0 12px}dd{m
 #flyt{align-items:center}#flyt[data-text=Flyt]::before{content:'Flyt';font-size:13px;margin-right:4px}#flyt.stopp i.pa{background:#12665e}
 .kran #bubbla{top:calc(var(--t) + 104px)}
 .start #hoger .spel{display:none}
+/* menyn */
+#hoger{z-index:3}#vrid{z-index:20}#menyknapp{background:#ffb51f;color:#3c2700;font-weight:700;padding:9px 18px}.film #menyknapp{display:none}
+#meny .kort{width:min(660px,92vw);padding:12px 20px 14px}#meny h2{font-size:24px;margin-bottom:6px}#fortsatt{width:100%;min-height:50px}
+.menyval{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.menyval>*{min-height:50px;padding:4px 10px;border-radius:16px;background:#123b3718;font-weight:600;font-size:17px;color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+#volym{display:grid;grid-template-columns:1fr 1fr;gap:20px}#volym label{font-weight:600}#volym input{display:block;width:100%;height:40px;margin:0;accent-color:#12665e;touch-action:none}
+body:has(#slut:not([hidden])) #radio{display:none}
