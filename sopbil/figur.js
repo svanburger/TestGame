@@ -63,6 +63,14 @@ export function figur(p, n, x = 0, y = 0, z = 0, ry = 0) {
   for (const [ge, d] of m.geo) add(ovan.has(d.namn) ? hh : bal, ge, MAT[d.mat], d.r);
   const [ex, ey, ez, er] = m.oga, ogon = [];
   for (const s of [-1, 1]) { const e = add(hh, new T.SphereGeometry(er, 28, 20), m.ogm); e.castShadow = false; e.position.set(s * ex, ey, ez); e.rotation.y = s * .05; ogon.push([e, s]); }
+  if (m.glasogon) {
+    const gm = new T.MeshPhysicalMaterial({color: m.glasogon, roughness: .25, clearcoat: 1});
+    for (const s of [-1, 1]) {
+      const b = add(hh, new T.TorusGeometry(.265, .03, 10, 32), gm); b.position.set(s * .31, .09, .8); b.rotation.y = s * .16; b.scale.y = .9;
+      const A = new T.Vector3(s * .56, .12, .76), B = new T.Vector3(s * .8, .1, .05), k = add(hh, new T.CylinderGeometry(.022, .022, A.distanceTo(B), 8), gm); k.position.copy(A).add(B).multiplyScalar(.5); k.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    }
+    add(hh, new T.TorusGeometry(.07, .024, 8, 16, Math.PI), gm).position.set(0, .11, .86);
+  }
   if (m.kepstext) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 256; const w = c.getContext('2d');
     w.fillStyle = '#fff6df'; w.font = '700 150px Fredoka'; w.textAlign = 'center'; w.fillText(m.kepstext, 256, 180);
@@ -79,10 +87,11 @@ export function figur(p, n, x = 0, y = 0, z = 0, ry = 0) {
   }
   // Lite liv: andning, huvudrörelser och nickar när figuren pratar
   const fas = Math.random() * 9;
+  const nu = [0, 0]; // userData.titta = [sidled, ner] styr blicken, annars tittar figuren runt själv
   g.userData.liv = (t, pratar) => {
-    t += fas; bal.scale.y = 1 + Math.sin(t * 1.7) * .006;
-    huvud.rotation.set(Math.sin(t * .7) * .025 + (pratar ? Math.sin(t * 11) * .045 : 0), Math.sin(t * .43) * .16, Math.sin(t * .31) * .03);
-    const bx = Math.sin(t * .43 + .6) * .2; for (const [e, s] of ogon) e.rotation.y = bx + s * .05;
+    const w = g.userData.titta || [0, 0]; for (const i of [0, 1]) nu[i] += (w[i] - nu[i]) * .14; t += fas; bal.scale.y = 1 + Math.sin(t * 1.7) * .006;
+    huvud.rotation.set(nu[1] + Math.sin(t * .7) * .025 + (pratar ? Math.sin(t * 11) * .045 : 0), nu[0] + Math.sin(t * .43) * (g.userData.titta ? .03 : .16), Math.sin(t * .31) * .03);
+    const bx = Math.sin(t * .43 + .6) * (g.userData.titta ? .04 : .2) + nu[0] * .35; for (const [e, s] of ogon) e.rotation.y = bx + s * .05;
   };
   return g;
 }

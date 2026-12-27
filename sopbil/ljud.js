@@ -2,21 +2,25 @@
 //  LJUD – motor, tuta, arm och Börjes röst. Motorn och pipen räknas
 //  fram i webbläsaren, rösten är färdiga ljudfiler i ljud/.
 // =====================================================================
-let c, ut, motor, motorVol, arm, armVol, radioVol, brusbuf, mork, radio, tyst, armK = 0, knarrTid = 0;
+let c, ut, ljudVol, musikVol, tal = null, motor, motorVol, arm, armVol, radioVol, brusbuf, mork, radio, tyst, armK = 0, knarrTid = 0;
 const klipp = {};
 export const REPLIKER = {
   'hoppa-in': 'Hoppa in. Dä ä tisdag.', 'jo-da-gick': 'Jo. Dä gick.', 'int-bra': 'Int bra. Men dä gick.',
   'missa-tunna': 'Du missa tunna. Men du skrämde\'na.', 'ett-varv-till': 'Ta ett varv till. Ja ha börja trivas.', 'int-brattom': 'Sopor ha int bråttom. Dom ä redan slängd.',
+  farger: 'Titta på färgen. Brunt kärl i brunt fack. Blått i blått. Svårare än så ä dä int.', pant: 'Burkar på vägen. Dä ä pant. Kör över dom.', pant2: 'Dä blir te bensin.',
 };
 export const hamtaRoster = () => Promise.all(Object.keys(REPLIKER).map(async n => { klipp[n] = await fetch(`ljud/${n}.mp3`).then(r => r.arrayBuffer()).catch(() => null); }));
 
+// Volymen går genom Web Audio, eftersom iPhone inte låter webbsidor ändra volymen på en ljudspelare
+let nivaer = {ljud: 1, musik: 1};
+export function volym(n) { nivaer = n; if (!c) return; ljudVol.gain.setTargetAtTime(n.ljud ** 1.6, c.currentTime, .03); musikVol.gain.setTargetAtTime(n.musik ** 1.6, c.currentTime, .03); }
 const vol = (v, till) => { const g = c.createGain(); g.gain.value = v; g.connect(till); return g; };
 export async function starta() {
   // iPhone: utan det här tystnar spelet när telefonen står på ljudlöst
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   if (!tyst) { tyst = new Audio('ljud/tyst.mp3'); tyst.loop = true; } tyst.play().catch(() => {});
   if (c) return c.resume();
-  c = new (window.AudioContext || window.webkitAudioContext)(); c.resume(); ut = c.createDynamicsCompressor(); ut.connect(c.destination);
+  c = new (window.AudioContext || window.webkitAudioContext)(); c.resume(); ut = c.createDynamicsCompressor(); ljudVol = c.createGain(); musikVol = c.createGain(); volym(nivaer); ut.connect(ljudVol).connect(c.destination); musikVol.connect(c.destination);
   brusbuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = brusbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const lag = c.createBiquadFilter(); lag.type = 'lowpass'; lag.frequency.value = 190; motorVol = vol(0, ut); lag.connect(motorVol);
   motor = [1, 1.51, .5].map((k, i) => { const o = c.createOscillator(); o.type = i === 1 ? 'triangle' : 'sawtooth'; o.frequency.value = 40 * k; o.connect(vol(i === 1 ? .25 : .5, lag)); o.start(); return [o, k]; });
@@ -24,7 +28,7 @@ export async function starta() {
   mork = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); { const m = mork.getChannelData(0); let v = 0; for (let i = 0; i < m.length; i++) { v = (v + .02 * (Math.random() * 2 - 1)) / 1.02; m[i] = v * 3.5 * Math.min(1, i / 4000, (m.length - i) / 4000 + .15); } }
   armVol = vol(0, ut); const kalla = (buf, typ, f, q, v) => { const n = c.createBufferSource(); n.buffer = buf; n.loop = true; const b = c.createBiquadFilter(); b.type = typ; b.frequency.value = f; b.Q.value = q; n.connect(b).connect(vol(v, armVol)); n.start(0, Math.random()); return b; };
   kalla(mork, 'lowpass', 190, .7, 1.5); arm = kalla(brusbuf, 'bandpass', 1100, .6, .10); kalla(mork, 'bandpass', 520, 1.2, .9);
-  radioVol = vol(.16, ut);
+  radioVol = vol(.16, musikVol);
   await Promise.all(Object.entries(klipp).map(async ([n, b]) => { if (b) klipp[n] = await c.decodeAudioData(b).catch(() => null); }));
 }
 // Webbläsaren kan stänga av ljudet när som helst. Varje tryck på skärmen väcker det igen.
@@ -50,10 +54,19 @@ export const tuta = tyst => { if (tyst) { ton(233, .16, .03, 'triangle'); ton(23
 export const duns = () => { if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = vol(0, ut); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); o.start(t); o.stop(t + .24); brus(.06, 1500, .3, .5); metall([[340, 1], [927, .7], [1810, .45], [2990, .25]], .32, 1.5); };
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
 export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => ton(f, .16, .09, 'triangle', i * .08));
-// Spelar en replik och sänker radion under tiden. Svarar med längden i sekunder.
-export function prata(n) {
-  const b = klipp[n]; if (!c || !(b instanceof AudioBuffer)) return 2.6;
-  const s = c.createBufferSource(); s.buffer = b; s.connect(vol(1.1, ut)); s.start(); radioVol.gain.setTargetAtTime(.04, c.currentTime, .1); radioVol.gain.setTargetAtTime(.16, c.currentTime + b.duration, .4); return b.duration;
+// Spelar en replik och sänker radion under tiden. Bara en röst i taget. Svarar med längden i sekunder.
+function spela(b, v) {
+  tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b; k.connect(g); k.start(); tal = {k, g, slut: t + b.duration};
+  const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(.035, t, .1); r.setTargetAtTime(.16, t + b.duration, .4); return b.duration;
+}
+export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(.16, t, .3); } tal = null; }
+export const talar = () => !!(c && tal && tal.slut > c.currentTime);
+export function prata(n) { const b = klipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.1) : 2.6; }
+// Växelns repliker om soporna hämtas när gatan väljs, så att starten inte blir tyngre
+const sopklipp = {};
+export const hamtaSopor = namn => { for (const n of namn) sopklipp[n] ??= fetch(`ljud/sopor/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
+export async function prataSopa(n, giltig) {
+  if (!c) return; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } if (b && giltig()) spela(b, 1.15);
 }
 export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning'], ['alla-har-samma-vita-hatt', 'Alla har samma vita hatt']];
 // nr = vilken låt, -1 = av. nasta() körs när låten är slut.

@@ -11,7 +11,7 @@ export const SOPOR = {
     papper: [['Mjölkkartonger', 'Skölj, platta till och skruva av korken.'], ['Kartongen från nya skrivaren', 'Platta till den. Skrivaren fungerar inte.'], ['Papperspåsar från bageriet', 'Smulorna är matavfall.']],
     plast: [['Chipspåsar', 'De är av plast, fast de glittrar.'], ['Godispåsar från i lördags', 'Tomma påsar är plastförpackningar.'], ['Schampoflaskor från gympan', 'Oöppnade. Töm dem först.']],
     rest: [['Pennor utan bläck', 'Pennan är av plast men ingen förpackning.'], ['Tuggummi från bänkarna', 'Går inte att återvinna. Vi har frågat.'], ['Plastfickor', 'Plast, men ingen förpackning. Alltså rest.']],
-    pant: 'Energidryck! Burken har pant',
+    pant: true, // burkar på vägen
     lardom: 'Burkar med pant ska aldrig i soporna. Panta dem.',
   },
   affar: {
@@ -29,6 +29,7 @@ export const SOPOR = {
     lardom: 'Presentsnören är rest. De fastnar i sorteringsmaskinen.',
   },
   strand: {
+    pant: true,
     mat: [['Räkskal', 'Matavfall. Gärna snabbt.'], ['Vattenmelonskal', 'Tungt, men det blir biogas.'], ['Korv som blev svart', 'Grillat eller kolat, det är matavfall.']],
     papper: [['Glasskartonger', 'Skölj och platta till.'], ['Pappersmuggar', 'De är förpackningar, om de är tomma.'], ['Pizzakartonger', 'Skrapa ur resterna. Måsarna hjälper till.']],
     plast: [['Solkrämsflaskor', 'Tomma flaskor är plastförpackningar.'], ['Chipspåsar', 'Skaka ur sanden.'], ['Bärkassar', 'Tomma plastpåsar hör hit.']],

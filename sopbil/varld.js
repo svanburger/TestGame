@@ -49,7 +49,7 @@ export function ikon(c, t, w) {
   if (t === 'rest') { c.moveTo(-24, 34); c.quadraticCurveTo(-36, -6, -8, -18); c.lineTo(-14, -34); c.lineTo(14, -34); c.lineTo(8, -18); c.quadraticCurveTo(36, -6, 24, 34); c.closePath(); c.fill(); }
 }
 const mallar = {};
-function karl(t) {
+export function karl(t) {
   if (!mallar[t]) {
     const g = G(null), m = plast(FARG[t]), sh = new T.Shape(); sh.moveTo(-.3, 0); sh.lineTo(.3, 0); sh.lineTo(.4, 1.18); sh.lineTo(-.4, 1.18);
     const kr = new T.ExtrudeGeometry(sh, {depth: .62, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 3}); kr.translate(0, 0, -.31); add(g, kr, m, 0, .14, 0);
