@@ -113,8 +113,15 @@ $('lilla').addEventListener('pointerdown', e => { e.preventDefault(); tut(); });
 $('kor-vidare').onclick = () => { if (K.fas) return; const q = kran.aterstar().length; if (q && !(lage.lamna > lage.tid)) { lage.lamna = lage.tid + 4; $('kor-vidare').textContent = `${q} kärl kvar. Lämna ändå?`; return; } klartStopp(); };
 for (const n of ['pointerup', 'touchend']) addEventListener(n, () => { if (!lage.paus) L.vack(); });
 $('stor').addEventListener('pointerdown', e => { e.preventDefault(); if (lage.kor) knapp(); }); $('stor').onclick = e => { if (e.detail === 0 && lage.kor) knapp(); };
-let lat = -1; const radio = nr => { lat = nr >= L.LATAR.length ? -1 : nr; $('radio').setAttribute('aria-pressed', lat >= 0); $('radio').textContent = 'Radio: ' + (lat < 0 ? 'av' : L.LATAR[lat][1]); L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length)); };
-$('radio').onclick = () => radio(lat + 1);
+// Radion. En jingel spelas före låten när man byter gata, och efter varannan låt som får spela klart.
+let lat = -1, iJingel = false, sedanJingel = 0;
+const radiotext = t => { $('radio').textContent = 'Radio: ' + t; };
+const radio = (nr, jingel = false) => {
+  lat = nr >= L.LATAR.length ? -1 : nr; iJingel = jingel && lat >= 0; $('radio').setAttribute('aria-pressed', lat >= 0);
+  if (iJingel) { sedanJingel = 0; radiotext('Radio Fjärhälla'); L.spelaJingel(() => radio(lat)); return; }
+  radiotext(lat < 0 ? 'av' : L.LATAR[lat][1]); L.spelaLat(lat, () => radio((lat + 1) % L.LATAR.length, ++sedanJingel >= 2));
+};
+$('radio').onclick = () => radio(iJingel ? lat : lat + 1);
 // Paus: spelet står still, och pausar av sig självt om man byter app
 const paus = pa => { if (pa && (!lage.kor || lage.slut || film)) return; lage.paus = pa; $('pausruta').hidden = !pa; L.paus(pa); };
 $('paus').onclick = () => paus(true); $('fortsatt').onclick = () => paus(false);
@@ -169,7 +176,7 @@ function valjGata(i) {
 }
 // En gata kan ha en egen låt. Har man stängt av radion förblir den av.
 const gatansLat = annars => { const n = L.LATAR.findIndex(l => l[0] === TURER[lage.tur].lat); return n < 0 ? annars : n; };
-function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat)); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
+function nyTur(i) { $('slut').hidden = true; lada.nr = {}; lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat), true); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, gjorda: new Set()}); poang(0); kran.nollstall(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); }
 lage.gjorda = new Set(); lage.stoppNr = 1;
 $('turer').append(...TURER.map((t, i) => Object.assign(document.createElement('button'), {textContent: t.namn, onclick: () => valjGata(i)})));
 

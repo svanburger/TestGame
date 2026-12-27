@@ -83,8 +83,14 @@ const gorRadio = () => { if (!radio) { radio = new Audio(); c.createMediaElement
 export const vackRadio = () => { gorRadio(); radio.src = 'ljud/tyst.mp3'; radio.play().catch(() => {}); };
 // nr = vilken låt, -1 = av. nasta() körs när låten är slut.
 export function spelaLat(nr, nasta) {
-  gorRadio(); radio.onended = () => nasta();
+  gorRadio(); radio.onended = () => nasta(); radio.onerror = null;
   radio.spelar = nr >= 0; if (nr < 0) return radio.pause(); radio.src = `ljud/lat-${LATAR[nr][0]}.mp3`; radio.play().catch(() => {});
+}
+// Radio Fjärhällas jinglar, jingel-1.mp3 till jingel-5.mp3. Går jinglen inte att hämta fortsätter radion direkt.
+let jingel = 1 + Math.floor(Math.random() * 5);
+export function spelaJingel(sen) {
+  gorRadio(); jingel = (jingel + Math.floor(Math.random() * 4)) % 5 + 1; /* aldrig samma två gånger i rad */ radio.onended = radio.onerror = () => { radio.onended = radio.onerror = null; sen(); };
+  radio.spelar = true; radio.src = `ljud/jingel-${jingel}.mp3`; radio.play().catch(() => {}); return jingel;
 }
 export const snatter = () => { for (const [d, f] of [[0, 420], [.13, 360], [.3, 440]]) { ton(f, .11, .1, 'sawtooth', d); ton(f * 1.5, .1, .05, 'square', d + .01); } };
 export const plopp = n => ton(500 * Math.pow(2, Math.min(n, 14) / 12), .11, .1, 'triangle');
