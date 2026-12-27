@@ -41,11 +41,12 @@ const sorter = lov => ({
   boll: {r: .3, h: .3, trog: 1, hur: 'spark', flis: 0, sker: 'sno', ord: ['Mål!', 'Avspark'], fast: g => { klot(g, .3, LJUS, 0, .3, 0); cyl(g, .305, .305, .1, M(0xd8473a), 0, .3, 0); }},
 });
 const FLISOR = {lov: null, brev: [0xffffff, 0xf4ecd8, 0xcfe2f5], glas: [0xfff0b8, 0xdfeaf0], sno: [0xffffff, 0xeef4fa], tra: [0xfbf6ea, 0x8a5a3a], rok: [0xe8e4dc, 0xcfcac0], jord: [0x7a5a3a, 0x6a4d32]};
-const HUSORD = ['Ingen hemma', 'De är på möte', 'Vi har redan bredband', 'Kom igen på torsdag'];
+// Samma ordning som ljud/hus/hus-0.mp3 och framåt
+export const HUSORD = ['Ingen hemma.', 'De är på möte.', 'Vi har redan bredband.', 'Kom igen på torsdag.', 'Vi köper inget.', 'Har ni bokat tid?', 'Dörren är öppen. Väggen är stängd.', 'Ställ den vid häcken. Jaså, den är borta.'];
 const HORN = new T.Vector3(0, 1, 0), NOLL = new T.Matrix4().makeScale(0, 0, 0);
 
 export function byggSaker(s, lov, slotAntal) {
-  const SORT = sorter(lov), alla = G(s), aktiva = new Set(), rort = new Map(); let lista = [], perSlot = {}, meddela = () => {}, lovfarg = [], tyst = 0, rivna = 0, husT = -9, tid = 0;
+  const SORT = sorter(lov), alla = G(s), aktiva = new Set(), rort = new Map(); let lista = [], perSlot = {}, meddela = () => {}, svara = () => {}, naraRiv = () => {}, lovfarg = [], tyst = 0, rivna = 0, husT = -9, tid = 0;
   for (const [n, d] of Object.entries(SORT)) { d.namn = n; d.delar = []; d.nat = []; for (const f of ['fast', 'farg']) if (d[f]) { const g = G(null); d[f](g); bak(g); for (const o of g.children) d.delar.push({geo: o.geometry, mat: o.material.clone(), farga: f === 'farg'}); } }
 
   // ---------- flisor: löv, brev, snö ----------
@@ -89,13 +90,13 @@ export function byggSaker(s, lov, slotAntal) {
     if (d.hur === 'poff') { if (d.namn === 'hack') { a.platt = .16; a.lage = 'ligger'; } else a.lage = 'borta'; aktiva.delete(a); rita(a); }
     if (d.hur === 'falla') a.lage = 'faller';
     if (d.hur === 'flyg' || d.hur === 'spark') { a.lage = 'flyger'; const b = d.namn === 'hytt' ? .7 : 1.15; a.v.set(vx * b + sida * (1 + fart * .22), 2.6 + fart * (d.hur === 'spark' ? .5 : .36), vz * b); }
-    sag(d.ord, a.p); return d.trog;
+    sag(d.ord, a.p); naraRiv(a); return d.trog;
   }
   function peta(a) { // ett finger, eller en mjuk knuff
     if (a.lage === 'borta' || (a.lage !== 'star' && a.d.hur !== 'spark')) return 1; if (a.d.hur === 'spark') { a.rord = true; rort.set(a.id, a); a.lage = 'flyger'; a.v.set(slump(-3, 3), 5, slump(-6, -2)); a.ax.set(1, 0, 0); a.vv = 8; aktiva.add(a); L.plopp(3); return 1; }
     if (a.lage === 'star' && !aktiva.has(a)) stank(a.d.sker, Math.min(9, a.d.flis), a.p.x, a.p.y + a.d.h * a.k, a.p.z, .7, 0, 0, lovet(a)); a.lage = 'skakar'; a.t = 0; a.ax.set(slump(-1, 1), 0, slump(-1, 1)).normalize(); aktiva.add(a); L.kras(a.d.sker, false, .5); return 1;
   }
-  const hus = (x, z) => { if (tid - husT < 1.2) return; husT = tid; stank('rok', 9, x, 7.4, z, .3); for (const d of [0, .2, .4]) L.ton(150, .07, .22, 'triangle', d); tyst = 0; sag(HUSORD, {x, y: 1, z}); };
+  const hus = (x, z) => { if (tid - husT < 1.2) return; husT = tid; stank('rok', 9, x, 7.4, z, .3); for (const d of [0, .2, .4]) L.ton(150, .07, .22, 'triangle', d); tyst = tid + 2.6; svara({x, y: 1, z}); };
 
   const p1 = new T.Vector3(), u4 = new T.Quaternion();
   function uppdatera(dt, B, kor) {
@@ -124,5 +125,5 @@ export function byggSaker(s, lov, slotAntal) {
   function traff(stråle, langst = 70) {
     let bast = null, b = 1; for (const l of lista) for (const a of l) { if (a.lage === 'borta') continue; p1.set(a.p.x, a.p.y + (a.lage === 'ligger' ? .4 : a.d.h * a.k), a.p.z); const av = p1.distanceTo(stråle.origin); if (av > langst) continue; const m = stråle.distanceToPoint(p1) / (Math.max(.8, a.d.namn === 'trad' ? 1.9 * a.k : a.d.r * 1.5) + av * .012); if (m < b) { b = m; bast = a; } } return bast;
   }
-  return {ny, placera, uppdatera, peta, traff, hus, stank, set meddela(f) { meddela = f; }, get rivna() { return rivna; }, get lista() { return lista.flat(); }, aktiva};
+  return {ny, placera, uppdatera, peta, traff, hus, stank, set meddela(f) { meddela = f; }, set svara(f) { svara = f; }, set naraRiv(f) { naraRiv = f; }, get rivna() { return rivna; }, get lista() { return lista.flat(); }, aktiva};
 }

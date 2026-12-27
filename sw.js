@@ -46,6 +46,7 @@ const FILER = [
   ...["spel", "delar", "varld", "bil", "kran", "figur", "hinder", "saker", "sopor", "turer", "ljud", "intro", "spelare", "lib/three-r188"].map((fil) => "sopbil/" + fil + ".js"),
   "sopbil/stil.css",
   "sopbil/fig/borje.png",
+  "sopbil/fig/gerd.png",
   ...[500, 600, 700].map((vikt) => "sopbil/lib/fredoka-latin-" + vikt + "-normal.woff2"),
   ...["borje", "idris", "gerd", "viveka", "bo", "fax", "rosa", "lila", "gron", "brun"].flatMap((f) => ["sopbil/fig/" + f + ".bin", "sopbil/fig/" + f + ".json"]),
   // 3D-testsidan (finns inte i menyn)

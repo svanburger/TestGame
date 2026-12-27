@@ -37,3 +37,10 @@ export const SOPOR = {
     lardom: 'Bara förpackningar är plaståtervinning. Badbollen är rest.',
   },
 };
+
+// Gerd på gatan. Samma ordning som ljud/gerd/undan-0.mp3 och framåt.
+export const GERD = {
+  undan: ['Hoppsan, raring!', 'Oj oj oj! Så stor bil, och så liten vägen är.', 'Ingen fara, lilla vän. Jag har dansat hela livet.', 'Tut du bara, jag flyttar mig.'],
+  hej: ['Hej, lilla vän! Har du ätit något i dag?', 'Vad fint du kör, raring!', 'Jag har bakat bullar till hela sopbilen.', 'Hälsa Börje. Han glömde sin matlåda.', 'Åh, vad roligt att du kom!'],
+  riv: ['Häcken växer ut igen, raring.', 'Det gör inget. Det blev så luftigt.', 'Oj då. Vill du ha en bulle?', 'Du gör så gott du kan, lilla vän.'],
+};

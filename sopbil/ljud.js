@@ -59,8 +59,10 @@ export const duns = () => { if (!c) return; const t = c.currentTime, o = c.creat
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
 export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => ton(f, .16, .09, 'triangle', i * .08));
 // Spelar en replik och sänker radion under tiden. Bara en röst i taget. Svarar med längden i sekunder.
-function spela(b, v) {
-  tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b; k.connect(g); k.start(); tal = {k, g, slut: t + b.duration};
+function spela(b, v, dorr) {
+  tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b;
+  if (dorr) { const d = c.createBiquadFilter(); d.type = 'lowpass'; d.frequency.value = 2400; k.connect(d); d.connect(g); } else k.connect(g); // som genom en dörr
+  k.start(); tal = {k, g, slut: t + b.duration};
   const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(UNDERTAL, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
 }
 export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK, t, .3); } tal = null; }
@@ -71,6 +73,13 @@ const sopklipp = {};
 export const hamtaSopor = namn => { for (const n of namn) sopklipp[n] ??= fetch(`ljud/sopor/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
 // Introts repliker. Svarar med längden, eller 0 om rösten inte kan höras.
 const introklipp = {};
+// Gerd och de som bor i husen. Svarar med längden, eller 0 om någon annan pratar eller rösten saknas.
+const gatklipp = {};
+export const hamtaGatan = namn => { for (const n of namn) gatklipp[n] ??= fetch(`ljud/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
+export async function prataGatan(n, giltig) {
+  if (!c || talar()) return 0; let b = await gatklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); gatklipp[n] = Promise.resolve(b); }
+  return b && giltig() && !talar() ? spela(b, 1.15, n.startsWith('hus')) : 0;
+}
 export const hamtaIntroljud = namn => Promise.all(namn.map(async n => { introklipp[n] ??= await fetch(`ljud/intro/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
 export const tolkaIntroljud = () => Promise.all(Object.keys(introklipp).map(async n => { const b = introklipp[n]; if (c && b instanceof ArrayBuffer) introklipp[n] = await c.decodeAudioData(b).catch(() => null); }));
 export const prataIntro = n => { const b = introklipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.2) : 0; };
