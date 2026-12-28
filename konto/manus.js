@@ -15,7 +15,7 @@ const NAMN = {
 const MANUS = {
   // ---------- vecka 1 ----------
   "v1/dorr": ["pernilla", "Hej! Jag knackar inte, för här har vi öppna dörrar."],
-  "v1/familj": ["pernilla", "Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. Med kvartalsmål."],
+  "v1/familj": ["pernilla", "Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj."],
   "v1/foretradare": ["pernilla", "Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt."],
   "v1/mar": ["pernilla", "Och hur mår du?"],
   "v1/mar-bra": ["du", "Bara bra, tack!"],

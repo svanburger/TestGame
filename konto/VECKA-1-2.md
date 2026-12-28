@@ -37,7 +37,7 @@ Skrivbordet är tomt. Dörren till höger öppnas utan knackning.
 | Vem | Replik |
 |-----|--------|
 | Pernilla | Hej! Jag knackar inte, för här har vi öppna dörrar. |
-| Pernilla | Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. Med kvartalsmål. |
+| Pernilla | Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. |
 | Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Och hur mår du? |
 

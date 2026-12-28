@@ -128,7 +128,7 @@ spelet. **[A]**
 | Vem | Replik |
 |-----|--------|
 | Pernilla | Välkommen till Corporate Accounts! Vi har sett *så* mycket fram emot dig. |
-| Pernilla | Här är vi inte kollegor. Vi är en familj. Med kvartalsmål. |
+| Pernilla | Här är vi inte kollegor. Vi är en familj. |
 | Pernilla | Det viktigaste för oss är att du mår bra. Det näst viktigaste kommer i ett separat mejl. |
 | Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Jag ser att du är borta från datorn. Ingen stress. Det loggas bara. |
