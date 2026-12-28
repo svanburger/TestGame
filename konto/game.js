@@ -24,7 +24,7 @@ const INSTALLNINGAR = {
   // Texten går vidare av sig själv. När rösterna finns är det ljudfilens längd som styr.
   lastid: (text) => 1200 + text.length * 42,
   // Vad kollegorna lovar på fredagen, i miljoner
-  kollegor: { 5: [["Dima N.", 2], ["Bästisen", 3], ["Stjärnan", 4]], 10: [["Dima N.", 2], ["Bästisen", 4], ["Stjärnan", 6]] },
+  kollegor: { 5: [["Dima N.", 2], ["Niklas", 3], ["Sara", 4]], 10: [["Dima N.", 2], ["Niklas", 4], ["Sara", 6]] },
   mest: { 5: 8, 10: 14 },
 };
 const I = INSTALLNINGAR, $ = (id) => document.getElementById(id);
@@ -239,7 +239,7 @@ async function crmVal(v) {
 let rapport = null;
 function nyRapport() {
   const r = RAPPORTER[S.dag]; if (!r) { rapport = null; return; }
-  const rader = [["Stjärnan", 4], ["Bästisen", 3], ["Jonas", 1], [S.namn === "Du" ? "Du" : S.namn, S.affarer[0]?.v || 0, true], ["Övrigt", 0]].map(([n, v, jag]) => ({ n, v, fran: v, jag }));
+  const rader = [["Sara", 4], ["Niklas", 3], ["Jonas", 1], [S.namn === "Du" ? "Du" : S.namn, S.affarer[0]?.v || 0, true], ["Övrigt", 0]].map(([n, v, jag]) => ({ n, v, fran: v, jag }));
   rapport = { ...r, rader, mal: rader.reduce((s, x) => s + x.v, 0) + r.saknas };
 }
 const tal = (n) => String(n).replace(".", ",");

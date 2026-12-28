@@ -203,8 +203,8 @@ olika strategier. **[A]**
 
 | Kollega | Strategi |
 |---------|----------|
-| **Bästisen** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
-| **Stjärnan** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
+| **Niklas** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
+| **Sara** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
 | **Ville Vesslan** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
 | **Dima N.** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
 

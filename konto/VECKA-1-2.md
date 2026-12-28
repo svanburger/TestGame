@@ -107,7 +107,7 @@ Ville Vesslan lutar sig in över skärmen.
 
 | Vem | Replik |
 |-----|--------|
-| Ville Vesslan | Stjärnan har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
+| Ville Vesslan | Sara har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
 | Ville Vesslan | I morgon frågar chefen vad du har. Din företrädare sa sanningen. |
 
 ### Fredag – Första lögnen
@@ -157,7 +157,7 @@ chefen som ljuger först, och det minns spelet när någon ska skyllas på.*
 | Vem | Replik |
 |-----|--------|
 | Pernilla | Grattis till Nordvik! Vi har beställt tårta. Den dras på din lön. |
-| Stjärnan | Snyggt. Jag har försökt med Nordvik i tre år. Hur gjorde du? |
+| Sara | Snyggt. Jag har försökt med Nordvik i tre år. Hur gjorde du? |
 | Berättaren | Det var en bra fråga. |
 
 ### Tisdag – Beviset
