@@ -132,10 +132,10 @@ const handel = {
   gang: () => 1 + (lage.halsat ? .1 * RUT('halsa') : 0) + (TURER[lage.tur].natt || TURER[lage.tur].sno ? .1 * RUT('vast') : 0),
   tomt: (k, f, ratt) => {
     const a = fram().antal, sort = k.userData.sort; a.karl++; if (sort === 'glas') { lage.glas++; lage.klirr += K.klirr; } if (sort === 'ek') gavaIvag(f, ratt);
-    if (ratt) { lage.radRatt++; if (lage.radRatt === 10) { lage.radRatt = 0; if (RUT('avvikelse')) { const n = 40 * RUT('avvikelse'); poang(n); sen(1.2, () => { plus(`Avvikelserapport: inget har avvikit. +${n}`); L.poangljud(true); }); } } jagSager('bra', .16); } else { lage.radRatt = 0; jagSager('kladd', .6); }
+    if (ratt) { lage.radRatt++; if (lage.radRatt === 10) { lage.radRatt = 0; if (RUT('avvikelse')) { const n = 40 * RUT('avvikelse'); poang(n); sen(1.2, () => { plus(`Avvikelserapport: inget har avvikit. +${n}`); L.signal(); }); } } jagSager('bra', .16); } else { lage.radRatt = 0; jagSager('kladd', .6); }
     const m = MILSTOLPAR[fram().milstolpar]; if (m && a.karl >= m[0]) { fram().milstolpar++; poang(m[1]); sen(1, () => { skylta(`${m[0]} kärl! +${m[1]} kudos`, m[2], 5); L.poangljud(true); L.applad(); }); }
   },
-  sover: k => { plus('Schh! Kören sjunger', k); L.brus(.3, 3200, .06, .8); forsta1('regel/sover'); },
+  sover: k => { plus('Schh! Kören sjunger', k); L.pys(.12); forsta1('regel/sover'); },
   vaknar: k => plus('Glaset är vaket', k),
   invigt: k => { L.smack(); L.applad(); plus('Invigt! Nu får du lyfta', k); k.getWorldPosition(vp3); vag.saker.stank('band', 22, vp3.x, vp3.y + 1, vp3.z, .5); if (gerd.visible) gerd.userData.hopp = 1; },
 };
@@ -347,7 +347,7 @@ function vagen(dt) {
   for (const b of fikor) if (b.visible) {
     if (b.userData.tagen) { b.userData.tagen -= dt * 2.6; b.position.y += dt * 7; b.scale.setScalar(1.15 * Math.max(.01, b.userData.tagen)); if (b.userData.tagen <= .02) b.visible = false; continue; }
     b.rotation.y = t * 1.8; b.position.y = .1 + Math.sin(t * 3) * .08; const dz = b.position.z - B.z; if (dz > 16) b.visible = false; else if (dz > -40 && lage.kor) forsta1('regel/fika');
-    if (Math.abs(b.position.x - B.x) < Math.max(1.8, nar) && dz > -4.2 && dz < 3) { b.userData.tagen = 1; lage.fika = t + 5 + 3 * RUT('fika'); plus('Fika! Full fart'); L.poangljud(true); L.brus(.5, 1500, .2, .5); }
+    if (Math.abs(b.position.x - B.x) < Math.max(1.8, nar) && dz > -4.2 && dz < 3) { b.userData.tagen = 1; lage.fika = t + 5 + 3 * RUT('fika'); plus('Fika! Full fart'); L.poangljud(true); L.pys(.3); }
   }
   for (const p of pasar) if (p.visible) {
     if (p.userData.tagen) { dra(p); p.userData.tagen -= dt * 3; p.position.y += dt * 9; p.scale.setScalar(PAS * Math.max(.01, p.userData.tagen)); if (p.userData.tagen <= .02) { p.visible = false; p.scale.setScalar(PAS); } continue; }
@@ -400,7 +400,7 @@ function uppdatera(dt) {
   B.gung += ((B.v - forr) / Math.max(dt, .001) * .004 - B.gung) * Math.min(1, dt * 6); bil.kaross.rotation.x = B.gung; bil.kaross.position.y = Math.sin(t * 34) * .006 * (lage.kor ? 1 : 0) + (skak * .12 + gras * .05 * Math.min(1, Math.abs(B.v) / 5)) * Math.abs(Math.sin(t * 19)); bil.kaross.rotation.z = -B.ratt * B.v * .006 - K.tyngd; bil.liv(t);
   for (const h of bil.hjul) { h.r.rotation.x -= B.v / .8 * dt; if (h.fram) h.w.rotation.y = -B.ratt; }
   const bl = K.pa || B.v < -.1; bil.blink.forEach((b, i) => { b.material.emissiveIntensity = bl ? (Math.sin(t * 9 + i * Math.PI) > 0 ? 4 : .3) : .8; });
-  if (B.v < -.3 && t > (lage.pip || 0)) { if (RUT('backvarnare')) { L.tutaMed('forlat'); if (!lage.forlat) { lage.forlat = true; plus('Förlåt, förlåt, förlåt'); } lage.pip = t + 1; } else { L.ton(1050, .32, .035, 'square'); lage.pip = t + .75; } }
+  if (B.v < -.3 && t > (lage.pip || 0)) { if (RUT('backvarnare')) { L.tutaMed('forlat'); if (!lage.forlat) { lage.forlat = true; plus('Förlåt, förlåt, förlåt'); } lage.pip = t + 1; } else { L.backpip(); lage.pip = t + .75; } }
   L.fart(B.v, gas); sol.flytta(B.z, !lage.kor); vag.uppdatera(B.z); g.updateMatrixWorld(true);
 
   // krockar med kärl

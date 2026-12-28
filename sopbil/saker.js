@@ -96,7 +96,7 @@ export function byggSaker(s, lov, slotAntal) {
     if (a.lage === 'borta' || (a.lage !== 'star' && a.d.hur !== 'spark')) return 1; if (a.d.hur === 'spark') { a.rord = true; rort.set(a.id, a); a.lage = 'flyger'; a.v.set(slump(-3, 3), 5, slump(-6, -2)); a.ax.set(1, 0, 0); a.vv = 8; aktiva.add(a); L.plopp(3); return 1; }
     if (a.lage === 'star' && !aktiva.has(a)) stank(a.d.sker, Math.min(9, a.d.flis), a.p.x, a.p.y + a.d.h * a.k, a.p.z, .7, 0, 0, lovet(a)); a.lage = 'skakar'; a.t = 0; a.ax.set(slump(-1, 1), 0, slump(-1, 1)).normalize(); aktiva.add(a); L.kras(a.d.sker, false, .5); return 1;
   }
-  const hus = (x, z) => { if (tid - husT < 1.2) return; husT = tid; stank('rok', 9, x, 7.4, z, .3); for (const d of [0, .2, .4]) L.ton(150, .07, .22, 'triangle', d); tyst = tid + 2.6; svara({x, y: 1, z}); };
+  const hus = (x, z) => { if (tid - husT < 1.2) return; husT = tid; stank('rok', 9, x, 7.4, z, .3); L.knack(); tyst = tid + 2.6; svara({x, y: 1, z}); };
 
   const p1 = new T.Vector3(), u4 = new T.Quaternion();
   function uppdatera(dt, B, kor, slap = []) {

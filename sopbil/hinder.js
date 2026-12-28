@@ -60,7 +60,7 @@ export function byggHinder({s, B, plus, poang, saker}) {
       }
       if (f.rivet) { f.ft += dt; const k = Math.min(1, f.ft / .5); f.g.rotation.x = -f.hall * k * k * 1.5; f.g.position.y = Math.sin(k * Math.PI) * .9 + k * .08; f.g.position.z = f.gz - f.hall * k * 2.2; if (Math.abs(B.x - f.x) < 2.2 && Math.abs(B.z - f.z) < 4.6 && Math.abs(B.v) > 1) gupp = 1; continue; }
       const dx = B.x - f.x, dz = B.z + .3 - f.z, px = f.hx + 1.3 - Math.abs(dx), pz = f.hz + 4.2 - Math.abs(dz); if (px <= 0 || pz <= 0) continue;
-      if (f.typ === 'driva') { if (B.v > 3) { B.v -= B.v * dt * 2.6; gupp = 1; if (!f.tagen) { f.tagen = true; saker.stank('sno', 30, f.x, .6, f.z, .9, 0, -B.v); L.brus(.5, 700, .3, .5); plus('Snödriva!'); } } continue; }
+      if (f.typ === 'driva') { if (B.v > 3) { B.v -= B.v * dt * 2.6; gupp = 1; if (!f.tagen) { f.tagen = true; saker.stank('sno', 30, f.x, .6, f.z, .9, 0, -B.v); L.snodriva(); plus('Snödriva!'); } } continue; }
       f.grupp.rord = true; const fart = Math.abs(B.v), hall = B.v >= 0 ? 1 : -1;
       if (f.typ === 'bil') { if (px < pz * .5) f.x -= Math.sign(dx || -1) * px; else f.z -= Math.sign(dz || 1) * pz; f.g.position.set(f.x, f.y, f.z); if (fart < 1.5 || t < f.nasta) continue; f.nasta = t + .7; f.v.set(-Math.sin(B.a) * B.v * .9 - (Math.sign(dx) || 1) * fart * .25, 1.2 + fart * .22, -B.v * .95); f.w = (Math.sign(dx) || 1) * (.6 + fart * .28); B.v *= .6; saker.stank('glas', 8, f.x, 1, f.z + dz * .3, .5, 0, -B.v); }
       else { f.rivet = true; f.ft = 0; f.hall = hall; f.gz = f.g.position.z; B.v *= .7; saker.stank('jord', 22, f.x, .5, f.z, .7, 0, -B.v); saker.stank('tra', 8, f.x, 1, f.z, .7, 0, -B.v); }

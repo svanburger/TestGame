@@ -109,7 +109,7 @@ export function byggDepa({r, bil, framsteg, spara, kla, bytFigur, tutTyp}) {
   });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
     if (!dra || e.pointerId !== dra.id) return; const d = dra; dra = null; spoke.hidden = true; if (!pa || !d.m || (d.ny && !d.igang)) return; const t = traff(e.clientX, e.clientY);
-    if (t && n === 'pointerup') lagg({m: d.m, d: t.d, x: +t.x.toFixed(2), y: +t.y.toFixed(2), v: d.v ?? +(Math.random() * .3 - .15).toFixed(2), s: t.d.startsWith('hytt') ? .8 : 1}); else { spara(); if (d.tagen) L.brus(.12, 2400, .2, 1); } if (d.ny) { dra = {nyss: true, id: -1}; setTimeout(() => { if (dra?.nyss) dra = null; }, 60); }
+    if (t && n === 'pointerup') lagg({m: d.m, d: t.d, x: +t.x.toFixed(2), y: +t.y.toFixed(2), v: d.v ?? +(Math.random() * .3 - .15).toFixed(2), s: t.d.startsWith('hytt') ? .8 : 1}); else { spara(); if (d.tagen) L.plopp(4); } if (d.ny) { dra = {nyss: true, id: -1}; setTimeout(() => { if (dra?.nyss) dra = null; }, 60); }
   });
 
   // ---------- öppna och stäng ----------
@@ -128,7 +128,7 @@ export function byggDepa({r, bil, framsteg, spara, kla, bytFigur, tutTyp}) {
       () => { $('upph-rubrik').textContent = 'Ny upphandling'; sagt(jamn ? 'upph/radio-1' : 'upph/radio-0'); }, () => sagt(jamn ? 'upph/gun2' : 'upph/gun'), () => sagt(jamn ? 'upph/yngve2' : 'upph/yngve'),
       () => { f.period++; kla(); studs = 1.2; L.duns(); L.smack(); L.applad(1); $('upph-rubrik').textContent = bolag(f.period) + ' AB'; sagt(jamn ? 'upph/borje2' : 'upph/borje'); },
       () => { $('upph-rubrik').textContent = 'Välj en ny rutin'; sagt('upph/rutin'); $('upph-vidare').hidden = true; const l = Object.keys(RUTINER).sort(() => Math.random() - .5).sort((a, b) => (f.rutiner[a] || 0) - (f.rutiner[b] || 0)).slice(0, 3);
-        $('upph-val').replaceChildren(...l.map(id => { const d = RUTINER[id], n = f.rutiner[id] || 0; return el('button', {className: 'vara bred', onclick: () => { if (vantar) return; vantar = true; f.rutiner[id] = n + 1; f.handelser++; spara(); L.poangljud(true); $('upph-rubrik').textContent = 'Rutinen är antagen'; $('upph-val').replaceChildren(); $('upph-vem').textContent = d.namn; $('upph-text').textContent = d.ger; setTimeout(() => { vantar = false; stang(); }, 2600); }}, ikon(d.ikon), el('b', {textContent: d.namn + (n ? `, nivå ${n + 1}` : '')}), el('small', {textContent: d.text}), el('span', {className: 'pris', textContent: d.ger})); })); },
+        $('upph-val').replaceChildren(...l.map(id => { const d = RUTINER[id], n = f.rutiner[id] || 0; return el('button', {className: 'vara bred', onclick: () => { if (vantar) return; vantar = true; f.rutiner[id] = n + 1; f.handelser++; spara(); L.signal(); $('upph-rubrik').textContent = 'Rutinen är antagen'; $('upph-val').replaceChildren(); $('upph-vem').textContent = d.namn; $('upph-text').textContent = d.ger; setTimeout(() => { vantar = false; stang(); }, 2600); }}, ikon(d.ikon), el('b', {textContent: d.namn + (n ? `, nivå ${n + 1}` : '')}), el('small', {textContent: d.text}), el('span', {className: 'pris', textContent: d.ger})); })); },
     ];
     scen.nasta = () => { STEG[scen.steg++]?.(); }; scen.nasta();
   }
