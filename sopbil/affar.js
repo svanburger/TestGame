@@ -34,7 +34,7 @@ export const MARKEN = {
 export const MAXMARKEN = 16;
 
 export const FIGURER = {
-  idris: {namn: 'Idris', text: 'Stilmedveten. Hatar kladd.', tuta: 'synt', tutnamn: 'Synt'}, alva: {namn: 'Alva', text: 'Tävlar mot alla, även brevbäraren.', tuta: 'fanfar', tutnamn: 'Sportfanfar'}, noor: {namn: 'Noor', text: 'Lugn. Ser allt.', tuta: 'klocka', tutnamn: 'Mjuk klocka'},
+  idris: {namn: 'Idris', text: 'Stilmedveten. Hatar kladd.', tuta: 'vanlig', tutnamn: 'Lufthorn'}, alva: {namn: 'Alva', text: 'Tävlar mot alla, även brevbäraren.', tuta: 'fanfar', tutnamn: 'Sportfanfar'}, noor: {namn: 'Noor', text: 'Lugn. Ser allt.', tuta: 'klocka', tutnamn: 'Mjuk klocka'},
   elton: {namn: 'Elton', text: 'Pratar med kärlen.', tuta: 'tuba', tutnamn: 'Tuba'}, tuva: {namn: 'Tuva', text: 'Modigast. Sämst på kartor.', tuta: 'horn', tutnamn: 'Vikingahorn'},
 };
 
