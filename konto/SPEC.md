@@ -214,6 +214,17 @@ olika strategier. **[A]**
 - Figurerna är typer och ska inte gå att känna igen som riktiga personer.
   **[F]**
 
+### Kollegornas röster
+
+Fem sätt att överleva på jobbet. **[F]** Några av replikerna är **[A]**.
+
+- **Sassa jobbar.** Torr, exakt och trött. "Jag gjorde bara mitt jobb." **[A]**
+- **Niklas har rätt vänner.** Se nedan.
+- **Vidar vet saker.** Säger aldrig något elakt, är bara orolig för folk.
+- **Dima N. syns inte.** Säger så lite som möjligt och är ibland klokast.
+- **Jonas är ärlig.** Säger sanningen vid helt fel tillfälle. "Om den inte är
+  öppen, alltså om den är stängd, låt den vara det." **[A]** Det går sämst för honom.
+
 ### Niklas humor
 
 - Han är aningen trög, men det ska finnas lite tanke bakom. Ingen barnhumor.

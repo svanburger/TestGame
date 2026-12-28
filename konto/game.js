@@ -170,7 +170,7 @@ const PROGRAM = {
   poker: { namn: "Kort & Klöver", kort: "Poker", ikon: "🃏", fran: 3, rita: ritaPoker },
 };
 function visaIkoner() {
-  $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0)).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${k === "mejl" && S.mejl.length ? `<b>${S.mejl.length}</b>` : k === "rapporten" && rapport ? "<b>!</b>" : ""}</button>`).join("");
+  $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0)).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${k === "mejl" && ogjorda().length ? `<b>${ogjorda().length}</b>` : k === "rapporten" && rapport ? "<b>!</b>" : ""}</button>`).join("");
 }
 function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; oppet = k; ritaFonster(); if (k === "poker" && !S.sagt.poker) { S.sagt.poker = 1; avbrott(() => sag("ovr/b-poker")); } }
 function ritaFonster() {
@@ -178,33 +178,54 @@ function ritaFonster() {
   const p = PROGRAM[oppet];
   const rullat = $("fonster").querySelector(".inne." + oppet)?.scrollTop || 0;
   $("fonster").innerHTML = `<div class="titel">${p.namn}<button type="button" data-stang>${p.jobb ? "Stäng" : "Göm"}</button></div><div class="inne ${oppet}">${p.rita()}</div>`;
-  $("fonster").querySelector(".inne").scrollTop = rullat;
+  const inne = $("fonster").querySelector(".inne"); inne.scrollTop = inne.querySelector(".svaret") ? inne.scrollHeight : rullat;
 }
 const stang = () => { oppet = null; ritaFonster(); };
 $("ikoner").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && !upptagen) oppna(b.dataset.p); });
 
 // Inkorgen till vänster och mejlet till höger. På mobil visas en sak i taget.
 let valt = null;
+const ogjorda = () => S.mejl.filter((m) => !m.klar);
 const smal = () => matchMedia("(max-width: 700px)").matches;
 const klockslag = (t) => { const m = 9 * 60 + Math.min(1, t / I.dag) * 480; return `${String(m / 60 | 0).padStart(2, "0")}.${String(Math.floor(m % 60 / 10) * 10).padStart(2, "0")}`; };
 const bild = (namn) => `<i class="bild" style="background:hsl(${([...namn].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0) % 360} 38% 42%)">${esc(namn[0])}</i>`;
 function ritaMejl() {
-  if (!S.mejl.includes(valt)) valt = smal() ? null : S.mejl[0] || null;
+  if (!S.mejl.includes(valt)) valt = smal() ? null : ogjorda()[0] || S.mejl[0] || null;
   if (valt) valt.last = true;
-  const lista = S.mejl.map((m, i) => `<button type="button" class="post${m === valt ? " vald" : ""}${m.last ? "" : " olast"}" data-post="${i}">${bild(m.fran)}<span><b>${m.fran}</b><time>${m.tid}</time><strong>${m.amne}</strong><small>${m.text}</small></span></button>`).join("");
+  const lista = S.mejl.map((m, i) => `<button type="button" class="post${m === valt ? " vald" : ""}${m.last ? "" : " olast"}${m.klar ? " klar" : ""}" data-post="${i}">${bild(m.fran)}<span><b>${m.fran}</b><time>${m.tid}</time><strong>${m.amne}</strong><small>${m.klar ? KLART[m.klar][0] + " " + KLART[m.klar][1] : m.text}</small></span></button>`).join("");
   return `<div class="inkorg${valt ? " last" : ""}"><nav>${lista || '<p class="tomt">Inkorgen är tom.<br>Det brukar inte vara länge.</p>'}</nav>${valt ? ritaBrev(valt) : '<div class="brevet tomt">Inget mejl valt</div>'}</div>`;
+}
+const KLART = { gor: ["↩", "Besvarat"], delegera: ["↪", "Skickat till Jonas"], skjut: ["🕓", "Kommer tillbaka i morgon"], latsas: ["✓", "Markerat som klart"] };
+const svaret = (m) => m.retur ? "Hej alla! Tack för era frågor. Jag återkommer." : m.svar || "Tack för ditt mejl! Jag tar det med mig.";
+// Svaret skrivs i ett eget fält under mejlet. Sedan trycker man på Skicka.
+async function skrivSvar(m) {
+  m.utkast = 0; ritaFonster(); const text = svaret(m);
+  while (m.utkast !== undefined && m.utkast < text.length && S.mejl.includes(m)) {
+    await vanta(50); if (m.utkast === undefined) return;
+    m.utkast += 2; if (valt === m && $("svarstext")) $("svarstext").textContent = text.slice(0, m.utkast);
+  }
+  if (valt === m && oppet === "mejl") ritaFonster();
 }
 function ritaBrev(m) {
   const i = S.mejl.indexOf(m), trott = S.E < 15, [halsning, roll] = SIGNATUR[m.fran] || ["Mvh", ""];
   const knapp = (hur, tecken, text, av) => `<button type="button" data-m="${i}" data-hur="${hur}" ${av ? "disabled" : ""}><span aria-hidden="true">${tecken}</span>${text}</button>`;
-  return `<article class="brevet"><button type="button" class="tillbaka" data-post="-1">‹ Inkorgen</button><h3>${m.amne}</h3><header>${bild(m.fran)}<span><b>${m.fran}</b><small>till ${m.retur ? "mig och 14 till" : "mig"}</small></span><time>${m.tid}</time></header><div class="text"><p>${m.retur ? "" : "Hej,"}</p><p>${m.text}</p><p>${halsning}<br>${m.fran.split(",")[0]}</p>${roll ? `<p class="roll">${roll}</p>` : ""}${m.citat ? `<blockquote><b>${m.citat[0]} skrev:</b><br>${m.citat[1]}</blockquote>` : ""}</div><div class="verktyg">${m.bara ? knapp("bara", "🗑", "Ta bort") : knapp("gor", "↩", trott ? "Orkar inte" : "Svara", trott) + knapp("delegera", "↪", "Till Jonas") + knapp("skjut", "🕓", "I morgon") + knapp("latsas", "✓", "Klart")}</div></article>`;
+  const skriver = m.utkast !== undefined, nasta = S.mejl.findIndex((x) => !x.klar);
+  const svarat = skriver || m.klar === "gor" ? `<section class="svaret${skriver ? " skrivs" : ""}"><small>${skriver ? "Till" : "Du svarade"} ${m.fran.split(",")[0]}</small><p id="svarstext">${skriver ? svaret(m).slice(0, m.utkast) : svaret(m)}</p></section>` : m.klar ? `<p class="stampel">${KLART[m.klar].join(" ")}</p>` : "";
+  const verktyg = m.klar ? (nasta >= 0 ? `<button type="button" class="nasta" data-post="${nasta}">Nästa mejl ›</button>` : '<span class="allt">Alla mejl är hanterade</span>')
+    : skriver ? knapp("skicka", "➤", "Skicka", m.utkast < svaret(m).length) + knapp("angra", "✕", "Släng utkastet")
+    : m.bara ? knapp("bara", "🗑", "Ta bort") : knapp("gor", "↩", trott ? "Orkar inte" : "Svara", trott) + knapp("delegera", "↪", "Till Jonas") + knapp("skjut", "🕓", "I morgon") + knapp("latsas", "✓", "Klart");
+  return `<article class="brevet"><button type="button" class="tillbaka" data-post="-1">‹ Inkorgen</button><h3>${m.amne}</h3><header>${bild(m.fran)}<span><b>${m.fran}</b><small>till ${m.retur ? "mig och 14 till" : "mig"}</small></span><time>${m.tid}</time></header><div class="text"><p>${m.retur ? "" : "Hej,"}</p><p>${m.text}</p><p>${halsning}<br>${m.fran.split(",")[0]}</p>${roll ? `<p class="roll">${roll}</p>` : ""}${m.citat ? `<blockquote><b>${m.citat[0]} skrev:</b><br>${m.citat[1]}</blockquote>` : ""}${svarat}</div><div class="verktyg">${verktyg}</div></article>`;
 }
 function mejlVal(i, hur) {
-  const m = S.mejl.splice(i, 1)[0]; if (!m) return;
+  const m = S.mejl[i]; if (!m || m.klar) return;
+  if (hur === "gor") return void skrivSvar(m);
+  if (hur === "angra") { delete m.utkast; return ritaFonster(); }
+  if (hur === "skicka") { delete m.utkast; hur = "gor"; }
+  if (hur === "bara") S.mejl.splice(i, 1); else m.klar = hur;
   dagens[hur] = (dagens[hur] || 0) + 1; kostaOvertid();
-  if (hur === "gor") { andra({ E: -12, F: 3 }); S.tid += 3; }
+  if (hur === "gor") { andra({ E: -12, F: 3 }); S.tid += 1; }
   if (hur === "latsas") { andra({ L: 5, F: 2 }); S.gjort.latsas = (S.gjort.latsas || 0) + 1; }
-  if (hur === "skjut") S.tillbaka.push({ ...m, last: false, amne: "Påminnelse: " + m.amne.replace(/^Påminnelse: /, "") });
+  if (hur === "skjut") S.tillbaka.push({ ...m, last: false, klar: undefined, amne: "Påminnelse: " + m.amne.replace(/^Påminnelse: /, "") });
   if (hur === "delegera") {
     S.gjort.delegerat = (S.gjort.delegerat || 0) + 1;
     if (!m.retur) S.tillbaka.push({ fran: "Jonas, med 14 på kopia", amne: "Re: " + m.amne, text: "Hej! Jag tog upp det här med alla berörda. Nu har de frågor till dig.", retur: true, last: false, citat: [m.fran, m.text] });
@@ -376,7 +397,7 @@ async function jobba({ chef = false, hr = false } = {}) {
   await new Promise((klar) => dagSlut = klar); dagSlut = null;
   S.arbetar = false; S.overtid = false; $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
   // Det som inte ens öppnades märks, och det man gick ifrån kommer tillbaka
-  const kvar = S.mejl.splice(0).filter((m) => !m.bara), missade = schema.filter((s) => !s.besok && !s.rapport).length; schema = [];
+  const kvar = S.mejl.splice(0).filter((m) => !m.bara && !m.klar), missade = schema.filter((s) => !s.besok && !s.rapport).length; schema = [];
   if (kvar.length + missade) andra({ F: -3 * (kvar.length + missade) });
   if (rapport) { rapport = null; andra({ F: -4 }); }
   visaIkoner();
@@ -457,12 +478,13 @@ const DAG = {
     lagtPa(); await sag("v1/b-blad"); await sag("v1/niklas-prio"); await jobba({ hr: true });
   },
   async 3() {
+    await sag("v1/jonas-kund");
     const v = await fraga("v1/rapport", [["jag", "Jag gör den"], ["jonas", "Skicka till Jonas"]]);
     await sag("v1/rapport-" + v);
     if (v === "jonas") { await sag("v1/jonas-ja"); S.gjort.rapport = "jonas"; await sag("v1/b-jonas"); } else { andra({ E: -15, F: 2 }); await sag("v1/b-rapport"); }
     await jobba({ chef: true });
   },
-  async 4() { await sag("v1/vidar-1"); await sag("v1/vidar-2"); await jobba({ chef: true, hr: true }); },
+  async 4() { await sag("v1/vidar-1"); await sag("v1/vidar-2"); await sag("v1/vidar-3"); await sag("v1/sassa"); await jobba({ chef: true, hr: true }); },
   async 5() {
     await startaMote();
     for (const r of ["tack", "mal", "sparat", "utskrift", "runt", "stjarnan", "stjarnan-svar", "bastisen", "bastisen-svar", "dimman", "dimman-svar"]) await sag("fre/1-" + r);
@@ -474,6 +496,7 @@ const DAG = {
   async 6() {
     if (S.gjort.v1 === "lagst") await sag("v2/lag");
     else { await sag("v2/tarta"); S.konto -= I.tarta; await gar(); await sag("v2/stjarnan"); await sag("v2/b-fraga"); }
+    if (S.gjort.v1 === "mitt" || S.gjort.v1 === "hogst") { await sag("v2/jonas-rattat"); andra({ F: -4, L: -6 }); }
     await jobba({ chef: S.gjort.v1 !== "lagst", hr: S.gjort.v1 === "lagst" });
   },
   async 7() {
@@ -483,9 +506,11 @@ const DAG = {
     if (v === "jag") { andra({ E: -15, L: 8 }); await sag("v2/b-ant"); }
     if (v === "jonas") await sag("v2/ant-jonas-ja");
     if (v === "hemliga") { await sag("v2/ant-hemliga-svar"); andra({ F: 6, L: 15 }); }
+    await sag("v2/vidar");
     await jobba({ chef: true });
   },
   async 8() {
+    await sag("v2/jonas-dorr");
     await sag("v2/mar"); const v = await fraga("v2/gar", [["lysande", "Lysande!"], ["under", "Jag går under"], ["pagang", "Mycket på gång"]]);
     await sag("v2/" + v); await sag(`v2/${v}-chef`);
     if (v !== "lysande") await sag(`v2/${v}-pernilla`);

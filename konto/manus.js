@@ -35,6 +35,8 @@ const MANUS = {
   // Niklas lyssnar, försöker och tänker ett steg, men det blir fel steg. Högst en sådan replik per tillfälle.
   "v1/niklas-prio": ["bastisen", "Tjena! Niklas. Chefen sa att vi skulle prioritera kunderna. Jag är redan klar. Alla ligger på prio ett."],
 
+  // Jonas är ärlig, lojal och livsfarlig: han säger sanningen vid helt fel tillfälle.
+  "v1/jonas-kund": ["jonas", "Hej! Jonas. Jag sa till kunden precis som det var. De blev jättetacksamma. De inväntar prissänkningen i stället."],
   "v1/rapport": ["chef", "Hej, superstjärna! Någon behöver äga rapporten om varför rapporterna är sena. Jag tänkte direkt på dig. Vad var det du hette?"],
   "v1/rapport-jag": ["du", "Jag tar den."],
   "v1/rapport-jonas": ["du", "Jonas, du är bra på sånt här."],
@@ -42,8 +44,11 @@ const MANUS = {
   "v1/b-rapport": ["berattare", "Rapporten blev klar. Den lämnades in för sent."],
   "v1/b-jonas": ["berattare", "Jonas tog uppdraget på allvar. Ingen hade varnat honom."],
 
+  // Vidar skvallrar av omtanke, och allt är i förtroende. Sassa är den enda som faktiskt jobbar: torr, exakt och trött.
   "v1/vidar-1": ["vidar", "Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
   "v1/vidar-2": ["vidar", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
+  "v1/vidar-3": ["vidar", "Det här stannar mellan oss. Det sa Sassa också."],
+  "v1/sassa": ["stjarnan", "Hej, Sassa. Jag fick pris som årets säljare. Jag gjorde bara mitt jobb."],
 
   // Fredagsmötet: chefen är alltid artig och tacksam. Kraven är stenhårda.
   // Han är en karismatisk narcissist: inövade klyschor, ingen empati, och han slickar uppåt.
@@ -56,7 +61,7 @@ const MANUS = {
   "fre/1-stjarnan-svar": ["chef", "Starkt. Jag ser mycket av mig själv i den siffran."],
   "fre/1-bastisen": ["bastisen", "Tre. Och tack för matchen i går!"],
   "fre/1-bastisen-svar": ["chef", "Tack själv! Jag vann, men det är inte det viktiga."],
-  "fre/1-dimman": ["dimman", "Samma som förra veckan."],
+  "fre/1-dimman": ["dimman", "Jag har haft samma prognos i sex år. Ingen har frågat."],
   "fre/1-dimman-svar": ["chef", "Tack. Ett viktigt perspektiv."],
   "fre/2-tack": ["chef", "Hej allihop! Tack för en otrolig vecka. Jag är så ödmjuk inför det jag har byggt här."],
   "fre/2-mal": ["chef", "Jag åt middag med ledningen i går. Fantastiska människor. De ville dubbla målet, och jag sa ja innan de hade pratat klart."],
@@ -94,9 +99,12 @@ const MANUS = {
   // ---------- vecka 2 ----------
   "v2/tarta": ["pernilla", "Grattis till Nordvik! Vi har beställt tårta. Den dras på din lön."],
   "v2/lag": ["pernilla", "Jag såg din siffra. Alla är olika. Vi mäter det."],
-  "v2/stjarnan": ["stjarnan", "Snyggt. Jag har försökt med Nordvik i tre år. Hur gjorde du?"],
+  "v2/stjarnan": ["stjarnan", "Snyggt med Nordvik. Jag har ringt dem i tre år. De har ingen budget. Hur gjorde du?"],
   "v2/b-fraga": ["berattare", "Det var en bra fråga."],
 
+  "v2/jonas-rattat": ["jonas", "Du sa flera miljoner på mötet, men i registret stod det noll. Vilken tur att jag hann se det innan det skickades in. Nu är det rättat."],
+  "v2/vidar": ["vidar", "Jag försvarade dig i dag. Du behöver inte veta mot vad."],
+  "v2/jonas-dorr": ["jonas", "Chefen sa att dörren alltid är öppen. Det stämde inte. Ett tips: om den inte är öppen, alltså om den är stängd, låt den vara det."],
   "v2/fel-rum": ["chef", "Hej! Tack för allt du gör, vad det nu är. Vet du var jag hittar dem som säljer?"],
   "v2/b-lugnt": ["berattare", "Aja. Det gör ont i början. Men sen är fokuset borta. Ett tag."],
   "v2/anteckningar": ["chef", "Ledningen älskar Nordvik! Jag sa att det var vår idé. Alltså min. Får jag se dina mötesanteckningar?"],
@@ -186,41 +194,46 @@ const BREV = [
 // Skriv dem korta: de ska hinnas med medan det plingar.
 const MEJL = {
   1: [
-    { fran: "IT", amne: "Byt lösenord", text: "Ditt lösenord är för gammalt. Det nya får inte likna något du kan komma ihåg." },
-    { fran: "Pernilla, HR", amne: "Enkät: Trivs du?", text: "Enkäten är anonym. Du är den enda som inte har svarat." },
+    { fran: "IT", amne: "Byt lösenord", text: "Ditt lösenord är för gammalt. Det nya får inte likna något du kan komma ihåg.", svar: "Klart! Jag har skrivit upp det på en lapp, så att jag inte glömmer." },
+    { fran: "Pernilla, HR", amne: "Enkät: Trivs du?", text: "Enkäten är anonym. Du är den enda som inte har svarat.", svar: "Nu har jag svarat. Det är jag som är nöjd." },
   ],
   2: [
     { fran: "Hyresvärden", amne: "Hyran", text: "Hyran dras på fredag nästa vecka. Det du har på kontot räcker inte. Bara så att du vet.", bara: true },
-    { fran: "Niklas", amne: "Padel med chefen", text: "Vi blev fyra ändå. Men kan du boka banan?" },
+    { fran: "Niklas", amne: "Padel med chefen", text: "Vi blev fyra ändå. Men kan du boka banan?", svar: "Bokat! Hälsa chefen." },
   ],
   3: [
     { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: true },
-    { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det." },
+    { fran: "Vidar", amne: "Jonas", text: "Jag säger inget om Jonas. Men fråga mig gärna.", bara: true },
+    { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det.", svar: "Kan jag få betala de 12 kronorna själv?" },
   ],
   4: [
-    { fran: "Dima N.", amne: "Re: Re: Re: Synk", text: "Enligt överenskommelse. Återkommer." },
-    { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen? Tack på förhand. Och i efterhand." },
+    { fran: "Dima N.", amne: "Re: Re: Re: Synk", text: "Enligt överenskommelse. Återkommer.", svar: "Noterat. Enligt överenskommelse." },
+    { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen? Tack på förhand. Och i efterhand.", svar: "Absolut! Jag skickar en agenda för presentationen om presentationen." },
   ],
   6: [
-    { fran: "Niklas", amne: "Färre möten", text: "Chefen vill att vi drar ner på antalet möten. Jag har bokat en tid för det. Varje tisdag." },
-    { fran: "Marknad", amne: "Kundcase Nordvik!", text: "Vi vill filma en nöjd kund. Har du någon?" },
-    { fran: "IT", amne: "Byt lösenord", text: "Ditt nya lösenord är för nytt." },
+    { fran: "Niklas", amne: "Färre möten", text: "Chefen vill att vi drar ner på antalet möten. Jag har bokat en tid för det. Varje tisdag.", svar: "Bra initiativ! Jag har tyvärr ett möte då." },
+    { fran: "Marknad", amne: "Kundcase Nordvik!", text: "Vi vill filma en nöjd kund. Har du någon?", svar: "Kunden är väldigt nöjd, men kameraskygg." },
+    { fran: "IT", amne: "Byt lösenord", text: "Ditt nya lösenord är för nytt.", svar: "Då tar jag det gamla så länge." },
   ],
   7: [
-    { fran: "Niklas", amne: "Padel igen", text: "Du bokade fel bana. Chefen skrattade. Inte åt banan." },
-    { fran: "Ledningen", amne: "Omorganisation", text: "Alla behåller sina jobb men får andras arbetsuppgifter. Kan du rita schemat?" },
+    { fran: "Dima N.", amne: "Tips", text: "Svara aldrig först. Då är det ditt.", bara: true },
+    { fran: "Niklas", amne: "Padel igen", text: "Du bokade fel bana. Chefen skrattade. Inte åt banan.", svar: "Oj! Jag bokar om. Vilken sida brukar chefen vinna på?" },
+    { fran: "Ledningen", amne: "Omorganisation", text: "Alla behåller sina jobb men får andras arbetsuppgifter. Kan du rita schemat?", svar: "Här är ett första utkast. Alla pilar pekar uppåt." },
   ],
   8: [
-    { fran: "Pernilla, HR", amne: "Återhämtning", text: "Du har missat din återhämtning. Fyll i varför." },
-    { fran: "Juridik", amne: "Avtalet", text: "Vi hittar inte avtalet med Nordvik. Vi antar att felet är vårt?" },
+    { fran: "Pernilla, HR", amne: "Återhämtning", text: "Du har missat din återhämtning. Fyll i varför.", svar: "Jag hann inte. Jag tar igen den i helgen." },
+    { fran: "Sassa", amne: "Befordran", text: "Jag bad om att bli befordrad. De sa att jag är för viktig.", bara: true },
+    { fran: "Juridik", amne: "Avtalet", text: "Vi hittar inte avtalet med Nordvik. Vi antar att felet är vårt?", svar: "Avtalet är muntligt. Än så länge mest från vår sida." },
   ],
   9: [
     { fran: "Hyresvärden", amne: "I morgon", text: "Hyran dras i morgon. Jag brukar inte höra av mig två gånger.", bara: true },
-    { fran: "Ekonomi", amne: "Faktura", text: "Vart skickar vi fakturan till Nordvik? De säger att de inte vet." },
+    { fran: "Dima N.", amne: "Re: Omorganisation", text: "Jag avvaktar.", bara: true },
+    { fran: "Ekonomi", amne: "Faktura", text: "Vart skickar vi fakturan till Nordvik? De säger att de inte vet.", svar: "Vänta gärna lite. De är mitt i en process." },
   ],
 };
 // Hälsningen och raden längst ner i mejlet
 const SIGNATUR = {
+  "Vidar": ["I förtroende", "Account Executive · Skickat till 23 personer"],
   "IT": ["Mvh", "Svara inte på det här mejlet. Vi läser det inte."],
   "Pernilla, HR": ["Varma hälsningar", "HR · Vi är en familj"],
   "Hyresvärden": ["Hälsningar", ""],
@@ -245,7 +258,7 @@ const KVALL = {
   skjut: "I morgon har du mer tid. Det hade du i går också.",
   tomt: "En lugn dag. Ingen tackade.",
 };
-const EXTRA_KONTROLL = { fran: "Ekonomi", amne: "Bara en liten kontroll", text: "Din siffra är högst i huset. Kan du visa var den kommer ifrån?" };
+const EXTRA_KONTROLL = { fran: "Ekonomi", amne: "Bara en liten kontroll", text: "Din siffra är högst i huset. Kan du visa var den kommer ifrån?", svar: "Den kommer från en väldigt bra dialog." };
 
 // ---------- Tratten: raderna i säljsystemet ----------
 const CRM = [
@@ -255,8 +268,8 @@ const CRM = [
 const CRM_SVAR = ["Nej tack", "Nej", "Nej, igen", "Absolut inte"];
 // Dagen efter att man har satt alla till "Dialog pågår"
 const CRM_MEJL = [
-  { fran: "Konkursförvaltaren, Åkerby Plåt", amne: "Er pågående dialog", text: "Enligt er har ni en dialog med bolaget. Det är nedlagt. Med vem pratar ni?" },
-  { fran: "Lundåsens Frys", amne: "Sluta", text: "Ni ringer inte längre, men nu får vi nyhetsbrevet." },
+  { fran: "Konkursförvaltaren, Åkerby Plåt", amne: "Er pågående dialog", text: "Enligt er har ni en dialog med bolaget. Det är nedlagt. Med vem pratar ni?", svar: "Med er, uppenbarligen. Hur ser er budget ut i år?" },
+  { fran: "Lundåsens Frys", amne: "Sluta", text: "Ni ringer inte längre, men nu får vi nyhetsbrevet.", svar: "Tack för din återkoppling! Vi har registrerat den som ett intresse." },
 ];
 
 // ---------- Rapporten: kalkylbladet som måste gå ihop ----------
@@ -268,10 +281,10 @@ const RAPPORTER = {
 };
 // Den man har lagt miljonerna på hör av sig dagen efter
 const RAPPORT_MEJL = {
-  "Sassa": { fran: "Sassa", amne: "Min siffra", text: "Någon har ändrat min siffra. Jag sparar alla versioner. Alltid." },
-  "Niklas": { fran: "Niklas", amne: "Min nya siffra", text: "Chefen gratulerade mig på padeln. Jag sa att det var du som hade räknat." },
-  "Jonas": { fran: "Jonas", amne: "Jag har sålt!", text: "Jag ser att jag har sålt för miljoner. Vad roligt! Vad har jag sålt?" },
-  "Övrigt": { fran: "Ekonomi", amne: "Vem är Övrigt?", text: "Övrigt är nu vår största kund. Har du ett telefonnummer?" },
+  "Sassa": { fran: "Sassa", amne: "Min siffra", text: "Någon har ändrat min siffra. Jag sparar alla versioner. Alltid.", svar: "Oj, vad konstigt! Det måste vara systemet." },
+  "Niklas": { fran: "Niklas", amne: "Min nya siffra", text: "Chefen gratulerade mig på padeln. Jag sa att det var du som hade räknat.", svar: "Det var så lite. Säg gärna inte det igen." },
+  "Jonas": { fran: "Jonas", amne: "Jag har sålt!", text: "Jag ser att jag har sålt för miljoner. Vad roligt! Vad har jag sålt?", svar: "Grattis! Jag återkommer om vad." },
+  "Övrigt": { fran: "Ekonomi", amne: "Vem är Övrigt?", text: "Övrigt är nu vår största kund. Har du ett telefonnummer?", svar: "Övrigt vill helst ha all kontakt genom mig." },
 };
 
 const MAPPEN = [
