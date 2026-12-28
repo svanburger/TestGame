@@ -48,6 +48,18 @@ const storlek = () => {
 const MAXBREDD = Math.tan(43 * Math.PI / 180); // halva bildvinkeln på bredden, som mest
 const lins = fov => { const a = Math.tan(fov * Math.PI / 360), b = Math.min(a, MAXBREDD / kam.aspect), ny = Math.atan(b) * 360 / Math.PI; if (Math.abs(kam.fov - ny) > .01) { kam.fov = ny; kam.updateProjectionMatrix(); } return a / b; };
 
+// ---------- välkommen ----------
+// Först väljer man vem som spelar. En ny spelare får se introt, de andra kommer till gatorna.
+// Man får välja medan spelet laddas. Ljudet väcks direkt i trycket, för annars är iPhone tyst.
+let arLaddat; const laddat = new Promise(f => { arLaddat = f; });
+const valkommen = () => {
+  document.body.classList.add('valkomst');
+  P.visaForare(async () => { L.starta(); L.vackRadio(); $('laddar').hidden = false; await laddat; $('laddar').hidden = true; if (!P.settIntrot()) return visaIntro(); document.body.classList.remove('valkomst'); });
+};
+// "Byt gata" laddar om sidan och ska inte fråga igen vem som spelar
+let tillGatorna = false; try { tillGatorna = !!sessionStorage.getItem('sopbil-gator'); sessionStorage.removeItem('sopbil-gator'); } catch {}
+if (tillGatorna && P.vald()) document.body.classList.remove('valkomst'); else valkommen();
+
 // ---------- ladda ----------
 let klart = 0; const steg = 6, framsteg = () => { $('kor').textContent = `Laddar ${Math.round(++klart / steg * 100)} %`; };
 const vanta = () => new Promise(f => setTimeout(f, 0));
@@ -58,7 +70,7 @@ try {
   await vanta(); sol = ljus(r, s); vag = gata(s); vag.satTema(TURER[0]); sol.satTema(TURER[0]); bil = byggBil(s); framsteg(); await vanta();
   borje = figur(s, 'borje', -.1, 0, -5.6, Math.PI + .1); jag = figur(s, jagNamn, 1.45, 0, -5.4, Math.PI + .22); gerd = figur(s, 'gerd', 5.6, .1, -20, -1.1); folk = [borje, jag, gerd];
   storlek(); r.compile(s, kam); $('kor').textContent = 'Hoppa in'; $('kor').disabled = false;
-} catch (e) { console.error(e); $('kor').textContent = 'Det gick inte att ladda. Ladda om sidan.'; throw e; }
+} catch (e) { console.error(e); $('kor').textContent = $('laddar').textContent = $('valkomsttext').textContent = 'Det gick inte att ladda. Ladda om sidan.'; throw e; }
 
 // Den man spelar som står bredvid Börje på startsidan. Fler västar gör figuren rundare.
 const rundJag = () => { const k = 1 + .07 * Math.min(6, fram().rutiner.vast || 0); jag.scale.set(k, 1, k); };
@@ -153,14 +165,13 @@ L.hamtaGatan([...HUSORD.map((_, i) => 'hus/hus-' + i), ...Object.entries(GERD).f
 vag.saker.meddela = (t, p) => plus(t, vid(p));
 
 // ---------- styrning ----------
-// Introt visas första gången man spelar. Politikerna hämtas i bakgrunden medan startsidan syns.
-const lasFlagga = n => { try { return localStorage.getItem(n); } catch { return 'ja'; } };
+// Introt visas första gången en spelare spelar. Politikerna hämtas i bakgrunden medan startsidan syns.
 let film = null; const introKlart = hamtaIntro().then(() => { $('se-intro').hidden = false; return true; }, () => false);
 const hoppaIn = () => { if (lage.kor) return; borjaTuren(); lage.kor = true; lage.t0 = lage.tid; forsta = true; sag('hoppa-in', true); setTimeout(() => { borje.visible = jag.visible = false; }, 700); };
 const visaIntro = async () => {
   document.body.classList.remove('start'); document.body.classList.add('film'); $('laddar').hidden = false; const ljudet = L.starta(); L.vackRadio(); // ingen musik under introt
   const redo = await Promise.race([introKlart, new Promise(f => setTimeout(f, 12000, false))]); await ljudet.catch(() => {});
-  const slut = () => { film = null; $('laddar').hidden = true; document.body.classList.remove('film'); try { localStorage.setItem('sopbil-intro', 'sedd'); } catch {} hoppaIn(); radio(gatansLat(0)); };
+  const slut = () => { film = null; $('laddar').hidden = true; document.body.classList.remove('film'); fram().introt = 1; P.sparaFramsteg(); hoppaIn(); radio(gatansLat(0)); };
   if (!redo) return slut(); await laddaFigur(fram().figur); await L.tolkaIntroljud(); const ny = byggIntro(r, {du: fram().figur, kla: kladBil}); await ny.varm(); $('laddar').hidden = true; film = ny; film.starta(slut);
 };
 // Visar en film ur filmer.js mitt i spelet. Går den inte att hämta fortsätter spelet direkt.
@@ -182,8 +193,8 @@ async function korHandelse(h, sen) {
 async function slutPaFinalen() { if (lage.upptagen) return; lage.upptagen = true; try { await visaFilm(FINAL2); const f = fram(); if (!f.final) { f.final = 1; f.ager.tak.push('pris'); f.tak = 'pris'; poang(500); if (handelse(f.handelser).typ === 'final') f.handelser++; } kladBil(); P.sparaFramsteg(); (lage.efterTorget || (() => nyTur(0)))(); } finally { lage.upptagen = false; } }
 $('film').onclick = e => { if (e.target.closest('#film-over')) film?.sluta(); else film?.tryck(); };
 $('se-intro').onclick = visaIntro;
-const borjaSpela = () => { if (!lasFlagga('sopbil-intro')) return visaIntro(); document.body.classList.remove('start'); L.starta().then(hoppaIn, hoppaIn); radio(gatansLat(0)); };
-$('kor').onclick = () => P.vald() ? borjaSpela() : P.fragaNamn(borjaSpela);
+const borjaSpela = () => { if (!P.settIntrot()) return visaIntro(); document.body.classList.remove('start'); L.starta().then(hoppaIn, hoppaIn); radio(gatansLat(0)); };
+$('kor').onclick = borjaSpela;
 $('igen').onclick = () => nyTur(lage.tur); const nastaGata = () => nyTur((lage.tur + 1) % GATOR);
 $('nasta').onclick = () => { if (lage.upptagen) return; const sedan = (lage.tur + 1) % GATOR; if (lage.handelse) korHandelse(lage.handelse, () => nyTur(sedan)); else nastaGata(); };
 const I = document.querySelector('#spak i');
@@ -238,7 +249,7 @@ const meny = visa => {
 };
 $('menyknapp').onclick = () => meny(true); $('fortsatt').onclick = () => meny(false);
 $('meny').addEventListener('click', e => { if (e.target === $('meny')) meny(false); });
-$('meny-spelare').onclick = () => P.fragaNamn();
+$('vem').onclick = valkommen; $('meny-spelare').onclick = () => { if (lage.kor) return location.reload(); meny(false); valkommen(); };
 $('om').onclick = () => { meny(false); kran.sluta(); lage.fram = null; nyTur(lage.tur); };
 // Depån: samma bil flyttas in i en egen scen, och tillbaka ut när man är klar
 const depa = byggDepa({r, bil, framsteg: fram, spara: P.sparaFramsteg, kla: () => kladBil(), bytFigur, tutTyp});
@@ -249,7 +260,7 @@ for (const n of ['start-depa', 'slut-depa', 'meny-depa']) $(n).onclick = tillDep
 let hemligt = 0; $('menyrubrik').onclick = () => { if (++hemligt < 5) return; $('provlada').hidden = false; };
 $('provlada').onclick = e => { const v = e.target.dataset.prov; if (!v) return; const f = fram(); if (v === 'kudos') { f.kudos += 2000; f.totalt += 2000; } if (v === 'pant') f.pant += 100; if (v === 'nasta') { const h = handelse(f.handelser); f.totalt = Math.max(f.totalt, h.krav); meny(false); if (!lage.kor) { document.body.classList.remove('start'); L.starta(); hoppaIn(); } lage.slut = true; const g = lage.tur < GATOR ? lage.tur : 0; korHandelse(h, () => nyTur(g)); } if (v === 'final') { while (handelse(f.handelser).typ !== 'final' && f.handelser < 6) { const h = handelse(f.handelser); if (h.typ === 'karl') f.nya = h.nr + 1; else f.period++; f.handelser++; } f.totalt = Math.max(f.totalt, 14000); } P.sparaFramsteg(); $('provsvar').textContent = `${f.kudos} kudos, ${f.pant} pant, ${4 + f.nya} kärl. Härnäst: ${handelse(f.handelser).typ} vid ${handelse(f.handelser).krav}.`; };
 $('menyregler').onclick = () => setTimeout(kudosinfo, 0, true);
-for (const b of document.querySelectorAll('.till-start')) b.onclick = () => location.reload();
+for (const b of document.querySelectorAll('.till-start')) b.onclick = () => { try { sessionStorage.setItem('sopbil-gator', '1'); } catch {} location.reload(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') meny(!lage.paus); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && lage.kor && !lage.slut) meny(true); L.paus(document.hidden); });
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -353,7 +364,7 @@ function vagen(dt) {
   if (av < 5 && av > -2 && !lage.hint) { lage.hint = true; skylta('Gässen har bygglov', 'Tuta så flyttar de sig.'); } return av;
 }
 
-valjGata(0);
+valjGata(0); arLaddat();
 
 // ---------- Radio Fjärhälla: nyheter ----------
 // Högst en var tredje minut, bara när man kör och har radion på. Varje nyhet kommer en gång innan de börjar om.
