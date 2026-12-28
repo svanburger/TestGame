@@ -148,7 +148,9 @@ innehåll. Hon är berättare, handledning och löpande skämt. **[F]**
 1. **Måndag till torsdag, i realtid.** Saker trillar in. För varje sak väljer
    man att *göra*, *delegera*, *skjuta upp* eller *låtsas att den är klar*.
    Man hinner aldrig allt.
-2. **Fredag, forecastmöte.** Tiden stannar. Chefen frågar om affärerna och
+2. **Fredag, forecastmöte i videosamtal.** **[A]** Chefen tackar alla för
+   jobbet de gör. Kraven är stenhårda, men språket är hövligt, förutsägbart
+   och fullt av floskler som knappt betyder något. **[A]** Tiden stannar. Chefen frågar om affärerna och
    man väljer hur mycket man lovar med ett reglage. **[A]** Lovar man mest i
    teamet skiner man nu och får kontrollfrågor sedan. Lovar man försiktigt får
    man skit direkt men slipper fokus en vecka. **[A]** Summan läses aldrig

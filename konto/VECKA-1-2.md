@@ -112,7 +112,8 @@ Ville Vesslan lutar sig in över skärmen.
 
 ### Fredag – Första lögnen
 
-Dörren till vänster öppnas. Allt som plingar tystnar. Alla i teamet säger
+*(Nu ett videomöte där chefen är artig och tackar alla. De nya replikerna
+står i `manus.js`, under `fre/`.)* Allt som plingar tystnar. Alla i teamet säger
 vad de har på gång, och man själv är sist. **Man drar i ett reglage** och
 bestämmer hur stor affär man lovar. **[A]** Kollegornas siffror syns på
 skalan. **[F]**
