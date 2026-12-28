@@ -485,7 +485,7 @@ for (const h of ["pointerdown", "pointermove", "keydown"]) addEventListener(h, (
 // Berättaren visar skrivbordet medan det han pratar om lyser. Dagen börjar först när han är klar,
 // eller så fort man öppnar något själv.
 let rundtur = 0;
-const TUR = { start: null, mejl: "[data-p=mejl]", tratten: "[data-p=tratten]", banken: "[data-p=banken]", matare: "#matare", slut: null };
+const TUR = { start: null, mejl: "[data-p=mejl]", tratten: "[data-p=tratten]", banken: "[data-p=banken]", matare: "#matare", fredag: "#klocka", slut: null };
 const slackt = () => document.querySelectorAll(".visas").forEach((e) => e.classList.remove("visas"));
 async function visaRunt() {
   const denna = rundtur = Math.random() + 1; await vanta(700);
