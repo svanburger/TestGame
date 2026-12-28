@@ -177,29 +177,41 @@ const MANUS = {
   "ovr/jobbsajt": ["pernilla", "Jag såg att du tittade på andra jobb. Så fint att du är nyfiken. Det är ditt eget jobb du har sökt."],
   "ovr/b-poker": ["berattare", "Det kunde vara sista chansen att betala hyran. Det kunde också vara skälet till att den inte gick att betala."],
   "ovr/b-bluff": ["berattare", "En bluff. Veckans ärligaste. Här visste åtminstone alla vad som pågick."],
+  // Det man själv säger står som knappar i CRM_SAMTAL längre ner
   "ring/tra-1": ["kund", "Äntligen! Jag har väntat hela veckan. Äter du ordentligt?"],
-  "ring/tra-du": ["du", "Ja, tack. Jag ringer från Corporate Accounts."],
   "ring/tra-2": ["kund", "Jaha. Jag trodde att det var min son."],
+  "ring/tra-kaffe": ["kund", "Det hör jag på rösten. Sätt dig ner. Vad är det du säljer?"],
+  "ring/tra-licens": ["kund", "Då tar jag en. Men först lagar du mat."],
+  "ring/tra-prata": ["kund", "Då är du bättre än min son."],
   "ring/plat-1": ["kund", "Konkursförvaltaren. Gäller det pengar?"],
-  "ring/plat-du": ["du", "Ja! Fast åt andra hållet."],
   "ring/plat-2": ["kund", "Då får ni ställa er i kön."],
+  "ring/plat-omtanke": ["kund", "Det har ingen frågat förut. Ni får stå längst fram i kön."],
   "ring/gummi-1": ["kund", "Det här är en frisersalong. Ni ringer hit varje kvartal. Ska det vara samma tid som vanligt?"],
-  "ring/gummi-du": ["du", "Ja, tack."],
+  "ring/gummi-tid": ["kund", "Torsdag klockan tre. Din företrädare kom aldrig."],
+  "ring/gummi-skvaller": ["kund", "Varje månad. Firman ska säljas. Men det har du inte hört av mig."],
   "ring/frys-1": ["kund", "Vi har bett er att sluta ringa."],
-  "ring/frys-du": ["du", "Jag ringer bara för att bekräfta det."],
   "ring/frys-2": ["kund", "Tack. Det var faktiskt proffsigt."],
+  "ring/frys-nej": ["kund", "Nej. Där ser du, det gick bra."],
   "ring/el-1": ["kund", "Jag har gått i pension. Men berätta gärna. Jag har hela dagen."],
-  "ring/el-du": ["du", "Har du någon budget?"],
   "ring/el-2": ["kund", "Nej. Men jag har kaffe."],
+  "ring/el-fiskar": ["kund", "Jag fiskar. Fiskar du?"],
+  "ring/el-ljuger": ["kund", "Det tror jag inte. Då hade du klagat mer."],
+  "ring/el-larling": ["kund", "Vad roligt! Då ber jag min efterträdare köpa något av dig."],
   "ring/mejeri-1": ["kund", "Är det banken?"],
-  "ring/mejeri-du": ["du", "Nej, det är en säljare."],
   "ring/mejeri-2": ["kund", "Åh, vad skönt!"],
+  "ring/mejeri-betalt": ["kund", "De vill ha betalt. Vill du också ha betalt?"],
+  "ring/mejeri-bank": ["kund", "Då är du banken."],
+  "ring/mejeri-igen": ["kund", "Då får du gärna ringa igen."],
   "ring/grus-1": ["kund", "Vi köpte av er 2019. Du är den första som hör av sig."],
-  "ring/grus-du": ["du", "Vad roligt! Hur fungerar det?"],
   "ring/grus-2": ["kund", "Vi vet inte. Vi väntar fortfarande på lösenordet."],
+  "ring/grus-ratt": ["kund", "Det fungerade! Då tar vi två till."],
+  "ring/grus-fel": ["kund", "Nej. Och nu är kontot låst."],
+  "ring/grus-it": ["kund", "Det sa ni 2019 också."],
+  "ring/grus-fornya": ["kund", "Förnya vad?"],
   "ring/hiss-1": ["kund", "Äntligen! Jag bad om en offert för två år sedan. Är den klar?"],
-  "ring/hiss-du": ["du", "Den blev klar precis nu."],
   "ring/hiss-2": ["kund", "Bra. Då tar vi fem licenser."],
+  "ring/hiss-behov": ["kund", "En offert."],
+  "ring/hiss-mote": ["kund", "Det mötet har vi redan haft. Två gånger."],
   "ring/b-affar": ["berattare", "En riktig affär. Hemligheten var att ringa."],
   "ovr/b-crm": ["berattare", "Åtta dialoger pågick. Ingen av dem hade två deltagare."],
   "ovr/b-rapport": ["berattare", "Nu stämde summan. Det var det enda som stämde."],
@@ -317,16 +329,65 @@ const CRM = [
   ["Brännby El", "Har gått i pension"], ["Mossens Mejeri", "Trodde vi var banken"], ["Grindtorps Grus", "Okänt sedan 2019"], ["Kvarnby Hiss", "Fastnade mellan två möten"],
 ];
 // När man ringer svarar alltid någon, en gång per kund. Samma ordning som raderna ovanför.
-// En av dem är en riktig affär. Ledtråden är att den fastnade hos oss, inte hos kunden.
+// Varje val är [det man säger, det som händer]. Händelsen har kundens svar och antingen ett nytt val
+// eller ett slut: efter = ny status, ger = mätarna, kop = [antal licenser, ordet]. tur = chansen att det
+// går bra, annars gäller miss. Ledtråden till rätt väg finns i statusen ovanför eller i hur kunden svarar.
 const CRM_SAMTAL = [
-  { rader: ["tra-1", "tra-du", "tra-2"], efter: "Väntar på sin son" },
-  { rader: ["plat-1", "plat-du", "plat-2"], efter: "Fortfarande i konkurs" },
-  { rader: ["gummi-1", "gummi-du"], efter: "Klipptid på torsdag" },
-  { rader: ["frys-1", "frys-du", "frys-2"], efter: "Nöjda med att vi slutat" },
-  { rader: ["el-1", "el-du", "el-2"], efter: "Vill gärna prata mer", ger: { E: 8 } },
-  { rader: ["mejeri-1", "mejeri-du", "mejeri-2"], efter: "Lättade" },
-  { rader: ["grus-1", "grus-du", "grus-2"], efter: "Kund sedan 2019" },
-  { rader: ["hiss-1", "hiss-du", "hiss-2"], efter: "Köper fem licenser", ger: { F: 5, L: -6 }, affar: "Kvarnby Hiss, fem licenser" },
+  // Mamman vill bli sedd som en mamma
+  { svar: "tra-1", val: [
+    ["Jag ringer från Corporate Accounts.", { svar: "tra-2", efter: "Väntar på sin son" }],
+    ["Det blir mest kaffe.", { svar: "tra-kaffe", val: [
+      ["Licenser.", { svar: "tra-licens", efter: "Köper en licens", ger: { F: 2 }, kop: [1, "en licens"] }],
+      ["Inget. Jag ville bara prata.", { svar: "tra-prata", efter: "Vill att du ringer på söndag", ger: { E: 12 } }],
+    ] }],
+  ] },
+  // Psykologi: ingen har frågat hur det är
+  { svar: "plat-1", val: [
+    ["Ja! Fast åt andra hållet.", { svar: "plat-2", efter: "Fortfarande i konkurs" }],
+    ["Nej. Hur har du det själv?", { svar: "plat-omtanke", efter: "Först i kön. Den är tom på pengar.", ger: { F: 4 } }],
+  ] },
+  // En frisör vet allt
+  { svar: "gummi-1", val: [
+    ["Ja, tack.", { svar: "gummi-tid", efter: "Klipptid på torsdag", ger: { E: 6 } }],
+    ["Klipper du chefen på Sjöviks Gummi?", { svar: "gummi-skvaller", efter: "Ska säljas. Det har du inte hört.", ger: { F: 5 } }],
+  ] },
+  // Vill bara att någon lyssnar
+  { svar: "frys-1", val: [
+    ["Jag ringer bara för att bekräfta det.", { svar: "frys-2", efter: "Nöjda med att vi slutat", ger: { F: 3 } }],
+    ["Ni kan inte säga nej till det här.", { svar: "frys-nej", efter: "Kunde säga nej", ger: { F: -4 } }],
+  ] },
+  // Ett gemensamt intresse, men bara om man är ärlig
+  { svar: "el-1", val: [
+    ["Har du någon budget?", { svar: "el-2", efter: "Vill gärna prata mer", ger: { E: 8 } }],
+    ["Vad gör du hela dagen?", { svar: "el-fiskar", val: [
+      ["Ja, jämt!", { svar: "el-ljuger", efter: "Vet att du inte fiskar", ger: { F: -3 } }],
+      ["Nej, men jag vill lära mig.", { svar: "el-larling", efter: "Köper en licens och ett metspö", ger: { F: 2 }, kop: [1, "en licens"] }],
+    ] }],
+  ] },
+  // Rädd för alla som vill ha pengar
+  { svar: "mejeri-1", val: [
+    ["Nej, det är en säljare.", { svar: "mejeri-2", efter: "Lättade", ger: { E: 4 } }],
+    ["Vad vill banken?", { svar: "mejeri-betalt", val: [
+      ["Ja, gärna.", { svar: "mejeri-bank", efter: "Tror att vi är banken", ger: { F: -3 } }],
+      ["Inte i dag.", { svar: "mejeri-igen", efter: "Vill bli uppringda igen", ger: { F: 4 } }],
+    ] }],
+  ] },
+  // Ren tur
+  { svar: "grus-1", val: [
+    ["Vad roligt! Hur fungerar det?", { svar: "grus-2", val: [
+      ["Prova ”Sommar2019”.", { tur: .5, svar: "grus-ratt", efter: "Inloggade. Köper två till.", ger: { F: 3 }, kop: [2, "två licenser"], miss: { svar: "grus-fel", efter: "Utelåsta sedan nyss", ger: { F: -2 } } }],
+      ["Jag skickar det till IT.", { svar: "grus-it", efter: "Väntar på IT sedan 2019" }],
+    ] }],
+    ["Då är det dags att förnya!", { svar: "grus-fornya", efter: "Vet inte vad de har köpt", ger: { F: -2 } }],
+  ] },
+  // Fastnade mellan två möten: allt utom ett möte fungerar
+  { svar: "hiss-1", val: [
+    ["Den blev klar precis nu.", { svar: "hiss-2", efter: "Köper fem licenser", ger: { F: 5, L: -6 }, kop: [5, "fem licenser"], mejl: true }],
+    ["Vad är det ni behöver?", { svar: "hiss-behov", val: [
+      ["Den kommer om en minut.", { svar: "hiss-2", efter: "Köper fem licenser", ger: { F: 5, L: -6 }, kop: [5, "fem licenser"], mejl: true }],
+      ["Då bokar vi ett möte.", { svar: "hiss-mote", efter: "Fastnade mellan tre möten", ger: { F: -3 } }],
+    ] }],
+  ] },
 ];
 const AFFAR_MEJL = { fran: "Chefen", amne: "Kvarnby Hiss", text: "Tack för din insats. Fem licenser är också licenser. Nu vill jag se dig göra det i stor skala.", svar: "Tack! Jag ringer alla jag inte har ringt." };
 // Dagen efter att man har satt alla till "Dialog pågår"

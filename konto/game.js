@@ -28,7 +28,7 @@ const INSTALLNINGAR = {
   hrKollar: .45,       // Hur ofta HR kommer och ser efter om man lever (första gången alltid)
   start: { F: 55, L: 0, E: 75 },   // Förtroende, Luft, Energi
   natt: 6,             // Energi man får tillbaka varje natt
-  provision: 1200,     // För den enda riktiga affären i Tratten. Räcker en bit på hyran.
+  provision: 240,      // För varje licens man säljer genom att ringa i Tratten. Räcker en bit på hyran.
   konto: 4200, lon: 6000, tarta: 340, hyra: 12500,
   lasfart: 26,         // Millisekunder per bokstav i pratrutan
   steg: 4500,          // Millisekunder från att stegen hörs tills någon tittar in
@@ -278,23 +278,30 @@ function mejlVal(i, hur) {
 }
 function ritaTratten() {
   const pagar = crm.every((r) => r[1] === "Dialog pågår");
-  return [...S.sma, ...S.affarer].map((a) => `<div class="brev"><h3>${a.namn}</h3><dl class="siffror"><dt>Värde enligt dig</dt><dd>${a.sald ? "Litet" : milj(a.v)}</dd><dt>Värde enligt kunden</dt><dd class="${a.riktig ? "" : "rodtext"}">${a.sald ? "Fem licenser" : a.riktig ? milj(a.v) : "Vilken kund?"}</dd><dt>Status</dt><dd>${a.sald ? "Såld" : a.dod ? "Vilar" : "Ser bra ut"}</dd></dl></div>`).join("")
+  return [...S.sma, ...S.affarer].map((a) => `<div class="brev"><h3>${a.namn}</h3><dl class="siffror"><dt>Värde enligt dig</dt><dd>${a.sald ? "Litet" : milj(a.v)}</dd><dt>Värde enligt kunden</dt><dd class="${a.riktig ? "" : "rodtext"}">${a.sald ? a.antal[0].toUpperCase() + a.antal.slice(1) : a.riktig ? milj(a.v) : "Vilken kund?"}</dd><dt>Status</dt><dd>${a.sald ? "Såld" : a.dod ? "Vilar" : "Ser bra ut"}</dd></dl></div>`).join("")
     + `<button class="knapp stark bred" data-crm="alla" ${pagar || crmTryckt ? "disabled" : ""}>Sätt alla till ”Dialog pågår”</button><table class="crm">${crm.map(([n, s], i) => `<tr><td><b>${n}</b><small class="${s === "Dialog pågår" ? "pagar" : ""}">${s}</small></td><td><button class="knapp" data-crm="${i}" ${ringda[i] || S.E < 5 ? "disabled" : ""}>${ringda[i] ? "Ringt" : "Ring"}</button></td></tr>`).join("")}</table>`;
 }
 // Ett tryck gör alla rader fina. Att ringa på riktigt tar tid och kraft, men någon svarar alltid och en av dem köper.
 const crm = CRM.map((r) => [...r]); let crmTryckt = false, crmGanger = 0;
-const ringda = {};
+const ringda = {}, blanda = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 async function ringKund(i) {
-  const k = CRM_SAMTAL[i]; nyssKlar = true; kostaOvertid();
+  let k = CRM_SAMTAL[i]; nyssKlar = true; kostaOvertid();
   await avbrott(async () => {
     $("fonster").hidden = true; NAMN.kund = CRM[i][0]; await telefon(true, CRM[i][0]);
-    for (const r of k.rader) await sag("ring/" + r);
-    $("prat").hidden = true; $("samtal").lastChild.textContent = "Samtalet avslutades"; k.affar ? LJUD.bra() : LJUD.dalig(); await vanta(800); lagtPa();
+    // Kunden svarar, man väljer riktning, och kunden reagerar tills samtalet är slut
+    while (k.val) {
+      k = await fraga("ring/" + k.svar, blanda(k.val.map(([t, h]) => [h, t])));
+      if (k.tur && Math.random() > k.tur) k = k.miss;
+    }
+    await sag("ring/" + k.svar);
+    $("prat").hidden = true; $("samtal").lastChild.textContent = "Samtalet avslutades"; k.kop ? LJUD.bra() : LJUD.dalig(); await vanta(800); lagtPa();
     underTiden = 0; ringda[i] = crm[i][1] = k.efter; S.tid += 3; S.gjort.ringt = (S.gjort.ringt || 0) + 1;
     andra({ E: -5, L: -3 }); if (k.ger) andra(k.ger);
-    if (k.affar) {
-      S.sma.push({ namn: k.affar, riktig: true, sald: true }); S.konto += I.provision; S.gjort.affar = true; S.tillbaka.push(AFFAR_MEJL);
-      await sag("ring/b-affar"); await gar(); notis(`<b>Banken</b>Provision: ${kr(I.provision)}`, "", 6000, () => oppna("banken"));
+    if (k.kop) {
+      const pengar = k.kop[0] * I.provision;
+      S.sma.push({ namn: `${CRM[i][0]}, ${k.kop[1]}`, riktig: true, sald: true, antal: k.kop[1] }); S.konto += pengar; if (k.mejl) S.tillbaka.push(AFFAR_MEJL);
+      if (!S.gjort.affar) await sag("ring/b-affar"); S.gjort.affar = true;
+      await gar(); notis(`<b>Banken</b>Provision: ${kr(pengar)}`, "", 6000, () => oppna("banken"));
     }
     ritaFonster();
   });

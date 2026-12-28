@@ -33,6 +33,10 @@ const KUNDER = {
 // Egen regi där rollens vanliga ton inte passar
 const REGI = {
   "ring/mejeri-2": "hugely relieved", "ring/tra-2": "disappointed, still kind", "ring/frys-2": "genuinely impressed",
+  "ring/tra-kaffe": "caring, motherly", "ring/tra-licens": "warm, strict", "ring/tra-prata": "touched, warm",
+  "ring/plat-omtanke": "touched, still formal", "ring/gummi-skvaller": "hushed, gossiping", "ring/frys-nej": "dry, satisfied",
+  "ring/el-ljuger": "amused, kind", "ring/mejeri-bank": "horrified", "ring/grus-ratt": "amazed, happy", "ring/grus-fel": "calm, resigned",
+  "ring/hiss-behov": "flat, impatient", "ring/hiss-mote": "tired, curt",
   "fre/hogst": "thrilled, booming, confident", "v2/lysande-chef": "delighted", "v2/folja": "delighted, self-satisfied",
 };
 // Så sägs repliken, när det som står i rutan läses konstigt

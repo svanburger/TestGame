@@ -112,8 +112,10 @@ spelet. **[A]**
   sagt en högre siffra uppåt, så man höjer någons cell tills det stämmer. Den
   man väljer hör av sig dagen efter. Man kan också skicka in sanningen. **[F]**
 - **Att anstränga sig ska löna sig, lite.** **[A]** Ringer man en kund i Tratten
-  svarar alltid någon. En tror att det är sonen som ringer. **[A]** En av åtta
-  köper på riktigt, och ger provision. Den hade väntat på en offert i två år. **[F]**
+  svarar alltid någon. En tror att det är sonen som ringer. **[A]** Man väljer själv
+  vad man säger, minst två knappar, och kunden reagerar olika. **[A]** Varje kund har
+  sin egen nyckel: omtanke, skvaller, ett intresse, ärlighet eller ren tur. Fyra kan
+  köpa på riktigt, och varje licens ger provision, men aldrig nog till hela hyran. **[F]**
 - **Tratten (CRM):** en knapp sätter alla kunder till "Dialog pågår". **[A]**
   Det ger förtroende direkt och mer luft. Att ringa på riktigt tar tid och ger
   ett nej, men minskar luften. **[F]**
@@ -370,7 +372,7 @@ skrivs. **[A]**
 - Korta repliker som går att läsa medan det plingar.
 
 ## Röster (beslutat 28 december 2026)
-- Spelaren är tyst och har bara text. Alla andra har röst, 149 repliker i `ljud/`.
+- Spelaren är tyst och har bara text. Alla andra har röst, 168 repliker i `ljud/`.
 - Berättaren har en egen, nyskapad röst: gammalt nyhetsankare, kraftig, skrovlig, saklig. Han låter aldrig om att han vet att det är roligt.
 - Texten följer rösten och går vidare när den har talat klart. Utan ljud gäller vanlig läsfart.
 - Ändras en replik i `manus.js`: ta bort dess ljudfil och kör `node konto/verktyg/roster.mjs kor`, sedan `kolla`. Roller, röster och regi står överst i skriptet.
