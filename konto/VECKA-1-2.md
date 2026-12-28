@@ -37,6 +37,7 @@ Skrivbordet är tomt. Dörren till höger öppnas utan knackning.
 | Vem | Replik |
 |-----|--------|
 | Pernilla | Hej! Jag knackar inte, för här har vi öppna dörrar. |
+| Pernilla | Jag heter Pernilla och jobbar med HR. Vad roligt att du är här! Till mig kan du komma med precis allt. |
 | Pernilla | Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. |
 | Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Och hur mår du? |

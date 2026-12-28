@@ -421,7 +421,7 @@ async function lova(namn, minst = 0) {
 const DAG = {
   async 1() {
     LJUD.start(); await vanta(900);
-    for (const r of ["dorr", "familj", "foretradare"]) await sag("v1/" + r);
+    for (const r of ["dorr", "pernilla", "familj", "foretradare"]) await sag("v1/" + r);
     const v = await fraga("v1/mar", [["bra", "Bara bra!"], ["nervos", "Lite nervös"]]);
     await sag("v1/mar-" + v); await sag(`v1/mar-${v}-svar`); await sag("v1/b-bra");
     await jobba();

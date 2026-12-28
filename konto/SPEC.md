@@ -127,6 +127,7 @@ spelet. **[A]**
 
 | Vem | Replik |
 |-----|--------|
+| Pernilla | Jag heter Pernilla och jobbar med HR. Vad roligt att du är här! Till mig kan du komma med precis allt. |
 | Pernilla | Välkommen till Corporate Accounts! Vi har sett *så* mycket fram emot dig. |
 | Pernilla | Här är vi inte kollegor. Vi är en familj. |
 | Pernilla | Det viktigaste för oss är att du mår bra. Det näst viktigaste kommer i ett separat mejl. |
