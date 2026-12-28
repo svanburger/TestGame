@@ -192,7 +192,7 @@ async function korHandelse(h, sen) {
   if (lage.upptagen) return; lage.upptagen = true; try {
     if (h.typ === 'karl') { await visaFilm(filmNyttKarl(h.nr)); fram().nya = Math.max(fram().nya, h.nr + 1); klarHandelse(); sen(); }
     if (h.typ === 'upphandling') { $('slut').hidden = true; await new Promise(f => depa.upphandling(f)); lage.handelse = null; kladBil(); sen(); }
-    if (h.typ === 'final') { await visaFilm(FINAL1); lage.efterTorget = sen; nyTur(TORGET); lasUpp('final/priset', true); }
+    if (h.typ === 'final') { await visaFilm(FINAL1); lage.efterTorget = sen; nyTur(TORGET); skylta('Sista uppdraget', 'Sortera priset. Sedan är det fest.', 8); }
   } finally { lage.upptagen = false; }
 }
 async function slutPaFinalen() { if (lage.upptagen) return; lage.upptagen = true; try { await visaFilm(FINAL2); const f = fram(); if (!f.final) { f.final = 1; f.ager.tak.push('pris'); f.tak = 'pris'; poang(500); if (handelse(f.handelser).typ === 'final') f.handelser++; } kladBil(); P.sparaFramsteg(); (lage.efterTorget || (() => nyTur(0)))(); } finally { lage.upptagen = false; } }

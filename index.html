@@ -9,6 +9,20 @@
   <meta name="apple-mobile-web-app-title" content="Bajskorv Studios">
   <meta name="theme-color" content="#1b2a4a">
   <title data-en="Bajskorv Studios – Our Games">Bajskorv Studios – Våra spel</title>
+  <!-- Bilden och texten som syns när man delar länken, till exempel i WhatsApp -->
+  <meta name="description" content="Små spel som körs direkt i webbläsaren. Gratis, för barn och vuxna.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bajskorv Studios">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:url" content="https://svanburger.github.io/TestGame/">
+  <meta property="og:title" content="Bajskorv Studios">
+  <meta property="og:description" content="Små spel som körs direkt i webbläsaren. Gratis, för barn och vuxna.">
+  <meta property="og:image" content="https://svanburger.github.io/TestGame/dela/hem.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bajskorv Studios">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -145,9 +159,11 @@
     .kort {
       display: grid;
       justify-items: center;
-      gap: 8px;
-      padding: 28px 20px;
+      align-content: start;
+      gap: 6px;
+      padding: 0 0 22px;
       border-radius: 28px;
+      overflow: hidden;
       color: #2b1d0e;
       text-decoration: none;
       box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25);
@@ -179,20 +195,30 @@
     .kort-aventyr { background: #ffd6a8; }
     .kort-matte { background: #f5cba7; }
 
-    .ikon {
-      font-size: 5rem;
-      line-height: 1;
+    .kortbild {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      margin-bottom: 8px;
     }
 
     .namn {
       font-size: 1.7rem;
       font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      text-wrap: balance;
+      padding: 0 16px;
     }
 
     .beskrivning {
       font-size: 1.05rem;
       text-align: center;
-      max-width: 30ch;
+      text-wrap: balance;
+      max-width: 34ch;
+      padding: 0 16px;
     }
 
     /* Knappen för att byta språk, uppe till höger */
@@ -314,70 +340,71 @@
     <h1 data-en="Our games">Våra spel</h1>
     <button class="topplistaknapp" type="button" data-topplista="" data-en="🏆 High scores">🏆 Topplista</button>
     <nav class="spel">
+      <!-- De nyaste och största spelen ligger överst. Bilderna finns i dela/kort (800 × 450). -->
       <a class="kort kort-sopbil" href="sopbil/">
-        <span class="ikon">🚛</span>
+        <img class="kortbild" src="dela/kort/sopbil.jpg" width="800" height="450" alt="">
         <span class="namn" data-en="One More Bin">Ett kärl till</span>
         <span class="beskrivning" data-en="The town's new leaders are thinking big. Help Börje sort the rubbish. In Swedish.">Fjärhällas nya styre satsar stort. Hjälp Börje att sopsortera.</span>
       </a>
       <a class="kort kort-jul" href="jul/">
-        <span class="ikon">🎅</span>
+        <img class="kortbild" src="dela/kort/jul.jpg" width="800" height="450" alt="">
         <span class="namn" data-en="Santa's Workshop Inc.">Tomtens verkstad AB</span>
         <span class="beskrivning" data-en="Santa is on sick leave. Now you run the workshop – all December long.">Tomten är sjukskriven. Nu är det du som är chef – hela december.</span>
       </a>
-      <a class="kort kort-stjarnor" href="stjarnor/">
-        <span class="ikon">⭐</span>
-        <span class="namn" data-en="Catch the Stars">Fånga stjärnorna</span>
-        <span class="beskrivning" data-en="Catch what falls and dodge the bombs.">Fånga det som faller och undvik bomberna.</span>
+      <a class="kort kort-bajsbyn" href="bajsbyn/">
+        <img class="kortbild" src="dela/kort/bajsbyn.jpg" width="800" height="450" alt="">
+        <span class="namn" data-en="Poop Village">Bajsbyn</span>
+        <span class="beskrivning" data-en="Find Grandpa's golden poops in 3D. Levels, races and a calm mode.">Hitta morfars guldbajsar i 3D. Banor, jakt mot klockan och ett lugnt läge.</span>
       </a>
-      <a class="kort kort-parkour" href="parkour/">
-        <span class="ikon">🐱</span>
-        <span class="namn" data-en="Parkour Cat">Parkourkatten</span>
-        <span class="beskrivning" data-en="Jump, do flips and watch out for the evil animals.">Hoppa, gör volter och akta dig för de onda djuren.</span>
+      <a class="kort kort-aventyr" href="aventyr/">
+        <img class="kortbild" src="dela/kort/aventyr.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Home Alone on Saturday">Ensamma hemma på lördag</span>
+        <span class="beskrivning" data-en="An adventure in 3D. Feed the cat, stop the water and find Kanel!">Ett äventyr i 3D. Mata katten, stoppa vattnet och hitta Kanel!</span>
       </a>
-      <a class="kort kort-pappa" href="pappa/">
-        <span class="ikon">🛋️</span>
-        <span class="namn" data-en="Let Dad Rest">Låt pappa vila</span>
-        <span class="beskrivning" data-en="Play and tidy up – but quietly, so Dad can rest.">Lek och städa – men tyst, så att pappa får vila.</span>
-      </a>
-      <a class="kort kort-hund" href="hund/">
-        <span class="ikon">🐕</span>
-        <span class="namn" data-en="Dog Walk">Hundpromenaden</span>
-        <span class="beskrivning" data-en="Walk the dog, pick up the poop and try to get home.">Gå ut med hunden, plocka upp bajset och försök ta dig hem.</span>
-      </a>
-      <a class="kort kort-fis" href="fis/">
-        <span class="ikon">💨</span>
-        <span class="namn" data-en="Just the Right Push">Lagom tryck</span>
-        <span class="beskrivning" data-en="Fart as much as you can – but don't push too hard!">Fisa så mycket du kan – men tryck inte för hårt!</span>
-      </a>
-      <a class="kort kort-bord" href="bord/">
-        <span class="ikon">🍽️</span>
-        <span class="namn" data-en="The Seating Plan">Bordsplaceringen</span>
-        <span class="beskrivning" data-en="Seat the family so that everyone is happy. A puzzle!">Placera släkten så att alla blir nöjda. Ett pussel!</span>
+      <a class="kort kort-skidor" href="skidor/">
+        <img class="kortbild" src="dela/kort/skidor.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Grandpa's Going Downhill">Det går utför med Morfar</span>
+        <span class="beskrivning" data-en="Steer Grandpa down the ski slope. Gates, jumps and trees in four slopes.">Styr Morfar nerför skidbacken. Portar, hopp och granar i fyra backar.</span>
       </a>
       <a class="kort kort-matte" href="matte/">
-        <span class="ikon">🐱</span>
+        <img class="kortbild" src="dela/kort/matte.jpg" width="800" height="450" alt="" loading="lazy">
         <span class="namn" data-en="Gerald the Cat's Maths Trip">Katten Görans matteresa</span>
         <span class="beskrivning" data-en="Help Gerald find his golden bell – with maths.">Hjälp Göran att hitta sin guldbjällra – med matte.</span>
       </a>
       <a class="kort kort-godis" href="godis/">
-        <span class="ikon">🎃</span>
+        <img class="kortbild" src="dela/kort/godis.jpg" width="800" height="450" alt="" loading="lazy">
         <span class="namn" data-en="Trick or Treat">Bus eller godis</span>
         <span class="beskrivning" data-en="Knock on doors and collect candy before 8 o'clock.">Ring på hos grannarna och samla godis innan klockan slår 20.</span>
       </a>
-      <a class="kort kort-aventyr" href="aventyr/">
-        <span class="ikon">🏠</span>
-        <span class="namn" data-en="Home Alone on Saturday">Ensamma hemma på lördag</span>
-        <span class="beskrivning" data-en="An adventure in 3D. Feed the cat, stop the water and find Kanel!">Ett äventyr i 3D. Mata katten, stoppa vattnet och hitta Kanel!</span>
+      <a class="kort kort-hund" href="hund/">
+        <img class="kortbild" src="dela/kort/hund.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Dog Walk">Hundpromenaden</span>
+        <span class="beskrivning" data-en="Walk the dog, pick up the poop and try to get home.">Gå ut med hunden, plocka upp bajset och försök ta dig hem.</span>
       </a>
-      <a class="kort kort-bajsbyn" href="bajsbyn/">
-        <span class="ikon">💩</span>
-        <span class="namn" data-en="Poop Village">Bajsbyn</span>
-        <span class="beskrivning" data-en="Find Grandpa's golden poops in 3D. Levels, races and a calm mode.">Hitta morfars guldbajsar i 3D. Banor, jakt mot klockan och ett lugnt läge.</span>
+      <a class="kort kort-fis" href="fis/">
+        <img class="kortbild" src="dela/kort/fis.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Just the Right Push">Lagom tryck</span>
+        <span class="beskrivning" data-en="Fart as much as you can – but don't push too hard!">Fisa så mycket du kan – men tryck inte för hårt!</span>
       </a>
-      <a class="kort kort-skidor" href="skidor/">
-        <span class="ikon">⛷️</span>
-        <span class="namn" data-en="Grandpa's Going Downhill">Det går utför med Morfar</span>
-        <span class="beskrivning" data-en="Steer Grandpa down the ski slope. Gates, jumps and trees in four slopes.">Styr Morfar nerför skidbacken. Portar, hopp och granar i fyra backar.</span>
+      <a class="kort kort-bord" href="bord/">
+        <img class="kortbild" src="dela/kort/bord.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="The Seating Plan">Bordsplaceringen</span>
+        <span class="beskrivning" data-en="Seat the family so that everyone is happy. A puzzle!">Placera släkten så att alla blir nöjda. Ett pussel!</span>
+      </a>
+      <a class="kort kort-pappa" href="pappa/">
+        <img class="kortbild" src="dela/kort/pappa.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Let Dad Rest">Låt pappa vila</span>
+        <span class="beskrivning" data-en="Play and tidy up – but quietly, so Dad can rest.">Lek och städa – men tyst, så att pappa får vila.</span>
+      </a>
+      <a class="kort kort-parkour" href="parkour/">
+        <img class="kortbild" src="dela/kort/parkour.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Parkour Cat">Parkourkatten</span>
+        <span class="beskrivning" data-en="Jump, do flips and watch out for the evil animals.">Hoppa, gör volter och akta dig för de onda djuren.</span>
+      </a>
+      <a class="kort kort-stjarnor" href="stjarnor/">
+        <img class="kortbild" src="dela/kort/stjarnor.jpg" width="800" height="450" alt="" loading="lazy">
+        <span class="namn" data-en="Catch the Stars">Fånga stjärnorna</span>
+        <span class="beskrivning" data-en="Catch what falls and dodge the bombs.">Fånga det som faller och undvik bomberna.</span>
       </a>
     </nav>
   </main>

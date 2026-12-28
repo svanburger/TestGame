@@ -28,7 +28,8 @@ export const TURER = [
     karl: [5, 4, 5, 5, 5], blanda: true, trafik: true, vind: 1.2, hinder: ['bil', 'arbete', 'gass', 'bil'], omorg: 2,
   },
   { // finalens sista uppdrag. Har ingen topplista, och finns därför inte bland gatorna man väljer.
-    namn: 'Paradgatan', text: 'Sista uppdraget: sortera priset.', sopor: 'pris', stopp: 1, sorter: ['papper', 'plast', 'metall', 'kanske'], lat: 'vi-sjunger-anda',
+    namn: 'Paradgatan', text: 'Sista uppdraget: sortera priset.', sopor: 'pris', stopp: 1, sorter: ['papper', 'plast', 'metall', 'kanske'], lat: 'plats-for-en-till', // kommunsången sparas till festen efteråt
+   
     himmel: [[1, .8, .6], [.66, .82, .96], [.24, .5, .84]], dimma: 0xf3d8ba, sol: [0xffe4b8, 3.5], fyll: [0xd6e6ff, 0xb79a70, 1.4], miljo: 1,
     lov: [0x5f8f3c, 0x7da544, 0xe8518a, 0xffb51f, 0x2f8fe0], gras: '#8fae58', vag: '#8d8378', gang: '#c4b59c', fonster: .8,
     karl: [4], hinder: [''], omorg: 9,

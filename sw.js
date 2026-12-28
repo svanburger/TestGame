@@ -29,7 +29,8 @@ const FILER = [
   "apple-touch-icon.png",
   "ikon-192.png",
   "ikon-512.png",
-  ...["stjarnor", "parkour", "pappa", "hund", "fis", "bord", "godis", "aventyr", "bajsbyn", "matte", "skidor", "jul"].flatMap((spel) => [spel + "/", spel + "/game.js"]),
+  ...["stjarnor", "parkour", "pappa", "hund", "fis", "bord", "godis", "aventyr", "bajsbyn", "matte", "skidor", "jul"].flatMap((spel) => [spel + "/", spel + "/game.js", "dela/kort/" + spel + ".jpg"]),
+  "dela/kort/sopbil.jpg",
   // Tomtens verkstad har fyra filer till (ljudfilerna med röster sparas när de spelas)
   "jul/texter.js",
   "jul/grafik.js",
@@ -45,6 +46,7 @@ const FILER = [
   "sopbil/",
   ...["spel", "delar", "varld", "bil", "hog", "kran", "figur", "hinder", "saker", "sopor", "turer", "ljud", "intro", "spelare", "moln", "sorter", "affar", "manus", "pynt", "gavor", "depa", "filmer", "kuliss", "ansikte", "lib/three-r188"].map((fil) => "sopbil/" + fil + ".js"),
   "sopbil/stil.css",
+  "sopbil/bil.png",
   ...["borje", "gerd", "idris", "alva", "noor", "elton", "tuva", "radio", "vaxeln"].map((f) => "sopbil/fig/" + f + ".png"),
   ...[500, 600, 700].map((vikt) => "sopbil/lib/fredoka-latin-" + vikt + "-normal.woff2"),
   ...["borje", "idris", "gerd", "viveka", "bo", "fax", "rosa", "lila", "gron", "brun", "alva", "noor", "elton", "tuva", "yngve", "gunbritt", "jury1", "jury2"].flatMap((f) => ["sopbil/fig/" + f + ".bin", "sopbil/fig/" + f + ".json"]),
@@ -75,7 +77,7 @@ self.addEventListener("fetch", (e) => {
   const fraga = e.request;
   if (fraga.method !== "GET" || new URL(fraga.url).origin !== self.location.origin) return;
   // Låtarna i Ett kärl till strömmas i bitar. Safari spelar dem bara om de kommer direkt från servern.
-  if (/\/sopbil\/ljud\/(lat-|jingel-|tyst)/.test(fraga.url)) return;
+  if (/\/sopbil\/ljud\/(lat-|final-sang|jingel-|tyst)/.test(fraga.url)) return;
   e.respondWith(hamta(fraga));
 });
 
