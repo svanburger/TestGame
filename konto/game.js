@@ -103,7 +103,7 @@ const LJUD = {
   berattare: () => ton(58, 1.4, "sine", .22, 0, 46),
   bra: () => { ton(520); ton(780, .2, "sine", .07, .1); }, dalig: () => ton(210, .35, "triangle", .13, 0, 110),
 };
-addEventListener("pointerdown", () => { try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "playback"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state !== "running" && !paus) ac.resume(); forhamtaRoster(); } catch { /* inget ljud */ } }, true);
+for (const h of ["pointerdown", "keydown"]) addEventListener(h, () => { try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "playback"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state !== "running" && !paus) ac.resume(); forhamtaRoster(); } catch { /* inget ljud */ } }, true);
 
 // ---------- mätarna ----------
 const MATARE = { F: "Förtroende", L: "Luft", E: "Energi" };
@@ -795,6 +795,12 @@ async function hyran() {
 }
 
 // ---------- inloggning och slut ----------
+// Sidan har laddats om, och webbläsaren släpper inte fram något ljud förrän man har tryckt en gång
+const loggaInIgen = (dag) => new Promise((klar) => {
+  $("skarm").innerHTML = `<div class="mitten"><h1>${DAGAR[(dag - 1) % 5].replace(/^./, (b) => b.toUpperCase())}</h1><p>Vecka ${dag > 5 ? 2 : 1}</p><button class="knapp stark" id="loggaIn">Logga in</button></div>`;
+  $("skarm").hidden = false; $("loggaIn").focus();
+  $("loggaIn").onclick = () => { $("skarm").hidden = true; klar(); };
+});
 function loggaIn() {
   const alla = las("konto-spelare", []);
   return new Promise((klar) => {
@@ -877,6 +883,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { pau
   let om = null; try { om = sessionStorage.getItem("konto-om"); sessionStorage.removeItem("konto-om"); } catch { /* privat läge */ }
   if (om) S.namn = om; else await loggaIn();
   let fran = 1; try { const h = JSON.parse(sessionStorage.getItem("konto-dag")); sessionStorage.removeItem("konto-dag"); if (h && om) fran = hoppaTill(h); } catch { /* börjar på måndag */ }
+  if (om) await loggaInIgen(fran);
   for (S.dag = fran; S.dag <= 10; S.dag++) {
     if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt * (S.dag === 6 ? 3 : 1)); visaMatare(); }
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
