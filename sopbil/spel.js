@@ -105,7 +105,7 @@ const plus = (t, vid) => { const p = $('plus'); p.textContent = t; if (vid) { vi
 const poang = n => { const forr = lage.poang; lage.poang = Math.max(0, forr + n); $('poang').textContent = lage.poang; const d = lage.poang - forr; if (!d) return; const f = fram(); f.kudos = Math.max(0, f.kudos + d); f.totalt = Math.max(0, f.totalt + d); };
 let skyltTid = 0; const skylta = (a, b = '', tid = 3.2) => { $('skylten').replaceChildren(a, Object.assign(document.createElement('small'), {textContent: b})); $('skylten').classList.add('visa'); skyltTid = tid; };
 // Vad som ligger i kärlen: visas när man lyfter, och förklaras när man tömt
-const SORTFARG = Object.fromEntries(Object.entries(FARG).map(([t, f]) => [t, '#' + f.toString(16).padStart(6, '0')])), innehall = (tema, sort) => SOPOR[tema][sort] || NYASOPOR[sort], sopnamn = (tema, sort) => SOPOR[tema][sort] ? `${tema}-${sort}` : sort, lada = {hord: new Set(), sak: null, tid: 0, pant: 0};
+const SORTFARG = Object.fromEntries(Object.entries(FARG).map(([t, f]) => [t, '#' + f.toString(16).padStart(6, '0')])), innehall = (tema, sort) => SOPOR[tema][sort] || NYASOPOR[sort], sopnamn = (tema, sort) => SOPOR[tema][sort] ? `${tema}-${sort}` : sort, lada = {vid: -1, sak: null, tid: 0, pant: 0};
 // Soporna lottas som ur en kortlek: alla sorter kommer en gång innan leken blandas om, och aldrig samma två gånger i rad
 const lekar = {}, dra1 = (nyckel, antal) => {
   const l = lekar[nyckel] ??= {kort: [], sist: -1};
@@ -117,12 +117,12 @@ let vantar = null; // det Växeln ska säga när Börje har pratat klart
 const sopor = {
   grepp: (sort, k) => {
     const tema = TURER[lage.tur].sopor, l = innehall(tema, sort), i = dra1(tema + sort, l.length), namn = `${sopnamn(tema, sort)}-${i}`; lage.halsat = lage.tid - (lage.tutT ?? -9) < 4; if (sort === 'ek') visaGava(i, k); lada.sak = l[i]; visaSopa(l[i][0], l[i][1], sort, 99);
-    if (!lada.hord.has(namn)) { lada.hord.add(namn); vantar = {namn, till: lage.tid + 9}; } // samma skämt läses bara en gång per tur
+    if (lada.vid !== lage.stopp && !fram().sett.includes('sopor/' + namn)) vantar = {namn, till: lage.tid + 9}; // rösten läser högst ett tips vid varje stopp, och varje tips bara en gång per spelare. Texten syns alltid.
   },
   ratt: () => { lada.tid = 3.5; },
   fel: sort => visaSopa(lada.sak[0], sort === 'ek' || sort === 'kanske' ? `Fel fack. Det här ska i ${KORT[sort] === 'ek' ? 'ekfacket' : 'Kanske'}.` : 'Fel fack. Det här är ' + NAMN[sort].toLowerCase() + '.', sort, 4),
 };
-const lasSopor = () => { if (!vantar) return; if (lage.tid > vantar.till || lage.slut) { vantar = null; return; } if (lage.tid < (lage.pratTill || 0)) return; const v = vantar; vantar = null; L.prataSopa(v.namn, () => !lage.slut); };
+const lasSopor = () => { if (!vantar) return; if (lage.tid > vantar.till || lage.slut) { vantar = null; return; } if (lage.tid < (lage.pratTill || 0)) return; const v = vantar; vantar = null; lada.vid = lage.stopp; L.prataSopa(v.namn, () => !lage.slut).then(t => { if (t) fram().sett.push('sopor/' + v.namn); }); };
 // Skylten och rösten säger samma sak. Börje och Växelns sopprat väntar tills det är sagt.
 const versal = t => t[0].toUpperCase() + t.slice(1);
 let orgNr = 0; const omorganisera = () => { const n = orgNr++ % L.OMORG.length, tid = L.prata('omorg-' + n); skylta(K.bytte?.length ? `${versal(KORT[K.bytte[0][0]])} går på rast. In kommer ${KORT[K.bytte[0][1]]}!` : 'Omorganisation!', L.OMORG[n], Math.max(5.5, tid + .5)); $('bubbla').hidden = true; lage.pratTill = lage.tid + tid; lage.tystTill = Math.max(lage.tystTill || 0, lage.pratTill + 3); };
@@ -314,7 +314,7 @@ function valjGata(i) {
 }
 // En gata kan ha en egen låt. Har man stängt av radion förblir den av.
 const gatansLat = annars => { const n = L.LATAR.findIndex(l => l[0] === TURER[lage.tur].lat); return n < 0 ? annars : n; };
-function nyTur(i) { $('slut').hidden = true; senare = []; gavan.o?.removeFromParent(); gavan.o = null; lada.hord.clear(); $('pant').textContent = lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat), true); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, tut: 0, glas: 0, klirr: 0, park: 0, radRatt: 0, handelse: null, gjorda: new Set()}); $('poang').textContent = 0; kran.nollstall(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); borjaTuren(); }
+function nyTur(i) { $('slut').hidden = true; senare = []; gavan.o?.removeFromParent(); gavan.o = null; lada.vid = -1; $('pant').textContent = lage.pant = 0; vantar = null; L.tystna(); valjGata(i); if (lat >= 0 && gatansLat(lat) !== lat) radio(gatansLat(lat), true); Object.assign(lage, {slut: false, poang: 0, antal: 0, stopp: 0, ratt: 0, pasar: 0, tut: 0, glas: 0, klirr: 0, park: 0, radRatt: 0, handelse: null, gjorda: new Set()}); $('poang').textContent = 0; kran.nollstall(); lage.stoppNr = 1; forsta = true; skylta(TURER[i].namn, TURER[i].text); borjaTuren(); }
 // Efter några sekunder: vilka kärl som gäller i dag, och regeln för det nyaste
 const borjaTuren = () => {
   const f = fram(), o = lage.sorter, n = !f.final && NYA[f.nya - 1]; if (lage.tur === TORGET) return; if (n && !f.sett.includes('regel/' + n.sort)) { sen(4, () => { skylta(n.regel, n.tips, 7); forsta1('regel/' + n.sort); }); } else { if (f.nya) sen(3.6, () => skylta('Dagens kärl', versal(o.a.map(t => KORT[t]).join(', ')), 3.6)); sen(9, () => jagSager('start')); }

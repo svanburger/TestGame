@@ -153,7 +153,7 @@ export const prataIntro = n => { const b = introklipp[n]; return c && b instance
 export const hamtaManus = namn => hamtaGatan(namn.filter(n => INLAST.has(n)));
 export const hamtaFilmljud = namn => Promise.all(namn.filter(n => INLAST.has(n)).map(async n => { introklipp[n] ??= await fetch(`ljud/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
 export async function prataSopa(n, giltig) {
-  if (!c) return; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } if (b && giltig()) spela(b, 1.15);
+  if (!c) return 0; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } return b && giltig() ? spela(b, 1.15) : 0;
 }
 export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning'], ['alla-har-samma-vita-hatt', 'Alla har samma vita hatt'], ['da-gick', 'Dä gick'], ['tva-kronor', 'Fel fack'], ['taxan-hojs', 'Taxan höjs'], ['grovsopor', 'Grovsopor'], ['jag-yrkar-bifall', 'Jag yrkar bifall'], ['vi-sjunger-anda', 'Vi sjunger ändå']];
 // iPhone låter bara en spelare starta av sig själv om den redan har startats av ett tryck. Därför väcks radion tyst när introt börjar.
