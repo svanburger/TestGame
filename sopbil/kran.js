@@ -99,7 +99,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
     const k = K.kar, sort = k.userData.sort, f = K.mal, m = bil.grepp.getWorldPosition(new T.Vector3()); m.y -= .5; hall(m, sort, false, f ? 2.7 : .1); L.skrammel(); K.klara++; K.nyorg = false;
     if (f && f.userData.sort === sort) {
       const mitt = K.avst < .17, lugn = sort === 'glas' && !K.klirr, bas = 10 * K.flyt + (mitt ? 10 : 0) + (lugn ? 15 : 0), n = Math.round(bas * (handel.gang?.(k) || 1)); K.ratt++; if (mitt) K.prick++; poang(n); plus((lugn ? 'Inte ett klirr! ' : mitt ? 'Mitt i prick! ' : 'Rätt fack! ') + '+' + n, f); f.userData.studs = 1; L.poangljud(mitt); for (let i = 0; i < K.flyt; i++) setTimeout(() => L.plopp(i * 2 + 3), 260 + i * 70); K.flyt = Math.min(KRAN.maxFlyt, K.flyt + 1); K.bastaFlyt = Math.max(K.bastaFlyt, K.flyt);
-      sopor.ratt(sort); handel.tomt?.(k, f, true);
+      if (sort !== 'ek') setTimeout(() => bil.fyll(sort), 260); sopor.ratt(sort); handel.tomt?.(k, f, true);
     } else {
       sopor.fel(sort); K.flyt = 1; if (f) { f.userData.studs = 1.4; const fm = new T.Vector3(0, 3.6, 0).applyMatrix4(f.matrixWorld); setTimeout(() => { hall(fm, sort, true, .1); L.rap(); }, 430); plus('Fel fack!', f); } else { L.fel(); plus('Bredvid!', k); }
       sag('int-bra'); handel.tomt?.(k, f, false);
@@ -151,8 +151,8 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
       // Nästa kärl: det klon är över, annars samma som nyss, annars det närmaste
       if (!K.kar) { const st = kvar(); if (u) K.nasta = u; else if (!st.includes(K.nasta)) { K.nasta = null; let d = 99; for (const k of st) { const p = lokal(k), a = Math.hypot(p.x - K.x, p.z - K.z); if (a < d) { d = a; K.nasta = k; } } } } else K.nasta = null;
       const n = K.nasta, nara = n && Math.hypot(lokal(n).x - K.x, lokal(n).z - K.z) < 1.1;
-      K.mh = (K.mh ?? .16) + ((pa ? 3.72 : nara ? 1.68 : .16) - (K.mh ?? .16)) * Math.min(1, dt * 16); mark.position.set(q.x, K.mh, q.z);
-      mm.color.set(K.kar && f ? ratt ? 0x5dff8a : 0xff5a4a : 0xffffff); mark.visible = !u; // över ett kärl räcker den gröna konturen
+      K.mh = (K.mh ?? .16) + ((pa ? 3.72 : .2) - (K.mh ?? .16)) * Math.min(1, dt * 16); mark.position.set(q.x, K.mh, q.z);
+      mm.depthTest = !pa; /* på marken ligger ringen bakom kärlen, så att den inte ser ut att ha träffat */ mm.color.set(K.kar && f ? ratt ? 0x5dff8a : 0xff5a4a : 0xffffff); mark.visible = !u; // över ett kärl räcker den gröna konturen
       if (n) { kant.visible = true; n.getWorldPosition(kant.position); n.getWorldQuaternion(kant.quaternion); kant.userData.lock.rotation.x = n.userData.lock.rotation.x; kant.userData.farg(u ? 0x35e56b : 0xffffff); const d = document.getElementById('duk'); kant.userData.matt(d.clientWidth, d.clientHeight); }
       lage = K.kar ? ratt ? 'ratt' : 'bar' : u ? 'grepp' : null;
     }
@@ -180,5 +180,5 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
   const HP = new T.Vector3(0, -.98, 0), HQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2), UPP = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion();
   const sluta = () => { if (K.kar) slapp(false); K.pa = false; K.fas = null; K.org = 0; K.ner = 0; if (gaslage.k) flyGas(true); };
   const nollstall = () => { K.flyt = K.bastaFlyt = 1; K.prick = 0; K.ringer = 0; const l = vag.sorterVid(1); bil.fack.forEach((f, i) => { f.userData.z = FACKZ[i]; f.userData.blir = f.userData.vagn = null; f.userData.satSort(l[i]); }); };
-  return {finns, K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
+  return {gomMark: () => { mark.visible = false; }, finns, K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
 }

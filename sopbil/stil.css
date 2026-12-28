@@ -10,7 +10,7 @@ button:focus-visible{outline:4px solid #12665e;outline-offset:3px}
 small{font-size:13px}b{font-weight:700}
 .kort{background:#fff8e8;border-radius:16px;box-shadow:0 3px 0 #0003;padding:9px 14px}
 .start .spel{visibility:hidden}
-#kudos{position:fixed;left:var(--v);top:var(--t);min-width:170px}#kudos svg{width:22px;height:22px;fill:#e8791c;vertical-align:-3px;margin-right:6px}#poang{font-size:26px;line-height:1}
+#kudos{position:fixed;left:var(--v);top:var(--t);min-width:170px}#kudos svg{width:22px;height:22px;fill:#e8791c;vertical-align:-3px;margin-right:6px}#poang{font-size:26px;line-height:1}#kudos{white-space:nowrap}#pantrad{margin-left:12px}#pant{font-size:20px;line-height:1}
 #hoger{position:fixed;right:var(--h);top:var(--t);display:flex;gap:10px}#hoger button{min-height:44px;text-align:left}
 #radio[aria-pressed=true]{background:#12665e;color:#fff8e8}
 #matning{font-size:13px;white-space:pre-line}

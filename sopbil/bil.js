@@ -5,6 +5,7 @@
 import * as T from 'three';
 import {SORTER, ikon} from './varld.js';
 import {FARG} from './sorter.js';
+import {hog} from './hog.js';
 import {LACK} from './affar.js';
 import {monsterbild, markebild, takpynt} from './pynt.js';
 import {M, lack, krom, stal, gummi, svart, glas, add, box, cyl, klot, G, F, bild, skylt, bak, satFin} from './delar.js';
@@ -24,6 +25,8 @@ export const VILA = {z: -.3, y: -1.33, u: 5.35, v: .45, o: .1};
 // Hur mycket fetare något blir för varje nivå. Alltid lite till, men aldrig mer än drygt dubbelt
 const tjock = n => 1 + 1.25 * (1 - .75 ** n);
 const tom = g => { for (const o of [...g.children]) { o.geometry.dispose(); o.removeFromParent(); } };
+
+const hogmat = new T.MeshStandardMaterial({vertexColors: true, roughness: .6});
 
 export function byggBil(s) {
   satFin(4);
@@ -67,9 +70,14 @@ export function byggBil(s) {
   const gorFack = (i, t, foralder) => {
     const f = G(foralder, 0, 0, FACKZ[i] || 0), m = M(0xfffffe, {roughness: .4});
     for (const q of [-1, 1]) { box(f, 2.62, .16, .12, .05, m, 0, 3.55, q * .5); box(f, .2, .16, 1.1, .05, m, q * 1.22, 3.55, 0); }
-    box(f, 2.2, .05, 1, .02, m, 0, 2.62, 0); box(f, .08, .62, .98, .035, m, 1.34, 3.16, 0); bak(f); const ram = f.children[0], sk = skylt(f, .56, .56, () => {}, 1.39, 3.16, 0, Math.PI / 2, 260);
-    f.userData = {sort: null, z: FACKZ[i] || 0, studs: 0, satSort: n => { if (f.userData.sort === n) return; f.userData.sort = n; fyllFarg(ram.geometry, FARG[n]); sk.material.map = ikonbild(n); sk.material.needsUpdate = true; }}; f.userData.satSort(t); return f;
+    box(f, 2.2, .05, 1, .02, m, 0, 2.62, 0); box(f, .08, .62, .98, .035, m, 1.34, 3.16, 0); bak(f); const ram = f.children[0], h = new T.Mesh(hog(t), hogmat); h.receiveShadow = true; h.visible = false; f.add(h); const sk = skylt(f, .56, .56, () => {}, 1.39, 3.16, 0, Math.PI / 2, 260);
+    f.userData = {sort: null, z: FACKZ[i] || 0, studs: 0, hog: h, pasSlap: i < 0, satSort: n => { if (f.userData.sort === n) return; f.userData.sort = n; h.geometry = hog(n); f.userData.niva = null; fyllFarg(ram.geometry, FARG[n]); sk.material.map = ikonbild(n); sk.material.needsUpdate = true; }}; f.userData.satSort(t); return f;
   }, fack = SORTER.map((t, i) => gorFack(i, t, kaross));
+
+  // ---------- skräpet i facken: varje sort har sin hög, och den följer med när facken byter plats ----------
+  const mangd = {}, fyll = sort => { mangd[sort] = (mangd[sort] || 0) + 1; };
+  const tomFacken = () => { for (const n of Object.keys(FARG)) mangd[n] = 0; for (const v of vagnar) v.fack.userData.niva = null; for (const f of fack) f.userData.niva = null; };
+  const rorHogar = () => { for (const f of [...fack, ...vagnar.filter(v => v.g.visible).map(v => v.fack)]) { const u = f.userData, h = u.hog, pa = u.pasSlap, mal = mangd[u.sort] ? 1 - .74 ** mangd[u.sort] : 0; u.niva = u.niva == null ? mal : u.niva + (mal - u.niva) * .12; h.visible = u.niva > .02; h.position.y = pa ? 2.8 + u.niva * .62 : 2.5 + u.niva * .98; } };
 
   // ---------- släpet: en vagn för varje kärl utöver de fyra. Där åker facken som vilar i dag ----------
   const vagnar = ['Långt fordon', 'Längre fordon', 'För långt fordon', 'Utredning pågår'].map((ord, i) => {
@@ -83,7 +91,7 @@ export function byggBil(s) {
   });
   const HAK = 4.45, DRAG = 1.45, BAK = .62; let sist = null; // dragkulan på bilen, dragstångens längd och avståndet till nästa krok
   // Vilka sorter som åker med på släpet
-  const satSlap = sorter => { sist = null; vagnar.forEach((v, i) => { v.g.visible = i < sorter.length; if (sorter[i]) v.fack.userData.satSort(sorter[i]); }); };
+  const satSlap = sorter => { sist = null; vagnar.forEach((v, i) => { v.g.visible = i < sorter.length; if (sorter[i]) { v.fack.userData.satSort(sorter[i]); mangd[sorter[i]] = 1 + i % 2; } }); }; // de som vilar har lite kvar sedan sist
   // Varje vagn vrider sig efter den framför, lika mycket framåt som bakåt. Då kan släpet aldrig vika sig eller fastna.
   const draSlap = (B, dt, rak) => {
     const ny = !sist, dx = ny ? 0 : B.x - sist.x, dz = ny ? 0 : B.z - sist.z, vag = Math.hypot(dx, dz), langt = vag > 8, hall = Math.sign(-dz) || 1; sist = {x: B.x, z: B.z}; let x = B.x + Math.sin(B.a) * HAK, z = B.z + Math.cos(B.a) * HAK, a = B.a;
@@ -158,7 +166,7 @@ export function byggBil(s) {
     }); d.material.needsUpdate = true; }
   };
   satBolag('Rent Generellt', '', LACK.gul.f[2]); satFin(2);
-  return {g, kaross, hjul, blink, hand, grepp, satt, fack, satUtseende, satMarken, markesgrupp, vagnar, satSlap, draSlap, get slap() { return vagnar.filter(v => v.g.visible); }, liv: t => { if (snurr) snurr(t); }};
+  return {g, kaross, hjul, blink, hand, grepp, satt, fack, satUtseende, satMarken, markesgrupp, vagnar, satSlap, draSlap, get slap() { return vagnar.filter(v => v.g.visible); }, fyll, tomFacken, liv: t => { rorHogar(); if (snurr) snurr(t); }};
 }
 const bytes = h => { const f = new T.Color(h); return [f.r, f.g, f.b].map(v => Math.trunc(v * 255)); };
 const fyllFarg = (g, h) => { const c = g.attributes.color, [a, b, d] = bytes(h); for (let i = 0; i < c.count; i++) { c.array[i * 4] = a; c.array[i * 4 + 1] = b; c.array[i * 4 + 2] = d; } c.needsUpdate = true; };

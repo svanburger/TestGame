@@ -96,6 +96,14 @@ export function byggIntro(r, val = {}) {
   function sluta() { if (!klar) return; const k = klar; klar = null; L.tystna(); $('film').hidden = $('film-kudos').hidden = true; k(); s.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh) { o.geometry.dispose(); o.skeleton?.dispose(); if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } } }); sol.sol.shadow.map?.dispose(); }
   return {
     s, kam, TAGNINGAR, lage: () => nr, langd: () => langd, get pa() { return !!klar; },
+    // Ritar allt en gång bakom laddningsskärmen. Annars står bilden still på telefonen medan rösten redan pratar.
+    varm: async () => {
+      if (r.compileAsync) await Promise.race([r.compileAsync(s, kam).catch(() => {}), new Promise(f => setTimeout(f, 8000))]);
+      const gomda = [], fria = []; s.traverse(q => { if (q.isLight) return; if (!q.visible) { gomda.push(q); q.visible = true; } if (q.frustumCulled) { fria.push(q); q.frustumCulled = false; } });
+      const g = r.getContext(), vanta = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); // att läsa en bildpunkt väntar tills allt verkligen är ritat
+      r.render(s, kam); vanta(); for (const q of gomda) q.visible = false; for (const q of fria) q.frustumCulled = true;
+      visaKarl(false); r.render(s, kam); vanta(); await new Promise(f => setTimeout(f, 80));
+    },
     starta: slut => { klar = slut; $('film').hidden = false; nasta(); },
     tryck: () => { if (t > .35) nasta(); }, sluta,
     uppdatera(dt) {
