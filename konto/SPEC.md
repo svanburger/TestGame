@@ -1,0 +1,243 @@
+# Corporate Accounts – specifikation
+
+*Arbetsnamn. "Corporate Account" eller "Corporate Accounts" är inte bestämt.*
+
+Ett satiriskt spel om IT-sälj, för vuxna. Man håller uppe ett luftslott av
+affärer, delegerar allt som går att delegera och rör musen för att inte bli
+gul. Målet är att bli befordrad innan bubblan spricker. Lyckas man börjar
+samma sak om, en nivå upp.
+
+> **Status:** Idé. **Inget är byggt, och inget ska byggas än.** Först ska
+> konceptet slipas och replikerna skrivas (se avsnitt 11).
+>
+> Så här är texten märkt:
+> - **[A]** = Andreas idé eller uttalade önskan.
+> - **[F]** = förslag från bollandet med Claude. Andreas har sagt ja till
+>   helheten ("låter som en plan"), men detaljerna är fria att ändra.
+> - **[Öppen]** = inte bestämt. Samlat i avsnitt 10.
+
+---
+
+## 1. Kärnan
+
+- Varje lögn löser dagens problem och skapar ett större nästa vecka. **[F]**
+- Spelaren är en charmig överlevare i ett absurt system, inte en skurk.
+  Även säljare ska skratta och vilja skicka spelet vidare. **[F]**
+- Spelet behöver inte passa barn, men det ska vara så roligt att man
+  fastnar. **[A]**
+- Man förlorar alltid till slut. **[A]** Frågan är hur högt man hinner och
+  hur stor fallskärmen är. **[F]**
+
+## 2. Skärmen
+
+- Allt utspelar sig på en jobbdator med ett skrivbord som känns som en
+  MacBook. **[A]**
+- Datorn har ett eget, påhittat system. Vi kopierar inte Apples ikoner,
+  logotyper eller namn, och inte heller riktiga chatt- eller säljsystem. Då
+  kan menyer, felmeddelanden och uppdateringar också bli skämt. **[F]**
+- Mejl, chattar, samtal och säljsystemet är fönster som poppar upp och slåss
+  om uppmärksamheten. **[F]**
+
+## 3. Öppningen
+
+1. **Inloggning.** Man väljer vem som spelar, som i Ett kärl till, men här är
+   det användarkonton på en inloggningsskärm. **[A]**
+2. **Rakt in på skrivbordet.** **[A]** Startljud, och skrivbordet är nästan
+   tomt. **[F]**
+3. **HR hälsar välkommen** i ett videosamtal som öppnas av sig självt. Hon
+   säger mjuka, snälla och välmenande floskler. **[A]** Hon heter
+   **Pernilla**. *(Hon får inte heta Annika.)* **[A]** att byta namn, **[F]**
+   på det nya.
+4. **Sprickan.** Ganska snart märker man att jobbet inte är som det har
+   sålts in. **[A]** Mejlen börjar plinga medan hon pratar: ett, tre, nitton.
+   Hon låtsas inte om dem. Statuslampan blir gul, hon kommenterar det lika
+   mjukt, och spelaren rör musen av ren reflex. Där har man lärt sig första
+   regeln utan instruktioner. **[F]**
+5. **"Det här är du."** Samma grepp som i introt till Ett kärl till. **[A]**
+   Svart bild och en torr rad. Sedan börjar måndagen. **[F]**
+
+**Första utkast till repliker [F]:**
+
+| Vem | Replik |
+|-----|--------|
+| Pernilla | Välkommen till Corporate Accounts! Vi har sett *så* mycket fram emot dig. |
+| Pernilla | Här är vi inte kollegor. Vi är en familj. Med kvartalsmål. |
+| Pernilla | Det viktigaste för oss är att du mår bra. Det näst viktigaste kommer i ett separat mejl. |
+| Pernilla | Din företrädare har valt att gå vidare. Ganska plötsligt. |
+| Pernilla | Jag ser att du är borta från datorn. Ingen stress. Det loggas bara. |
+| Det här är du | Första dagen på jobbet. Du ligger redan efter. |
+
+Pernilla återkommer hela spelet med samma snälla röst men allt värre
+innehåll. Hon är berättare, handledning och löpande skämt. **[F]**
+
+## 4. Så spelas det
+
+**En vecka, cirka 60–90 sekunder [F]:**
+
+1. **Måndag till torsdag, i realtid.** Saker trillar in. För varje sak väljer
+   man att *göra*, *delegera*, *skjuta upp* eller *låtsas att den är klar*.
+   Man hinner aldrig allt.
+2. **Fredag, forecastmöte.** Tiden stannar. Chefen frågar om affärerna och
+   man väljer hur mycket man lovar.
+3. **Helg.** Man lägger förtroende på en relation, en ursäkt i reserv eller
+   en uppgradering, till exempel en praktikant.
+
+Ett kvartal är åtta veckor, ungefär 10 minuter. Varje nivå på karriärstegen
+är ett kvartal.
+
+**Det man jonglerar:**
+
+- **Statuslampan.** Man måste röra musen för att inte bli gul. **[A]** Andra
+  uppgifter kräver att man håller den stilla, så att de krockar. **[F]**
+- **Luftslottet.** Påhittade affärer måste underhållas. **[A]**
+- **Delegering.** Allt går att skicka vidare. **[A]** Det kommer tillbaka
+  med fler på cc. **[F]**
+- **Relationer med chefer.** **[A]** De är sköldar, tills nästa
+  omorganisation. **[F]**
+- **Floskler.** Man klarar möten genom att kombinera dem. Upprepar man sig
+  blir någon misstänksam. **[F]**
+- **Riktig försäljning.** Det går, men det tar tid och syns knappt. **[F]**
+
+**Lögnerna skapar uppdragen [F].** Spelet minns vad man har sagt, och till
+vem. Exempel:
+
+- *Vecka 2:* Man hittar på en affär med Nordvik Industri på 4 miljoner.
+- *Vecka 3:* Chefen vill se mötesanteckningar. Man delegerar det till Jonas.
+- *Vecka 4:* Jonas har ringt Nordvik, som aldrig har hört talas om en.
+- *Nu:* skyll på Jonas, låt affären glida till nästa kvartal eller försök
+  sälja till Nordvik på riktigt, på två veckor.
+
+Det här är det svåraste att få till och det som gör varje omgång olika.
+
+## 5. De tre mätarna
+
+Andreas gillar de här tre. Behåll dem.
+
+| Mätare | Vad den gör |
+|--------|-------------|
+| **Förtroende** | Tar det slut får man sparken. |
+| **Luft** | Skillnaden mellan vad man har lovat och vad som finns. Mer luft ger fler kontrollfrågor. |
+| **Energi** | Sjunker när man gör saker själv. Är den låg blir svarsalternativen sämre. |
+
+## 6. Teamet
+
+Alla i teamet vill bli mellanchef och slåss om exakt samma tjänst, men med
+olika strategier. **[A]**
+
+| Kollega | Strategi |
+|---------|----------|
+| **Bästisen** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
+| **Stjärnan** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
+| **Viskaren** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
+| **Dimman** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
+
+- Man kan låna allas strategier. **[F]**
+- Kollegorna minns. Den man körde över på nivå 1 kan bli ens chef på
+  nivå 3. **[F]**
+- Figurerna är typer och ska inte gå att känna igen som riktiga personer.
+  **[F]**
+
+## 7. Karriärstegen
+
+När man når toppen blir man mellanchef, och nästa kapitel är sjukt likt det
+förra, fast på mellanchefsnivå. Så fortsätter det uppåt tills man är vd.
+**[A]**
+
+Förslag på nivåer **[F]**: säljare → mellanchef → chef för mellancheferna →
+ledningsgrupp → vd. Samma skrivbord, lite större skärm och en stol som går
+att luta.
+
+**Risken** är att "sjukt likt" även blir långtråkigt. **Lösningen [F]:** den
+egna luften följer med upp.
+
+- *Säljare:* man hittar på Nordvik-affären.
+- *Mellanchef:* man får den som en säker siffra från sitt team och måste lova
+  den vidare uppåt.
+- *Vd:* den står i årsredovisningen.
+
+För varje nivå blir lögnen större och svårare att känna igen som sin egen.
+Varje nivå behöver dessutom minst en ny sak att göra (se avsnitt 10).
+
+## 8. Slutet
+
+Som vd får man ännu större problem: man blir brottsmisstänkt, Säpo stormar
+kontoret eller konkurrenten hackar en. Till slut förlorar man ändå. **[A]**
+
+Fallet kommer ur det spelaren själv har gjort **[F]**:
+
+| Så har man spelat | Så faller man |
+|-------------------|---------------|
+| Mycket luft | Ekobrottsmyndigheten knackar på. Säpo kommer också, men har gått till fel våning. |
+| Allt delegerat | Praktikanten har alla lösenord, och man blir hackad. |
+| Många ovänner | Viskaren har pratat med pressen. |
+
+- **Fallskärmen är poängen** och hamnar på topplistan. **[F]**
+- Man kan **hoppa av i förtid** med den fallskärm man har. Då blir varje
+  befordran ett val: ta pengarna eller klättra ett steg till. **[F]**
+- Sista scenen: Pernilla tackar för "din resa". Skärmen tonar över till en
+  ny inloggning och samma välkomstreplik som i början. **[F]**
+- Nästa omgång är man efterträdaren. Den förra omgångens filer ligger kvar
+  på skrivbordet, till exempel *pipeline_FINAL_v7_riktiga_siffror*, och man
+  ärver sin egen luft. **[F]**
+
+## 9. Det vi kan återanvända från Ett kärl till
+
+| Vad | Var | Till vad |
+|-----|-----|----------|
+| Uppläsning med text, en röst i taget, musiken sänks när någon pratar | `sopbil/ljud.js` (`spela`, `hamtaManus`) | Pernilla, samtal, möten |
+| Hur starkt rösten låter just nu | `sopbil/ljud.js` (`rostniva`) | Pernillas mun i videosamtalet |
+| Manus som visas som text tills ljudfilen finns | `sopbil/manus.js` (`MANUS`, `INLAST`) | Alla repliker. Då går spelet att testa utan röster. |
+| Listan över vad som är kvar att läsa in, och vad det kostar | `sopbil/verktyg/manus.mjs` | Inspelningen |
+| Tagningar med replik, ljudfil och paus | `sopbil/intro.js` (`TAGNINGAR`) | Öppningen och slutscenerna. Scenerna är 3D, så ta upplägget, inte koden rakt av. |
+| Spelarval, gäst, sparade framsteg, intro en gång per spelare | `sopbil/spelare.js` | Inloggningen |
+| Volym för röst och musik var för sig, ljud på iPhone | `sopbil/ljud.js` (`volym`, `starta`) | Samma |
+| Topplistan | `topplista.js` | Fallskärmen |
+
+Använd egna nycklar i `localStorage`, så att spelen inte blandar ihop
+spelarna.
+
+**Rösterna:** enligt `verktyg/manus.mjs` kostar inläsningen ungefär dubbelt
+så många krediter per tecken efter nyår. Skriv ändå klart replikerna först.
+Det är dyrare att läsa in om dem.
+
+## 10. Öppna frågor
+
+1. **Namnet:** Corporate Account, Corporate Accounts eller något annat? Vad
+   heter företaget man jobbar på?
+2. **Pernilla:** äkta godtrogen, eller vet hon precis vad hon gör? *Förslag:
+   man får aldrig riktigt veta.*
+3. **Dator eller mobil?** Musskämtet kräver en mus. *Förslag: dator först.*
+   På pekskärm behövs en annan variant.
+4. **Var ska spelet ligga?** De andra spelen i menyn är för barn. Ska det här
+   synas i menyn, ligga på en egen adress eller få ett eget repo?
+5. **Språk:** bara svenska, som Ett kärl till, eller engelska också?
+6. **Vad är nytt på varje nivå,** så att den inte bara är en repris?
+7. **Hur lång är en hel omgång?** Fem nivåer på 10 minuter är 50 minuter. Går
+   den att pausa och spara?
+8. **Hur vinner man tjänsten?** Räcker det med mest förtroende när kvartalet
+   är slut, eller ska man kunna fälla de andra?
+9. **Utseendet:** ritat, 3D-figurer i videosamtalen eller bara fönster?
+
+## 11. Ordningen
+
+1. **Slipa konceptet.** Gå igenom avsnitt 10 och flytta svaren till rätt
+   avsnitt.
+2. **Skriv replikerna** i `konto/MANUS.md`:
+   - Pernillas välkomsttal och hennes återkomster
+   - kollegorna, med några repliker per strategi
+   - chefens frågor på fredagsmötet och spelarens svar
+   - mejl, chattar och ämnesrader
+   - floskellistan
+   - befordringarna och slutscenerna
+3. **Skissa skrivbordet.**
+4. **Bygg en liten prototyp:** ett kvartal med statuslampan, luftslottet,
+   delegeringen och en chef. Är inte det roligt hjälper det inte att bygga
+   mer.
+5. **Bygg resten,** och läs in rösterna sist.
+
+## 12. Tonen
+
+- Torrt och underspelat. Ju värre innehåll, desto snällare röst.
+- Skämta om systemet, inte om dem som är svaga i det.
+- Inga riktiga företag, produkter eller personer.
+- Korta repliker som går att läsa medan det plingar.
