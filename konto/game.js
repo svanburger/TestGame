@@ -891,6 +891,7 @@ $("autoKnapp").onclick = () => { autoPa = !autoPa; spara("konto-auto", autoPa); 
 $("ljudKnapp").onclick = () => { ljudPa = !ljudPa; spara("konto-ljud", ljudPa); ljudText(); if (ljudPa) forhamtaRoster(); else { rost?.kalla.stop(); if (rundtur) $("turtext").hidden = false; } };   // Texten fortsätter i samma takt, men tyst
 document.addEventListener("visibilitychange", () => { if (document.hidden) { pausa(); ac?.suspend(); } else if (!paus) ac?.resume(); });
 
+new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kvällen inte blinkar till
 (async function spela() {
   visaMatare(); visaIkoner();
   if (new URLSearchParams(location.search).has("ratten") || location.hash === "#ratten") return rattssalen();

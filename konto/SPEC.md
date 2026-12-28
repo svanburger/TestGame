@@ -403,3 +403,7 @@ skrivs. **[A]**
 - Pokern: första gången handlar om hyran. I vecka 2 beror berättaren och ett mejl på hur det gick förra veckan, och motståndarna har fått nya namn av samma skäl. **[F]**
 - Blir man ertappad igen har chefen och Pernilla en följdreplik. Tredje gången räcker en blick. Kvällstexterna har tre varianter var och tas i tur och ordning. **[F]**
 - Dagväljaren kommer ihåg vad man har hört. Hoppar man bakåt får man höra det igen. **[F]**
+
+## Bakgrunden
+- Ett luftslott över ett hav av moln: karriären på luftslott, som skrivbordsbild. Dag på skrivbordet och vid inloggningen, kväll när dagen är slut. **[F]**
+- Bilderna målas av `konto/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**
