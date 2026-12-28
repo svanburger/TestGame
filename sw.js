@@ -43,7 +43,7 @@ const FILER = [
   "matte/matte.css",
   // Ett kärl till: låtarna är stora och sparas inte, så radion är tyst utan internet
   "sopbil/",
-  ...["spel", "delar", "varld", "bil", "kran", "figur", "hinder", "saker", "sopor", "turer", "ljud", "intro", "spelare", "sorter", "affar", "manus", "pynt", "gavor", "depa", "filmer", "lib/three-r188"].map((fil) => "sopbil/" + fil + ".js"),
+  ...["spel", "delar", "varld", "bil", "kran", "figur", "hinder", "saker", "sopor", "turer", "ljud", "intro", "spelare", "sorter", "affar", "manus", "pynt", "gavor", "depa", "filmer", "kuliss", "ansikte", "lib/three-r188"].map((fil) => "sopbil/" + fil + ".js"),
   "sopbil/stil.css",
   ...["borje", "gerd", "idris", "alva", "noor", "elton", "tuva", "radio", "vaxeln"].map((f) => "sopbil/fig/" + f + ".png"),
   ...[500, 600, 700].map((vikt) => "sopbil/lib/fredoka-latin-" + vikt + "-normal.woff2"),

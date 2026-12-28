@@ -49,7 +49,7 @@ export function byggDepa({r, bil, framsteg, spara, kla, bytFigur, tutTyp}) {
     if (f.antal.karl >= 500) statyn(-10.2, 1); if (f.antal.karl >= 1000) statyn(-8.6, .45);
   }
   // Statyn man får vid 500 kärl föreställer någon helt annan
-  async function statyn(x, k) { await laddaFigur('bo').catch(() => {}); const g = G(plan, x, 0, -3.6, .4); g.userData.minne = true; const br = new T.MeshStandardMaterial({color: 0x9a6a3a, metalness: .8, roughness: .4}); box(g, 1.8 * k, 1.2 * k, 1.8 * k, .05, M(0xb8b2a8), 0, .6 * k, 0); const f = figur(g, 'bo', 0, 1.2 * k, 0); f.scale.setScalar(k * 1.1); f.traverse(o => { if (o.isMesh) o.material = br; }); }
+  async function statyn(x, k) { await laddaFigur('bo').catch(() => {}); const g = G(plan, x, 0, -3.6, .4); g.userData.minne = true; const br = new T.MeshStandardMaterial({color: 0x9a6a3a, metalness: .8, roughness: .4}); box(g, 1.8 * k, 1.2 * k, 1.8 * k, .05, M(0xb8b2a8), 0, .6 * k, 0); const f = figur(g, 'bo', 0, 1.2 * k, 0); f.scale.setScalar(k * 1.1); f.userData.brons(); }
   const PLATS = {jag: [-3.7, 3.3, .45], borje: [-7, .6, .7], yngve: [-3.9, 3.7, .5], gunbritt: [2.3, 4, -.15]};
   async function stall(namn, plats) { await laddaFigur(namn); if (!pa) return; const gammal = figurer[plats]; if (gammal?.userData.namn === namn) { gammal.visible = true; return gammal; } gammal?.removeFromParent(); const [x, z, ry] = PLATS[plats], f = figur(s, namn, x, 0, z, ry); f.userData.namn = namn; return figurer[plats] = f; }
 

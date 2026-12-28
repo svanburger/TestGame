@@ -93,10 +93,19 @@ export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEa
 function spela(b, v, dorr) {
   tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b;
   if (dorr) { const d = c.createBiquadFilter(); d.type = 'lowpass'; d.frequency.value = 2400; k.connect(d); d.connect(g); } else k.connect(g); // som genom en dörr
-  k.start(); tal = {k, g, slut: t + b.duration};
+  k.start(); tal = {k, g, slut: t + b.duration, b, fran: t, topp: .05};
   const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(UNDERTAL, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
 }
 export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK, t, .3); } tal = null; }
+// Hur starkt rösten låter just nu (0 till 1) och hur ljust (andel nollgenomgångar), eller -1 när ingen pratar.
+// Läses direkt ur ljudklippet, så ljudkedjan (och iPhone) påverkas inte alls. Används av figurernas munnar.
+const niva = [-1, 0];
+export function rostniva() {
+  if (!c || !tal || tal.slut <= c.currentTime) { niva[0] = -1; return niva; }
+  const d = tal.b.getChannelData(0), s = tal.b.sampleRate, i0 = Math.floor((c.currentTime - tal.fran) * s), n = Math.floor(s * .03); let e = 0, z = 0, m = 0;
+  for (let i = Math.max(0, i0), slut = Math.min(d.length - 1, i0 + n); i < slut; i += 2) { e += d[i] * d[i]; if (d[i] * d[i + 1] < 0) z++; m++; }
+  e = m ? Math.sqrt(e / m) : 0; tal.topp = Math.max(tal.topp, e); niva[0] = e / tal.topp; niva[1] = m ? z / m : 0; return niva;
+}
 export const talar = () => !!(c && tal && tal.slut > c.currentTime);
 export function prata(n) { const b = klipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.1) : 2.6; }
 // Växelns repliker om soporna hämtas när gatan väljs, så att starten inte blir tyngre
