@@ -162,7 +162,7 @@ const MANUS = {
 
   // ---------- när som helst ----------
   "ovr/borta": ["pernilla", "Jag ser att du är borta från datorn. Ingen stress. Det loggas bara."],
-  "ovr/lever": ["pernilla", "Jag ville bara se att du lever. Vad bra! Då skriver jag in det."],
+  "ovr/lever": ["pernilla", "Jag såg att du blev gul i systemet. Jag ville bara se att du lever. Vad bra! Då skriver jag in det."],
   "ovr/ertappad": ["chef", "Förlåt att jag stör, superstjärna. Är det där en kund?"],
   "ovr/ertappad-svar": ["du", "En möjlig kund."],
   "ovr/hr-kollar": ["pernilla", "Jag ville bara se att du satt kvar. Fortsätt må bra!"],

@@ -54,7 +54,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 
 #dagen { position: relative; z-index: 8; height: 5px; background: #11161d; } #dagen i { display: block; height: 100%; background: #f1e7d3; } #dagen.snart i { background: var(--gul); }
 #hem-knapp.nu { background: var(--gul); color: #20262e; box-shadow: 0 4px 18px #0006; }
-#skarm.kvall { animation: skymning .9s ease-out; } @keyframes skymning { from { opacity: 0; } }
+#slojan { position: fixed; inset: 0; z-index: 19; background: #0d141c; opacity: 0; pointer-events: none; transition: opacity 1.05s ease-in-out; } #slojan.mork { opacity: 1; pointer-events: auto; }
 #skarm.kvall { background: linear-gradient(#26364a, #7c6676 62%, #1d2a33 62.2%); } .kvall .slut p { margin: 0 0 16px; font-size: 18px; }
 
 .kvall .brevskriv p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; } .brevskriv .dov { font-size: 14px !important; } #skarm .brevskriv .ord { display: inline; min-height: 0; padding: 3px 7px; border-radius: 6px; background: #fff0c2; color: var(--text); font-weight: 600; text-align: left; border-bottom: 2px solid var(--gul); }

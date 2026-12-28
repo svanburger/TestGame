@@ -14,6 +14,7 @@ const INSTALLNINGAR = {
   dagslangd: { 1: [45, 17], 2: [45, 16] }, langst: 135,
   dag: 80,             // Räknas ut varje morgon med raden ovanför
   hemEfter: 2.5,       // Sekunder från att man blir klar med något efter klockan 17 tills man går hem
+  toning: 1100,        // Millisekunder för skärmen att mörkna mellan dag, kväll och morgon
   hemSenast: 20,       // Så länge får man sitta kvar med något öppet utan att röra det
   overtid: 4,          // Energi som varje sak kostar efter klockan 17
   // Andrum: minst och mest antal sekunder mellan två saker som händer (vecka 1 och 2).
@@ -455,23 +456,29 @@ async function jobba({ chef = false, hr = false } = {}) {
   schema.sort((a, b) => a.vid - b.vid);
   visaIkoner(); $("hem-knapp").hidden = false;
   await new Promise((klar) => dagSlut = klar); dagSlut = null;
-  S.arbetar = false; S.overtid = false; $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
+  S.arbetar = false; S.overtid = false; await tona(true); $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
   // Det som inte ens öppnades märks, och det man gick ifrån kommer tillbaka
   const kvar = S.mejl.splice(0).filter((m) => !m.bara && !m.klar), missade = schema.filter((s) => !s.besok && !s.rapport).length; schema = [];
   // Det som haglade in kostar mindre att strunta i
   if (kvar.length + missade) andra({ F: -3 * (kvar.filter((m) => !m.hagel).length + missade) - kvar.filter((m) => m.hagel).length });
   if (rapport) { rapport = null; andra({ F: -4 }); }
   visaIkoner();
-  if (S.F > 0) await kvall(kvar.length + missade);
+  if (S.F > 0) await kvall(kvar.length + missade); else await tona(false);
 }
 // Kvällen: vad som hände i dag. Man går själv vidare till nästa dag.
+// Mjuk övergång: skärmen mörknar, något byts ut i mörkret, och så ljusnar det igen
+async function tona(morkt) {
+  let el = $("slojan");
+  if (!el) { el = document.createElement("div"); el.id = "slojan"; $("skarm").after(el); el.offsetWidth; }
+  el.classList.toggle("mork", morkt); await vanta(morkt ? I.toning : I.toning * .6);
+}
 function kvall(obesvarade) {
   const d = dagens, dag = DAGAR[(S.dag - 1) % 5], rad = (n, v, dalig) => `<dt>${n}</dt><dd class="${dalig ? "rodtext" : ""}">${v}</dd>`, diff = (k) => { const x = S[k] - d[k]; return x > 0 ? "+" + x : x < 0 ? "−" + -x : "±0"; };
   const antal = [["Besvarade mejl", d.gor], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
   const ord = obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}</dl><div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
-  $("skarm").hidden = false;
-  return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = () => { $("skarm").hidden = true; klar(); }; });
+  $("skarm").hidden = false; tona(false);
+  return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; await tona(false); klar(); }; });
 }
 $("hem-knapp").addEventListener("click", () => { if (!upptagen) dagSlut?.(); });
 
