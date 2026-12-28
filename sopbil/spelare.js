@@ -25,7 +25,8 @@ const NYTT = () => ({kudos: 0, totalt: 0, pant: 0, handelser: 0, nya: 0, final: 
 const fyll = f => { const n = NYTT(); if (!f || typeof f !== 'object') return n; const ut = {...n, ...f}; for (const k of ['verktyg', 'ager', 'antal']) ut[k] = {...n[k], ...f[k]}; return ut; };
 let gastF = fyll(las('sopbil-gast', null)); const klara = new WeakSet();
 // Den som har spelat sedan tidigare får börja med det hon redan har tjänat
-export const framsteg = () => { if (!aktiv) return gastF; if (!klara.has(aktiv)) { const forr = aktiv.framsteg, summa = Object.values(aktiv.rekord || {}).reduce((a, b) => a + b, 0); aktiv.framsteg = fyll(forr); if (!forr) aktiv.framsteg.kudos = aktiv.framsteg.totalt = summa; klara.add(aktiv); } return aktiv.framsteg; };
+const framstegFor = s => { if (!klara.has(s)) { const forr = s.framsteg, summa = Object.values(s.rekord || {}).reduce((a, b) => a + b, 0); s.framsteg = fyll(forr); if (!forr) s.framsteg.kudos = s.framsteg.totalt = summa; klara.add(s); } return s.framsteg; };
+export const framsteg = () => aktiv ? framstegFor(aktiv) : gastF;
 export const sparaFramsteg = () => { framsteg(); if (aktiv) return spara(); try { localStorage.setItem('sopbil-gast', JSON.stringify(gastF)); } catch {} };
 let bytt = () => {}; export const narSpelarenByts = f => { bytt = f; };
 addEventListener('pagehide', () => sparaFramsteg());
@@ -39,6 +40,7 @@ const nyttId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n =>
 const ANSIKTEN = ['idris', 'alva', 'noor', 'elton', 'tuva'];
 export function visaForare(sen) {
   $('forare').replaceChildren(...alla.map(s => { const k = document.createElement('button'), b = new Image(), f = s.framsteg?.figur; b.src = `fig/${ANSIKTEN.includes(f) ? f : 'idris'}.png`; b.alt = ''; k.append(b, s.namn); k.onclick = () => { klar = sen; ta(s); }; return k; }));
+  enhetsknapp(); $('byt-enhet').onclick = () => alla.length > 1 ? fragaVem() : visaKod(null, alla[0]);
   $('har-kod').hidden = !M.finns(); $('har-kod').onclick = () => visaKod(sen);
   $('ny-forare').textContent = alla.length ? '＋ Ny spelare' : 'Skriv ditt namn'; $('ny-forare').classList.toggle('forst', !alla.length); $('ny-forare').onclick = () => fragaNamn(sen, true);
 }
@@ -97,12 +99,18 @@ export function synka() {
 addEventListener('online', () => synka()); document.addEventListener('visibilitychange', () => synka());
 
 // Rutan har två lägen: välja siffror för den som spelar, eller hämta en spelare med namn och siffror
-let hamtar = null, hittad = null;
+let hamtar = null, hittad = null, galler = null; // galler = den som väljer siffror
+const enhetsknapp = () => { $('byt-enhet').hidden = !M.finns() || !alla.length; };
 const kodSvar = t => { $('kodsvar').textContent = t; }, stangKod = () => { document.activeElement?.blur(); $('kodruta').hidden = true; hamtar = hittad = null; };
-function visaKod(sen) {
-  hamtar = sen || null; hittad = null; const s = aktiv, kod = !sen && s?.moln?.kod; $('kodfraga').hidden = true; $('kodform').querySelector('.rad').hidden = false; kodSvar('');
-  $('kodrubrik').textContent = sen ? 'Välkommen tillbaka' : 'Spela på fler enheter'; $('kodnamn').hidden = !sen; $('kodnamn').value = $('kodfalt').value = '';
-  $('kodtext').textContent = sen ? 'Skriv ditt namn och dina fyra siffror.' : kod ? `${s.namn} har koden ${kod}. Tryck på "Jag har en kod" på den andra enheten. Vill du byta siffror skriver du nya här.` : 'Välj fyra siffror som du kommer ihåg. Med ditt namn och siffrorna kan du fortsätta på en annan enhet.';
+// På välkomstskärmen, när flera spelar på samma enhet
+function fragaVem() {
+  hamtar = hittad = galler = null; $('kodrubrik').textContent = 'Byt enhet'; $('kodtext').textContent = 'Vem ska fortsätta på en annan enhet?'; $('kodfraga').hidden = $('kodform').querySelector('.rad').hidden = true; $('kodvem').hidden = false; kodSvar('');
+  $('kodvem').replaceChildren(...alla.map(s => Object.assign(document.createElement('button'), {type: 'button', textContent: s.namn, onclick: () => visaKod(null, s)}))); $('kodruta').hidden = false;
+}
+function visaKod(sen, s = aktiv) {
+  hamtar = sen || null; hittad = null; galler = s; const kod = !sen && s?.moln?.kod; $('kodfraga').hidden = $('kodvem').hidden = true; $('kodform').querySelector('.rad').hidden = false; kodSvar('');
+  $('kodrubrik').textContent = sen ? 'Välkommen tillbaka' : kod ? `${s.namn} har koden ${kod}` : 'Byt enhet'; $('kodnamn').hidden = !sen; $('kodnamn').value = $('kodfalt').value = '';
+  $('kodtext').textContent = sen ? 'Skriv ditt namn och dina fyra siffror.' : kod ? `Öppna spelet på den andra enheten och tryck på "Jag har en kod". Skriv ${s.namn} och ${kod}. Vill du byta siffror skriver du nya här.` : `Välj fyra siffror som du kommer ihåg, ${s.namn}. Med ditt namn och siffrorna fortsätter du på en annan enhet.`;
   $('kodruta').hidden = false;
 }
 $('meny-kod').hidden = !M.finns(); $('meny-kod').onclick = () => aktiv ? visaKod() : fragaNamn(() => { if (aktiv) visaKod(); });
@@ -111,14 +119,14 @@ addEventListener('keydown', e => { if ($('kodruta').hidden) return; if (e.key ==
 const LATTA = k => /^(\d)\1{3}$/.test(k) || '0123456789'.includes(k) || '9876543210'.includes(k);
 const klarMedHamtning = s => { const k = hamtar; stangKod(); klar = k; ta(s); };
 $('kodform').onsubmit = async e => {
-  e.preventDefault(); if ($('kodform').upptagen || hittad) return; const kod = $('kodfalt').value.trim(), namn = $('kodnamn').value.trim().replace(/\s+/g, ' '), sen = hamtar, s = aktiv;
+  e.preventDefault(); if ($('kodform').upptagen || hittad) return; const kod = $('kodfalt').value.trim(), namn = $('kodnamn').value.trim().replace(/\s+/g, ' '), sen = hamtar, s = galler;
   if (sen && !namn) return kodSvar('Skriv ditt namn också.'); if (!/^\d{4}$/.test(kod)) return kodSvar('Koden ska vara fyra siffror.');
   if (!sen && LATTA(kod)) return kodSvar('De siffrorna är för lätta att gissa. Välj några andra.');
-  $('kodform').upptagen = true; kodSvar('Vänta lite …'); const oppen = () => !$('kodruta').hidden && hamtar === sen;
+  $('kodform').upptagen = true; kodSvar('Vänta lite …'); const oppen = () => !$('kodruta').hidden && hamtar === sen && (sen || galler === s);
   try {
     if (!sen) {
-      framsteg(); const nu = paket(s), svar = await M.valjKod(s.id, s.namn, kod, nu);
-      if (svar.svar === 'ok') { s.moln = s.moln ? {...s.moln, kod} : {kod, version: svar.version, bas: nu}; spara(); synka(); if (oppen()) { visaKod(); kodSvar('Klart! Kom ihåg siffrorna.'); } }
+      framstegFor(s); const nu = paket(s), svar = await M.valjKod(s.id, s.namn, kod, nu);
+      if (svar.svar === 'ok') { s.moln = s.moln ? {...s.moln, kod} : {kod, version: svar.version, bas: nu}; spara(); synka(); if (oppen()) { visaKod(null, s); kodSvar('Klart! Kom ihåg siffrorna.'); } }
       else if (oppen()) kodSvar(svar.svar === 'upptagen' ? 'De siffrorna går inte att välja. Ta några andra.' : 'Det blev för många försök. Vänta en timme.');
     } else {
       const svar = await M.hamta(namn, kod); if (!oppen()) return;

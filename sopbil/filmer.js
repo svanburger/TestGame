@@ -9,7 +9,7 @@ import * as L from './ljud.js';
 const FIGUR = {viveka: 'viveka', forst: 'brun', borje: 'borje', gerd: 'gerd', jury: 'jury1', noor: 'noor', elton: 'elton', alva: 'alva', barn: 'tuva', alla: 'alla'};
 // En tagning ur manus: rätt text, namn och mun som rör sig
 const rep = (n, o) => ({rost: n, prat: FIGUR[MANUS[n][0]], vem: ROSTNAMN[MANUS[n][0]], text: MANUS[n][1], ...o});
-const trumma = () => { for (let i = 0; i < 26; i++) setTimeout(() => L.brus(.06, 330, .1 + i * .011, .8), i * 78); };
+const trumma = L.trumma;
 // kameran: [plats, tittar mot, brännvidd, hur mycket av bredden som måste rymmas på en surfplatta (0–1, annars .55)]
 const HELA = [[0, 3.6, 14], [0, 2.2, -1], 38, 1];
 

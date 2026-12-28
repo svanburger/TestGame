@@ -21,7 +21,6 @@ export function byggHinder({s, B, plus, poang, saker}) {
   // En rad i "fasta" är något bilen inte kan köra igenom: mitt, halva bredden och halva längden
   const fast = (g, x, z, hx, hz, typ, grupp) => { const f = {g, x, z, hx, hz, typ, grupp, v: new T.Vector3(), w: 0, y: 0, nasta: 0}; fasta.push(f); return f; };
   // En bil som blir påkörd glider i väg och snurrar. Tjutet är billarmet.
-  const larm = () => { for (let i = 0; i < 6; i++) L.ton(i % 2 ? 620 : 830, .16, .045, 'triangle', .3 + i * .18); };
   const glid = (f, dt) => { if (!f.w && !f.v.lengthSq()) return; f.x = klam(f.x + f.v.x * dt, -9.5, 9.5); f.z += f.v.z * dt; f.v.y -= 14 * dt; f.y += f.v.y * dt; if (f.y < 0) { f.y = 0; f.v.y = 0; const k = 1 - Math.min(1, dt * 2.4); f.v.x *= k; f.v.z *= k; f.w *= k; } f.g.position.set(f.x, f.y, f.z); f.g.rotation.y += f.w * dt; f.g.rotation.z = f.y * .25; if (!f.y && Math.hypot(f.v.x, f.v.z) < .15) { f.v.set(0, 0, 0); f.w = 0; } };
   function lagg(typ, z, i) {
     const gr = {z: z - 5, rord: false, typ}; if (typ !== 'driva') grupper.push(gr);
@@ -61,14 +60,14 @@ export function byggHinder({s, B, plus, poang, saker}) {
       }
       if (f.rivet) { f.ft += dt; const k = Math.min(1, f.ft / .5); f.g.rotation.x = -f.hall * k * k * 1.5; f.g.position.y = Math.sin(k * Math.PI) * .9 + k * .08; f.g.position.z = f.gz - f.hall * k * 2.2; if (Math.abs(B.x - f.x) < 2.2 && Math.abs(B.z - f.z) < 4.6 && Math.abs(B.v) > 1) gupp = 1; continue; }
       const dx = B.x - f.x, dz = B.z + .3 - f.z, px = f.hx + 1.3 - Math.abs(dx), pz = f.hz + 4.2 - Math.abs(dz); if (px <= 0 || pz <= 0) continue;
-      if (f.typ === 'driva') { if (B.v > 3) { B.v -= B.v * dt * 2.6; gupp = 1; if (!f.tagen) { f.tagen = true; saker.stank('sno', 30, f.x, .6, f.z, .9, 0, -B.v); L.brus(.5, 700, .3, .5); plus('Snödriva!'); } } continue; }
+      if (f.typ === 'driva') { if (B.v > 3) { B.v -= B.v * dt * 2.6; gupp = 1; if (!f.tagen) { f.tagen = true; saker.stank('sno', 30, f.x, .6, f.z, .9, 0, -B.v); L.snodriva(); plus('Snödriva!'); } } continue; }
       f.grupp.rord = true; const fart = Math.abs(B.v), hall = B.v >= 0 ? 1 : -1;
       if (f.typ === 'bil') { if (px < pz * .5) f.x -= Math.sign(dx || -1) * px; else f.z -= Math.sign(dz || 1) * pz; f.g.position.set(f.x, f.y, f.z); if (fart < 1.5 || t < f.nasta) continue; f.nasta = t + .7; f.v.set(-Math.sin(B.a) * B.v * .9 - (Math.sign(dx) || 1) * fart * .25, 1.2 + fart * .22, -B.v * .95); f.w = (Math.sign(dx) || 1) * (.6 + fart * .28); B.v *= .6; saker.stank('glas', 8, f.x, 1, f.z + dz * .3, .5, 0, -B.v); }
       else { f.rivet = true; f.ft = 0; f.hall = hall; f.gz = f.g.position.z; B.v *= .7; saker.stank('jord', 22, f.x, .5, f.z, .7, 0, -B.v); saker.stank('tra', 8, f.x, 1, f.z, .7, 0, -B.v); }
-      if (t - krockT > 2.5) { krockT = t; L.duns(); L.skrammel(); poang(-10); if (f.typ === 'bil') { plus('Den var parkerad. −10'); larm(); } else plus('Där grävde de. −10'); } else L.duns();
+      if (t - krockT > 2.5) { krockT = t; L.duns(); L.skrammel(); poang(-10); if (f.typ === 'bil') { plus('Den var parkerad. −10'); L.billarm(); } else plus('Där grävde de. −10'); } else L.duns();
     }
     // Släpet knuffar undan parkerade bilar
-    if (Math.abs(B.v) > 1.5) for (const v of slap) for (const f of fasta) if (f.typ === 'bil' && t > f.nasta && Math.abs(f.x - v.x) < 1.95 && Math.abs(f.z - v.z) < 2.7) { f.nasta = t + .7; f.v.set((Math.sign(f.x - v.x) || 1) * 3.2, 1.4, -B.v * .3); f.w = Math.sign(f.x - v.x) || 1; v.studs = .8; L.duns(); larm(); }
+    if (Math.abs(B.v) > 1.5) for (const v of slap) for (const f of fasta) if (f.typ === 'bil' && t > f.nasta && Math.abs(f.x - v.x) < 1.95 && Math.abs(f.z - v.z) < 2.7) { f.nasta = t + .7; f.v.set((Math.sign(f.x - v.x) || 1) * 3.2, 1.4, -B.v * .3); f.w = Math.sign(f.x - v.x) || 1; v.studs = .8; L.duns(); L.billarm(); }
     for (const k of koner) {
       if (k.v) { if (k.tid > 0) { k.tid -= dt; k.v.y -= 12 * dt; k.g.position.addScaledVector(k.v, dt); k.g.rotation.x += dt * 9 * Math.min(1, k.tid); k.g.rotation.z += dt * 7 * Math.min(1, k.tid); if (k.g.position.y < .15) { k.g.position.y = .15; k.v.y = Math.abs(k.v.y) * .4; k.v.x *= .7; k.v.z *= .7; } } continue; }
       const p = k.g.position; if (Math.abs(p.x - B.x) < 1.5 && p.z > B.z - 4.1 && p.z < B.z + 4.3) { k.v = new T.Vector3((p.x - B.x) * 2.5 + (p.x > 0 ? 2 : -2), 4.5, -Math.abs(B.v) * 1.1 - 1); k.tid = 2; if (!k.grupp.rord) plus('Konen hade företräde'); k.grupp.rord = true; L.duns(); }
@@ -79,9 +78,9 @@ export function byggHinder({s, B, plus, poang, saker}) {
       else { const p = trafik.position, u = trafik.userData, av = B.z - 4 - p.z, trang = B.x < 1.15 && B.x > -6.5 && av > -12 && av < 24, undan = B.x > -1.5 ? -4.6 : 2; u.v += klam((trang ? 2.6 : 8) - u.v, -9 * dt, 5 * dt); p.x += ((trang ? undan : -1.95) - p.x) * Math.min(1, dt * 1.8); p.z += u.v * dt; p.y = p.x < -3.3 ? .12 : 0;
         // Kör man in i den mötande bilen glider den i väg som de parkerade
         if (Math.abs(p.x - B.x) < 2.2 && Math.abs(p.z - B.z) < 6.1) { const f = fast(trafik, p.x, p.z, .92, 2.05, 'bil', {}); trafik = bilen(sNr++); trafik.visible = false; alla.add(trafik); tNasta = 8; f.v.set((Math.sign(p.x - B.x) || -1) * 3, 0, 0); }
-        if (trang && av > 0 && !u.tut) { u.tut = 1; for (const d of [0, .2]) L.ton(415, .15, .05, 'sawtooth', d); } if (av < -26) { trafik.visible = false; tNasta = 5 + Math.random() * 5; } }
+        if (trang && av > 0 && !u.tut) { u.tut = 1; L.bilhorn(); } if (av < -26) { trafik.visible = false; tNasta = 5 + Math.random() * 5; } }
     }
     return gupp;
   }
-  return {ny, uppdatera, fasta, larm, get trafik() { return trafik; }};
+  return {ny, uppdatera, fasta, larm: L.billarm, get trafik() { return trafik; }};
 }

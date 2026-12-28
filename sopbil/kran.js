@@ -93,7 +93,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
   // Kärlet flyger hem i en båge
   function slapp(tomd) {
     const k = K.kar; K.kar = null; k.userData.tomd = tomd; if (tomd) vag.tomda.add(k.userData.id); const slott = vag.slott.find(l => l.karl.includes(k)); slott.g.attach(k);
-    k.userData.flyg = {t: 0, p: k.position.clone(), q: k.quaternion.clone(), h: tomd ? 2.2 : .6}; if (tomd) L.brus(.35, 500, .25, .8);
+    k.userData.flyg = {t: 0, p: k.position.clone(), q: k.quaternion.clone(), h: tomd ? 2.2 : .6}; if (tomd) L.svisch();
   }
   function tommes() {
     const k = K.kar, sort = k.userData.sort, f = K.mal, m = bil.grepp.getWorldPosition(new T.Vector3()); m.y -= .5; hall(m, sort, false, f ? 2.7 : .1); L.skrammel(); K.klara++; K.nyorg = false;
@@ -129,7 +129,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
       if (K.t >= 1) {
         L.duns(); K.fas = 'upp'; K.t = 0;
         if (K.sikte && !K.sikte.userData.invigd) { const u = K.sikte.userData; u.invigd = true; u.extra.visible = false; u.vagg = .5; handel.invigt?.(K.sikte); K.sikte = null; }
-        else if (K.sikte) { const k = K.kar = K.sikte; K.klirr = 0; if (k.userData.sort === 'metall') { L.knarr(.9); L.brus(.4, 180, .4, .6); } K.o = 0; bil.grepp.rotation.z = 0; bil.grepp.attach(k); sopor.grepp(k.userData.sort, k); k.userData.fp = k.position.clone(); k.userData.fq = k.quaternion.clone(); K.hall = 0; if (gaslage.k === k) flyGas(false); L.ton(660, .07, .07, 'triangle'); }
+        else if (K.sikte) { const k = K.kar = K.sikte; K.klirr = 0; if (k.userData.sort === 'metall') { L.knarr(1.2); } K.o = 0; bil.grepp.rotation.z = 0; bil.grepp.attach(k); sopor.grepp(k.userData.sort, k); k.userData.fp = k.position.clone(); k.userData.fq = k.quaternion.clone(); K.hall = 0; if (gaslage.k === k) flyGas(false); L.klonk(); }
       }
     } else if (K.fas === 'upp') { K.t += dt / .28; K.ner = 1 - mjuk(Math.min(1, K.t)); if (K.t >= 1) K.fas = null; }
     else if (K.fas === 'tom') {

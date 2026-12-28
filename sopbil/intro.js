@@ -59,7 +59,7 @@ export function byggIntro(r, val = {}) {
   };
   const S = {skynke: 0, band: 0, konf: 0, bil: 0};
   const nara = (n, x = 0, h = 0) => { const p = vem[n].position; return [[p.x + x * 1.6, 3.2 + h, p.z + 5.2], [p.x + x * .3, 3.12 + h, p.z], 23, 1]; }; // ettan: hela bredden ryms även på en surfplatta
-  const hurra = () => { for (let i = 0; i < 16; i++) setTimeout(() => L.brus(.22, slump(700, 1700), .07, 1.1), i * 95 + slump(0, 50)); };
+  const hurra = () => L.applad(1);
 
   // Kudosrutan i introt: räknaren och raderna som förklarar hur man får kudos
   const rakna = n => { $('film-tal').textContent = n; $('film-rader').textContent = ''; };
@@ -76,7 +76,7 @@ export function byggIntro(r, val = {}) {
     {rost: 'hall', paus: 2, prat: 'viveka', vem: 'Viveka', text: 'Men idag tittar vi åt samma håll!', kam: [[0, 3.2, 7.8], [0, 2.95, -3.4], 36], gor: () => alla([[.9, 0], [-.8, 0], [.6, .3], [0, 0], [-.9, -.2], [.9, 0], [-.6, .2]]), efter: [-.3, () => { alla([[-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [-.7, 0], [.8, 0]]); L.plopp(4); }]},
     {rost: 'glans', prat: 'viveka', vem: 'Viveka', text: 'Fjärhälla ska tillbaka till sina glansdagar!', kam: nara('viveka', .5), gor: () => alla(null)},
     {rost: 'utreder', paus: 1.1, prat: 'brun', vem: 'Förstudiepartiet', text: 'Vi utreder när de var.', kam: nara('brun', .3)},
-    {rost: 'morgondag', paus: 2.7, prat: 'viveka', vem: 'Viveka', text: 'Vi ska vinna Årets Morgondag! Och nyckeln till morgondagen är\u00a0…', kam: [[0, 2.9, 12], [0, 1.7, 0], 31], mot: [[0, 2.2, 10.2], [0, 1.06, 0], 31], gor: () => { du.visible = gerd.visible = false; }, efter: [-.1, () => { for (let i = 0; i < 34; i++) setTimeout(() => L.brus(.06, 330, .1 + i * .009, .8), i * 78); }]},
+    {rost: 'morgondag', paus: 2.7, prat: 'viveka', vem: 'Viveka', text: 'Vi ska vinna Årets Morgondag! Och nyckeln till morgondagen är\u00a0…', kam: [[0, 2.9, 12], [0, 1.7, 0], 31], mot: [[0, 2.2, 10.2], [0, 1.06, 0], 31], gor: () => { du.visible = gerd.visible = false; }, efter: [-.1, () => { L.trumma(); }]},
     {tid: 3.4, glad: 1, rost: 'karl', prat: 'viveka', vem: 'Viveka', text: '… fyra kärl!', kam: [[0, 2.2, 10.2], [0, 1.06, 0], 31], mot: [[0, 2.1, 9.6], [0, 1.04, 0], 31], gor: () => { S.skynke = .001; L.poangljud(true); }},
     {rost: 'utan', paus: .2, prat: 'viveka', vem: 'Viveka', text: 'Men vi klarar det inte utan er. Inte utan dig. Och framför allt inte utan\u00a0…', kam: [[-1, 2.3, 1.4], [-2.4, 1.3, 7], 34], mot: [[3.6, 1.95, 1.3], [3.3, 1.2, 5.2], 34], ljus: 1, gor: () => { du.visible = gerd.visible = true; }},
     {tid: 3.4, glad: 1, rost: 'dig', vem: 'Viveka', text: '… dig! Diplomerad kärlstrateg!', kam: [[3.8, 1.9, 1.3], [3.35, 1.42, 5.2], 34], mot: [[3.7, 1.8, 1.5], [3.35, 1.5, 5.2], 32], ljus: 1, gor: () => { S.konf = 1; konf.visible = true; L.poangljud(true); du.userData.titta = [.15, 0]; }, efter: [-.4, hurra]},
@@ -85,7 +85,7 @@ export function byggIntro(r, val = {}) {
     {rost: 'kudos-vad', kudos: true, vem: 'Vad är kudos?', text: 'Kommunens sätt att säga tack, utan att det kostar något.', kam: [[-1.6, 3.2, 7.4], [-.2, 2.95, -3.4], 36], mot: [[1.6, 3.2, 7.2], [.2, 2.95, -3.4], 36], gor: () => alla([[.6, 0], [.4, 0], [.2, 0], [0, 0], [-.2, 0], [-.4, 0], [-.6, 0]])},
     {rost: 'kudos-hur', kudos: true, vem: 'Så får du kudos', text: 'Flera rätt i rad ger mer. Ett fel, och du börjar om från 10.', kam: [[-1, 2.2, 10.2], [-1, 1.06, 0], 31], mot: [[-1, 2.1, 9.8], [-1, 1.04, 0], 31], gor: () => { rakna(0); du.visible = gerd.visible = false; },
       steg: [[.2, () => rad3('Rätt fack', '+10', 10)], [1, () => rad3('Två i rad', '+20', 30)], [1.8, () => rad3('Tre i rad', '+30', 60)], [3.3, () => { rad3('Fel fack', 'Börja om från 10', 60, true); }]]},
-    {tid: 6, glad: 1, rost: 'vag', vem: 'Rent Generellt AB', text: 'Upphandlat, godkänt och på väg.', kam: [[2, 3.4, 15], [-1.4, 2.5, -1], 38], mot: [[1.2, 3, 13.6], [-2, 2.35, -1], 38], gor: () => { du.visible = gerd.visible = true; S.band = .001; S.bil = .001; hurra(); L.duns(); for (let i = 0; i < 7; i++) setTimeout(() => L.ton(1050, .3, .05, 'sine'), i * 620); }, sen: [4.6, () => { L.duns(); L.skrammel(); }]},
+    {tid: 6, glad: 1, rost: 'vag', vem: 'Rent Generellt AB', text: 'Upphandlat, godkänt och på väg.', kam: [[2, 3.4, 15], [-1.4, 2.5, -1], 38], mot: [[1.2, 3, 13.6], [-2, 2.35, -1], 38], gor: () => { du.visible = gerd.visible = true; S.band = .001; S.bil = .001; hurra(); L.duns(); for (let i = 0; i < 7; i++) setTimeout(() => L.backpip(), i * 620); }, sen: [4.6, () => { L.duns(); L.skrammel(); }]},
     {rost: 'borje', paus: .3, vem: 'Det här är Börje', text: 'Han har kört sopbil i 49 år. Nu kör du. Börje sitter bredvid och har synpunkter.', kam: [[-.8, 1.7, 7.9], [-.7, 1.55, 4.2], 28], mot: [[0, 1.6, 8.8], [0, 1.5, 4.2], 28], gor: () => { borje.visible = true; borje.position.set(-.8, 0, 4.2); du.position.set(.8, 0, 4.2); du.rotation.y = -.15; borje.rotation.y = .1; du.userData.titta = [-.6, 0]; borje.userData.titta = [0, 0]; }},
     {rost: 'borje-sager', paus: .7, prat: 'borje', vem: 'Börje', text: 'Ja ha int sagt nå … än.', kam: [[-.2, 1.5, 8.1], [-.1, 1.6, 4.2], 26], mot: [[-.2, 1.5, 7.8], [-.1, 1.62, 4.2], 26], gor: () => { borje.userData.titta = [.35, 0]; }},
   ];
