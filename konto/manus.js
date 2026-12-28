@@ -35,7 +35,7 @@ const MANUS = {
   "v1/b-tur-mejl": ["berattare", "Här fanns mejlen. De skulle aldrig ta slut."],
   "v1/b-tur-tratten": ["berattare", "Här fanns Tratten, med alla kunder. De flesta visste inte om det."],
   "v1/b-tur-banken": ["berattare", "Och här fanns banken. Den visade vad som var på riktigt."],
-  "v1/b-tur-matare": ["berattare", "Högst upp mättes tre saker. Hur mycket de litade på en. Hur mycket som var luft. Och hur länge man orkade."],
+  "v1/b-tur-matare": ["berattare", "Högst upp mättes tre saker. Hur mycket de litade på en. Hur mycket pipeline man hade. Och hur länge man orkade."],
   "v1/b-tur-slut": ["berattare", "Mejla. Ring. Gör vad som helst. Nu är det upp till dig. Vi räknar med dig. Det sa vi till den förra också."],
   "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer."],
 
