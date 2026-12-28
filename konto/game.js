@@ -51,7 +51,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const kr = (n) => Math.round(n).toLocaleString("sv-SE") + " kr";
 const milj = (n) => n === 0 ? "Ingenting" : n === 1 ? "1 miljon" : String(n).replace(".", ",") + " miljoner";
 
-const S = { ...I.start, konto: I.konto, dag: 0, namn: "Gäst", gjort: {}, affarer: [], sma: [], mejl: [], tillbaka: [], arbetar: false, sagt: {} };
+const S = { ...I.start, konto: I.konto, dag: 0, namn: "Gäst", gjort: {}, affarer: [], sma: [], vanner: [], mejl: [], tillbaka: [], arbetar: false, sagt: {} };
 const DAGAR = ["måndag", "tisdag", "onsdag", "torsdag", "fredag"];
 
 // ---------- tid som stannar när man pausar ----------
@@ -212,6 +212,7 @@ const PROGRAM = {
   mejl: { namn: "Mejl", ikon: "✉️", jobb: true, rita: ritaMejl },
   tratten: { namn: "Tratten", ikon: "📈", jobb: true, rita: ritaTratten },
   rapporten: { namn: "Rapporten", ikon: "📊", jobb: true, fran: 3, rita: ritaRapporten },
+  hjalp: { get namn() { return hjalp?.h.titel; }, jobb: true, nar: () => false, rita: ritaHjalp },
   roboten: { namn: "Säljroboten", kort: "Roboten", ikon: "🤖", jobb: true, nar: () => S.robot, rita: ritaRoboten },
   banken: { namn: "Banken", ikon: "🏦", jobb: true, rita: ritaBanken },
   mappen: { namn: "Företrädarens mapp", kort: "Mappen", ikon: "🗂️", fran: 2, rita: () => MAPPEN.map(([n, t]) => `<details class="brev"><summary><b>${n}</b></summary><p>${t}</p></details>`).join("") },
@@ -227,7 +228,7 @@ function ritaFonster() {
   const p = PROGRAM[oppet];
   const rullat = $("fonster").querySelector(".inne." + oppet)?.scrollTop || 0;
   $("fonster").innerHTML = `<div class="titel">${p.namn}<button type="button" data-stang>${p.jobb ? "Stäng" : "Göm"}</button></div><div class="inne ${oppet}">${p.rita()}</div>`;
-  const inne = $("fonster").querySelector(".inne"); inne.scrollTop = inne.querySelector(".svaret, .robotsvar") ? inne.scrollHeight : rullat;
+  const inne = $("fonster").querySelector(".inne"); inne.scrollTop = inne.querySelector(".svaret, .robotsvar, .utfall") ? inne.scrollHeight : rullat;
 }
 const stang = () => { oppet = null; ritaFonster(); };
 $("ikoner").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && !upptagen) oppna(b.dataset.p); });
@@ -244,7 +245,7 @@ function ritaMejl() {
   const lista = S.mejl.map((m, i) => `<button type="button" class="post${m === valt ? " vald" : ""}${m.last ? "" : " olast"}${m.klar ? " klar" : ""}" data-post="${i}">${bild(m.fran)}<span><b>${m.fran}</b><time>${m.tid}</time><strong>${m.amne}</strong><small>${m.klar ? KLART[m.klar][0] + " " + KLART[m.klar][1] : m.text}</small></span></button>`).join("");
   return `<div class="inkorg${valt ? " last" : ""}"><nav>${lista || '<p class="tomt">Inkorgen är tom.<br>Det brukar inte vara länge.</p>'}</nav>${valt ? ritaBrev(valt) : '<div class="brevet tomt">Inget mejl valt</div>'}</div>`;
 }
-const KLART = { gor: ["↩", "Besvarat"], delegera: ["↪", "Skickat till Jonas"], skjut: ["🕓", "Kommer tillbaka i morgon"], latsas: ["✓", "Markerat som klart"] };
+const KLART = { gor: ["↩", "Besvarat"], delegera: ["↪", "Skickat till Jonas"], skjut: ["🕓", "Kommer tillbaka i morgon"], latsas: ["✓", "Markerat som klart"], hjalp: ["🤝", "Du hjälpte till"], tjanst: ["🤝", "En kollega tog det"] };
 const svaret = (m) => m.retur ? "Hej alla! Tack för era frågor. Jag återkommer." : m.svar || "Tack för ditt mejl! Jag tar det med mig.";
 // Svaret skrivs i ett eget fält under mejlet. Sedan trycker man på Skicka.
 async function skrivSvar(m) {
@@ -259,20 +260,22 @@ function ritaBrev(m) {
   const i = S.mejl.indexOf(m), trott = S.E < 15, [halsning, roll] = SIGNATUR[m.fran] || ["Mvh", ""];
   const knapp = (hur, tecken, text, av) => `<button type="button" data-m="${i}" data-hur="${hur}" ${av ? "disabled" : ""}><span aria-hidden="true">${tecken}</span>${text}</button>`;
   const skriver = m.utkast !== undefined, nasta = S.mejl.findIndex((x) => !x.klar);
-  const svarat = skriver || m.klar === "gor" ? `<section class="svaret${skriver ? " skrivs" : ""}"><small>${skriver ? "Till" : "Du svarade"} ${m.fran.split(",")[0]}</small><p id="svarstext">${skriver ? svaret(m).slice(0, m.utkast) : svaret(m)}</p></section>` : m.klar ? `<p class="stampel">${KLART[m.klar].join(" ")}</p>` : "";
+  const svarat = skriver || m.klar === "gor" ? `<section class="svaret${skriver ? " skrivs" : ""}"><small>${skriver ? "Till" : "Du svarade"} ${m.fran.split(",")[0]}</small><p id="svarstext">${skriver ? svaret(m).slice(0, m.utkast) : svaret(m)}</p></section>` : m.klar ? `<p class="stampel">${KLART[m.klar].join(" ")}</p>${m.efter ? `<p>${m.efter}</p>` : ""}` : "";
   const verktyg = m.klar ? (nasta >= 0 ? `<button type="button" class="nasta" data-post="${nasta}">Nästa mejl ›</button>` : '<span class="allt">Alla mejl är hanterade</span>')
     : skriver ? knapp("skicka", "➤", "Skicka", m.utkast < svaret(m).length) + knapp("angra", "✕", "Släng utkastet")
-    : m.bara ? knapp("bara", "🗑", "Ta bort") : knapp("gor", "↩", trott ? "Orkar inte" : "Svara", trott) + knapp("delegera", "↪", "Till Jonas") + knapp("skjut", "🕓", "I morgon") + knapp("latsas", "✓", "Klart");
+    : m.bara ? knapp("bara", "🗑", "Ta bort") : (m.hjalp ? knapp("hjalp", "🤝", trott ? "Orkar inte" : "Hjälp till", trott) : knapp("gor", "↩", trott ? "Orkar inte" : "Svara", trott)) + knapp("delegera", "↪", "Till Jonas") + knapp("skjut", "🕓", "I morgon") + knapp("latsas", "✓", "Klart") + (vannen(m) ? knapp("tjanst", "🤝", "Be " + vannen(m)) : "");
   return `<article class="brevet"><button type="button" class="tillbaka" data-post="-1">‹ Inkorgen</button><h3>${m.amne}</h3><header>${bild(m.fran)}<span><b>${m.fran}</b><small>till ${m.retur ? "mig och 14 till" : "mig"}</small></span><time>${m.tid}</time></header><div class="text"><p>${m.retur ? "" : "Hej,"}</p><p>${m.text}</p><p>${halsning}<br>${m.fran.split(",")[0]}</p>${roll ? `<p class="roll">${roll}</p>` : ""}${m.citat ? `<blockquote><b>${m.citat[0]} skrev:</b><br>${m.citat[1]}</blockquote>` : ""}${svarat}</div><div class="verktyg">${verktyg}</div></article>`;
 }
 function mejlVal(i, hur) {
   const m = S.mejl[i]; if (!m || m.klar) return;
   if (hur === "gor") return void skrivSvar(m);
+  if (hur === "hjalp") return oppnaHjalp(m);
   if (hur === "angra") { delete m.utkast; return ritaFonster(); }
   if (hur === "skicka") { delete m.utkast; hur = "gor"; }
   if (hur === "bara") S.mejl.splice(i, 1); else m.klar = hur;
   nyssKlar = true; dagens[hur] = (dagens[hur] || 0) + 1; if (m !== paborjat) kostaOvertid();
   if (hur === "gor") { andra({ E: -12, F: 3 }); S.tid += 1; }
+  if (hur === "tjanst") { const n = vannen(m); S.vanner.splice(S.vanner.lastIndexOf(n), 1); m.efter = TJANST[n][0]; andra(TJANST[n][1]); }
   if (hur === "latsas") { andra({ L: 5, F: 2 }); S.gjort.latsas = (S.gjort.latsas || 0) + 1; }
   if (hur === "skjut") S.tillbaka.push({ ...m, last: false, klar: undefined, amne: "Påminnelse: " + m.amne.replace(/^Påminnelse: /, "") });
   if (hur === "delegera") {
@@ -282,6 +285,40 @@ function mejlVal(i, hur) {
   }
   hur === "latsas" ? LJUD.bra() : LJUD.pling();
   ritaFonster(); visaIkoner();
+}
+// ---------- hjälpa kollegor ----------
+// Den man har hjälpt är skyldig en tjänst och kan ta ett mejl åt en, en gång per hjälp.
+let hjalp = null;
+const vannen = (m) => m.hjalp ? null : [...S.vanner].reverse().find((n) => n !== m.fran);
+function oppnaHjalp(m) {
+  if (hjalp?.m !== m) { const h = HJALP[m.hjalp]; hjalp = { m, h, nr: 0, fel: 0, svar: null, ifyllt: h.steg[0].falt?.map((f) => f[3]) }; nyssKlar = true; if (m !== paborjat) kostaOvertid(); }
+  oppna("hjalp");
+}
+function ritaHjalp() {
+  if (!hjalp) return "";
+  const { h, nr, svar, m } = hjalp, s = h.steg[nr];
+  if (!s) return `<div class="brev robotsvar"><h3>${m.fran}</h3><p>”${hjalp.fel ? h.daligt : h.bra}”</p><p class="utfall">${hjalp.fel ? "Det blev inte helt rätt. Men du försökte." : `<b>${m.fran} är skyldig dig en tjänst.</b><br>Be om hjälp när du har ett jobbigt mejl.`}</p></div><button class="knapp stark bred" data-hjalp="klar">Tillbaka till mejlen</button>`;
+  const ut = svar ? `<p class="utfall ${svar.ratt ? "" : "fel"}">${svar.text}</p><button class="knapp stark bred" data-hjalp="vidare">Vidare</button>` : "";
+  const lapp = `<p class="hjalpfraga"><b>${s.fraga}</b></p>${s.bild ? `<div class="slide">${s.bild}</div>` : ""}`;
+  if (s.falt) return lapp + s.falt.map(([namn, alt, ratt], i) => `<p class="dov">${namn}</p><div class="rad tre">${alt.map((a, j) => `<button data-falt="${i}" data-v="${j}" aria-pressed="${hjalp.ifyllt[i] === j}" ${svar ? "disabled" : ""}>${a}</button>`).join("")}</div>`).join("") + (ut || '<button class="knapp stark bred" data-hjalp="spara">Spara affären</button>');
+  if (s.ark) return lapp + `<table class="blad ark"><tr><th></th><th>Kund</th><th>Antal × pris</th><th>Summa</th></tr>${s.val.map((v, i) => `<tr><th>${i + 1}</th><td>${v[0]}</td><td>${v[1]}</td><td><button data-hjalp="${i}" class="${svar?.i === i ? "vald" : ""}" ${svar ? "disabled" : ""}>${v[4]}</button></td></tr>`).join("")}</table>` + ut;
+  return lapp + `<div class="alternativ">${s.val.map((v, i) => `<button class="knapp ${svar?.i === i ? "vald" : ""}" data-hjalp="${i}" ${svar ? "disabled" : ""}>${v[0]}${v[1] ? `<small>${v[1]}</small>` : ""}</button>`).join("")}</div>` + ut;
+}
+function hjalpVal(v) {
+  const s = hjalp?.h.steg[hjalp.nr];
+  if (v === "klar") {
+    const { m, fel } = hjalp; hjalp = null; m.klar = "hjalp"; nyssKlar = true; dagens.hjalp = (dagens.hjalp || 0) + 1; S.gjort.hjalpt = (S.gjort.hjalpt || 0) + 1;
+    andra(fel ? { E: -8, F: -2 } : { E: -8, F: 3 }); if (!fel) S.vanner.push(m.fran);
+    visaIkoner(); valt = m; return oppna("mejl");
+  }
+  if (v === "vidare") { hjalp.nr++; hjalp.svar = null; hjalp.ifyllt = hjalp.h.steg[hjalp.nr]?.falt?.map((f) => f[3]); LJUD.pling(); ritaFonster(); if (hjalp.h.steg[hjalp.nr]) $("fonster").querySelector(".inne").scrollTop = 0; return; }
+  if (!s || hjalp.svar) return;
+  if (v === "spara") {
+    const fel = s.falt.filter((f, i) => hjalp.ifyllt[i] !== f[2]);
+    hjalp.svar = { ratt: !fel.length, text: fel.length ? `Sparat. ${fel[0][0]} blev inte rätt, men systemet frågade inte.` : "Sparat. Affären finns på riktigt. Systemet frågade om du var säker." };
+  } else { const [, , ratt, text] = s.val[v]; hjalp.svar = { i: +v, ratt: !!ratt, text }; }
+  if (!hjalp.svar.ratt) hjalp.fel++;
+  hjalp.svar.ratt ? LJUD.bra() : LJUD.dalig(); ritaFonster();
 }
 function ritaTratten() {
   const pagar = crm.every((r) => r[1] === "Dialog pågår");
@@ -424,6 +461,8 @@ $("fonster").addEventListener("click", (e) => {
   if (b.dataset.crm) return crmVal(b.dataset.crm);
   if (b.dataset.cell) { rapport.rader[b.dataset.cell].v += +b.dataset.d; LJUD.pling(); return ritaFonster(); }
   if (b.dataset.rapport) return rapportVal(b.dataset.rapport);
+  if (b.dataset.falt) { hjalp.ifyllt[b.dataset.falt] = +b.dataset.v; LJUD.pling(); return ritaFonster(); }
+  if (b.dataset.hjalp) return hjalpVal(b.dataset.hjalp);
   if (b.dataset.robot) return robotVal(b.dataset.robot);
   if (b.dataset.kort) return pokerVal(b.dataset.kort);
   if (b.dataset.sok) { S.sagt.jobbsajt = 1; stang(); avbrott(async () => { await sag("ovr/jobbsajt"); andra({ F: -5 }); await gar(); }); }
@@ -567,7 +606,7 @@ async function jobba({ chef = false, hr = false } = {}) {
   $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
   const nya = [...S.tillbaka.splice(0), ...(MEJL[S.dag] || [])];
   if (S.dag === 6 && S.gjort.v1 === "hogst") nya.push(EXTRA_KONTROLL);
-  crmTryckt = false; nyRapport(); robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
+  crmTryckt = false; nyRapport(); hjalp = null; robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
   // Dialogerna svalnar av sig själva, så knappen går att trycka på igen
   if (S.dag % 2) crm.forEach((r, i) => { if (r[1] === "Dialog pågår") r[1] = ringda[i] || CRM[i][1]; });
   if (S.fNatt) { andra({ F: S.fNatt }); S.fNatt = 0; }
@@ -602,7 +641,7 @@ async function tona(morkt) {
 }
 function kvall(obesvarade) {
   const d = dagens, dag = DAGAR[(S.dag - 1) % 5], rad = (n, v, dalig) => `<dt>${n}</dt><dd class="${dalig ? "rodtext" : ""}">${v}</dd>`, diff = (k) => { const x = S[k] - d[k]; return x > 0 ? "+" + x : x < 0 ? "−" + -x : "±0"; };
-  const antal = [["Besvarade mejl", d.gor], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
+  const antal = [["Besvarade mejl", d.gor], ["Hjälpte kollegor", d.hjalp], ["Tjänster du fick tillbaka", d.tjanst], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
   const ord = d.natt ? KVALL.natt : obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}</dl><div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
   if (hopp) { $("skarm").hidden = true; return Promise.resolve(); }   // Nästa morgon tar vid
@@ -791,7 +830,7 @@ function slut(sparkad, brev) {
   const luft = luftIAllt(), g = S.gjort;
   spara("konto-senast", { ...g, namn: S.namn });
   const inlagg = brev || `Efter två veckor och ${luft ? milj(luft).replace("miljon", luft === 1 ? "påhittad miljon" : "påhittade miljon") : "noll påhittade kronor"} är jag stolt över att fortfarande vara kvar på Corporate Accounts. ${g.skyllde ? "Ett särskilt tack till Jonas, som tog ansvar." : g.behov && g.v2 === "sann" ? "Tre licenser såldes på riktigt. Ingen märkte det." : g.delegerat > 2 ? "Jag har lärt mig så mycket om att släppa taget." : "Det ser bra ut."}`;
-  $("skarm").className = sparkad ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${sparkad ? "Ditt konto är spärrat" : "Du klarade två veckor"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror"><dt>Förtroende</dt><dd>${S.F}</dd><dt>Luft</dt><dd>${S.L}</dd><dt>Skickat till Jonas</dt><dd>${g.delegerat || 0}</dd><dt>Miljoner fixade i Rapporten</dt><dd>${g.fixat || 0}</dd><dt>Dialoger som ”pågår”</dt><dd>${(g.crm || 0) * CRM.length}</dd><dt>Affärer som fanns på riktigt</dt><dd>${[...S.sma, ...S.affarer].filter((a) => a.riktig).length}</dd><dt>Pokern</dt><dd>${(g.poker || 0) > 0 ? "+ " : g.poker < 0 ? "− " : ""}${kr(Math.abs(g.poker || 0))}</dd>${sparkad ? "" : `<dt>Hyran</dt><dd class="${g.hyra ? "" : "rodtext"}">${g.hyra ? "Betald" : "Obetald"}</dd>`}</dl><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
+  $("skarm").className = sparkad ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${sparkad ? "Ditt konto är spärrat" : "Du klarade två veckor"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror"><dt>Förtroende</dt><dd>${S.F}</dd><dt>Luft</dt><dd>${S.L}</dd><dt>Kollegor du hjälpte</dt><dd>${g.hjalpt || 0}</dd><dt>Skickat till Jonas</dt><dd>${g.delegerat || 0}</dd><dt>Miljoner fixade i Rapporten</dt><dd>${g.fixat || 0}</dd><dt>Dialoger som ”pågår”</dt><dd>${(g.crm || 0) * CRM.length}</dd><dt>Affärer som fanns på riktigt</dt><dd>${[...S.sma, ...S.affarer].filter((a) => a.riktig).length}</dd><dt>Pokern</dt><dd>${(g.poker || 0) > 0 ? "+ " : g.poker < 0 ? "− " : ""}${kr(Math.abs(g.poker || 0))}</dd>${sparkad ? "" : `<dt>Hyran</dt><dd class="${g.hyra ? "" : "rodtext"}">${g.hyra ? "Betald" : "Obetald"}</dd>`}</dl><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
   $("skarm").hidden = false; $("skarm").scrollTop = 0; $("igen").onclick = borjaOm;
   $("kopiera").onclick = async (e) => { try { await navigator.clipboard.writeText(inlagg); e.target.textContent = "Kopierat"; } catch { e.target.textContent = "Markera texten i stället"; } };
 }

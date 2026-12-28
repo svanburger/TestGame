@@ -253,29 +253,35 @@ const MEJL = {
   ],
   2: [
     { fran: "Hyresvärden", amne: "Hyran", text: "Hyran dras på fredag nästa vecka. Det du har på kontot räcker inte. Bara så att du vet.", bara: true },
+    { fran: "Dima N.", amne: "Kund om tio minuter", text: "Jag har en kund om tio minuter. De vill veta priset. Vilken presentation är det vi kör? Jag har bara varit här i 14 år.", hjalp: "presentation" },
     { fran: "Niklas", amne: "Padel med chefen", text: "Vi blev fyra ändå. Men kan du boka banan?", svar: "Bokat! Hälsa chefen." },
   ],
   3: [
     { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: true },
     { fran: "Vidar", amne: "Jonas", text: "Jag säger inget om Jonas. Men fråga mig gärna.", bara: true },
+    { fran: "Niklas", amne: "Jag har sålt! Var är knappen?", text: "Hagby Rör tar tre licenser för 900 kr styck. De har skrivit på! Hur lägger man in det i systemet? Jag har börjat lite själv.", hjalp: "affar" },
     { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det.", svar: "Kan jag få betala de 12 kronorna själv?" },
   ],
   4: [
     { fran: "Dima N.", amne: "Re: Re: Re: Synk", text: "Enligt överenskommelse. Återkommer.", svar: "Noterat. Enligt överenskommelse." },
+    { fran: "Vidar", amne: "Vad kostar vi?", text: "Min kund vill ha 40 licenser och undrar vad det blir styck. Jag har en bild om det. Den har jag visat i sju år, men ingen har frågat vad den betyder.", hjalp: "pris" },
     { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen? Tack på förhand. Och i efterhand.", svar: "Absolut! Jag skickar en agenda för presentationen om presentationen." },
   ],
   6: [
     { fran: "Niklas", amne: "Färre möten", text: "Chefen vill att vi drar ner på antalet möten. Jag har bokat en tid för det. Varje tisdag.", svar: "Bra initiativ! Jag har tyvärr ett möte då." },
+    { fran: "Sassa", amne: "En siffra är fel", text: "En summa i arket är fel. Jag vet vilken. Jag vill se om någon annan ser det.", hjalp: "ark" },
     { fran: "Marknad", amne: "Kundcase Nordvik!", text: "Vi vill filma en nöjd kund. Har du någon?", svar: "Kunden är väldigt nöjd, men kameraskygg." },
     { fran: "IT", amne: "Byt lösenord", text: "Ditt nya lösenord är för nytt.", svar: "Då tar jag det gamla så länge." },
   ],
   7: [
     { fran: "Dima N.", amne: "Tips", text: "Svara aldrig först. Då är det ditt.", bara: true },
+    { fran: "Dima N.", amne: "Kommer inte in", text: "Jag kommer inte in i säljsystemet. Jag har inte behövt det förut. Vad ska jag ha för lösenord?", hjalp: "inloggning" },
     { fran: "Niklas", amne: "Padel igen", text: "Du bokade fel bana. Chefen skrattade. Inte åt banan.", svar: "Oj! Jag bokar om. Vilken sida brukar chefen vinna på?" },
     { fran: "Ledningen", amne: "Omorganisation", text: "Alla behåller sina jobb men får andras arbetsuppgifter. Kan du rita schemat?", svar: "Här är ett första utkast. Alla pilar pekar uppåt." },
   ],
   8: [
     { fran: "Pernilla, HR", amne: "Återhämtning", text: "Du har missat din återhämtning. Fyll i varför.", svar: "Jag hann inte. Jag tar igen den i helgen." },
+    { fran: "Niklas", amne: "Hur billiga får vi vara?", text: "Kunden vill ha tio licenser men tycker att 750 kr är för dyrt. Hur lågt får jag gå? Jag tänkte gratis, så att de känner sig välkomna.", hjalp: "rabatt" },
     { fran: "Sassa", amne: "Befordran", text: "Jag bad om att bli befordrad. De sa att jag är för viktig.", bara: true },
     { fran: "Juridik", amne: "Avtalet", text: "Vi hittar inte avtalet med Nordvik. Vi antar att felet är vårt?", svar: "Avtalet är muntligt. Än så länge mest från vår sida." },
   ],
@@ -297,6 +303,82 @@ const HAGEL = [
   { fran: "Vidar", amne: "Din lampa", text: "Folk pratar om din lampa. Jag sa att du säkert har dina skäl.", svar: "Tack. Vilka folk?" },
   { fran: "Jonas", amne: "Vi är med!", text: "Jag såg att du hade en lucka, så jag anmälde oss till kursen i tidshantering. Den krockar med allt.", svar: "Vad snällt. Då prioriterar jag den." },
 ];
+// ---------- Hjälpa kollegor ----------
+// Mejl med hjalp: "namn" öppnar en liten uppgift. Varje steg har antingen val = [rubrik, liten text, rätt?, vad som händer]
+// eller falt = [namn, alternativ, rätt, det som redan är ifyllt]. Har man allt rätt är kollegan skyldig en tjänst.
+const HJALP = {
+  presentation: { titel: "Presentationer", steg: [
+    { fraga: "Kunden vill veta priset. Vilken fil ska Dima N. visa?", val: [
+      ["Presentation_FINAL", "Ändrad 2019 · 64 bilder · Bild 60: ”Pris kommer snart”", 0, "Priset kom aldrig."],
+      ["Presentation_FINAL_2_kopia", "Ändrad i går · 12 bilder · Bild 9: Pris", 1, "Rätt. Den låg i mappen Semesterbilder."],
+      ["Presentation_RIKTIG_FINAL", "Ändrad i går · Går inte att öppna", 0, "Dima N. visar en låst fil i tjugo minuter. Kunden antecknar."],
+    ] },
+    { fraga: "Dima N. är på bild 9 och skriver: ”Vad säger jag?”", bild: "<small>Bild 9</small><b>900 kr</b>per licens", val: [
+      ["Priset. Sedan är du tyst.", "", 1, "Dima N. säger priset och tystnar. Ingen är bättre på det. Kunden nickar."],
+      ["Berätta om vår historia", "", 0, "Kunden går någonstans kring 2004."],
+      ["Läs hela bilden högt", "", 0, "Det tar tre sekunder. Mötet är en timme."],
+    ] },
+  ], bra: "Tack. Jag misstänkte att det var den.", daligt: "Det gick bra. De hör inte av sig igen." },
+  affar: { titel: "Säljsystemet · Ny affär", steg: [
+    { fraga: "Hagby Rör, tre licenser, 900 kr styck, påskrivet. Rätta det Niklas har fyllt i.", falt: [
+      ["Kund", ["Niklas", "Hagby Rör", "Nordvik"], 1, 0], ["Antal licenser", ["1", "3", "900"], 1, 2],
+      ["Summa", ["900 kr", "2 700 kr", "Mycket"], 1, 2], ["Hur säker är affären?", ["50 %", "100 %", "Känns bra"], 1, 2],
+    ] },
+  ], bra: "Jaha! Jag hade skrivit in mig själv som kund. Jag undrade varför jag fick en faktura.", daligt: "Tack! Nu ser det ut som att något har hänt i alla fall." },
+  pris: { titel: "Vidars bild", steg: [
+    { fraga: "Kunden vill ha 40 licenser. Vad kostar de styck?", bild: "<small>Vad kostar det?</small><table><tr><td>1–9 licenser</td><td>900 kr</td></tr><tr><td>10–49 licenser</td><td>750 kr</td></tr><tr><td>50 eller fler</td><td>600 kr</td></tr></table>", val: [
+      ["900 kr", "", 0, "Kunden har fått samma bild. Kunden har läst den."],
+      ["750 kr", "", 1, "Rätt. Vidar låtsas räkna i huvudet först."],
+      ["600 kr", "", 0, "Kunden tackar snabbt. Lite för snabbt."],
+    ] },
+    { fraga: "40 licenser blir 30 000 kr. Kunden frågar vad 50 skulle kosta.", bild: "<small>Vad kostar det?</small><table><tr><td>1–9 licenser</td><td>900 kr</td></tr><tr><td>10–49 licenser</td><td>750 kr</td></tr><tr><td>50 eller fler</td><td>600 kr</td></tr></table>", val: [
+      ["37 500 kr", "", 0, "Kunden räknar om. Sedan räknar kunden bort er."],
+      ["30 000 kr. Samma sak.", "", 1, "Det stämmer. Bilden har visats i sju år och du är den första som märker det."],
+      ["Jag återkommer", "", 0, "Kunden har hört det förut. Senast av din företrädare."],
+    ] },
+  ], bra: "Tack. Jag ska inte berätta för någon att du kan sådant här. Bara för några.", daligt: "Tack ändå. Jag sa att det var du som räknade." },
+  ark: { titel: "Sassas ark", steg: [
+    { fraga: "Vilken summa är fel? Du har ett försök.", ark: true, val: [
+      ["Tallmo Trä", "4 × 900", 0, "Den stämmer. Sassa suckar så att det hörs genom väggen.", "3 600"],
+      ["Hagby Rör", "3 × 900", 0, "Den stämmer. Det är Niklas affär, så det var en bra gissning.", "2 700"],
+      ["Grindtorps Grus", "12 × 750", 0, "Den stämmer. Det var Sjöviks Gummi.", "9 000"],
+      ["Sjöviks Gummi", "20 × 750", 1, "Rätt. Det ska vara 15 000. Felet har funnits i två år.", "16 000"],
+      ["Mossens Mejeri", "50 × 600", 0, "Den stämmer. Det var Sjöviks Gummi.", "30 000"],
+    ] },
+  ], bra: "Rätt. Då är vi två.", daligt: "Tack. Då vet jag." },
+  inloggning: { titel: "Nytt lösenord", steg: [
+    { fraga: "Dima N. behöver ett lösenord. Vilket godkänns?", bild: "<small>Krav</small>Minst åtta tecken<br>Minst en siffra<br>Inget namn<br>Får inte likna det förra: Sommar2019", val: [
+      ["Sommar2020", "", 0, "Liknar det förra. Det gjorde Sommar2019 också."],
+      ["Blomkål44", "", 1, "Godkänt. Dima N. är inne för första gången på 14 år."],
+      ["Dima1234", "", 0, "Innehåller ett namn. Systemet visste inte att det fanns någon Dima."],
+      ["hejhej", "", 0, "För kort. Annars ett bra tonfall."],
+    ] },
+    { fraga: "Dima N. skriver: ”Vad är det jag ser?”", val: [
+      ["Dina kunder", "", 1, "Dima N. har 41 kunder. De har undrat."],
+      ["Inget. Logga ut.", "", 0, "Dima N. loggar ut. Alla känner sig lugnare."],
+    ] },
+  ], bra: "Jag är inne. Jag går ut nu.", daligt: "Det gick inte. Det gör inget." },
+  rabatt: { titel: "Priset till kund", steg: [
+    { fraga: "Vilket är det lägsta priset Niklas får ge?", bild: "<small>Endast internt</small>En licens kostar oss <b>500 kr</b>Vi ska tjäna minst 100 kr på varje", val: [
+      ["500 kr", "", 0, "Då tjänar ni ingenting. Niklas tycker att det låter rättvist."],
+      ["600 kr", "", 1, "Rätt. Niklas skriver upp det på handen."],
+      ["0 kr", "", 0, "Kunden känner sig mycket välkommen."],
+    ] },
+    { fraga: "Kunden säger ja till tio licenser för 600 kr styck. Vad tjänar ni?", val: [
+      ["6 000 kr", "", 0, "Det är också vad Niklas skrev i rapporten."],
+      ["1 000 kr", "", 1, "Rätt. Niklas kollar en gång till på handen."],
+      ["Erfarenhet", "", 0, "Chefen använder redan det svaret."],
+    ] },
+  ], bra: "Tusen kronor! Det firar jag med att bjuda chefen på padel. Banan kostar 1 200.", daligt: "Jag gav bort dem. De frågade om de kunde få fler." },
+};
+// När man ber om en tjänst tillbaka: vad som händer, mätarna
+const TJANST = {
+  "Sassa": ["Sassa svarade på elva sekunder. Det var bättre än ditt hade blivit.", { F: 5 }],
+  "Niklas": ["Niklas svarade. Till fel person, men den blev glad.", { F: 3 }],
+  "Vidar": ["Vidar tog hand om det. Nu vet alla om det.", { F: 3, L: 2 }],
+  "Dima N.": ["Dima N. tog hand om det. Ingen har hört talas om det sedan dess.", { F: 2, L: -2 }],
+};
+
 // ---------- Säljroboten ----------
 const ROBOT_VEM = [["Alla", "Hej {förnamn}!"], ["Alla chefer", "Hej, beslutsfattare!"], ["Alla Anders", "Hej Anders!"]];
 // Tonen, exemplet och ungefär hur många som blir arga

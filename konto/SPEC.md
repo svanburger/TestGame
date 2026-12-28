@@ -392,3 +392,8 @@ skrivs. **[A]**
 
 ## Dagväljaren
 - ”Hoppa till” i pausmenyn, för den som testar. **[A]** Stäng av den med `dagval: false` i game.js innan spelet släpps.
+
+## Hjälpa kollegor
+- Kollegor ber om konkret hjälp i mejlen: hitta och visa rätt presentation, lägga in en affär, räkna ut priset till kund, komma in i systemet. Man får gå in i filen, arket eller formuläret och lösa det. Den som har jobbat längst kan minst. Det bygger cred i teamet. **[A]**
+- Har man rätt är kollegan skyldig en tjänst och kan ta ett jobbigt mejl åt en. Alla gör det på sitt eget sätt. **[F]**
+- Sex uppgifter: tisdag till torsdag vecka 1, måndag till onsdag vecka 2. Innehållet står i `HJALP` i manus.js, bara text och inga röster. **[F]**
