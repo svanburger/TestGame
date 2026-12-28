@@ -7,8 +7,8 @@ affärer, delegerar allt som går att delegera och rör musen för att inte bli
 gul. Målet är att bli befordrad innan bubblan spricker. Lyckas man börjar
 samma sak om, en nivå upp.
 
-> **Status:** Idé. **Inget är byggt, och inget ska byggas än.** Först ska
-> konceptet slipas och replikerna skrivas (se avsnitt 11).
+> **Status:** Idé. **Inget är byggt än.** Först ska vecka 1 och 2 skissas och
+> testas som prototyp (se avsnitt 11).
 >
 > Så här är texten märkt:
 > - **[A]** = Andreas idé eller uttalade önskan.
@@ -20,6 +20,10 @@ samma sak om, en nivå upp.
 
 ## 1. Kärnan
 
+- **Den röda tråden: man gör karriär på luftslott. [A]** Första fredagen
+  hittar man på en affär. När den spricker täcker man förlusten med en ny
+  **[A]**, som måste vara större **[F]**. Allt annat i spelet ska hjälpa eller
+  hota luftslottet, annars stryks det. **[F]**
 - Varje lögn löser dagens problem och skapar ett större nästa vecka. **[F]**
 - Spelaren är en charmig överlevare i ett absurt system, inte en skurk.
   Även säljare ska skratta och vilja skicka spelet vidare. **[F]**
@@ -41,6 +45,11 @@ samma sak om, en nivå upp.
 - Folk kan kliva in i bild utan att fråga: Pernilla från höger, som när HR
   bara öppnar dörren, och kanske chefen från andra hållet. Det ökar stressen.
   **[A]** *(Spånat, inte bestämt.)*
+- Pernilla frågar hur man mår och chefen hur det går. Står båda där samtidigt
+  krockar svaren. **[F]**, Andreas gillar det.
+- **Spelet är verbalt.** Man ska inte behöva läsa texterna, och det som
+  händer ska förklaras i tal när det passar. **[A]** Text går att slå på.
+  **[F]**
 
 ## 3. Öppningen
 
@@ -70,6 +79,9 @@ samma sak om, en nivå upp.
 | Pernilla | Din företrädare har valt att gå vidare. Ganska plötsligt. |
 | Pernilla | Jag ser att du är borta från datorn. Ingen stress. Det loggas bara. |
 | Det här är du | Första dagen på jobbet. Du ligger redan efter. |
+
+**Pernilla bryr sig inte alls.** Hon låter vänlig, snäll och stöttande, men
+bryr sig bara om bolagets bästa. **[A]**
 
 Pernilla återkommer hela spelet med samma snälla röst men allt värre
 innehåll. Hon är berättare, handledning och löpande skämt. **[F]**
@@ -207,10 +219,12 @@ Det är dyrare att läsa in om dem.
 
 ## 10. Öppna frågor
 
-1. **Namnet:** Corporate Account, Corporate Accounts eller något annat? Vad
+1. **Namnet:** ska låta som en säljavdelning på ett stort bolag, i samma anda
+   som *Office Space* och *The Office*. **[A]** Kandidater: Corporate Accounts,
+   Commercial Sales, Enterprise Sales. *Förslag: Corporate Accounts.* Vad
    heter företaget man jobbar på?
-2. **Pernilla:** äkta godtrogen, eller vet hon precis vad hon gör? *Förslag:
-   man får aldrig riktigt veta.*
+2. ~~Pernilla: godtrogen eller inte?~~ **Bestämt [A]:** hon bryr sig inte
+   (se avsnitt 3).
 3. ~~Dator eller mobil?~~ **Bestämt [A]:** båda (se avsnitt 2). *Kvar:* hur
    statuslampan och fönstren fungerar på en liten pekskärm.
 4. ~~Var ska spelet ligga?~~ **Bestämt [A]:** på samma plats som de andra
@@ -226,20 +240,17 @@ Det är dyrare att läsa in om dem.
 
 ## 11. Ordningen
 
-1. **Slipa konceptet.** Gå igenom avsnitt 10 och flytta svaren till rätt
-   avsnitt.
-2. **Skriv replikerna** i `konto/MANUS.md`:
-   - Pernillas välkomsttal och hennes återkomster
-   - kollegorna, med några repliker per strategi
-   - chefens frågor på fredagsmötet och spelarens svar
-   - mejl, chattar och ämnesrader
-   - floskellistan
-   - befordringarna och slutscenerna
-3. **Skissa skrivbordet.**
-4. **Bygg en liten prototyp:** ett kvartal med statuslampan, luftslottet,
-   delegeringen och en chef. Är inte det roligt hjälper det inte att bygga
+Andreas har sagt ja till att testa de två första veckorna innan resten
+skrivs. **[A]**
+
+1. **Skissa vecka 1 och 2.** Första utkastet finns i `konto/VECKA-1-2.md`.
+2. **Bygg en prototyp** av bara de två veckorna.
+3. **Låt fem personer prova,** varav minst två inte är säljare. Skrattar de,
+   och börjar de om utan att man ber dem? Annars ändrar vi innan vi bygger
    mer.
-5. **Bygg resten,** och läs in rösterna sist.
+4. **Skriv resten av replikerna** i `konto/MANUS.md`: kollegorna, mejl och
+   chattar, floskellistan, befordringarna och slutscenerna.
+5. **Bygg resten,** och läs in de riktiga rösterna sist.
 
 ## 12. Tonen
 
