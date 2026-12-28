@@ -43,15 +43,18 @@
     </section>
   </div>
   <div id="berattare" hidden><p aria-live="polite"></p></div>
+  <p id="turtext" hidden></p>
   <div id="skarm" hidden></div>
-  <div id="pausmeny" class="pausmeny" hidden>
-    <div class="pausruta" role="dialog" aria-labelledby="paustitel">
-      <h2 id="paustitel">Fikarast</h2>
-      <button id="fortsatt" class="menyknapp" type="button">▶ Fortsätt</button>
-      <button id="borjaOm" class="menyknapp sekundar" type="button">↻ Börja om</button>
-      <button id="autoKnapp" class="menyknapp sekundar" type="button"></button>
-      <button id="ljudKnapp" class="menyknapp sekundar" type="button">🔊 Ljud: på</button>
-      <a class="menyknapp sekundar" href="../">🏠 Till menyn</a>
+  <div id="pausmeny" hidden>
+    <div class="pausfonster" role="dialog" aria-modal="true" aria-labelledby="paustitel">
+      <div class="titel" id="paustitel">Fikarast</div>
+      <div class="inne">
+        <p><i></i>Din status är gul så länge du är här.</p>
+        <button id="fortsatt" class="knapp stark" type="button">Tillbaka till jobbet</button>
+        <button id="ljudKnapp" class="brytare" type="button" role="switch">Ljud och röster<i></i></button>
+        <button id="autoKnapp" class="brytare" type="button" role="switch">Texten går vidare själv<i></i></button>
+        <div class="rad"><button id="borjaOm" type="button">Börja om</button><a class="knapp" href="../">Till menyn</a></div>
+      </div>
     </div>
   </div>
   <script src="../offline.js"></script>

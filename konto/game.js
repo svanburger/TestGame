@@ -192,7 +192,7 @@ const PROGRAM = {
 function visaIkoner() {
   $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0)).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${k === "mejl" && ogjorda().length ? `<b>${ogjorda().length}</b>` : k === "rapporten" && rapport ? "<b>!</b>" : ""}</button>`).join("");
 }
-function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; oppet = k; ritaFonster(); if (k === "poker" && !S.sagt.poker) { S.sagt.poker = 1; avbrott(() => sag("ovr/b-poker")); } }
+function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; slutaRundtur(); oppet = k; ritaFonster(); if (k === "poker" && !S.sagt.poker) { S.sagt.poker = 1; avbrott(() => sag("ovr/b-poker")); } }
 function ritaFonster() {
   $("fonster").hidden = !oppet; if (!oppet) return;
   const p = PROGRAM[oppet];
@@ -366,9 +366,32 @@ function notis(html, klass = "", tid = 4200, klick) {
   $("notiser").append(b); vanta(tid).then(() => b.remove());
 }
 function lampan(borta) { $("lampa").classList.toggle("borta", borta); $("lampa").querySelector("span").textContent = borta ? "Borta" : "Tillgänglig"; $("lampa").setAttribute("aria-label", "Status: " + (borta ? "borta" : "tillgänglig")); }
-for (const h of ["pointerdown", "pointermove", "keydown"]) addEventListener(h, () => { orord = 0; if ($("lampa").classList.contains("borta") && !upptagen) lampan(false); });
+for (const h of ["pointerdown", "pointermove", "keydown"]) addEventListener(h, () => { if (paus) return; orord = 0; if ($("lampa").classList.contains("borta") && !upptagen) lampan(false); });
+// ---------- rundturen första morgonen ----------
+// Berättaren visar skrivbordet medan det han pratar om lyser. Dagen börjar först när han är klar,
+// eller så fort man öppnar något själv.
+let rundtur = 0;
+const TUR = { start: null, mejl: "[data-p=mejl]", tratten: "[data-p=tratten]", banken: "[data-p=banken]", matare: "#matare", slut: null };
+const slackt = () => document.querySelectorAll(".visas").forEach((e) => e.classList.remove("visas"));
+async function visaRunt() {
+  const denna = rundtur = Math.random() + 1; await vanta(700);
+  for (const k in TUR) {
+    if (rundtur !== denna) return;
+    const nyckel = "v1/b-tur-" + k, r = await startaRost(nyckel);
+    if (rundtur !== denna) { tystRost(); return; }
+    slackt(); if (TUR[k]) document.querySelector(TUR[k])?.classList.add("visas");
+    $("turtext").textContent = MANUS[nyckel][1]; $("turtext").hidden = !!r && ljudPa;
+    await (r ? r.slut.then(() => vanta(250)) : vanta(I.lastid(MANUS[nyckel][1])));
+  }
+  if (rundtur === denna) slutaRundtur();
+}
+function slutaRundtur() {
+  if (!rundtur) return;
+  rundtur = 0; tystRost(); slackt(); $("turtext").hidden = true; orord = 0;
+}
+
 function tick(dt) {
-  if (!S.arbetar || upptagen) return;
+  if (!S.arbetar || upptagen || rundtur) return;
   if (S.overtid) {
     // Man går hem av sig själv, men aldrig mitt i något
     if (skrivs()) return;
@@ -463,9 +486,9 @@ async function jobba({ chef = false, hr = false } = {}) {
   // Dagar utan besök kan det ändå gå någon i korridoren
   if (S.dag > 2 && !chef && !hr && Math.random() < .5) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn(Math.random() < .5 ? "chef" : "pernilla", true) });
   schema.sort((a, b) => a.vid - b.vid);
-  visaIkoner(); $("hem-knapp").hidden = false;
+  visaIkoner(); $("hem-knapp").hidden = false; if (S.dag === 1) visaRunt();
   await new Promise((klar) => dagSlut = klar); dagSlut = null;
-  S.arbetar = false; S.overtid = false; await tona(true); $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
+  slutaRundtur(); S.arbetar = false; S.overtid = false; await tona(true); $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
   // Det som inte ens öppnades märks, och det man gick ifrån kommer tillbaka
   const kvar = S.mejl.splice(0).filter((m) => !m.bara && !m.klar), missade = schema.filter((s) => !s.besok && !s.rapport).length; schema = [];
   // Det som haglade in kostar mindre att strunta i
@@ -682,13 +705,14 @@ async function rattssalen() {
 }
 
 // ---------- paus ----------
-function pausa() { if (paus || !$("skarm").hidden) return; paus = true; ac?.suspend(); $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
-function fortsatt() { paus = false; ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
-const ljudText = () => { $("ljudKnapp").textContent = ljudPa ? "🔊 Ljud: på" : "🔇 Ljud: av"; }; ljudText();
+let lampaFore = false;   // Rasten syns på lampan
+function pausa() { if (paus || !$("skarm").hidden) return; paus = true; ac?.suspend(); lampaFore = $("lampa").classList.contains("borta"); lampan(true); $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
+function fortsatt() { paus = false; lampan(lampaFore); ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
+const ljudText = () => $("ljudKnapp").setAttribute("aria-checked", ljudPa); ljudText();
 $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
-const autoText = () => { $("autoKnapp").textContent = "⏩ Texten går vidare: " + (autoPa ? "själv" : "när jag trycker"); }; autoText();
+const autoText = () => $("autoKnapp").setAttribute("aria-checked", autoPa); autoText();
 $("autoKnapp").onclick = () => { autoPa = !autoPa; spara("konto-auto", autoPa); autoText(); };
-$("ljudKnapp").onclick = () => { ljudPa = !ljudPa; spara("konto-ljud", ljudPa); ljudText(); if (ljudPa) forhamtaRoster(); else rost?.kalla.stop(); };   // Texten fortsätter i samma takt, men tyst
+$("ljudKnapp").onclick = () => { ljudPa = !ljudPa; spara("konto-ljud", ljudPa); ljudText(); if (ljudPa) forhamtaRoster(); else { rost?.kalla.stop(); if (rundtur) $("turtext").hidden = false; } };   // Texten fortsätter i samma takt, men tyst
 document.addEventListener("visibilitychange", () => { if (document.hidden) { pausa(); ac?.suspend(); } else if (!paus) ac?.resume(); });
 
 (async function spela() {

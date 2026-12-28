@@ -30,6 +30,13 @@ const MANUS = {
   "v1/blad-ja": ["du", "Absolut! Jag skickar ett produktblad."],
   "v1/behov": ["du", "Vad är det ni behöver?"],
   "v1/behov-svar": ["nordvik", "Behöver? Det har ingen säljare frågat förut. Ring igen om ett par veckor. Och skicka ett produktblad."],
+  // Rundturen: bara röst. Texten syns när ljudet är av.
+  "v1/b-tur-start": ["berattare", "Dörren stängdes. Alla hade gått. Kvar satt vår hjälte, vid ett skrivbord som nyss var någon annans."],
+  "v1/b-tur-mejl": ["berattare", "Här fanns mejlen. De skulle aldrig ta slut."],
+  "v1/b-tur-tratten": ["berattare", "Här fanns Tratten, med alla kunder. De flesta visste inte om det."],
+  "v1/b-tur-banken": ["berattare", "Och här fanns banken. Den visade vad som var på riktigt."],
+  "v1/b-tur-matare": ["berattare", "Högst upp mättes tre saker. Hur mycket de litade på en. Hur mycket som var luft. Och hur länge man orkade."],
+  "v1/b-tur-slut": ["berattare", "Mejla. Ring. Gör vad som helst. Nu är det upp till dig. Vi räknar med dig. Det sa vi till den förra också."],
   "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer."],
 
   // Niklas lyssnar, försöker och tänker ett steg, men det blir fel steg. Högst en sådan replik per tillfälle.
