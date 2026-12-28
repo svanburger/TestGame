@@ -86,7 +86,7 @@ function andra(o) {
 }
 
 // ---------- repliker ----------
-const SIDA = { chef: "vanster", ville: "vanster", pernilla: "hoger", jonas: "hoger", stjarnan: "hoger" };
+const SIDA = { chef: "vanster", vidar: "vanster", pernilla: "hoger", jonas: "hoger", stjarnan: "hoger" };
 const iBild = { vanster: null, hoger: null };
 async function kliverIn(vem) {
   const sida = SIDA[vem], el = $(sida);
@@ -395,9 +395,9 @@ $("hem-knapp").addEventListener("click", () => { if (!upptagen) dagSlut?.(); });
 
 // ---------- fredagsmötet: videosamtal med hela teamet ----------
 // Den som pratar syns stort, alla syns i raden. Dima N. har aldrig kameran på.
-const DELTAR = ["chef", "stjarnan", "bastisen", "dimman", "ville", "jonas", "du"];
+const DELTAR = ["chef", "stjarnan", "bastisen", "dimman", "vidar", "jonas", "du"];
 const ruta = (v) => UTSEENDE[v] ? ritaFigur(v) : `<i class="kamera-av">${esc(v === "du" ? S.namn[0].toUpperCase() : "D")}</i>`;
-const deltagare = (v) => v === "du" ? S.namn : v === "ville" ? "Ville" : NAMN[v];
+const deltagare = (v) => v === "du" ? S.namn : NAMN[v];
 async function startaMote() {
   await gar(); $("mote").style.setProperty("--mote-topp", $("list").offsetHeight + "px"); $("mote").innerHTML = '<div class="ansluter">Ansluter till Fredagsforecast …</div>'; $("mote").hidden = false; LJUD.ring(); await vanta(1100);
   $("mote").innerHTML = `<div class="raden">${DELTAR.map((v) => `<figure data-vem="${v}">${ruta(v)}<figcaption>${esc(deltagare(v))}</figcaption></figure>`).join("")}</div><figure class="scen"></figure><span class="inspelning">Spelas in</span>`;
@@ -462,7 +462,7 @@ const DAG = {
     if (v === "jonas") { await sag("v1/jonas-ja"); S.gjort.rapport = "jonas"; await sag("v1/b-jonas"); } else { andra({ E: -15, F: 2 }); await sag("v1/b-rapport"); }
     await jobba({ chef: true });
   },
-  async 4() { await sag("v1/ville-1"); await sag("v1/ville-2"); await jobba({ chef: true, hr: true }); },
+  async 4() { await sag("v1/vidar-1"); await sag("v1/vidar-2"); await jobba({ chef: true, hr: true }); },
   async 5() {
     await startaMote();
     for (const r of ["tack", "mal", "runt", "stjarnan", "stjarnan-svar", "bastisen", "bastisen-svar", "dimman", "dimman-svar"]) await sag("fre/1-" + r);

@@ -101,14 +101,14 @@ Telefonen står på bordet. Man ringer sin enda kund.
 
 *(Bara om Jonas fick rapporten.)*
 
-### Torsdag – Ville Vesslan
+### Torsdag – Vidar
 
-Ville Vesslan lutar sig in över skärmen.
+Vidar lutar sig in över skärmen.
 
 | Vem | Replik |
 |-----|--------|
-| Ville Vesslan | Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
-| Ville Vesslan | I morgon frågar chefen vad du har. Din företrädare sa sanningen. |
+| Vidar | Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
+| Vidar | I morgon frågar chefen vad du har. Din företrädare sa sanningen. |
 
 ### Fredag – Första lögnen
 

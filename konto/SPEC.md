@@ -205,7 +205,7 @@ olika strategier. **[A]**
 |---------|----------|
 | **Niklas** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
 | **Sassa** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
-| **Ville Vesslan** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
+| **Vidar** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
 | **Dima N.** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
 
 - Man kan låna allas strategier. **[F]**
@@ -254,7 +254,7 @@ Fallet kommer ur det spelaren själv har gjort **[F]**:
 |-------------------|---------------|
 | Mycket luft | Ekobrottsmyndigheten knackar på. Säpo kommer också, men har gått till fel våning. |
 | Allt delegerat | Praktikanten har alla lösenord, och man blir hackad. |
-| Många ovänner | Ville Vesslan har pratat med pressen. |
+| Många ovänner | Vidar har pratat med pressen. |
 
 - **Fallskärmen är poängen** och hamnar på topplistan. **[F]**
 - Man kan **hoppa av i förtid** med den fallskärm man har. Då blir varje

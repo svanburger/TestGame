@@ -9,7 +9,7 @@
 // =====================================================================
 const NAMN = {
   pernilla: "Pernilla, HR", chef: "Chefen", nordvik: "Nordvik Industri", jonas: "Jonas",
-  ville: "Ville Vesslan", stjarnan: "Sassa", bastisen: "Niklas", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
+  vidar: "Vidar", stjarnan: "Sassa", bastisen: "Niklas", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
 };
 
 const MANUS = {
@@ -39,8 +39,8 @@ const MANUS = {
   "v1/b-rapport": ["berattare", "Rapporten blev klar. Den lämnades in för sent."],
   "v1/b-jonas": ["berattare", "Jonas tog uppdraget på allvar. Ingen hade varnat honom."],
 
-  "v1/ville-1": ["ville", "Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
-  "v1/ville-2": ["ville", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
+  "v1/vidar-1": ["vidar", "Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
+  "v1/vidar-2": ["vidar", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
 
   // Fredagsmötet: chefen är alltid artig och tacksam. Kraven är stenhårda.
   // Han är en karismatisk narcissist: inövade klyschor, ingen empati, och han slickar uppåt.
@@ -164,7 +164,7 @@ const MANUS = {
 const BREV = [
   "Kära kollegor!",
   ["Efter {tid} och {pipeline} i pipeline känns det ", ["motigt", "vemodigt", "helt frivilligt"], " att gå vidare mot nya utmaningar."],
-  ["Jag kommer att sakna er allihop. Mest ", ["Jonas, som aldrig sa nej. Han borde ha gjort det", "Ville Vesslan, som alltid tog sig tid att prata om er andra", "Dima N., vem det nu är"], "."],
+  ["Jag kommer att sakna er allihop. Mest ", ["Jonas, som aldrig sa nej. Han borde ha gjort det", "Vidar, som alltid tog sig tid att prata om er andra", "Dima N., vem det nu är"], "."],
   ["Ni har varit som en familj för mig. Med mig härifrån tar jag ", ["minnena, skratten och en häftapparat", "allt jag har lärt mig om produktblad", "inget, för Pernilla har räknat pennorna"], "."],
 ];
 
