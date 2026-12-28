@@ -73,6 +73,7 @@
       namn: t("Ett kärl till – " + sv, "One More Bin – " + en),
       enhet: "kudos",
       grupp: "sopbil",
+      bilar: true, // raderna visar hur spelarens bil ser ut
       etikett: t(sv, en),
     })),
     // Katten Görans matteresa: en lista per ålder. Raderna visar också nivån.
@@ -405,6 +406,77 @@
   // Listan med de bästa. markera = raden som ska lysa (den man nyss fick).
   // Först syns de 10 bästa; "Visa alla" visar resten (då går rutan att scrolla).
   let visaAlla = false;
+  // ---------- Spelarnas bilar (Ett kärl till) ----------
+  //  Varje spelares bil sparas som en kort text (se sopbilar.sql och sopbil/utseende.js).
+  //  Bilderna ritas av sopbil/bilbild.js, som hämtas först när listan visas.
+  const VANLIG_BIL = "gul.inget.inget.0.0.0.0";
+  let bilar = las("topplista-bilar", {}); // kontrollsumma av spelaren → bilens utseende
+  let hamtarBilar = null;
+  let ritbordet = null;
+
+  function hamtaBilar() {
+    if (!MED_GLOBAL) return Promise.resolve();
+    if (!hamtarBilar) {
+      hamtarBilar = anropa("hamta_sopbilar", {}).then((rader) => {
+        bilar = Object.fromEntries((rader || []).map((r) => [r.spelare, String(r.utseende)]));
+        spara("topplista-bilar", bilar);
+      }).catch(() => {}); // Inget internet: då visas de bilar vi hämtade senast
+      setTimeout(() => { hamtarBilar = null; }, 15000);
+    }
+    return hamtarBilar;
+  }
+
+  async function bilensUtseende(rad, bord) {
+    // Den som spelar på den här enheten: titta efter hur bilen ser ut just nu
+    const har = las("sopbil-spelare", []);
+    const egen = Array.isArray(har) && har.find((s) => s && s.id === rad.spelare);
+    if (egen && egen.framsteg) return bord.packa(egen.framsteg);
+    await hamtaBilar();
+    return bilar[rad.spelare] || VANLIG_BIL;
+  }
+
+  // En knapp med spelarens bil. Trycker man på den visas bilen stort, från båda sidor.
+  function bilknapp(rad) {
+    const b = skapa("button", "tl-bil");
+    b.type = "button";
+    b.disabled = true;
+    b.setAttribute("aria-label", t("Titta på bilen: ", "Look at the truck: ") + rad.namn);
+    ritbordet = ritbordet || import(new URL("sopbil/bilbild.js", HAR).href);
+    ritbordet.catch(() => { ritbordet = null; });
+    (async () => {
+      const bord = await ritbordet;
+      const u = await bilensUtseende(rad, bord);
+      b.append(kopia(await bord.bilbild(u)));
+      b.disabled = false;
+      b.addEventListener("click", () => visaBil(rad, u, bord));
+    })().catch(() => {}); // Gammal webbläsare eller inget internet: listan fungerar ändå
+    return b;
+  }
+
+  // Två spelare kan ha likadana bilar, och en bild kan bara sitta på ett ställe
+  function kopia(bild) {
+    const c = document.createElement("canvas");
+    c.width = bild.width;
+    c.height = bild.height;
+    c.getContext("2d").drawImage(bild, 0, 0);
+    return c;
+  }
+
+  async function visaBil(rad, utseende, bord) {
+    const bilder = await Promise.all([bord.bilbild(utseende, 1), bord.bilbild(utseende, -1)]).catch(() => null);
+    if (!bilder || !ruta) return;
+    const lada = skapa("div", "tl-bilruta");
+    const kort = skapa("div", "tl-bilkort");
+    const sidor = skapa("div", "tl-bilsidor");
+    sidor.append(...bilder.map(kopia));
+    const igen = knapp(t("Tillbaka", "Back"), "", () => lada.remove());
+    kort.append(skapa("h3", "tl-spelnamn", rad.namn), sidor, igen);
+    lada.append(kort);
+    lada.addEventListener("click", (e) => { if (e.target === lada) lada.remove(); });
+    ruta.append(lada);
+    igen.focus();
+  }
+
   function ritaLista(spel, markera) {
     const lista = listaFor(spel.id);
     if (lista.length === 0) {
@@ -423,6 +495,7 @@
       if (ar(rad)) li.classList.add("tl-ny");
       li.append(
         skapa("span", "tl-plats", MEDALJER[i] || String(i + 1)),
+        ...(spel.bilar ? [bilknapp(rad)] : []),
         skapa("span", "tl-namn", rad.namn),
         ...(spel.niva && Number.isInteger(rad.niva) ? [skapa("span", "tl-niva", t("nivå ", "level ") + rad.niva)] : []),
         skapa("span", "tl-poang", visaPoang(spel, rad.poang))
@@ -815,6 +888,64 @@
     .tl-namn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
     .tl-poang { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .tl-rad:has(.tl-niva) { grid-template-columns: 2.2em 1fr auto auto; }
+    .tl-rad:has(.tl-bil) { grid-template-columns: 2.2em auto 1fr auto; padding-block: 3px; }
+    .tl-bil {
+      width: 72px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tl-bil canvas, .tl-bilsidor canvas { position: static; inset: auto; display: block; touch-action: auto; }
+    .tl-bil canvas { width: 100%; height: 100%; animation: tl-bil-in 0.25s ease-out; }
+    @keyframes tl-bil-in { from { opacity: 0; transform: scale(0.7); } }
+    .tl-bilruta {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(10, 16, 32, 0.75);
+    }
+    .tl-bilkort {
+      display: grid;
+      gap: 8px;
+      width: min(760px, 100%);
+      max-height: 100%;
+      padding: 16px;
+      border-radius: 24px;
+      text-align: center;
+      color: #2b1d0e;
+      background: linear-gradient(#cfe9fb, #f4f6fb 70%);
+    }
+    .tl-bilsidor { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px; min-height: 0; }
+    .tl-bilsidor canvas { width: 100%; height: auto; max-height: min(320px, 58vh); object-fit: contain; }
+    .tl-bilkort .menyknapp {
+      justify-self: center;
+      padding: 10px 34px;
+      border: 0;
+      border-radius: 18px;
+      font: inherit;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #2b1d0e;
+      background: #ffd95e;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    @media (max-width: 480px) {
+      /* Poängen hamnar under namnet, så att hela namnet får plats bredvid bilen */
+      .tl-rad:has(.tl-bil) { grid-template-columns: 1.8em auto 1fr; row-gap: 0; }
+      .tl-rad:has(.tl-bil) > .tl-plats, .tl-rad:has(.tl-bil) > .tl-bil { grid-row: 1 / 3; }
+      .tl-rad:has(.tl-bil) > .tl-namn { align-self: end; }
+      .tl-rad:has(.tl-bil) > .tl-poang { grid-column: 3; align-self: start; font-size: 0.85em; }
+      .tl-bilkort { max-height: 92vh; overflow: auto; }
+    }
     .tl-niva { font-size: 0.85em; color: #6b5a48; white-space: nowrap; }
     .tl-grupp { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
     .tl-gruppknapp {
