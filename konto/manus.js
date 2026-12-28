@@ -213,6 +213,7 @@ const MANUS = {
   "ring/hiss-behov": ["kund", "En offert."],
   "ring/hiss-mote": ["kund", "Det mötet har vi redan haft. Två gånger."],
   "ring/b-affar": ["berattare", "En riktig affär. Hemligheten var att ringa."],
+  "ovr/b-nej": ["berattare", "Nej."],
   "ovr/b-crm": ["berattare", "Åtta dialoger pågick. Ingen av dem hade två deltagare."],
   "ovr/b-rapport": ["berattare", "Nu stämde summan. Det var det enda som stämde."],
   "ovr/b-rapport-sann": ["berattare", "Rapporten var sann. Ingen hade bett om det."],
@@ -295,6 +296,19 @@ const HAGEL = [
   { fran: "Vidar", amne: "Din lampa", text: "Folk pratar om din lampa. Jag sa att du säkert har dina skäl.", svar: "Tack. Vilka folk?" },
   { fran: "Jonas", amne: "Vi är med!", text: "Jag såg att du hade en lucka, så jag anmälde oss till kursen i tidshantering. Den krockar med allt.", svar: "Vad snällt. Då prioriterar jag den." },
 ];
+// När man inte får gå hem. En del i taget: nästa kommer när man trodde att man var klar.
+const NATT = [
+  [
+    { fran: "Chefen", amne: "Presentationen till i morgon", text: "Jag har lovat ledningen 40 bilder till klockan åtta. Jag tänkte direkt på dig. Vad heter du nu igen?", svar: "Vad roligt! Jag börjar genast. Vad ska den handla om?" },
+    { fran: "Chefen", amne: "Re: Presentationen till i morgon", text: "Snyggt! Kan du göra det blåa lite blåare? Och korta ner den till tre bilder.", svar: "Absolut. Här är tre bilder. Alla är mycket blå." },
+    { fran: "Chefen", amne: "Re: Re: Presentationen till i morgon", text: "Perfekt. Vi tar den första versionen.", svar: "Den har jag kvar. Jag hade det på känn." },
+  ],
+  [
+    { fran: "Ekonomi", amne: "Alla kvitton sedan 2019", text: "Vi behöver alla kvitton sedan 2019. I kväll. Sorterade efter färg.", svar: "Klart! De är vita." },
+    { fran: "Ekonomi", amne: "Re: Alla kvitton sedan 2019", text: "Tack. Kan du sortera dem efter datum i stället?", svar: "Så klart. De har bleknat i den ordningen." },
+    { fran: "Ekonomi", amne: "Re: Re: Alla kvitton sedan 2019", text: "Vi har hittat dem. De låg här hela tiden.", svar: "Vad skönt att vi letade tillsammans." },
+  ],
+];
 const SIGNATUR = {
   "Vidar": ["I förtroende", "Account Executive · Skickat till 23 personer"],
   "IT": ["Mvh", "Svara inte på det här mejlet. Vi läser det inte."],
@@ -315,6 +329,7 @@ const SIGNATUR = {
 };
 // En rad när arbetsdagen är slut
 const KVALL = {
+  natt: "Du gick hem klockan 24. I morgon får du komma som vanligt.",
   obesvarat: "Några mejl fick inget svar. Det märktes.",
   jonas: "Du fick mycket gjort. Jonas är kvar på kontoret.",
   latsas: "Allt är markerat som klart. Det är inte samma sak som klart.",

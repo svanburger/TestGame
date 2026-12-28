@@ -20,6 +20,9 @@ const INSTALLNINGAR = {
   // Andrum: minst och mest antal sekunder mellan två saker som händer (vecka 1 och 2).
   // Slumpen väljer, så att man inte vet när nästa sak kommer men alltid hinner reagera.
   andrum: { 1: [11, 20], 2: [8, 16] },
+  nej: .2,             // Hur ofta man vägras när man försöker gå hem tidigt. Då jobbar man till klockan 24.
+  natten: 45,          // Så många sekunder tar det fram till dess. När allt är gjort går tiden mycket fortare.
+  nattPris: { E: -10, F: 5 },
   forbi: .3,           // Hur ofta stegen i korridoren bara går förbi
   gulEfter: 7.5,       // Sekunder utan att röra något innan lampan blir gul …
   gulLaser: 20,        // … men längre om man har något framme, för då kanske man läser
@@ -144,6 +147,7 @@ $("berattare").addEventListener("click", vidare);
 addEventListener("keydown", (e) => {
   if (e.target.matches?.("input[type=text]")) return;
   if (e.key === "ArrowRight" && !e.repeat && !e.target.matches?.("input")) { e.preventDefault(); return spola(); }
+  if (e.key === "ArrowDown" && !e.target.matches?.("input") && S.arbetar && !upptagen && !S.overtid && !S.natt) { e.preventDefault(); return void vagras(); }   // För test
   if (e.key === "Escape" || e.key === "p") return paus ? fortsatt() : pausa();
   if ((e.key === " " || e.key === "Enter") && gaVidare && !e.target.closest?.("button,a,input")) { e.preventDefault(); vidare(); }
 });
@@ -229,7 +233,7 @@ $("ikoner").addEventListener("click", (e) => { const b = e.target.closest("[data
 let valt = null;
 const ogjorda = () => S.mejl.filter((m) => !m.klar);
 const smal = () => matchMedia("(max-width: 700px)").matches;
-const klockslag = (t) => { const m = 9 * 60 + Math.min(1, t / I.dag) * 480; return `${String(m / 60 | 0).padStart(2, "0")}.${String(Math.floor(m % 60 / 10) * 10).padStart(2, "0")}`; };
+const klockslag = (t) => { const m = S.natt ? S.natt.fran + (1440 - S.natt.fran) * Math.min(1, S.natt.t / I.natten) : 9 * 60 + Math.min(1, t / I.dag) * 480; return `${String(m / 60 | 0).padStart(2, "0")}.${String(Math.floor(m % 60 / 10) * 10).padStart(2, "0")}`; };
 const bild = (namn) => `<i class="bild" style="background:hsl(${([...namn].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7) >>> 0) % 360} 38% 42%)">${esc(namn[0])}</i>`;
 function ritaMejl() {
   if (!S.mejl.includes(valt)) valt = smal() ? null : ogjorda()[0] || S.mejl[0] || null;
@@ -427,6 +431,7 @@ function tick(dt) {
     hemOm -= dt; if (hemOm <= 0) dagSlut?.();
     return;
   }
+  if (S.natt) return natten(dt);
   S.tid += dt; orord += dt;
   visaTid();
   // En sak i taget, och aldrig direkt efter något annat
@@ -441,6 +446,23 @@ function tick(dt) {
     hrPaVag = !S.sagt.borta || Math.random() < I.hrKollar;
   }
   if (S.tid >= I.dag) arbetsdagenSlut();
+}
+// Ibland får man inte gå hem. Berättaren säger nej, det kommer en jobbig uppgift och klockan går till 24.
+const vagras = () => avbrott(async () => {
+  slutaRundtur(); lampan(false); await berattaren("ovr/b-nej", true);
+  S.natt = { fran: 9 * 60 + Math.min(1, S.tid / I.dag) * 480, t: 0, ko: [...NATT[(S.sagt.natt = (S.sagt.natt ?? Math.random() * NATT.length | 0) + 1) % NATT.length]], vantar: .6 };
+  $("hem-knapp").disabled = true; $("hem-knapp").textContent = "Du jobbar till 24.00"; visaTid();
+});
+function natten(dt) {
+  const n = S.natt, gjort = !n.nu || n.nu.klar || !S.mejl.includes(n.nu);
+  schema = schema.filter((x) => !x.besok); lugn -= dt;
+  // Nästa del av uppgiften kommer när man trodde att man var klar
+  if (gjort && n.ko.length) { if ((n.vantar -= dt) <= 0) { n.vantar = 1.6; n.nu = { ...n.ko.shift() }; nyttMejl(n.nu); lugn = 9; } }
+  else if (lugn <= 0 && schema.length) { lugn = 9; schema.shift().gor(); }
+  const nu = !gjort || rapport || mittI() || ogjorda().some((m) => !m.bara), kvar = nu || n.ko.length || schema.length;
+  if (!nu) lugn = Math.min(lugn, 1.5);   // Ingen ska behöva vänta på mer arbete
+  n.t += dt * (kvar ? 1 : 9); visaTid();
+  if (n.t >= I.natten && !skrivs()) dagSlut?.();
 }
 let hemOm = 0, nyssKlar = false, paborjat = null;   // Mejlet man hade framme klockan 17 är gratis att göra klart
 const skrivs = () => oppet === "mejl" && valt && valt.utkast < svaret(valt).length;
@@ -465,7 +487,7 @@ function nyttMejl(m) {
   if (oppet === "mejl") ritaFonster(); else notis(`<b>${m.fran}</b>${m.amne}`, "", 4200, () => { valt = m; oppna("mejl"); });
 }
 function visaTid() {
-  const kvar = Math.max(0, 1 - S.tid / I.dag);
+  const kvar = Math.max(0, 1 - (S.natt ? S.natt.t / I.natten : S.tid / I.dag));
   $("klocka").textContent = `${DAGAR[(S.dag - 1) % 5].slice(0, 3)} ${klockslag(S.tid)}`;
   $("dagen").firstElementChild.style.width = (1 - kvar) * 100 + "%"; $("dagen").classList.toggle("snart", kvar < .2);
 }
@@ -499,8 +521,8 @@ async function tittarIn(vem, forbi = S.sagt.steg && Math.random() < I.forbi, kol
 async function jobba({ chef = false, hr = false } = {}) {
   const [grund, perSak] = I.dagslangd[S.dag > 5 ? 2 : 1];
   I.dag = Math.min(I.langst, grund + perSak * (S.tillbaka.length + (MEJL[S.dag] || []).length + !!RAPPORTER[S.dag] + (S.dag === 2) + chef + hr));
-  await gar(); S.arbetar = true; S.tid = 0; orord = 0; S.overtid = false; lugn = 0; haglat = 0; underTiden = 0; dagens = { F: S.F, L: S.L, E: S.E };
-  $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; visaTid();
+  await gar(); S.arbetar = true; S.tid = 0; orord = 0; S.overtid = false; lugn = 0; haglat = 0; underTiden = 0; dagens = { F: S.F, L: S.L, E: S.E }; S.natt = null;
+  $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
   const nya = [...S.tillbaka.splice(0), ...(MEJL[S.dag] || [])];
   if (S.dag === 6 && S.gjort.v1 === "hogst") nya.push(EXTRA_KONTROLL);
   crmTryckt = false; nyRapport();
@@ -519,6 +541,7 @@ async function jobba({ chef = false, hr = false } = {}) {
   await new Promise((klar) => dagSlut = klar); dagSlut = null;
   slutaRundtur(); S.arbetar = false; S.overtid = false; await tona(true); $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
   // Det som inte ens öppnades märks, och det man gick ifrån kommer tillbaka
+  if (S.natt && !hopp) { andra(I.nattPris); dagens.natt = true; } S.natt = null;
   if (hopp) { S.mejl.length = schema.length = 0; rapport = null; }   // Hoppade dagar kostar inget
   const kvar = S.mejl.splice(0).filter((m) => !m.bara && !m.klar), missade = schema.filter((s) => !s.besok && !s.rapport).length; schema = [];
   // Det som haglade in kostar mindre att strunta i
@@ -537,13 +560,13 @@ async function tona(morkt) {
 function kvall(obesvarade) {
   const d = dagens, dag = DAGAR[(S.dag - 1) % 5], rad = (n, v, dalig) => `<dt>${n}</dt><dd class="${dalig ? "rodtext" : ""}">${v}</dd>`, diff = (k) => { const x = S[k] - d[k]; return x > 0 ? "+" + x : x < 0 ? "−" + -x : "±0"; };
   const antal = [["Besvarade mejl", d.gor], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
-  const ord = obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
+  const ord = d.natt ? KVALL.natt : obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}</dl><div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
   if (hopp) { $("skarm").hidden = true; return Promise.resolve(); }   // Nästa morgon tar vid
   $("skarm").hidden = false; tona(false);
   return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; klar(); }; });
 }
-$("hem-knapp").addEventListener("click", () => { if (!upptagen) dagSlut?.(); });
+$("hem-knapp").addEventListener("click", () => { if (upptagen || S.natt) return; if (!S.overtid && S.dag > 1 && Math.random() < I.nej) vagras(); else dagSlut?.(); });
 
 // ---------- fredagsmötet: videosamtal med hela teamet ----------
 // Den som pratar syns stort, alla syns i raden. Dima N. har aldrig kameran på.

@@ -37,6 +37,7 @@ const REGI = {
   "ring/plat-omtanke": "touched, still formal", "ring/gummi-skvaller": "hushed, gossiping", "ring/frys-nej": "dry, satisfied",
   "ring/el-ljuger": "amused, kind", "ring/mejeri-bank": "horrified", "ring/grus-ratt": "amazed, happy", "ring/grus-fel": "calm, resigned",
   "ring/hiss-behov": "flat, impatient", "ring/hiss-mote": "tired, curt",
+  "ovr/b-nej": "serious veteran news anchor, short, final, deadpan",
   "fre/hogst": "thrilled, booming, confident", "v2/lysande-chef": "delighted", "v2/folja": "delighted, self-satisfied",
 };
 // Så sägs repliken, när det som står i rutan läses konstigt

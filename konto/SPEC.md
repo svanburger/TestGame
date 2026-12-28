@@ -380,3 +380,8 @@ skrivs. **[A]**
 
 ## För den som testar
 - **Högerpil** hoppar till nästa scen: nästa val, skrivbordet eller nästa morgon. Vid ett val tas det första alternativet. På mobil: håll fingret på klockan i en sekund. Hoppade arbetsdagar kostar inget. Syns inte i spelet. **[A]**
+- **Pil ner** på skrivbordet tvingar fram att man inte får gå hem.
+
+## Att inte få gå hem
+- Ungefär en gång av fem när man trycker på Gå hem tidigt säger berättaren bara ”Nej.” på svart skärm. Sedan kommer en jobbig uppgift och man jobbar till klockan 24. **[A]**
+- Uppgiften kommer tillbaka två gånger när man trodde att den var klar. När allt är gjort rusar klockan till midnatt. Kvällen kostar energi men ger lite förtroende. Gäller inte första dagen. **[F]**
