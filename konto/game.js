@@ -222,7 +222,7 @@ const PROGRAM = {
 function visaIkoner() {
   $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0) && (!p.nar || p.nar())).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${k === "mejl" && ogjorda().length ? `<b>${ogjorda().length}</b>` : k === "rapporten" && rapport ? "<b>!</b>" : ""}</button>`).join("");
 }
-function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; slutaRundtur(); oppet = k; ritaFonster(); if (k === "poker" && !S.sagt.poker) { S.sagt.poker = 1; avbrott(() => sag("ovr/b-poker")); } }
+function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; slutaRundtur(); oppet = k; ritaFonster(); if (k === "poker") pokerStory(); }
 function ritaFonster() {
   $("fonster").hidden = !oppet; if (!oppet) return;
   const p = PROGRAM[oppet];
@@ -435,12 +435,18 @@ function ritaBanken() {
 }
 
 // ---------- poker ----------
+// En berättelse som går framåt: första gången, och sedan en fortsättning i vecka 2 som beror på hur det gick
+const vecka = () => S.dag > 5 ? 2 : 1, pokerGick = () => S.gjort.poker > 0 ? "vann" : S.gjort.poker < 0 ? "forlorat" : "";
+function pokerStory() {
+  const forr = S.sagt.poker; if (forr >= vecka()) return;
+  S.sagt.poker = vecka(); if (!forr) avbrott(() => sag("ovr/b-poker")); else if (pokerGick()) avbrott(() => sag("ovr/b-poker-" + pokerGick()));
+}
 let giv = null, utfall = null, motst = 0;
 function ritaPoker() {
   const saknas = I.hyra - S.konto - I.lon, trott = S.overtid && S.E < I.overtid, kan = S.konto >= Poker.INSATS + Poker.HOGT && !trott;
   const topp = `<dl class="siffror"><dt>På kontot</dt><dd>${kr(S.konto)}</dd><dt>${saknas > 0 ? "Saknas till hyran" : "Hyran är räddad, om du slutar nu"}</dt><dd class="${saknas > 0 ? "rodtext" : ""}">${saknas > 0 ? kr(saknas) : "✓"}</dd></dl>`;
   if (!giv) return topp + `<p></p><div class="filt"><p class="besked">${trott ? "Du orkar inte mer i dag." : kan ? "Bordet är ledigt." : "Kortet nekades."}</p></div><div class="rad"><button data-kort="ny" ${kan ? "" : "disabled"}>Ge kort<small>insats ${kr(Poker.INSATS)}</small></button></div>`;
-  const visa = utfall && utfall.slut !== "lade" && utfall.slut !== "bluff", hand = Poker.beskriv, mina = Poker.ihop([...giv.jag, ...giv.bord]), namn = POKER_NAMN[motst % POKER_NAMN.length];
+  const visa = utfall && utfall.slut !== "lade" && utfall.slut !== "bluff", hand = Poker.beskriv, mina = Poker.ihop([...giv.jag, ...giv.bord]), namn = POKER_NAMN[vecka()][motst % 4];
   const text = !utfall ? `Du har ${hand(Poker.varde([...giv.jag, ...giv.bord]))}.` : { lade: `Du lade dig. ${kr(-utfall.netto)} borta.`, bluff: `${namn} lade sig. Du vann ${kr(utfall.netto)}.`, vann: `Du vann ${kr(utfall.netto)}! ${namn} hade ${hand(utfall.den)}.`, forlorade: `Du förlorade ${kr(-utfall.netto)}. ${namn} hade ${hand(utfall.den)}.`, lika: "Lika. Alla får tillbaka sitt." }[utfall.slut];
   return topp + `<p></p><div class="filt"><p>${namn}</p>${giv.den.map((k) => Poker.kortHTML(k, !visa)).join("")}<p>Bordet</p>${giv.bord.map((k) => Poker.kortHTML(k, false, mina(k))).join("")}<p>Du</p>${giv.jag.map((k) => Poker.kortHTML(k, false, mina(k))).join("")}<p class="besked">${text}</p></div><div class="rad">${utfall ? `<button data-kort="ny" ${kan ? "" : "disabled"}>${trott ? "Orkar inte" : kan ? "Ge kort igen" : "Kortet nekades"}</button>` : `<button data-kort="lagg">Lägg dig</button><button data-kort="litet">Satsa<small>${kr(Poker.LAGT)}</small></button><button data-kort="stort">Satsa stort<small>${kr(Poker.HOGT)}</small></button>`}</div>`;
 }
@@ -449,7 +455,7 @@ function pokerVal(v) {
   else if (giv && !utfall) {
     utfall = Poker.avgor(giv, v); S.konto += utfall.netto; S.gjort.poker = (S.gjort.poker || 0) + utfall.netto;
     utfall.netto > 0 ? LJUD.bra() : LJUD.dalig();
-    if (utfall.bluff && !S.sagt.bluff) { S.sagt.bluff = 1; avbrott(() => sag("ovr/b-bluff")); }
+    if (utfall.bluff && !(S.sagt.bluff >= vecka())) { const n = S.sagt.bluff ? "ovr/b-bluff-2" : "ovr/b-bluff"; S.sagt.bluff = vecka(); avbrott(() => sag(n)); }
   }
   ritaFonster();
 }
@@ -580,8 +586,8 @@ function arbetsdagenSlut() {
 }
 // Chefen har tunga steg och kommer från vänster. Pernilla har klackar och kommer från höger.
 const BESOK = {
-  chef: { varning: "👞 Steg i korridoren …", ljud: LJUD.steg, repliker: ["ovr/ertappad", "ovr/ertappad-svar"], kostar: { F: -8, L: 3 } },
-  pernilla: { varning: "👠 Klackar i korridoren …", ljud: LJUD.klackar, repliker: ["ovr/hr-ertappad"], kostar: { F: -4, E: -6 } },
+  chef: { varning: "👞 Steg i korridoren …", ljud: LJUD.steg, repliker: [["ovr/ertappad", "ovr/ertappad-svar"], ["ovr/ertappad-2", "ovr/ertappad-2-svar"]], kostar: { F: -8, L: 3 } },
+  pernilla: { varning: "👠 Klackar i korridoren …", ljud: LJUD.klackar, repliker: [["ovr/hr-ertappad"], ["ovr/hr-ertappad-2"]], kostar: { F: -4, E: -6 } },
 };
 async function tittarIn(vem, forbi = S.sagt.steg && Math.random() < I.forbi, kollar = false) {
   S.sagt.steg = 1;
@@ -592,8 +598,10 @@ async function tittarIn(vem, forbi = S.sagt.steg && Math.random() < I.forbi, kol
   await avbrott(async () => {
     const tagen = oppet && !PROGRAM[oppet].jobb;
     await kliverIn(vem);
-    if (kollar && !tagen) { await sag(S.sagt.borta ? "ovr/lever" : "ovr/borta"); S.sagt.borta = 1; lampan(false); }
-    else if (tagen) { for (const r of b.repliker) await sag(r); andra(b.kostar); stang(); LJUD.dalig(); }
+    // Första gången, andra gången, och sedan räcker en blick
+    const ganger = (k) => (S.sagt[k] = (S.sagt[k] || 0) + 1) - 1, eller = async (l) => { if (l) for (const r of l) await sag(r); else await vanta(1600); };
+    if (kollar && !tagen) { await eller([["ovr/borta"], ["ovr/lever"]][ganger("borta")]); lampan(false); }
+    else if (tagen) { await eller(b.repliker[ganger("tagen" + vem)]); andra(b.kostar); stang(); LJUD.dalig(); }
     else if (vem === "pernilla" && !S.sagt.hr) { S.sagt.hr = 1; await sag("ovr/hr-kollar"); }
     else await vanta(900);
     await gar();
@@ -605,6 +613,7 @@ async function jobba({ chef = false, hr = false } = {}) {
   await gar(); S.arbetar = true; S.tid = 0; orord = 0; S.overtid = false; lugn = 0; haglat = 0; underTiden = 0; dagens = { F: S.F, L: S.L, E: S.E }; S.natt = null;
   $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
   const nya = [...S.tillbaka.splice(0), ...(MEJL[S.dag] || [])];
+  if (S.dag === 7) nya.push(POKER_MEJL[pokerGick() || "inget"]);
   if (S.dag === 6 && S.gjort.v1 === "hogst") nya.push(EXTRA_KONTROLL);
   crmTryckt = false; nyRapport(); hjalp = null; robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
   // Dialogerna svalnar av sig själva, så knappen går att trycka på igen
@@ -642,7 +651,8 @@ async function tona(morkt) {
 function kvall(obesvarade) {
   const d = dagens, dag = DAGAR[(S.dag - 1) % 5], rad = (n, v, dalig) => `<dt>${n}</dt><dd class="${dalig ? "rodtext" : ""}">${v}</dd>`, diff = (k) => { const x = S[k] - d[k]; return x > 0 ? "+" + x : x < 0 ? "−" + -x : "±0"; };
   const antal = [["Besvarade mejl", d.gor], ["Hjälpte kollegor", d.hjalp], ["Tjänster du fick tillbaka", d.tjanst], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
-  const ord = d.natt ? KVALL.natt : obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
+  const sort = d.natt ? "natt" : obesvarade ? "obesvarat" : d.hjalp ? "hjalp" : d.delegera ? "jonas" : d.latsas ? "latsas" : d.skjut ? "skjut" : "tomt";
+  const nr = S.sagt["kvall-" + sort] || 0, ord = KVALL[sort][nr % KVALL[sort].length]; S.sagt["kvall-" + sort] = nr + 1;
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}</dl><div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
   if (hopp) { $("skarm").hidden = true; return Promise.resolve(); }   // Nästa morgon tar vid
   $("skarm").hidden = false; tona(false);
@@ -862,14 +872,18 @@ $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclic
 // Hoppa till en dag, för den som testar. Det man redan har gjort följer med, resten fylls i som om man hade spelat.
 if (I.dagval) {
   $("dagval").hidden = false; $("dagval").querySelector("select").innerHTML = '<option value="">Välj dag</option>' + Object.keys(DAGNAMN()).map((d) => `<option value="${d}">${DAGNAMN()[d]}</option>`).join("");
-  $("dagval").querySelector("select").onchange = (e) => { if (!e.target.value) return; try { sessionStorage.setItem("konto-dag", JSON.stringify({ dag: +e.target.value, gjort: S.gjort, affar: S.affarer[0] })); } catch { return; } borjaOm(); };
+  $("dagval").querySelector("select").onchange = (e) => { if (!e.target.value) return; try { sessionStorage.setItem("konto-dag", JSON.stringify({ dag: +e.target.value, gjort: S.gjort, affar: S.affarer[0], sagt: +e.target.value > S.dag ? S.sagt : null })); } catch { return; } borjaOm(); };
 }
 function DAGNAMN() { const d = {}; for (let i = 1; i <= 10; i++) d[i] = `Vecka ${i > 5 ? 2 : 1}, ${DAGAR[(i - 1) % 5]}`; return d; }
-function hoppaTill({ dag, gjort, affar }) {
+function hoppaTill({ dag, gjort, affar, sagt }) {
   const ta = (fran, k, annars) => { if (dag > fran) S.gjort[k] = gjort[k] ?? annars; };
   ta(2, "behov", true); ta(5, "v1", "mitt"); if (S.gjort.v1 !== "lagst") ta(7, "anteckningar", "jag");
   if (dag > 5) { S.affarer.push({ namn: "Nordvik Industri", v: affar?.v || 4, dod: dag > 9 }); S.L = 20; }
   if (dag > 1) S.robot = true;
+  // Det man redan har hört ska inte berättas en gång till. Hoppar man bakåt får man höra det igen.
+  if (sagt) S.sagt = { ...sagt };
+  if (dag > 5) { S.sagt.poker ||= 1; S.sagt.bluff ||= 1; }
+  ta(3, "poker", dag > 5 && !sagt?.poker ? -600 : 0); S.konto = Math.max(1800, S.konto + (S.gjort.poker || 0));
   return dag;
 }
 const autoText = () => $("autoKnapp").setAttribute("aria-checked", autoPa); autoText();

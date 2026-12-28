@@ -173,10 +173,17 @@ const MANUS = {
   "ovr/lever": ["pernilla", "Jag såg att du blev gul i systemet. Jag ville bara se att du lever. Vad bra! Då skriver jag in det."],
   "ovr/ertappad": ["chef", "Förlåt att jag stör, superstjärna. Är det där en kund?"],
   "ovr/ertappad-svar": ["du", "En möjlig kund."],
+  "ovr/ertappad-2": ["chef", "Samma kund? De tar verkligen god tid på sig."],
+  "ovr/ertappad-2-svar": ["du", "Det är en lång process."],
   "ovr/hr-kollar": ["pernilla", "Jag ville bara se att du satt kvar. Fortsätt må bra!"],
   "ovr/hr-ertappad": ["pernilla", "Vad fint att du tar en paus! Den drar vi från lunchen."],
+  "ovr/hr-ertappad-2": ["pernilla", "En paus till! Nu är lunchen slut, så vi tar av semestern."],
   "ovr/jobbsajt": ["pernilla", "Jag såg att du tittade på andra jobb. Så fint att du är nyfiken. Det är ditt eget jobb du har sökt."],
   "ovr/b-poker": ["berattare", "Det kunde vara sista chansen att betala hyran. Det kunde också vara skälet till att den inte gick att betala."],
+  // Vecka 2 fortsätter där vecka 1 slutade
+  "ovr/b-poker-vann": ["berattare", "Förra veckan hade bordet gett pengar. Vår hjälte började kalla det för en plan."],
+  "ovr/b-poker-forlorat": ["berattare", "Förra veckan hade bordet tagit pengar. Nu skulle de hämtas hem. Så tänkte alla vid bordet."],
+  "ovr/b-bluff-2": ["berattare", "Ännu en bluff. Det började kännas som arbete."],
   "ovr/b-bluff": ["berattare", "En bluff. Veckans ärligaste. Här visste åtminstone alla vad som pågick."],
   // Det man själv säger står som knappar i CRM_SAMTAL längre ner
   "ring/tra-1": ["kund", "Äntligen! Jag har väntat hela veckan. Äter du ordentligt?"],
@@ -455,13 +462,15 @@ const SIGNATUR = {
   "Konkursförvaltaren, Åkerby Plåt": ["Med vänlig hälsning", "Advokat"],
 };
 // En rad när arbetsdagen är slut
+// Tas i tur och ordning, så att två kvällar inte låter likadant
 const KVALL = {
-  natt: "Du gick hem klockan 24. I morgon får du komma som vanligt.",
-  obesvarat: "Några mejl fick inget svar. Det märktes.",
-  jonas: "Du fick mycket gjort. Jonas är kvar på kontoret.",
-  latsas: "Allt är markerat som klart. Det är inte samma sak som klart.",
-  skjut: "I morgon har du mer tid. Det hade du i går också.",
-  tomt: "En lugn dag. Ingen tackade.",
+  natt: ["Du gick hem klockan 24. I morgon får du komma som vanligt.", "Klockan blev 24 igen. Städaren hälsade på dig vid namn.", "Klockan 24. Du har börjat ha en egen tandborste på kontoret."],
+  obesvarat: ["Några mejl fick inget svar. Det märktes.", "Några undrar om du har slutat. En av dem hoppades.", "Det du inte hann i dag heter i morgon ”enligt mitt tidigare mejl”."],
+  hjalp: ["Du hjälpte en kollega. Ditt eget jobb låg kvar och tittade på.", "Du är den alla frågar nu. Det var så det började för Sassa.", "Någon annan blev klar i dag tack vare dig."],
+  jonas: ["Du fick mycket gjort. Jonas är kvar på kontoret.", "Jonas skickade en lägesrapport klockan 19. Du var inte med på bilden.", "Jonas tackade för förtroendet. Alla fjorton gångerna."],
+  latsas: ["Allt är markerat som klart. Det är inte samma sak som klart.", "Listan är tom. Problemen har fått en annan lista.", "Allt är grönt i systemet. Chefen älskar grönt."],
+  skjut: ["I morgon har du mer tid. Det hade du i går också.", "I morgon blir en lång dag. Du har byggt den själv.", "Du har nu ett tidigare jag som du är besviken på."],
+  tomt: ["En lugn dag. Ingen tackade.", "Allt gjort. Det syns inte, för det är det som är meningen.", "Du gick hem i tid. En granne trodde att du hade fått sparken."],
 };
 const EXTRA_KONTROLL = { fran: "Ekonomi", amne: "Bara en liten kontroll", text: "Din siffra är högst i huset. Kan du visa var den kommer ifrån?", svar: "Den kommer från en väldigt bra dialog." };
 
@@ -564,4 +573,11 @@ const JOBBEN = [
   ["Säljare, annat bolag", "Samma sak, fast med bordtennis."],
   ["Fyrvaktare", "Inga möten. Tillsatt 1987."],
 ];
-const POKER_NAMN = ["Padelkungen_74", "LugnaAnna", "Kvartalet", "Inte_Chefen"];
+// Samma gäng båda veckorna. Det har hänt saker sedan sist.
+const POKER_NAMN = { 1: ["Padelkungen_74", "LugnaAnna", "Kvartalet", "Inte_Chefen"], 2: ["Fd_Padelkungen_74", "OroligaAnna", "Kvartalet_2", "Absolut_Inte_Chefen"] };
+// Kort & Klöver hör av sig tisdag vecka 2. Vad de skriver beror på hur det har gått.
+const POKER_MEJL = {
+  vann: { fran: "Kort & Klöver", amne: "Du är Guldmedlem!", text: "Grattis till en fin vecka! Du har blivit Guldmedlem. Det betyder att vi vill ha tillbaka pengarna.", bara: true },
+  forlorat: { fran: "Kort & Klöver", amne: "Din personliga rådgivare", text: "Vi såg att det gick dåligt förra veckan. Du har fått en egen rådgivare. Den tycker att du ska fortsätta.", bara: true },
+  inget: { fran: "Kort & Klöver", amne: "Vi saknar dig", text: "Du har inte spelat än. Vi är inte arga. Din företrädare spelade varje dag, och du vet hur det gick.", bara: true },
+};

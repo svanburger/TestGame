@@ -397,3 +397,9 @@ skrivs. **[A]**
 - Kollegor ber om konkret hjälp i mejlen: hitta och visa rätt presentation, lägga in en affär, räkna ut priset till kund, komma in i systemet. Man får gå in i filen, arket eller formuläret och lösa det. Den som har jobbat längst kan minst. Det bygger cred i teamet. **[A]**
 - Har man rätt är kollegan skyldig en tjänst och kan ta ett jobbigt mejl åt en. Alla gör det på sitt eget sätt. **[F]**
 - Sex uppgifter: tisdag till torsdag vecka 1, måndag till onsdag vecka 2. Innehållet står i `HJALP` i manus.js, bara text och inga röster. **[F]**
+
+## Samma sak två gånger
+- Samma historia ska inte berättas varje vecka, framför allt inte om pokern. **[A]**
+- Pokern: första gången handlar om hyran. I vecka 2 beror berättaren och ett mejl på hur det gick förra veckan, och motståndarna har fått nya namn av samma skäl. **[F]**
+- Blir man ertappad igen har chefen och Pernilla en följdreplik. Tredje gången räcker en blick. Kvällstexterna har tre varianter var och tas i tur och ordning. **[F]**
+- Dagväljaren kommer ihåg vad man har hört. Hoppar man bakåt får man höra det igen. **[F]**
