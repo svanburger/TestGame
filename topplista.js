@@ -913,5 +913,6 @@
     nyttResultat,
     visa: (spelId) => visa(spelId || null),
     arOppen: () => !!ruta,
+    anropa, // Ett kärl till sparar spelarnas framsteg i samma databas (se sopbil/moln.js)
   };
 })();

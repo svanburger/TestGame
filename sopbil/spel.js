@@ -54,11 +54,11 @@ const lins = fov => { const a = Math.tan(fov * Math.PI / 360), b = Math.min(a, M
 let arLaddat; const laddat = new Promise(f => { arLaddat = f; });
 const valkommen = () => {
   document.body.classList.add('valkomst');
-  P.visaForare(async () => { L.starta(); L.vackRadio(); $('laddar').hidden = false; await laddat; $('laddar').hidden = true; if (!P.settIntrot()) return visaIntro(); document.body.classList.remove('valkomst'); });
+  P.visaForare(async () => { L.starta(); L.vackRadio(); $('laddar').hidden = false; await laddat; await Promise.race([P.synka(), new Promise(f => setTimeout(f, 3000))]); $('laddar').hidden = true; if (!P.settIntrot()) return visaIntro(); document.body.classList.remove('valkomst'); });
 };
 // "Byt gata" laddar om sidan och ska inte fråga igen vem som spelar
 let tillGatorna = false; try { tillGatorna = !!sessionStorage.getItem('sopbil-gator'); sessionStorage.removeItem('sopbil-gator'); } catch {}
-if (tillGatorna && P.vald()) document.body.classList.remove('valkomst'); else valkommen();
+if (tillGatorna && P.vald()) { document.body.classList.remove('valkomst'); laddat.then(P.synka); } else valkommen();
 
 // ---------- ladda ----------
 let klart = 0; const steg = 6, framsteg = () => { $('kor').textContent = `Laddar ${Math.round(++klart / steg * 100)} %`; };
@@ -254,7 +254,7 @@ $('om').onclick = () => { meny(false); kran.sluta(); lage.fram = null; nyTur(lag
 // Depån: samma bil flyttas in i en egen scen, och tillbaka ut när man är klar
 const depa = byggDepa({r, bil, framsteg: fram, spara: P.sparaFramsteg, kla: () => kladBil(), bytFigur, tutTyp});
 // Mitt i en tur väntar gatan precis som den är. Det man köper gäller så fort man är tillbaka.
-const tillDepan = () => { meny(false); B.v = 0; kran.gomMark(); spak.id = null; spak.x = spak.y = 0; I.style.transform = ''; L.starta(); depa.oppna(() => { rundJag(); storlek(); kam.clearViewOffset(); if (lage.slut) $('slut').hidden = false; else K.snabb = 1 + .9 * styrka(fram().verktyg.arm); }); $('slut').hidden = true; };
+const tillDepan = () => { meny(false); B.v = 0; kran.gomMark(); spak.id = null; spak.x = spak.y = 0; I.style.transform = ''; L.starta(); depa.oppna(() => { P.synka(); rundJag(); storlek(); kam.clearViewOffset(); if (lage.slut) $('slut').hidden = false; else K.snabb = 1 + .9 * styrka(fram().verktyg.arm); }); $('slut').hidden = true; };
 for (const n of ['start-depa', 'slut-depa', 'meny-depa']) $(n).onclick = tillDepan;
 // Provläge: tryck fem gånger på ordet Meny. Då kan man hoppa fram i spelet utan att spela i två timmar.
 let hemligt = 0; $('menyrubrik').onclick = () => { if (++hemligt < 5) return; $('provlada').hidden = false; };
@@ -300,7 +300,7 @@ function slut() {
   // Diplomet för det man gjorde mest, och hur långt det är kvar till nästa kärl
   const dip = DIPLOM.find(d => d[2]({glas: lage.glas, klirr: lage.klirr, pasar: lage.pasar, pant: lage.pant, tut: lage.tut || 0, rivna: vag.saker.rivna, prick: K.prick, ratt: lage.ratt, antal: lage.antal})); f.diplom[dip[0]] = (f.diplom[dip[0]] || 0) + 1; $('diplomet').textContent = '🏅 ' + dip[1]; $('slutbild').src = `fig/${f.figur}.png`;
   const h = handelse(f.handelser), kvar = Math.max(0, h.krav - f.totalt); lage.handelse = kvar ? null : h; $('vidaretext').textContent = kvar ? `${kvar} kudos till ${h.typ === 'karl' ? 'ett kärl till' : h.typ === 'final' ? 'juryns besök' : 'nästa upphandling'}` : h.typ === 'karl' ? 'Kommunen har kommit på något' : h.typ === 'final' ? 'Juryn är här!' : 'Upphandlingen är klar'; const start = f.handelser ? handelse(f.handelser - 1).krav : 0; $('vidarestreck').style.width = klam((f.totalt - start) / (h.krav - start) * 100, 3, 100) + '%'; $('slut-depa').textContent = `🔧 Depån (${f.kudos})`; $('slut-depa').classList.toggle('puls', f.kudos >= 300 && !Object.values(f.verktyg).some(Boolean)); P.sparaFramsteg();
-  const lista = TURER[lage.tur].lista, rekord = P.rekord(lista); visaPlats(P.resultat(lista, lage.poang)); $('slutlista').dataset.topplista = lista;
+  const lista = TURER[lage.tur].lista, rekord = P.rekord(lista); visaPlats(P.resultat(lista, lage.poang)); P.synka(); $('slutlista').dataset.topplista = lista;
   $('titel').textContent = 'Din titel: ' + TITLAR.filter(t => lage.poang >= t[0]).pop()[1] + (lage.poang > rekord && rekord ? '. Nytt rekord' : '') + (vag.saker.rivna ? `. ${vag.saker.rivna} ${vag.saker.rivna === 1 ? 'skadeanmälan' : 'skadeanmälningar'}.` : '');
   $('siffror').replaceChildren(...[['Kudos', lage.poang], ['Rekord på gatan', Math.max(rekord, lage.poang)], ['Rätt fack', `${lage.ratt} av ${lage.antal}`], ['Längsta flyt', '×' + K.bastaFlyt], ['Pantburkar', lage.pant], ['Påsar på vägen', lage.pasar]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), {textContent: a}), Object.assign(document.createElement('dd'), {textContent: b})]));
   $('lardom').textContent = SOPOR[TURER[lage.tur].sopor].lardom; $('nasta').textContent = lage.handelse ? {karl: 'Se ditt nya kärl', upphandling: 'Till depån', final: 'Möt juryn'}[lage.handelse.typ] : 'Nästa: ' + TURER[(lage.tur + 1) % GATOR].namn; $('slut').hidden = false; sag('ett-varv-till', true);
