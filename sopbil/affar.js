@@ -3,8 +3,8 @@
 //  Pynt påverkar aldrig hur bra man spelar.
 // =====================================================================
 export const VERKTYG = {
-  arm: {ikon: '🦾', namn: 'Snabbare arm', text: 'Armen har gått en kurs till.', pris: 400},
-  motor: {ikon: '🔧', namn: 'Starkare motor', text: 'Samma motor. Nytt klistermärke på.', pris: 400},
+  arm: {ikon: '🦾', namn: 'Snabbare arm', text: 'Armen har gått en kurs till. På gymmet.', pris: 400},
+  motor: {ikon: '🔧', namn: 'Starkare motor', text: 'Samma motor. Fler rör.', pris: 400},
   magnet: {ikon: '🧲', namn: 'Större magnet', text: 'Pant och påsar flyger till bilen.', pris: 300},
 };
 export const verktygspris = (v, niva) => Math.round(VERKTYG[v].pris * 1.9 ** niva / 50) * 50;

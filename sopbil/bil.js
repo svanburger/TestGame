@@ -21,6 +21,10 @@ export const FACKZ = [.27, 1.39, 2.51, 3.63];     // mitten på varje fack, län
 export const GREPP = .95;                         // från klons nav ner till greppet
 export const VILA = {z: -.3, y: -1.33, u: 5.35, v: .45, o: .1};
 
+// Hur mycket fetare något blir för varje nivå. Alltid lite till, men aldrig mer än drygt dubbelt
+const tjock = n => 1 + 1.25 * (1 - .75 ** n);
+const tom = g => { for (const o of [...g.children]) { o.geometry.dispose(); o.removeFromParent(); } };
+
 export function byggBil(s) {
   satFin(4);
   const g = G(s), kaross = G(g), gul = lack(0xf7a81b), cr = lack(0xf6efdf), tl = lack(0x12665e), b = 4.27;
@@ -90,8 +94,17 @@ export function byggBil(s) {
 
   // ---------- armen ----------
   const vagn = G(kaross, BX, BY, 0), sockel = G(vagn); box(sockel, .5, .34, .7, .1, stal, 0, -.36, 0); cyl(sockel, .24, .3, .4, stal, 0, -.12, 0); cyl(sockel, .24, .24, .5, krom, 0, 0, 0, Math.PI / 2); bak(sockel);
-  const lank = (w, sv) => { const k = G(vagn); box(k, L + .3, w * 1.25, w, .09, gul, L / 2, 0, 0); box(k, L * .55, w * .5, w + .06, .05, svart, L / 2, 0, 0); cyl(k, .21, .21, .46, sv, L, 0, 0, Math.PI / 2); bak(k); return k; };
-  const a1 = lank(.36, krom), a2 = lank(.29, krom), hand = G(vagn), nav = G(hand); cyl(nav, .15, .2, .3, stal, 0, -.12, 0); box(nav, .32, .2, 1.36, .08, gul, 0, -.27, 0); bak(nav);
+  // En armdel. Varje nivå gör den fetare: först hydraulik, sedan biceps, sedan guldringar
+  const lank = (k, w, n) => {
+    tom(k); w *= tjock(n); const r = .21 * tjock(n), koppar = M(0xc8743a, {metalness: 1, roughness: .2}), guld = M(0xe8b52e, {metalness: 1, roughness: .2});
+    box(k, L + .3, w * 1.25, w, .09 * tjock(n), gul, L / 2, 0, 0); box(k, L * .55, w * .5, w + .06, .05, svart, L / 2, 0, 0); cyl(k, r, r, w + .1, krom, L, 0, 0, Math.PI / 2);
+    for (const q of n > 1 ? [-1, 1] : n ? [-1] : []) { const y = q * (w * .62 + .1); cyl(k, .1, .1, L * .42, stal, L * .32, y, 0, 0, 0, Math.PI / 2); cyl(k, .055, .055, L * .4, krom, L * .68, y, 0, 0, 0, Math.PI / 2); for (const x of [.14, .86]) box(k, .2, .24, .24, .05, svart, L * x, y - q * .04, 0); }
+    if (n > 2) klot(k, 1, gul, L * .42, 0, 0).scale.set(L * .27, w * .95, w * .82);
+    if (n > 3) for (const x of [.2, .64]) cyl(k, w * .72, w * .72, .14, koppar, L * x, 0, 0, 0, 0, Math.PI / 2);
+    for (let i = 0; i < Math.min(6, n - 4); i++) cyl(k, w * .8, w * .8, .07, guld, L * .74 + i * .12, 0, 0, 0, 0, Math.PI / 2);
+    bak(k);
+  };
+  const a1 = G(vagn), a2 = G(vagn); lank(a1, .36, 0); lank(a2, .29, 0); const hand = G(vagn), nav = G(hand); cyl(nav, .15, .2, .3, stal, 0, -.12, 0); box(nav, .32, .2, 1.36, .08, gul, 0, -.27, 0); bak(nav);
   const klor = [-1, 1].map(q => { const k = G(hand, 0, -.3, q * .62); box(k, .3, .74, .12, .05, stal, 0, -.33, 0); box(k, .42, .3, .12, .05, gummi, 0, -.66, -q * .05); bak(k); return [k, q]; });
   const grepp = G(hand, 0, -GREPP, 0); // kärlet sitter här och kan snurra runt
   // z = plats på rälsen, y = vridning, u = ut, v = upp, o = öppen klo, gx/gz = gungning
@@ -101,6 +114,26 @@ export function byggBil(s) {
     hand.position.set(hu, hv, 0); hand.rotation.set(-(p.gz || 0), 0, p.gx || 0); for (const [k, q] of klor) k.rotation.x = -q * p.o;
   };
   satt(VILA);
+
+  // ---------- verktygen man köper i depån syns på bilen, och växer för varje nivå ----------
+  const ror = G(kaross), magnet = G(kaross); ror.userData.rorlig = magnet.userData.rorlig = true; const nivaer = {arm: 0, motor: 0, magnet: 0};
+  const satVerktyg = v => {
+    const ny = Object.keys(nivaer).filter(n => (v[n] || 0) !== nivaer[n]); if (!ny.length) return; for (const n of ny) nivaer[n] = v[n] || 0; const {arm: a, motor: m, magnet: d} = nivaer; satFin(4);
+    if (ny.includes('arm')) { lank(a1, .36, a); lank(a2, .29, a); const t = tjock(a) ** .7; nav.scale.set(t, 1, 1); for (const [k] of klor) k.scale.set(t, 1, t); }
+    if (ny.includes('motor')) { // avgasrör bakom hytten: högre, tjockare och fler. Sedan motorblock och luftintag
+      tom(ror); const r = .1 * tjock(m), h = 1.1 * tjock(m);
+      if (m) for (let i = 0; i < Math.min(3, Math.ceil(m / 2)); i++) for (const q of [-1, 1]) { const x = q * (1.12 - i * r * 2.5), z = -1.42, t = h - i * .22; cyl(ror, r, r, t, krom, x, 2.4 + t / 2, z); cyl(ror, r * 1.35, r * 1.35, t * .45, stal, x, 2.4 + t * .42, z); cyl(ror, r * 1.3, r, .16, krom, x, 2.4 + t, z); cyl(ror, r * .85, r * .85, .02, svart, x, 2.49 + t, z); }
+      if (m > 1) { box(ror, 1.5, .4, .6, .08, stal, 0, 2.62, -.95); for (let i = 0; i < 6; i++) box(ror, .1, .46, .66, .03, krom, -.6 + i * .24, 2.62, -.95); }
+      if (m > 3) for (const q of [-1, 1]) { cyl(ror, .3, .18, .34, M(0xd8352c, {roughness: .4}), q * .72, 3, -.95); cyl(ror, .24, .24, .02, svart, q * .72, 3.18, -.95); }
+      if (ror.children.length) bak(ror);
+    }
+    if (ny.includes('magnet')) { // hästskomagnet
+      tom(magnet); if (d) { const s = .75 * tjock(d), r = .34 * s, w = .13 * s, rod = M(0xe0302a, {roughness: .4}), y = 2.85 + r; add(magnet, new T.TorusGeometry(r, w, 14, 28, Math.PI), rod, 0, y, -.95, 0, 0, Math.PI);
+        for (const q of [-1, 1]) { cyl(magnet, w, w, .42 * s, rod, q * r, y + .21 * s, -.95); cyl(magnet, w * 1.04, w * 1.04, .22 * s, krom, q * r, y + .53 * s, -.95); for (let i = 0; i < Math.min(4, d - 1); i++) cyl(magnet, w * 1.18, w * 1.18, .05 * s, M(0xc8743a, {metalness: 1, roughness: .2}), q * r, y + (.04 + i * .1) * s, -.95); }
+        box(magnet, .3, .34, .3, .06, svart, 0, 2.72, -.95); bak(magnet); }
+    }
+    satFin(2);
+  };
 
   // ---------- utseende: lack, mönster, klistermärken, takpynt och bolagets dekal ----------
   // De tre lackfärgerna letas upp en gång i de hopslagna formerna och byts sedan direkt, utan att bilen byggs om
@@ -113,7 +146,7 @@ export function byggBil(s) {
       forra = nyckel; const f = LACK[u.lack].f.map(bytes); for (const [c, l] of malade) { l.forEach((ix, n) => { for (const i of ix) { c.array[i * 4] = f[n][0]; c.array[i * 4 + 1] = f[n][1]; c.array[i * 4 + 2] = f[n][2]; } }); c.needsUpdate = true; }
       for (const o of ytor.children) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } ytor.clear(); if (u.monster !== 'inget') for (const q of [-1, 1]) { yta(4.3, 1.36, monsterbild(u.monster, 4.3, 1.36, q), q * 1.325, 2.62, 1.95, q * Math.PI / 2); yta(1.7, .55, monsterbild(u.monster, 1.7, .55, q), q * 1.3, 2.02, -2.75, q * Math.PI / 2); }
     }
-    satMarken(u.marken); if (takNu !== u.tak) { takNu = u.tak; taket.clear(); snurr = null; const p = takpynt(u.tak); if (p) { taket.add(p); snurr = p.userData.snurr; } }
+    if (u.verktyg) satVerktyg(u.verktyg); satMarken(u.marken); if (takNu !== u.tak) { takNu = u.tak; taket.clear(); snurr = null; const p = takpynt(u.tak); if (p) { taket.add(p); snurr = p.userData.snurr; } }
     satBolag(u.bolag, u.forraBolag, LACK[u.lack].f[2]);
   };
   let bolagsnyckel = ''; const satBolag = (namn, gammalt, farg) => {
