@@ -357,7 +357,7 @@ function vagen(dt) {
   }
   // Gässen flyttar sig bara om man tutar
   if (!flock[0].visible) return 99; const av = B.z - 4 - flock[2].position.z;
-  if (!gasGar && lage.tutade > t - .1 && av < 24 && av > -2) { gasGar = .01; L.snatter(); const n = 15 + 10 * RUT('backvarnare'); poang(n); plus(`Fri väg! +${n}`); }
+  if (!gasGar && lage.tutade > t - .1 && av < 24 && av > -2) { gasGar = .01; L.snatter(false, .3); const n = 15 + 10 * RUT('backvarnare'); poang(n); plus(`Fri väg! +${n}`); }
   if (gasGar) gasGar += dt;
   flock.forEach((g, i) => { const q = i < 2 ? -1 : 1; if (gasGar) { g.rotation.y = q * Math.PI / 2; g.position.x += q * dt * (3.4 + i * .3 + 2 * RUT('backvarnare')); g.position.y = Math.abs(Math.sin(t * 13 + i)) * .16; } else { g.rotation.y += Math.sin(t * 1.3 + i * 2) * dt * .8; g.position.y = 0; } for (const w of g.userData.vingar) w.rotation.z = gasGar ? w.userData.sida * Math.sin(t * 30 + i) * .8 : 0; });
   if (gasGar > 3.2 || av < -20) flock.forEach(g => { g.visible = false; }); if (gasGar) return 99;
