@@ -50,6 +50,15 @@ samma sak om, en nivå upp.
 - **Spelet är verbalt.** Man ska inte behöva läsa texterna, och det som
   händer ska förklaras i tal när det passar. **[A]** Allt finns också i
   textrutor. Rösterna läses in först när dialogen i rutorna sitter. **[A]**
+- Samtalen går vidare av sig själva, så att man slipper trycka. **[A]** Nu
+  styr textens längd, sedan ljudfilens. Ett tryck hoppar vidare. **[F]**
+- **Steg i korridoren** varnar innan någon tittar in. **[A]** Chefen har tunga
+  steg och Pernilla har klackar, så man hör vem det är. **[F]**
+- **Timingen** ska vara oförutsägbar, men man ska hinna reagera. **[A]** Slumpen
+  väljer när, med ett minsta andrum mellan sakerna. Ibland går stegen bara
+  förbi. **[F]**
+- **Dagen** räknar ner till klockan 17. Då stannar tiden, och man går själv
+  vidare till nästa dag. **[A]** Att sitta kvar går, men kostar energi. **[F]**
 
 ### Berättaren
 
@@ -193,7 +202,7 @@ olika strategier. **[A]**
 |---------|----------|
 | **Bästisen** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
 | **Stjärnan** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
-| **Viskaren** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
+| **Ville Vesslan** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
 | **Dimman** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
 
 - Man kan låna allas strategier. **[F]**
@@ -234,7 +243,7 @@ Fallet kommer ur det spelaren själv har gjort **[F]**:
 |-------------------|---------------|
 | Mycket luft | Ekobrottsmyndigheten knackar på. Säpo kommer också, men har gått till fel våning. |
 | Allt delegerat | Praktikanten har alla lösenord, och man blir hackad. |
-| Många ovänner | Viskaren har pratat med pressen. |
+| Många ovänner | Ville Vesslan har pratat med pressen. |
 
 - **Fallskärmen är poängen** och hamnar på topplistan. **[F]**
 - Man kan **hoppa av i förtid** med den fallskärm man har. Då blir varje

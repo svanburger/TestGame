@@ -6,7 +6,7 @@ const UTSEENDE = {
   pernilla: { hy: "#f3c9ac", har: "#d9a650", frisyr: "page", troja: "#7fa79a", krage: "#f6efe2", detalj: "kort", min: "snall", halsband: true },
   chef: { hy: "#e9b594", har: "#5b4a42", frisyr: "bakat", troja: "#2f4058", krage: "#e8eef5", detalj: "vast", min: "bestamd", skagg: true },
   jonas: { hy: "#f0c4a3", har: "#a65a2e", frisyr: "rufs", troja: "#e0a83c", krage: "#fff7e6", detalj: "kort", min: "glad" },
-  viskaren: { hy: "#d9a37e", har: "#2b2530", frisyr: "lugg", troja: "#6b4c78", krage: "#54395f", detalj: "polo", min: "slug" },
+  ville: { hy: "#d9a37e", har: "#2b2530", frisyr: "lugg", troja: "#6b4c78", krage: "#54395f", detalj: "polo", min: "slug" },
   stjarnan: { hy: "#8f5b3e", har: "#241a1a", frisyr: "knut", troja: "#b8433a", krage: "#fbf3ea", detalj: "kavaj", min: "lugn" },
   aklagare: { hy: "#e2b699", har: "#8d8d92", frisyr: "bakat", troja: "#17181d", krage: "#f4f4f4", detalj: "kavaj", min: "bestamd" },
 };

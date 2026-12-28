@@ -9,7 +9,7 @@
 // =====================================================================
 const NAMN = {
   pernilla: "Pernilla, HR", chef: "Chefen", nordvik: "Nordvik Industri", jonas: "Jonas",
-  viskaren: "Viskaren", stjarnan: "Stjärnan", du: "Du", berattare: "Berättaren",
+  ville: "Ville Vesslan", stjarnan: "Stjärnan", du: "Du", berattare: "Berättaren",
 };
 
 const MANUS = {
@@ -38,8 +38,8 @@ const MANUS = {
   "v1/b-rapport": ["berattare", "Rapporten blev klar. Den lämnades in för sent."],
   "v1/b-jonas": ["berattare", "Jonas tog uppdraget på allvar. Ingen hade varnat honom."],
 
-  "v1/viskar-1": ["viskaren", "Stjärnan har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
-  "v1/viskar-2": ["viskaren", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
+  "v1/ville-1": ["ville", "Stjärnan har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
+  "v1/ville-2": ["ville", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
 
   "fre/hur": ["chef", "Nå. Nordvik. Hur ser det ut?"],
   "fre/bra": ["du", "Det ser bra ut."],
@@ -112,6 +112,8 @@ const MANUS = {
   "ovr/borta": ["pernilla", "Jag ser att du är borta från datorn. Ingen stress. Det loggas bara."],
   "ovr/ertappad": ["chef", "Är det där en kund?"],
   "ovr/ertappad-svar": ["du", "En möjlig kund."],
+  "ovr/hr-kollar": ["pernilla", "Jag ville bara se att du satt kvar. Fortsätt må bra!"],
+  "ovr/hr-ertappad": ["pernilla", "Vad fint att du tar en paus! Den drar vi från lunchen."],
   "ovr/jobbsajt": ["pernilla", "Jag såg att du tittade på andra jobb. Så fint att du är nyfiken. Det är ditt eget jobb du har sökt."],
   "ovr/b-poker": ["berattare", "Det kunde vara sista chansen att betala hyran. Det kunde också vara skälet till att den inte gick att betala."],
   "ovr/b-bluff": ["berattare", "En bluff. Veckans ärligaste. Här visste åtminstone alla vad som pågick."],
@@ -140,11 +142,11 @@ const MEJL = {
     { fran: "Pernilla, HR", amne: "Enkät: Trivs du?", text: "Enkäten är anonym. Du är den enda som inte har svarat." },
   ],
   2: [
-    { fran: "Hyresvärden", amne: "Hyran", text: "Hyran dras på fredag nästa vecka. Det du har på kontot räcker inte. Bara så att du vet.", bara: "Oj" },
+    { fran: "Hyresvärden", amne: "Hyran", text: "Hyran dras på fredag nästa vecka. Det du har på kontot räcker inte. Bara så att du vet.", bara: true },
     { fran: "Bästisen", amne: "Padel med chefen", text: "Vi blev fyra ändå. Men kan du boka banan?" },
   ],
   3: [
-    { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: "Intressant" },
+    { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: true },
     { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det." },
   ],
   4: [
@@ -164,9 +166,35 @@ const MEJL = {
     { fran: "Juridik", amne: "Avtalet", text: "Vi hittar inte avtalet med Nordvik. Vi antar att felet är vårt?" },
   ],
   9: [
-    { fran: "Hyresvärden", amne: "I morgon", text: "Hyran dras i morgon. Jag brukar inte höra av mig två gånger.", bara: "Jag vet" },
+    { fran: "Hyresvärden", amne: "I morgon", text: "Hyran dras i morgon. Jag brukar inte höra av mig två gånger.", bara: true },
     { fran: "Ekonomi", amne: "Faktura", text: "Vart skickar vi fakturan till Nordvik? De säger att de inte vet." },
   ],
+};
+// Hälsningen och raden längst ner i mejlet
+const SIGNATUR = {
+  "IT": ["Mvh", "Svara inte på det här mejlet. Vi läser det inte."],
+  "Pernilla, HR": ["Varma hälsningar", "HR · Vi är en familj"],
+  "Hyresvärden": ["Hälsningar", ""],
+  "Bästisen": ["Ses på banan!", "Account Executive · Chefens dubbelpartner"],
+  "Kort & Klöver": ["Lycka till!", "Spela lagom. Eller i alla fall här."],
+  "Ekonomi": ["Vänligen", "Ekonomi · Spara miljön, skriv inte ut kvittot"],
+  "Dimman": ["/", "Senior Something"],
+  "Chefen": ["Skickat från en golfbana", "Head of Corporate Accounts"],
+  "Marknad": ["Kram", "Marknad · Vi berättar din historia"],
+  "Ledningen": ["Tillsammans framåt", "Ledningen"],
+  "Juridik": ["Med reservation", "Det här mejlet innebär inget åtagande."],
+  "Stjärnan": ["Hälsningar", "Årets säljare, fyra år i rad"],
+  "Jonas": ["Glada hälsningar!", "Corporate Accounts · Fråga mig gärna!"],
+  "Jonas, med 14 på kopia": ["Glada hälsningar!", "Corporate Accounts · Fråga mig gärna!"],
+  "Konkursförvaltaren, Åkerby Plåt": ["Med vänlig hälsning", "Advokat"],
+};
+// En rad när arbetsdagen är slut
+const KVALL = {
+  obesvarat: "Några mejl fick inget svar. Det märktes.",
+  jonas: "Du fick mycket gjort. Jonas är kvar på kontoret.",
+  latsas: "Allt är markerat som klart. Det är inte samma sak som klart.",
+  skjut: "I morgon har du mer tid. Det hade du i går också.",
+  tomt: "En lugn dag. Ingen tackade.",
 };
 const EXTRA_KONTROLL = { fran: "Ekonomi", amne: "Bara en liten kontroll", text: "Din siffra är högst i huset. Kan du visa var den kommer ifrån?" };
 

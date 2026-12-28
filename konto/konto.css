@@ -52,6 +52,30 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 @keyframes in { from { opacity: 0; transform: translateX(30px); } }
 #hem-knapp { position: absolute; z-index: 1; right: calc(var(--sakert-hoger) + 14px); bottom: calc(var(--sakert-botten) + 14px); min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #1d2733; color: #fff; font-weight: 700; }
 
+#dagen { position: relative; z-index: 8; height: 5px; background: #11161d; } #dagen i { display: block; height: 100%; background: #f1e7d3; } #dagen.snart i { background: var(--gul); }
+#hem-knapp.nu { background: var(--gul); color: #20262e; box-shadow: 0 4px 18px #0006; }
+#skarm.kvall { background: linear-gradient(#26364a, #7c6676 62%, #1d2a33 62.2%); } .kvall .slut p { margin: 0 0 16px; font-size: 18px; }
+
+/* ---------- mejlen ---------- */
+#fonster:has(.mejl) { width: min(800px, calc(100% - 240px)); }
+.inne.mejl { padding: 0; } .inkorg { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); min-height: 330px; }
+.inkorg nav { background: #f1f3f4; border-right: 1px solid var(--linje); }
+.post { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--linje); background: none; text-align: left; font-size: 14px; }
+.post span { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .post b, .post strong, .post small { font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .post strong, .post small { grid-column: 1 / -1; } .post small, .post time, .brevet time, .brevet header small { color: var(--dov); font-size: 13px; }
+.post.olast b, .post.olast strong { font-weight: 700; } .post.olast time { color: var(--petrol); font-weight: 700; } .post.vald { background: #d6e6e8; }
+.bild { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font: 700 16px/1 inherit; font-style: normal; }
+.brevet { display: flex; flex-direction: column; padding: 18px 22px 0; background: #fff; } .brevet h3 { margin: 0 0 12px; font-size: 21px; line-height: 1.2; }
+.brevet header { display: flex; align-items: center; gap: 10px; } .brevet header span { flex: 1; min-width: 0; line-height: 1.25; } .brevet header small { display: block; }
+.brevet .text { flex: 1; padding: 14px 0 6px; } .brevet .text p { margin: 0 0 12px; } .brevet .text p:empty { display: none; } .brevet .roll { color: var(--dov); font-size: 13px; }
+.brevet blockquote { margin: 0 0 12px; padding-left: 12px; border-left: 2px solid #b9c1c8; color: var(--dov); font-size: 14px; }
+.tomt { display: grid; place-content: center; margin: 0; padding: 30px 14px !important; color: var(--dov); text-align: center; } .tillbaka { display: none; }
+.verktyg { position: sticky; bottom: 0; display: flex; margin: 0 -22px; padding: 0 12px; border-top: 1px solid var(--linje); background: #fff; }
+.verktyg button { min-height: 46px; padding: 0 10px; border: 0; background: none; color: #35424f; font-size: 14px; white-space: nowrap; } .verktyg button:hover { background: #eef2f3; } .verktyg span { margin-right: 6px; color: var(--petrol); font-size: 17px; }
+
+/* Notiserna får inte täcka det man läser: ingen när mejlen är uppe, annars bara den senaste */
+#fonster:not([hidden]):has(.mejl) ~ #notiser .notis:not(.varning), #fonster:not([hidden]) ~ #notiser .notis:not(:last-child):not(.varning) { display: none; }
+#autoKnapp { font-size: 1.05rem; }
+
 /* ---------- folk som kliver in ---------- */
 .person { position: absolute; z-index: 5; bottom: 0; width: min(44vh, 390px); pointer-events: none; transition: transform .42s cubic-bezier(.2, .9, .3, 1.08); filter: drop-shadow(0 8px 22px #0007); }
 .person svg { display: block; width: 100%; }
@@ -101,6 +125,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 .poker .rad { grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
 
 @media (max-width: 700px) {
+  #fonster:has(.mejl) { width: auto; } .inkorg { display: block; min-height: 0; } .inkorg nav { border: 0; } .inkorg:not(.last) .brevet, .inkorg.last nav { display: none; } .post { padding: 13px 16px; font-size: 15px; }
+  .brevet { padding: 0 18px; } .verktyg { margin: 0 -18px; padding: 0; justify-content: space-between; } .verktyg button { flex: 1; min-height: 58px; padding: 6px 2px; font-size: 13px; line-height: 1.2; } .verktyg span { display: block; margin: 0 0 2px; font-size: 19px; } .tillbaka { display: block; align-self: flex-start; height: 44px; margin-left: -6px; padding: 0 6px; border: 0; background: none; color: var(--petrol); font-weight: 700; }
   #list { gap: 4px; flex-wrap: wrap; } #lampa { padding: 0 2px; } #matare { order: 5; width: 100%; margin: 0; padding: 0 6px 5px; box-sizing: border-box; gap: 12px; } .mat { flex: 1; width: auto; font-size: 13px; } #klocka { margin-left: auto; padding-right: 4px; }
   #ikoner { left: 0; right: 0; top: 8px; grid-template-columns: repeat(4, 80px); justify-content: center; gap: 2px; } .ikon { width: 74px; }
   #fonster { left: 0; right: 0; top: 0; width: auto; max-height: calc(100% - 76px); transform: none; border-radius: 0 0 14px 14px; }
@@ -108,5 +134,5 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
   .person { width: min(66vw, 38vh); bottom: 150px; } #vanster { left: -5%; } #hoger { right: -5%; }
   .rad { grid-template-columns: 1fr 1fr; } #berattare p { font-size: 24px; } #prat { bottom: calc(var(--sakert-botten) + 12px); min-height: 150px; }
 }
-@media (max-height: 460px) { #notiser { top: auto; right: auto; left: 12px; bottom: 10px; width: 180px; } #fonster:not([hidden]) ~ #notiser .notis:not(.varning) { display: none; } .reglage output, .reglage .var { display: inline-block; margin-right: 10px; } .skala { margin-top: -6px; } .person { width: 56vh; } #replik { font-size: 18px; min-height: 0; } #prat { padding: 8px 16px 12px; } #ikoner { grid-auto-flow: column; } .ikon { width: 70px; } #samtal { top: 4px; padding: 10px; } #samtal span { font-size: 30px; } #fonster { top: 6px; max-height: calc(100% - 12px); } .skala { height: 52px; } .reglage output { font-size: 21px; } #berattare p { font-size: 22px; } }
+@media (max-height: 460px) { .verktyg { padding: 0 4px; } .verktyg button { flex: 1; padding: 0 4px; font-size: 13px; } #notiser { top: auto; right: auto; left: 12px; bottom: 10px; width: 180px; } .reglage output, .reglage .var { display: inline-block; margin-right: 10px; } .skala { margin-top: -6px; } .person { width: 56vh; } #replik { font-size: 18px; min-height: 0; } #prat { padding: 8px 16px 12px; } #ikoner { grid-auto-flow: column; } .ikon { width: 70px; } #samtal { top: 4px; padding: 10px; } #samtal span { font-size: 30px; } #fonster { top: 6px; max-height: calc(100% - 12px); } .skala { height: 52px; } .reglage output { font-size: 21px; } #berattare p { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }

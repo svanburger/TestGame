@@ -100,14 +100,14 @@ Telefonen står på bordet. Man ringer sin enda kund.
 
 *(Bara om Jonas fick rapporten.)*
 
-### Torsdag – Viskaren
+### Torsdag – Ville Vesslan
 
-Viskaren lutar sig in över skärmen.
+Ville Vesslan lutar sig in över skärmen.
 
 | Vem | Replik |
 |-----|--------|
-| Viskaren | Stjärnan har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
-| Viskaren | I morgon frågar chefen vad du har. Din företrädare sa sanningen. |
+| Ville Vesslan | Stjärnan har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
+| Ville Vesslan | I morgon frågar chefen vad du har. Din företrädare sa sanningen. |
 
 ### Fredag – Första lögnen
 
