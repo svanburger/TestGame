@@ -139,14 +139,19 @@ const handel = {
   vaknar: k => plus('Glaset är vaket', k),
   invigt: k => { L.smack(); L.applad(); plus('Invigt! Nu får du lyfta', k); k.getWorldPosition(vp3); vag.saker.stank('band', 22, vp3.x, vp3.y + 1, vp3.z, .5); if (gerd.visible) gerd.userData.hopp = 1; },
 };
-// Ekkärlet: det som ligger i syns när man lyfter, och flyger till Gerd när man har tömt i rätt fack
-const gavan = {o: null, i: 0, t: 0, fran: new T.Vector3(), till: new T.Vector3()};
-const visaGava = (i, k) => { gavan.o?.removeFromParent(); const o = gavan.o = gava(i); gavan.i = i; gavan.t = 0; o.position.set(0, 1.35, 0); o.scale.setScalar(.9); k.userData.lock.rotation.x = -1.9; k.add(o); };
-const gavaIvag = (f, ratt) => { const o = gavan.o; if (!o) return; if (!ratt) { o.removeFromParent(); gavan.o = null; return; } s.attach(o); f.getWorldPosition(gavan.fran); gavan.fran.y = 3.4; gavan.t = .001; o.scale.setScalar(1.15); };
+// Ekkärlet: det som ligger i syns när man lyfter. Töms det i rätt fack åker det med bilen, och flyger till Gerd som väntar längre fram på gatan.
+const gavan = {o: null, i: 0, lage: 0, t: 0, f: null, fran: new T.Vector3(), till: new T.Vector3()}; // lage: 0 i kärlet, 1 faller ner i facket, 2 åker med, 3 flyger till Gerd, 4 framme
+const visaGava = (i, k) => { gavan.o?.removeFromParent(); const o = gavan.o = gava(i); gavan.i = i; gavan.lage = gavan.t = 0; o.position.set(0, 1.35, 0); o.scale.setScalar(.9); k.userData.lock.rotation.x = -1.9; k.add(o); };
+const slangGava = () => { const o = gavan.o; s.attach(o); o.getWorldPosition(gavan.fran); gavan.lage = 3; gavan.t = 0; gerdT = lage.tid; };
+const gavaIvag = (f, ratt) => { const o = gavan.o; if (!o) return; if (!ratt) { o.removeFromParent(); gavan.o = null; return; } f.attach(o); gavan.f = f; gavan.fran.copy(o.position); gavan.till.set(0, 2.75, 0); gavan.lage = 1; gavan.t = 0; };
 const flyttaGava = dt => {
-  const o = gavan.o; if (!o || !gavan.t) return; if (gavan.t >= 1) { if (Math.abs(o.position.z - B.z) > 40) { o.removeFromParent(); gavan.o = null; } return; }
-  gavan.t = Math.min(1, gavan.t + dt / 1.3); const t = gavan.t; gavan.till.set(gerd.position.x + .1, .1, gerd.position.z - 1.25); o.position.lerpVectors(gavan.fran, gavan.till, t); o.position.y += Math.sin(t * Math.PI) * 3.2; o.rotation.set(0, t * 9.4, 0);
-  if (t === 1) { o.rotation.y = 1.2; gerd.userData.hopp = 1; L.poangljud(true); plus('Gerd hade önskat sig en!', gerd); sen(.4, () => lasUpp('gava/' + dra1('gava', 4))); }
+  const o = gavan.o, l = gavan.lage; if (!o || !l) return;
+  if (l === 1) { const t = gavan.t = Math.min(1, gavan.t + dt / .45); o.position.lerpVectors(gavan.fran, gavan.till, t * t); o.scale.setScalar(.9 + .1 * t); o.rotation.set(0, t * 2.6, 0); if (t === 1) { gavan.lage = 2; gavan.f.userData.studs = .7; L.plopp(4); if (lage.stopp >= lage.antalStopp) slangGava(); } } // efter sista stoppet kör man inte mer
+  else if (l === 2) { if (!K.pa && B.z - gerd.position.z < 13) slangGava(); }
+  else if (l === 3) {
+    const t = gavan.t = Math.min(1, gavan.t + dt / 1.1); gavan.till.set(gerd.position.x + .1, .1, gerd.position.z - 1.25); o.position.lerpVectors(gavan.fran, gavan.till, t); o.position.y += Math.sin(t * Math.PI) * 2.6; o.scale.setScalar(1 + .15 * t); o.rotation.set(0, t * 9.4, 0);
+    if (t === 1) { gavan.lage = 4; o.rotation.y = 1.2; gerd.userData.hopp = 1; L.poangljud(true); plus('Gerd hade önskat sig en!', gerd); sen(.4, () => lasUpp('gava/' + dra1('gava', 4))); }
+  } else if (Math.abs(o.position.z - B.z) > 40) { o.removeFromParent(); gavan.o = null; }
 };
 const kran = byggKran({handel, sopor, s, bil, vag, sag: n => sag(n), plus, poang, omorg: () => omorganisera()}), K = kran.K, hinder = byggHinder({s, B, plus, poang, saker: vag.saker});
 // De som bor i husen svarar genom dörren
@@ -273,7 +278,7 @@ const nastaStopp = () => { let n = Math.max(1, Math.floor(-(B.z + 6) / RUTA)); w
 function parkera() {
   lage.redo = false; B.v = 0; B.ratt = 0; lage.stopp++; const fel = Math.abs(B.z + ZON - stoppMitt(lage.stoppNr)), tot = vag.rad(lage.stoppNr).length; kran.borja(lage.stopp, TURER[lage.tur].omorg, tot, lage.stoppNr); lage.antal += tot; lage.fram = {t: 0, x: B.x, z: B.z, a: B.a, tx: klam(B.x, 1.4, 2.1), tz: stoppMitt(lage.stoppNr) - ZON}; if (!sagda.farger) sag('farger', true);
   if (fel < INSTALLNINGAR.parkering) { poang(20); lage.park++; plus('Perfekt parkerat! +20'); L.poangljud(true); }
-  if (vag.rad(lage.stoppNr).includes('ek')) { gerd.position.z = stoppMitt(lage.stoppNr) - 3.6; gerd.position.x = 5.6; }
+  if (vag.rad(lage.stoppNr).includes('ek')) { gerd.position.z = stoppMitt(lage.stoppNr) - (lage.stopp >= lage.antalStopp ? 9 : 32); gerd.position.x = 5.6; } // hon väntar längre fram, så att saken får åka med en bit
   if (lage.stopp === 1 && lage.tur === 0 && !fram().nya) skylta('Styr klon med spaken', 'Töm varje kärl i facket med samma färg.'); else if (lage.stopp === 1 && K.vind > 2) skylta('Det blåser', 'Vänta in rätt läge innan du tömmer.'); else if (lage.stopp === 2 && lage.tur === 0) skylta('Det rör sig i ett kärl', 'Tuta innan du lyfter det.');
 }
 // Hur många kärl som är kvar visas i rutan uppe till vänster
