@@ -69,12 +69,11 @@ export const kassa = () => { pling(1319, .12, .09, 0, 'triangle'); pling(1760, .
 export const smack = () => { brus(.05, 900, .4, 1); pling(620, .1, .1, .02, 'triangle'); };
 // Ett blåsinstrument med riktig luft: varje ton är två tungor som inte stämmer helt. De tar sats underifrån,
 // pressas genom en tratt (mättnad och ett filter som öppnar sig) och sjunker lite när luften tar slut.
-let tratt = null;
+let tratt = null; const trattkurva = () => { if (!tratt) { tratt = new Float32Array(513); for (let i = 0; i < 513; i++) tratt[i] = Math.tanh((i / 256 - 1) * 2.4); } return tratt; };
 const blas = (toner, tid, v, {da = 0, tak = 2400, sats = .06, fall = .04, vib = 0, klang = 900} = {}) => {
   if (toner.length > 1) return toner.forEach(f => blas([f], tid, v * (.42 + .3 / toner.length), {da, tak, sats, fall, vib, klang})); // ett horn för varje ton
-  if (!tratt) { tratt = new Float32Array(513); for (let i = 0; i < 513; i++) tratt[i] = Math.tanh((i / 256 - 1) * 2.4); }
   const t = c.currentTime + da, slut = t + tid, in1 = vol(1, null), sh = c.createWaveShaper(), lp = c.createBiquadFilter(), pk = c.createBiquadFilter(), hp = c.createBiquadFilter(), g = vol(0, ut);
-  sh.curve = tratt; sh.oversample = '2x'; lp.type = 'lowpass'; lp.Q.value = .6; pk.type = 'peaking'; pk.frequency.value = klang; pk.gain.value = 6; pk.Q.value = .9; hp.type = 'highpass'; hp.frequency.value = 90;
+  sh.curve = trattkurva(); sh.oversample = '2x'; lp.type = 'lowpass'; lp.Q.value = .6; pk.type = 'peaking'; pk.frequency.value = klang; pk.gain.value = 6; pk.Q.value = .9; hp.type = 'highpass'; hp.frequency.value = 90;
   lp.frequency.setValueAtTime(tak * .25, t); lp.frequency.exponentialRampToValueAtTime(tak, t + sats * 1.4); lp.frequency.setValueAtTime(tak, slut - .04); lp.frequency.exponentialRampToValueAtTime(tak * .3, slut + .1);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + sats * .8); g.gain.setTargetAtTime(v * .82, t + sats, .12); g.gain.setTargetAtTime(0, slut, .035);
   const f = toner[0]; for (const [k, st] of [[.9965, .6], [1.0035, .6], [.5, .22]]) {
@@ -105,11 +104,13 @@ const TUT = {
 // Allt går genom en egen kanal med lite eko från husen. Tutar man igen tystnar den förra, så att det inte blir gröt.
 let gata = null, forraTut = null;
 const ekoljud = () => { const n = Math.floor(c.sampleRate * .7), b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let m = 0; for (let i = 0; i < n; i++) { m += .35 * ((Math.random() * 2 - 1) - m); d[i] = i < c.sampleRate * .025 ? 0 : m * Math.exp(-i / (c.sampleRate * .13)); } } return b; };
+const pagatan = (spelar, ny = 1) => {
+  const forr = ut; if (!gata) { gata = c.createConvolver(); gata.buffer = ekoljud(); gata.connect(vol(.55, ut)); }
+  const kanal = ut = vol(ny, forr); kanal.connect(gata); setTimeout(() => kanal.disconnect(), 4500); try { spelar(); } finally { ut = forr; } return kanal;
+};
 export const tutaMed = (typ, svagt) => {
-  if (!c) return; const t = c.currentTime, forr = ut;
-  if (!gata) { gata = c.createConvolver(); gata.buffer = ekoljud(); gata.connect(vol(.55, ut)); }
-  forraTut?.gain.setTargetAtTime(0, t, .02); const kanal = forraTut = vol(.8, ut); kanal.connect(gata); setTimeout(() => kanal.disconnect(), 4500);
-  ut = kanal; try { if (svagt) { for (const d of [0, .22]) blas([233, 294], .1, .07, {da: d, tak: 900}); } else (TUT[typ] || TUT.vanlig)(); } finally { ut = forr; }
+  if (!c) return; forraTut?.gain.setTargetAtTime(0, c.currentTime, .02);
+  forraTut = pagatan(() => { if (svagt) { for (const d of [0, .22]) blas([233, 294], .1, .07, {da: d, tak: 900}); } else (TUT[typ] || TUT.vanlig)(); }, .8);
 };
 export const duns = () => { if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = vol(0, ut); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); o.start(t); o.stop(t + .24); brus(.06, 1500, .3, .5); metall([[340, 1], [927, .7], [1810, .45], [2990, .25]], .32, 1.5); };
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
@@ -152,7 +153,7 @@ export const prataIntro = n => { const b = introklipp[n]; return c && b instance
 export const hamtaManus = namn => hamtaGatan(namn.filter(n => INLAST.has(n)));
 export const hamtaFilmljud = namn => Promise.all(namn.filter(n => INLAST.has(n)).map(async n => { introklipp[n] ??= await fetch(`ljud/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
 export async function prataSopa(n, giltig) {
-  if (!c) return; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } if (b && giltig()) spela(b, 1.15);
+  if (!c) return 0; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } return b && giltig() ? spela(b, 1.15) : 0;
 }
 export const LATAR = [['plats-for-en-till', 'Ett kärl till'], ['slap', 'Kärlek är som ett släp'], ['tut-tut', 'Tut tut, klockan är sju'], ['handlaggningstid', 'Normal handläggningstid'], ['alla-ar-chefer-nu', 'Alla är chefer nu'], ['en-gas-i-rondellen', 'En gås i rondellen'], ['manen-gar-pa-ta', 'Månen går på tå'], ['sopor-i-solen', 'Sopor i solen'], ['allt-ar-i-ordning', 'Allt är i ordning'], ['alla-har-samma-vita-hatt', 'Alla har samma vita hatt'], ['da-gick', 'Dä gick'], ['tva-kronor', 'Fel fack'], ['taxan-hojs', 'Taxan höjs'], ['grovsopor', 'Grovsopor'], ['jag-yrkar-bifall', 'Jag yrkar bifall'], ['vi-sjunger-anda', 'Vi sjunger ändå']];
 // iPhone låter bara en spelare starta av sig själv om den redan har startats av ett tryck. Därför väcks radion tyst när introt börjar.
@@ -178,7 +179,19 @@ export const kras = (typ, stor = false, v = 1) => {
   if (typ === 'tra' || stor) for (let i = 0; i < 4; i++) setTimeout(() => brus(.06, 350 + Math.random() * 700, .5 * v, 4), i * 55);
   if (v === 1) duns();
 };
-export const snatter = () => { for (const [d, f] of [[0, 420], [.13, 360], [.3, 440]]) { ton(f, .11, .1, 'sawtooth', d); ton(f * 1.5, .1, .05, 'square', d + .01); } };
+// En gås: rösten börjar lågt, bryts upp i ett HONK och sjunker. Strupen är hes och näbben ger klangen.
+const honk = (da, f, tid, v) => {
+  const t = c.currentTime + da, o = c.createOscillator(), o2 = c.createOscillator(), sh = c.createWaveShaper(), hes = vol(.75, null), g = vol(0, ut), brott = t + tid * .24;
+  for (const [x, k, typ] of [[o, 1, 'sawtooth'], [o2, 1.008, 'square']]) { x.type = typ; x.frequency.setValueAtTime(f * .62 * k, t); x.frequency.linearRampToValueAtTime(f * .7 * k, brott - .012); x.frequency.exponentialRampToValueAtTime(f * 1.08 * k, brott + .012); x.frequency.linearRampToValueAtTime(f * k, t + tid * .6); x.frequency.exponentialRampToValueAtTime(f * .74 * k, t + tid); }
+  sh.curve = trattkurva(); o.connect(vol(.7, sh)); o2.connect(vol(.35, sh)); sh.connect(hes);
+  const n = c.createBufferSource(), nl = c.createBiquadFilter(), nd = vol(1.5, hes.gain); n.buffer = brusbuf; n.loop = true; nl.type = 'lowpass'; nl.frequency.value = 95; n.connect(nl).connect(nd); n.start(t, Math.random() * .5); n.stop(t + tid + .05);
+  for (const [fr, q, st] of [[520, 1.6, .5], [1150, 4, 1.5], [1850, 5, .9], [3000, 5, .4]]) { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr * (.96 + f / 11000); bp.Q.value = q; hes.connect(bp).connect(vol(st, g)); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .4, t + .02); g.gain.setValueAtTime(v * .4, brott - .01); g.gain.linearRampToValueAtTime(v, brott + .02); g.gain.setValueAtTime(v, t + tid * .65); g.gain.exponentialRampToValueAtTime(.001, t + tid); for (const x of [o, o2]) { x.start(t); x.stop(t + tid + .02); }
+};
+// Vingar: luft som pressas undan, tätt i början och glesare när gåsen kommer upp
+const vingar = da => { let d = da; for (let i = 0; i < 11; i++) { const t = c.currentTime + d, n = c.createBufferSource(), l = c.createBiquadFilter(), g = vol(0, ut), v = .5 * (1 - i / 13); n.buffer = brusbuf; l.type = 'lowpass'; l.frequency.setValueAtTime(1500, t); l.frequency.exponentialRampToValueAtTime(260, t + .08); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .018); g.gain.exponentialRampToValueAtTime(.001, t + .09); n.connect(l).connect(g); n.start(t, Math.random() * .8); n.stop(t + .1); d += .085 + i * .006; } };
+// flyger = en gås som far ut ur ett kärl, annars några stycken på vägen. da = vänta så länge, till exempel på tutan
+export const snatter = (flyger = false, da = 0) => { if (!c) return; pagatan(() => { const h = () => .95 + Math.random() * .1; if (flyger) { vingar(da); honk(da + .04, 500 * h(), .3, .62); honk(da + .42, 540 * h(), .24, .55); honk(da + .74, 480 * h(), .34, .42); } else for (const [d, f, l] of [[0, 480, .28], [.2, 610, .2], [.4, 520, .26], [.56, 430, .3]]) honk(da + d, f * h(), l, .42); }); };
 export const plopp = n => ton(500 * Math.pow(2, Math.min(n, 14) / 12), .11, .1, 'triangle');
 export const fel = () => { ton(196, .22, .13, 'sawtooth'); ton(139, .4, .13, 'sawtooth', .2); };
 export const rap = () => { for (let i = 0; i < 5; i++) ton(95 - i * 9, .1, .2, 'sawtooth', i * .07); };

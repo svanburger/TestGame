@@ -55,7 +55,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
 
   // gåsen som gömmer sig i ett kärl
   const G1 = gas(); G1.scale.setScalar(.85); G1.visible = false; s.add(G1); const gaslage = {k: null, flyr: 0, v: new T.Vector3()};
-  const flyGas = tutad => { const k = gaslage.k; if (!k) return; gaslage.k = null; k.userData.gas = 0; gaslage.flyr = 2.2; gaslage.v.set(2.2, 4.5, -3.5); L.snatter(); k.userData.lock.rotation.x = -1.6; if (tutad) { poang(15); plus('Gåsen evakuerad! +15', k); } else { K.wx += 5; K.wz += 4; plus('Det satt en gås i!', k); } };
+  const flyGas = tutad => { const k = gaslage.k; if (!k) return; gaslage.k = null; k.userData.gas = 0; gaslage.flyr = 2.2; gaslage.v.set(2.2, 4.5, -3.5); L.snatter(true, tutad ? .3 : 0); k.userData.lock.rotation.x = -1.6; if (tutad) { poang(15); plus('Gåsen evakuerad! +15', k); } else { K.wx += 5; K.wz += 4; plus('Det satt en gås i!', k); } };
 
   function borja(nr, omorgFran, antal, plats) {
     K.antal = antal; K.plats = plats; K.nasta = null; K.bar = 0;
