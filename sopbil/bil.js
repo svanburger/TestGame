@@ -70,7 +70,9 @@ export function byggBil(s) {
   // ---------- släpet: en vagn för varje kärl utöver de fyra. Där åker facken som vilar i dag ----------
   const vagnar = ['Långt fordon', 'Längre fordon', 'För långt fordon', 'Utredning pågår'].map((ord, i) => {
     const v = G(s), k = G(v); v.visible = false; box(k, 1.9, .2, 1.36, .06, svart, 0, .72, 0); box(k, .16, .14, 1, .05, stal, 0, .72, -1); klot(k, .13, krom, 0, .74, -1.42);
-    box(k, 2.1, .86, 1.36, .14, cr, 0, 1.22, 0); box(k, 2.16, .36, 1.3, .1, tl, 0, 1.02, 0); for (const q of [-1, 1]) { box(k, .34, .1, 1.05, .05, gul, q * 1.12, 1.03, 0); box(k, .22, .2, .06, .04, M(0xd42020, {emissive: 0xff2010, emissiveIntensity: .7}), q * .86, .92, .7); } bak(k);
+    box(k, 2.1, .86, 1.36, .14, cr, 0, 1.22, 0); box(k, 2.16, .36, 1.3, .1, tl, 0, 1.02, 0);
+    for (const q of [-1, 1]) { box(k, .14, .72, .96, .05, cr, q * .99, 1.88, 0); box(k, 2.1, .72, .12, .05, cr, 0, 1.88, q * .42); } // väggar upp till fackets ram
+    for (const q of [-1, 1]) { box(k, .34, .1, 1.05, .05, gul, q * 1.12, 1.03, 0); box(k, .22, .2, .06, .04, M(0xd42020, {emissive: 0xff2010, emissiveIntensity: .7}), q * .86, .92, .7); } bak(k);
     skylt(k, 1.5, .44, (c, w, h) => { c.fillStyle = '#ffcf3f'; c.beginPath(); c.roundRect(3, 3, w - 6, h - 6, 14); c.fill(); c.fillStyle = '#3c2700'; F(c, h * .5); c.textAlign = 'center'; c.fillText(ord, w / 2, h * .67, w * .92); }, 0, 1.32, .705);
     const f = gorFack(-1, SORTER[0], v); f.scale.setScalar(.8); f.position.y = -.62; const h = [-1, 1].map(q => { const r = G(v, q * 1.1, .45, 0); add(r, new T.TorusGeometry(.31, .14, 12, 26), gummi, 0, 0, 0, 0, Math.PI / 2).scale.z = 1.3; cyl(r, .26, .26, .26, gul, 0, 0, 0, 0, 0, Math.PI / 2); for (let j = 0; j < 5; j++) klot(r, .035, krom, q * .14, Math.cos(j * 1.257) * .16, Math.sin(j * 1.257) * .16); bak(r); return r; });
     return {g: v, k, fack: f, h, a: 0, studs: 0, x: 0, z: 0};
