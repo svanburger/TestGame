@@ -16,7 +16,7 @@ const API = "https://api.elevenlabs.io/v1/", nyckel = process.env.ELEVENLABS_API
 const ROLLER = {
   berattare: ["7uKWiWd9Yti52U86GTXt", "serious veteran news anchor, clear, factual, deadpan"],
   chef: ["7gRDYTFXA6VOkqGHQyNC", "warm, charismatic, confident"],
-  pernilla: ["kPdGSxhZAqy4bmPAf9iJ", "kind, softly smiling"],
+  pernilla: ["kPdGSxhZAqy4bmPAf9iJ", "overly cheerful, bright, high-pitched, fast, intense forced smile, HR manager"],
   stjarnan: ["qR801wfGbt4yozOoeFIY", "dry, tired, matter-of-fact"],
   bastisen: ["09QCNBNMGAQv9kxVeKaK", "cheerful, casual"],
   jonas: ["ISDDl0xPNLMD73L5PQj4", "eager, helpful"],
@@ -37,6 +37,7 @@ const REGI = {
   "ring/plat-omtanke": "touched, still formal", "ring/gummi-skvaller": "hushed, gossiping", "ring/frys-nej": "dry, satisfied",
   "ring/el-ljuger": "amused, kind", "ring/mejeri-bank": "horrified", "ring/grus-ratt": "amazed, happy", "ring/grus-fel": "calm, resigned",
   "ring/hiss-behov": "flat, impatient", "ring/hiss-mote": "tired, curt",
+  "v2/mar": "overly cheerful, bright, high-pitched, articulate, intense forced smile",
   "ovr/b-nej": "serious veteran news anchor, short, final, deadpan",
   "fre/hogst": "thrilled, booming, confident", "v2/lysande-chef": "delighted", "v2/folja": "delighted, self-satisfied",
 };
