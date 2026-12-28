@@ -9,6 +9,7 @@
 //  id:t är hemligt. Det gör att varje spelare har en enda rad på topplistan.
 // =====================================================================
 import * as M from './moln.js';
+import {packa as packaBil} from './utseende.js';
 
 const $ = id => document.getElementById(id), LANGST = 12;
 const las = (n, annars) => { try { return JSON.parse(localStorage.getItem(n)) ?? annars; } catch { return annars; } };
@@ -76,6 +77,7 @@ export const rekord = lista => (aktiv ? aktiv.rekord : gastRekord)[lista] || 0;
 export function resultat(lista, poang) {
   const r = aktiv ? aktiv.rekord : gastRekord; if (!(poang > (r[lista] || 0))) return 0; r[lista] = poang; if (!aktiv) return 0; spara();
   if (!window.Topplista) return 0; const vem = {namn: aktiv.namn, spelare: aktiv.id};
+  delete aktiv.bil; setTimeout(sparaBil, 5000); // när resultatet har hunnit fram
   const plats = Topplista.nyttResultat(lista, poang, vem); Topplista.nyttResultat('sopbil', Object.values(r).reduce((a, b) => a + b, 0), vem); return plats || 0;
 }
 
@@ -83,8 +85,14 @@ export function resultat(lista, poang) {
 const paket = s => JSON.parse(JSON.stringify({framsteg: s.framsteg, rekord: s.rekord}));
 const packaUpp = (s, d) => { s.framsteg = Object.assign(s.framsteg || {}, fyll(d.framsteg)); s.rekord = Object.assign(s.rekord || {}, d.rekord); klara.add(s); };
 let synkar = null;
+// Hur bilen ser ut visas på topplistan. Skickas bara när något har ändrats och spelaren är med på listan.
+function sparaBil() {
+  const s = aktiv; if (!s || !M.finns() || !Object.keys(s.rekord || {}).length) return; const u = packaBil(framsteg()); if (u === s.bil) return;
+  M.sparaBil(s.id, u).then(ok => { if (ok === true) { s.bil = u; spara(); } }, () => {});
+}
 // Skickar det nya till molnet och hämtar det som har hänt på andra enheter. Utan internet händer ingenting, och då försöker spelet igen senare.
 export function synka() {
+  sparaBil();
   const s = aktiv; if (!s?.moln || synkar) return synkar || Promise.resolve(); framsteg();
   return synkar = (async () => {
     for (let i = 0; i < 4; i++) {

@@ -13,6 +13,8 @@ const anropa = (funktion, data) => finns() ? Promise.race([Topplista.anropa(funk
 export const valjKod = (id, namn, kod, data) => anropa('valj_profilkod', {p_spelare: id, p_namn: namn, p_kod: kod, p_data: data});
 export const hamta = (namn, kod) => anropa('hamta_profil', {p_namn: namn, p_kod: kod});
 export const spara = (id, version, data) => anropa('spara_profil', {p_spelare: id, p_version: version, p_data: data});
+// Hur bilen ser ut, till topplistan (se sopbilar.sql). Svarar true om det gick.
+export const sparaBil = (id, utseende) => anropa('spara_sopbil', {p_spelare: id, p_utseende: utseende});
 
 // Sådant man samlar på sig läggs ihop. Andra tal kan bara öka, så där gäller det största.
 const SAMLAS = new Set(['kudos', 'totalt', 'pant', 'karl', 'pasar', 'tut', 'turer', 'rivna', 'steg']);
