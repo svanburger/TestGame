@@ -4,7 +4,16 @@
 //  namn under ljud/. När en replik är inläst läggs nyckeln till i INLAST.
 //  verktyg/manus.mjs skriver ut allt med antal tecken och vad det kostar.
 // =====================================================================
-export const INLAST = new Set([]);
+export const INLAST = new Set([
+  'nytt/tankt', 'nytt/nyckeln', 'nytt/fem', 'nytt/sex', 'nytt/sju', 'nytt/atta', 'nytt/glas-varfor', 'nytt/glas-forst', 'nytt/metall-varfor', 'nytt/metall-forst', 'nytt/kanske-varfor', 'nytt/kanske-forst', 'nytt/ek-varfor', 'nytt/ek-forst',
+  'regel/glas', 'regel/metall', 'regel/kanske', 'regel/ek', 'regel/sover', 'regel/rondell', 'regel/fika',
+  'sopor/glas-0', 'sopor/glas-1', 'sopor/glas-2', 'sopor/glas-3', 'sopor/metall-0', 'sopor/metall-1', 'sopor/metall-2', 'sopor/metall-3', 'sopor/kanske-0', 'sopor/kanske-1', 'sopor/kanske-2', 'sopor/kanske-3', 'sopor/ek-0', 'sopor/ek-1', 'sopor/ek-2', 'sopor/ek-3', 'sopor/pris-papper-0', 'sopor/pris-plast-0', 'sopor/pris-metall-0', 'sopor/pris-kanske-0',
+  'gava/0', 'gava/1', 'gava/2', 'gava/3',
+  'nyheter/sopfordon', 'nyheter/riktning', 'nyheter/bygglov', 'nyheter/dialog', 'nyheter/spontan', 'nyheter/bank', 'nyheter/anbud', 'nyheter/jav', 'nyheter/krav', 'nyheter/hal', 'nyheter/app', 'nyheter/ko', 'nyheter/tystnad', 'nyheter/bibliotek', 'nyheter/lampa', 'nyheter/fem', 'nyheter/kanske', 'nyheter/vann',
+  'upph/radio-0', 'upph/radio-1', 'upph/gun', 'upph/gun2', 'upph/yngve', 'upph/yngve2', 'upph/borje', 'upph/borje2', 'upph/rutin',
+  'final/juryn', 'final/tio', 'final/fungerar', 'final/inte', 'final/forstudie', 'final/ansvar', 'final/aterkommer', 'final/gerd', 'final/noor', 'final/alva', 'final/borje', 'final/plan', 'final/nej', 'final/las', 'final/karlek', 'final/material', 'final/vinnare', 'final/sjung', 'final/priset', 'final/kvar', 'final/sorterat', 'final/behover', 'final/ett-till', 'final/tisdag',
+  'jag/alva-start', 'jag/alva-bra', 'jag/alva-kladd', 'jag/alva-riv', 'jag/noor-start', 'jag/noor-bra', 'jag/noor-kladd', 'jag/noor-riv', 'jag/tuva-start', 'jag/tuva-bra', 'jag/tuva-kladd', 'jag/tuva-riv',
+]);
 
 export const MANUS = {
   // ---------- nya kärl: filmen på kommunhusets trappa ----------
