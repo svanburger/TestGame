@@ -202,6 +202,7 @@ const MANUS = {
   "ovr/b-sparken": ["berattare", "Och så var skrivbordet tomt igen."],
 
   // ---------- rätten (bara med ?ratten i adressen än så länge) ----------
+  "ratt/forst": ["berattare", "Och det var så det gick till …"],
   "ratt/start": ["berattare", "Och det var så det gick till, när den tilltalade började på Corporate Accounts."],
   "ratt/hogst": ["berattare", "Redan första fredagen lovade den tilltalade mest av alla."],
   "ratt/liten": ["berattare", "Det började, som så ofta, med en liten lögn."],

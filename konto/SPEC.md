@@ -368,3 +368,9 @@ skrivs. **[A]**
 - Skämta om systemet, inte om dem som är svaga i det.
 - Inga riktiga företag, produkter eller personer.
 - Korta repliker som går att läsa medan det plingar.
+
+## Röster (beslutat 28 december 2026)
+- Spelaren är tyst och har bara text. Alla andra har röst, 143 repliker i `ljud/`.
+- Berättaren har en egen, nyskapad röst: gammalt nyhetsankare, kraftig, skrovlig, saklig. Han låter aldrig om att han vet att det är roligt.
+- Texten följer rösten och går vidare när den har talat klart. Utan ljud gäller vanlig läsfart.
+- Ändras en replik i `manus.js`: ta bort dess ljudfil och kör `node konto/verktyg/roster.mjs kor`, sedan `kolla`. Roller, röster och regi står överst i skriptet.

@@ -34,6 +34,7 @@ const INSTALLNINGAR = {
   steg: 4500,          // Millisekunder från att stegen hörs tills någon tittar in
   // Texten går vidare av sig själv. När rösterna finns är det ljudfilens längd som styr.
   lastid: (text) => 1200 + text.length * 42,
+  efterRost: 380,      // Andhämtning efter att en röst har talat klart (ms)
   // Vad kollegorna lovar på fredagen, i miljoner
   kollegor: { 5: [["Dima N.", 2], ["Niklas", 3], ["Sassa", 4]], 10: [["Dima N.", 2], ["Niklas", 4], ["Sassa", 6]] },
   mest: { 5: 8, 10: 14 },
@@ -80,7 +81,7 @@ const LJUD = {
   berattare: () => ton(58, 1.4, "sine", .22, 0, 46),
   bra: () => { ton(520); ton(780, .2, "sine", .07, .1); }, dalig: () => ton(210, .35, "triangle", .13, 0, 110),
 };
-addEventListener("pointerdown", () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch { /* inget ljud */ } }, true);
+addEventListener("pointerdown", () => { try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "playback"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state !== "running" && !paus) ac.resume(); forhamtaRoster(); } catch { /* inget ljud */ } }, true);
 
 // ---------- mätarna ----------
 const MATARE = { F: "Förtroende", L: "Luft", E: "Energi" };
@@ -111,11 +112,12 @@ async function gar(...sidor) {
   await vanta(330);
 }
 let gaVidare = null;
-// Väntar på ett tryck, eller tills man har hunnit läsa
-async function lastKlart(text, langsam = 1) {
+// Väntar på ett tryck, eller tills rösten har talat klart (utan röst: tills man har hunnit läsa)
+async function lastKlart(text, langsam = 1, r = null) {
   $("prat").classList.toggle("klar", !autoPa);
   const tryck = new Promise((k) => gaVidare = k);
-  await (autoPa ? Promise.race([tryck, vanta(I.lastid(text) * langsam * I.lasfart / 26)]) : tryck);
+  await (autoPa ? Promise.race([tryck, r ? r.slut.then(() => vanta(I.efterRost * langsam)) : vanta(I.lastid(text) * langsam * I.lasfart / 26)]) : tryck);
+  tystRost();
   gaVidare = null; $("prat").classList.remove("klar");
 }
 const vidare = () => { if (!paus && gaVidare) gaVidare(); };
@@ -127,39 +129,46 @@ addEventListener("keydown", (e) => {
   if ((e.key === " " || e.key === "Enter") && gaVidare && !e.target.closest?.("button,a,input")) { e.preventDefault(); vidare(); }
 });
 // Skriver ut texten bokstav för bokstav. Ett tryck visar allt, nästa går vidare.
-async function skriv(el, text, fart, vantaPa = true) {
+async function skriv(el, text, fart, vantaPa = true, r = null) {
   let klart = false; const bokstaver = [...text];
   el.innerHTML = `<span></span><span style="visibility:hidden">${esc(text)}</span>`;
   gaVidare = () => { klart = true; };
-  for (let i = 1; i <= bokstaver.length && !klart; i++) {
+  // Med röst följer texten talet, med längre stopp vid skiljetecken
+  const vikt = bokstaver.map((t) => /[.?!,]/.test(t) ? 6 : 1), summa = vikt.reduce((a, v) => a + v, 0);
+  for (let i = 0, lagt = 0; r && r.klocka.kvar > 0 && i < bokstaver.length && !klart;) {
+    const nu = (1 - r.klocka.kvar / r.ms) / .93 * summa; while (i < bokstaver.length && lagt < nu) lagt += vikt[i++];
+    el.firstChild.textContent = bokstaver.slice(0, i).join(""); el.lastChild.textContent = bokstaver.slice(i).join(""); await vanta(40);
+  }
+  for (let i = 1; !r && i <= bokstaver.length && !klart; i++) {
     el.firstChild.textContent = bokstaver.slice(0, i).join(""); el.lastChild.textContent = bokstaver.slice(i).join("");
     await vanta(/[.?!,]/.test(bokstaver[i - 1]) ? fart * 6 : fart);
   }
   el.textContent = text; gaVidare = null;
-  if (vantaPa) await lastKlart(text, 1.35);
+  if (vantaPa) await lastKlart(text, 1.35, r);
 }
 async function sag(nyckel, vantaPa = true) {
   const [vem, text] = MANUS[nyckel];
-  if (vem === "berattare" && !S.ratten) return berattaren(text);
+  if (vem === "berattare" && !S.ratten) return berattaren(nyckel);
   if (S.mote) talare(vem); else if (SIDA[vem]) await kliverIn(vem);
   for (const s in iBild) { const el = $(s); el.classList.toggle("pratar", iBild[s] === vem); el.classList.toggle("tyst", !!iBild[s] && iBild[s] !== vem); }
   $("val").innerHTML = ""; $("vem").textContent = vem === "du" ? S.namn : S.ratten && vem === "berattare" ? "Åklagaren" : NAMN[vem];
   $("prat").classList.toggle("jag", vem === "du"); $("prat").classList.remove("klar"); $("prat").hidden = false;
-  await skriv($("replik"), text, I.lasfart, false);
-  for (const s in iBild) $(s).classList.remove("pratar");
-  $("mote").classList.remove("pratar");
-  if (vantaPa) await lastKlart(text);
+  $("replik").textContent = "";
+  const r = await startaRost(nyckel), tystna = () => { for (const s in iBild) $(s).classList.remove("pratar"); $("mote").classList.remove("pratar"); };
+  r?.slut.then(tystna); await skriv($("replik"), text, I.lasfart, false, r); if (!r) tystna();
+  if (vantaPa) await lastKlart(text, 1, r);
 }
-async function berattaren(text, svart = false) {
-  await gar(); $("berattare").className = svart ? "svart" : ""; $("berattare").hidden = false; LJUD.berattare();
-  await skriv($("berattare").firstElementChild, text, I.lasfart * 1.5);
+async function berattaren(nyckel, svart = false) {
+  const text = MANUS[nyckel][1];
+  await gar(); $("berattare").className = svart ? "svart" : ""; $("berattare").firstElementChild.textContent = ""; $("berattare").hidden = false; LJUD.berattare(); await vanta(250);
+  await skriv($("berattare").firstElementChild, text, I.lasfart * 1.5, true, await startaRost(nyckel));
   $("berattare").hidden = true;
 }
 // Visar knappar under den senaste repliken. [[värde, knapptext], ...]
 function valj(alt) {
   return new Promise((klar) => {
     $("val").innerHTML = alt.map(([, t], i) => `<button type="button" data-i="${i}">${esc(t)}</button>`).join("");
-    $("val").onclick = (e) => { const b = e.target.closest("button"); if (!b || paus) return; $("val").onclick = null; $("val").innerHTML = ""; klar(alt[b.dataset.i][0]); };
+    $("val").onclick = (e) => { const b = e.target.closest("button"); if (!b || paus) return; $("val").onclick = null; $("val").innerHTML = ""; tystRost(); klar(alt[b.dataset.i][0]); };
   });
 }
 async function fraga(nyckel, alt) { await sag(nyckel, false); return valj(alt); }
@@ -559,7 +568,7 @@ const DAG = {
     await sag("fre/hur"); const l = await lova("Nordvik Industri"); S.gjort.v1 = l.zon;
     await sag(l.zon === "hogst" ? "fre/b-hogst" : l.zon === "noll" ? "fre/b-noll" : "fre/b-liten");
     await sag(avslutning()); await lamnaMote();
-    await berattaren(MANUS["v1/b-slut"][1], true);
+    await berattaren("v1/b-slut", true);
   },
   async 6() {
     if (S.gjort.v1 === "lagst") await sag("v2/lag");
@@ -620,7 +629,7 @@ async function visaDag() {
 async function hyran() {
   await gar(); await sag("hyra/provision"); await sag("hyra/b-kund");
   const klar = S.konto + I.lon >= I.hyra; S.konto += I.lon - (klar ? I.hyra : 0); S.gjort.hyra = klar;
-  await berattaren(MANUS[klar ? "hyra/b-klar" : "hyra/b-nekad"][1], true);
+  await berattaren(klar ? "hyra/b-klar" : "hyra/b-nekad", true);
 }
 
 // ---------- inloggning och slut ----------
@@ -663,7 +672,7 @@ function slut(sparkad, brev) {
 }
 async function rattssalen() {
   const g = las("konto-senast", { v1: "hogst", anteckningar: "jonas", v2: "storre", namn: "Du" }); S.namn = g.namn || "Du";
-  await berattaren("Och det var så det gick till …", true);
+  await berattaren("ratt/forst", true);
   S.ratten = true; $("skarm").className = "ratten"; $("skarm").innerHTML = `<div class="person">${ritaFigur("aklagare")}</div><div class="bank"></div>`; $("skarm").hidden = false; $("dator").classList.add("i-ratten"); LJUD.dorr();
   await sag("ratt/start"); await sag(g.v1 === "hogst" ? "ratt/hogst" : g.v1 === "noll" ? "ratt/noll" : "ratt/liten");
   if (g.anteckningar === "jonas" || g.rapport === "jonas" && g.skyllde) await sag("ratt/jonas");
@@ -673,14 +682,14 @@ async function rattssalen() {
 }
 
 // ---------- paus ----------
-function pausa() { if (paus || !$("skarm").hidden) return; paus = true; $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
-function fortsatt() { paus = false; $("pausmeny").hidden = true; orord = 0; }
+function pausa() { if (paus || !$("skarm").hidden) return; paus = true; ac?.suspend(); $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
+function fortsatt() { paus = false; ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
 const ljudText = () => { $("ljudKnapp").textContent = ljudPa ? "🔊 Ljud: på" : "🔇 Ljud: av"; }; ljudText();
 $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
 const autoText = () => { $("autoKnapp").textContent = "⏩ Texten går vidare: " + (autoPa ? "själv" : "när jag trycker"); }; autoText();
 $("autoKnapp").onclick = () => { autoPa = !autoPa; spara("konto-auto", autoPa); autoText(); };
-$("ljudKnapp").onclick = () => { ljudPa = !ljudPa; spara("konto-ljud", ljudPa); ljudText(); };
-document.addEventListener("visibilitychange", () => { if (document.hidden) pausa(); });
+$("ljudKnapp").onclick = () => { ljudPa = !ljudPa; spara("konto-ljud", ljudPa); ljudText(); if (ljudPa) forhamtaRoster(); else rost?.kalla.stop(); };   // Texten fortsätter i samma takt, men tyst
+document.addEventListener("visibilitychange", () => { if (document.hidden) { pausa(); ac?.suspend(); } else if (!paus) ac?.resume(); });
 
 (async function spela() {
   visaMatare(); visaIkoner();
