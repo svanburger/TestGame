@@ -129,7 +129,7 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
       if (K.t >= 1) {
         L.duns(); K.fas = 'upp'; K.t = 0;
         if (K.sikte && !K.sikte.userData.invigd) { const u = K.sikte.userData; u.invigd = true; u.extra.visible = false; u.vagg = .5; handel.invigt?.(K.sikte); K.sikte = null; }
-        else if (K.sikte) { const k = K.kar = K.sikte; K.klirr = 0; if (k.userData.sort === 'metall') { L.knarr(.9); L.brus(.4, 180, .4, .6); } K.o = 0; bil.grepp.rotation.z = 0; bil.grepp.attach(k); sopor.grepp(k.userData.sort, k); k.userData.fp = k.position.clone(); k.userData.fq = k.quaternion.clone(); K.hall = 0; if (gaslage.k === k) flyGas(false); L.ton(660, .07, .07, 'triangle'); }
+        else if (K.sikte) { const k = K.kar = K.sikte; K.klirr = 0; if (k.userData.sort === 'metall') { L.knarr(.9); L.brus(.4, 180, .4, .6); } K.o = 0; bil.grepp.rotation.z = 0; bil.grepp.attach(k); sopor.grepp(k.userData.sort, k); k.userData.fp = k.position.clone(); k.userData.fq = k.quaternion.clone(); K.hall = 0; if (gaslage.k === k) flyGas(false); L.klonk(); }
       }
     } else if (K.fas === 'upp') { K.t += dt / .28; K.ner = 1 - mjuk(Math.min(1, K.t)); if (K.t >= 1) K.fas = null; }
     else if (K.fas === 'tom') {

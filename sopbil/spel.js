@@ -358,7 +358,7 @@ function vagen(dt) {
     if (b.userData.tagen) { dra(b); b.userData.tagen -= dt * 2.4; b.position.y += dt * 8; b.rotation.y += dt * 14; b.scale.setScalar(.82 * Math.max(.01, b.userData.tagen)); if (b.userData.tagen <= .02) b.visible = false; continue; }
     b.rotation.y = t * 2.2; const dz = b.position.z - B.z; if (dz > 16) b.visible = false;
     else if (dz > -30 && !sagda.pant && t > (lage.pratTill || 0) + .5 && !K.pa) sag('pant', true);
-    if (Math.abs(b.position.x - B.x) < nar && dz > -4.2 && dz < 3) { b.userData.tagen = 1; $('pant').textContent = ++lage.pant; fram().pant++; fram().antal.pant++; poang(10); plus('Pant! +10'); L.ton(988, .07, .1, 'triangle'); L.ton(1319, .22, .1, 'triangle', .07); if (lage.pant === 5) sag('pant2', true); }
+    if (Math.abs(b.position.x - B.x) < nar && dz > -4.2 && dz < 3) { b.userData.tagen = 1; $('pant').textContent = ++lage.pant; fram().pant++; fram().antal.pant++; poang(10); plus('Pant! +10'); L.pant(); if (lage.pant === 5) sag('pant2', true); }
   }
   // Gässen flyttar sig bara om man tutar
   if (!flock[0].visible) return 99; const av = B.z - 4 - flock[2].position.z;

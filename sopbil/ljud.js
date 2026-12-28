@@ -57,16 +57,34 @@ export function brus(tid, f, v, q = 1) { if (!c) return; const s = c.createBuffe
 export function ton(f, tid, v, typ = 'sine', da = 0) { if (!c) return; const o = c.createOscillator(), t = c.currentTime + da; o.type = typ; o.frequency.value = f; const g = vol(0, ut); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, t + tid - .04); g.gain.linearRampToValueAtTime(0, t + tid); o.connect(g); o.start(t); o.stop(t + tid); }
 // En ton som klingar av, som en klocka
 const pling = (f, tid, v, da = 0, typ = 'sine') => { if (!c) return; const o = c.createOscillator(), t = c.currentTime + da, g = vol(0, ut); o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + tid); o.connect(g); o.start(t); o.stop(t + tid); };
-// En ton som glider, genom ett filter: djur, tubor och sådant man inte pratar om. fladder = hur mycket den darrar
-const glid = (fran, till, tid, v, {typ = 'sawtooth', tak = 1200, da = 0, fladder = 0, takt = 28} = {}) => {
-  if (!c) return; const o = c.createOscillator(), t = c.currentTime + da, b = c.createBiquadFilter(), g = vol(0, ut); o.type = typ; o.frequency.setValueAtTime(fran, t); o.frequency.exponentialRampToValueAtTime(till, t + tid); b.type = 'lowpass'; b.frequency.value = tak; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .04); g.gain.setValueAtTime(v, t + tid * .7); g.gain.linearRampToValueAtTime(0, t + tid); o.connect(b); b.connect(g);
-  if (fladder) { const l = c.createOscillator(), k = c.createGain(); l.frequency.value = takt; k.gain.value = fran * fladder; l.connect(k).connect(o.frequency); l.start(t); l.stop(t + tid); } o.start(t); o.stop(t + tid);
+// Något man slår på. Varje material har sina egna övertoner: [gånger grundtonen, styrka, hur länge den klingar]
+const AMNE = {
+  tra: {toner: [[1, 1, 1], [3.93, .32, .32], [9.4, .1, .12]], klubba: [1400, .5, .016]},
+  metall: {toner: [[1, .8, 1], [1.006, .4, .9], [2.76, .5, .6], [5.4, .3, .35], [8.93, .16, .2]], klubba: [4200, .55, .02]},
+  glas: {toner: [[1, .8, 1], [1.62, .5, .7], [2.32, .55, .8], [3.9, .3, .45], [5.1, .2, .3]], klubba: [6500, .8, .014]},
 };
-export const klirr = () => { for (let i = 0; i < 4; i++) pling(2300 + Math.random() * 2600, .25, .06, i * .045, 'triangle'); };
+const sla = (amne, f, tid, v, da = 0) => {
+  if (!c) return; const t = c.currentTime + da, {toner, klubba: [kf, kv, kt]} = AMNE[amne];
+  for (const [k, st, l] of toner) { if (f * k > 15000) continue; const o = c.createOscillator(), g = vol(0, ut), slut = t + Math.max(.03, tid * l); o.frequency.value = f * k * (.998 + Math.random() * .004); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * st, t + .002); g.gain.exponentialRampToValueAtTime(.0004, slut); o.connect(g); o.start(t); o.stop(slut + .01); }
+  const n = c.createBufferSource(), q = c.createBiquadFilter(), g = vol(0, ut); n.buffer = brusbuf; q.type = 'bandpass'; q.frequency.value = kf; q.Q.value = .8; g.gain.setValueAtTime(v * kv, t); g.gain.exponentialRampToValueAtTime(.0004, t + kt * 2.5); n.connect(q).connect(g); n.start(t, Math.random() * .8); n.stop(t + kt * 3);
+};
+// En strupe: djur, rapar och sådant man inte pratar om. hojd = [[när (0 till 1), tonhöjd], ...], mun = [[från, till, smalhet, styrka], ...]
+// hes och takt = hur mycket och hur fort rösten skrovlar, oppnar = munnen börjar stängd, luft = hur mycket det pyser
+const strupe = (da, hojd, tid, v, mun, {hes = .4, takt = 60, oppnar = 0, luft = .05, darr = .012} = {}) => {
+  if (!c) return; const t = c.currentTime + da, slut = t + tid, sh = c.createWaveShaper(), skrov = vol(1 - hes * .4, null), lp = c.createBiquadFilter(), g = vol(0, ut); sh.curve = trattkurva();
+  const brusa = (hz, styrka, till) => { const n = c.createBufferSource(), l = c.createBiquadFilter(); n.buffer = brusbuf; n.loop = true; l.type = 'lowpass'; l.frequency.value = hz; n.connect(l).connect(vol(styrka, till)); n.start(t, Math.random() * .5); n.stop(slut + .05); };
+  for (const [k, typ, st] of [[1, 'sawtooth', .7], [1.007, 'square', .3]]) { const o = c.createOscillator(); o.type = typ; o.frequency.setValueAtTime(hojd[0][1] * k, t); for (const [nar, f] of hojd.slice(1)) o.frequency.exponentialRampToValueAtTime(f * k, t + nar * tid); brusa(14, hojd[0][1] * darr * 12, o.frequency); o.connect(vol(st, sh)); o.start(t); o.stop(slut + .05); }
+  sh.connect(skrov); brusa(takt, hes * 55 / Math.sqrt(takt), skrov.gain); brusa(5000, luft, skrov);
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(oppnar ? 320 : 7000, t); if (oppnar) { lp.frequency.setValueAtTime(320, t + tid * oppnar * .5); lp.frequency.exponentialRampToValueAtTime(5000, t + tid * oppnar); lp.frequency.setValueAtTime(5000, t + tid * .72); lp.frequency.exponentialRampToValueAtTime(420, slut); }
+  for (const [fran, till, q, st] of mun) { const m = c.createBiquadFilter(); m.type = 'bandpass'; m.Q.value = q; m.frequency.setValueAtTime(fran, t); m.frequency.linearRampToValueAtTime(till, slut); skrov.connect(m).connect(vol(st, lp)); }
+  lp.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.05, tid * .15)); g.gain.setValueAtTime(v, t + tid * .72); g.gain.linearRampToValueAtTime(0, slut);
+};
+const rapa = (da = 0, v = .7) => strupe(da, [[0, 70], [.25, 98], [.7, 80], [1, 52]], .62, v, [[420, 560, 2, 1.4], [900, 820, 4, .9], [2300, 2100, 5, .35]], {hes: .95, takt: 42, luft: .12, darr: .05});
+export const klirr = () => { for (let i = 0; i < 4; i++) sla('glas', 1700 + Math.random() * 1500, .35, .05, i * .045 + Math.random() * .02); };
 export const kyrkklocka = lag => { for (const [k, v] of [[.5, .5], [1, 1], [1.19, .55], [1.5, .4], [2, .45], [2.6, .2]]) pling((lag ? 330 : 392) * k, 2.6 / Math.sqrt(k), .075 * v); };
 export const applad = (tid = 1.6, v = .13) => { for (let i = 0; i < tid * 34; i++) setTimeout(() => brus(.05, 1100 + Math.random() * 1500, v * (.5 + Math.random() * .5) * (1 - i / (tid * 40)), 1.3), i * 1000 / 34 + Math.random() * 30); };
-export const kassa = () => { pling(1319, .12, .09, 0, 'triangle'); pling(1760, .5, .1, .09, 'triangle'); brus(.05, 3800, .1, 2); };
-export const smack = () => { brus(.05, 900, .4, 1); pling(620, .1, .1, .02, 'triangle'); };
+export const kassa = () => { sla('metall', 1319, .4, .07); sla('metall', 1760, .9, .09, .09); brus(.05, 3800, .1, 2); };
+export const smack = () => { brus(.05, 900, .4, 1); sla('tra', 620, .16, .14, .02); };
 // Ett blåsinstrument med riktig luft: varje ton är två tungor som inte stämmer helt. De tar sats underifrån,
 // pressas genom en tratt (mättnad och ett filter som öppnar sig) och sjunker lite när luften tar slut.
 let tratt = null; const trattkurva = () => { if (!tratt) { tratt = new Float32Array(513); for (let i = 0; i < 513; i++) tratt[i] = Math.tanh((i / 256 - 1) * 2.4); } return tratt; };
@@ -92,14 +110,14 @@ const TUT = {
   klocka: () => { pling(784, 1.6, .16); pling(1568, 1, .05); pling(1047, 1.8, .15, .28); pling(2094, 1, .04, .28); },
   tuba: () => { for (const [f, d, l] of [[116.5, 0, .2], [87.3, .28, .2], [116.5, .56, .5]]) blas([f], l, .46, {da: d, tak: 900, sats: .05, klang: 420, vib: l > .4 ? .006 : 0}); },
   horn: () => { blas([110], .3, .4, {tak: 1000, sats: .12, klang: 480}); blas([165, 110], 1, .44, {da: .4, tak: 1500, sats: .14, klang: 560, vib: .008}); },
-  ko: () => { glid(150, 205, .35, .3, {tak: 750}); glid(205, 118, .95, .34, {tak: 700, da: .32, fladder: .015, takt: 7}); },
-  anka: () => { for (const d of [0, .2, .4]) { glid(430, 300, .15, .16, {typ: 'square', tak: 1900, da: d, fladder: .08, takt: 60}); } },
-  asna: () => { for (const d of [0, .52]) { glid(420, 640, .22, .16, {tak: 1900, da: d, fladder: .05, takt: 40}); glid(300, 190, .26, .24, {tak: 1000, da: d + .23, fladder: .07, takt: 34}); } },
+  ko: () => strupe(0, [[0, 118], [.3, 165], [.65, 150], [1, 92]], 1.5, .55, [[300, 420, 2.5, 1.6], [720, 900, 4, .8], [2300, 2200, 5, .25]], {hes: .3, takt: 50, oppnar: .3}),
+  anka: () => [[0, .17, 1], [.24, .15, .85], [.44, .14, .7], [.62, .13, .55]].forEach(([d, l, v]) => strupe(d, [[0, 215], [.2, 262], [1, 178]], l, .85 * v, [[800, 640, 3, .7], [1500, 1250, 6, 1.6], [2700, 2500, 6, .9]], {hes: .55, takt: 110})),
+  asna: () => [0, .74].forEach(d => { strupe(d, [[0, 420], [.5, 640], [1, 560]], .27, .3, [[500, 520, 2, .7], [1900, 2200, 5, 1.2]], {hes: .5, takt: 90, luft: .5}); strupe(d + .31, [[0, 262], [.3, 235], [1, 165]], .4, .55, [[620, 560, 2.5, 1.4], [1080, 980, 4, 1.1], [2500, 2400, 5, .4]], {hes: .75, takt: 60}); }),
   skepp: () => blas([110, 146.8, 185], 1.4, .46, {tak: 1000, sats: .22, klang: 420, fall: .06}),
   glassbil: () => [659, 784, 988, 784, 880, 784, 659].forEach((f, i) => pling(f, .35, .12, i * .15, 'triangle')),
-  prutt: () => { glid(118, 62, .62, .5, {tak: 640, fladder: .22, takt: 31}); glid(92, 74, .2, .4, {tak: 560, da: .68, fladder: .25, takt: 26}); },
-  rap: () => { glid(132, 78, .55, .45, {tak: 880, fladder: .16, takt: 44}); },
-  forlat: () => { for (const d of [0, .36]) { glid(520, 430, .14, .06, {typ: 'triangle', tak: 1500, da: d}); glid(430, 330, .16, .06, {typ: 'triangle', tak: 1300, da: d + .14}); } },
+  prutt: () => { strupe(0, [[0, 92], [.3, 118], [1, 58]], .7, .95, [[240, 200, 1.2, 1.6], [640, 420, 2, .9], [1500, 1200, 2, .25]], {hes: 1, takt: 34, luft: .1, darr: .06}); strupe(.76, [[0, 78], [1, 64]], .2, .7, [[230, 200, 1.2, 1.5], [560, 480, 2, .7]], {hes: 1, takt: 30, darr: .06}); },
+  rap: () => rapa(),
+  forlat: () => { for (const d of [0, .44]) { strupe(d, [[0, 300], [1, 262]], .16, .15, [[480, 500, 4, 1.3], [1500, 1400, 6, .7]], {hes: .12, luft: .04}); strupe(d + .17, [[0, 262], [1, 196]], .22, .16, [[480, 430, 4, 1.4], [820, 760, 6, .7]], {hes: .12, luft: .04}); } },
 };
 // Allt går genom en egen kanal med lite eko från husen. Tutar man igen tystnar den förra, så att det inte blir gröt.
 let gata = null, forraTut = null;
@@ -114,7 +132,7 @@ export const tutaMed = (typ, svagt) => {
 };
 export const duns = () => { if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = vol(0, ut); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); o.start(t); o.stop(t + .24); brus(.06, 1500, .3, .5); metall([[340, 1], [927, .7], [1810, .45], [2990, .25]], .32, 1.5); };
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
-export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => ton(f, .16, .09, 'triangle', i * .08));
+export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i, a) => { sla('tra', f, .42, .2, i * .08); if (bra && i === a.length - 1) sla('metall', f * 2, .8, .035, i * .08); });
 // Spelar en replik och sänker radion under tiden. Bara en röst i taget. Svarar med längden i sekunder.
 function spela(b, v, dorr) {
   tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b;
@@ -175,7 +193,7 @@ export function spelaJingel(sen) {
 // När något går sönder: löv prasslar, glas klirrar, trä knakar och papper fladdrar
 export const kras = (typ, stor = false, v = 1) => {
   if (typ === 'lov' || typ === 'brev' || typ === 'sno') for (let i = 0; i < 3; i++) setTimeout(() => brus(.16, typ === 'sno' ? 900 : 2600 + Math.random() * 1500, .3 * v, .8), i * 60);
-  if (typ === 'glas') for (let i = 0; i < 5; i++) ton(2100 + Math.random() * 2200, .12, .05 * v, 'triangle', i * .05);
+  if (typ === 'glas') for (let i = 0; i < 5; i++) sla('glas', 1500 + Math.random() * 1900, .4, .06 * v, i * .05 + Math.random() * .03);
   if (typ === 'tra' || stor) for (let i = 0; i < 4; i++) setTimeout(() => brus(.06, 350 + Math.random() * 700, .5 * v, 4), i * 55);
   if (v === 1) duns();
 };
@@ -192,6 +210,10 @@ const honk = (da, f, tid, v) => {
 const vingar = da => { let d = da; for (let i = 0; i < 11; i++) { const t = c.currentTime + d, n = c.createBufferSource(), l = c.createBiquadFilter(), g = vol(0, ut), v = .5 * (1 - i / 13); n.buffer = brusbuf; l.type = 'lowpass'; l.frequency.setValueAtTime(1500, t); l.frequency.exponentialRampToValueAtTime(260, t + .08); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .018); g.gain.exponentialRampToValueAtTime(.001, t + .09); n.connect(l).connect(g); n.start(t, Math.random() * .8); n.stop(t + .1); d += .085 + i * .006; } };
 // flyger = en gås som far ut ur ett kärl, annars några stycken på vägen. da = vänta så länge, till exempel på tutan
 export const snatter = (flyger = false, da = 0) => { if (!c) return; pagatan(() => { const h = () => .95 + Math.random() * .1; if (flyger) { vingar(da); honk(da + .04, 500 * h(), .3, .62); honk(da + .42, 540 * h(), .24, .55); honk(da + .74, 480 * h(), .34, .42); } else for (const [d, f, l] of [[0, 480, .28], [.2, 610, .2], [.4, 520, .26], [.56, 430, .3]]) honk(da + d, f * h(), l, .42); }); };
-export const plopp = n => ton(500 * Math.pow(2, Math.min(n, 14) / 12), .11, .1, 'triangle');
-export const fel = () => { ton(196, .22, .13, 'sawtooth'); ton(139, .4, .13, 'sawtooth', .2); };
-export const rap = () => { for (let i = 0; i < 5; i++) ton(95 - i * 9, .1, .2, 'sawtooth', i * .07); };
+export const plopp = n => sla('tra', 500 * Math.pow(2, Math.min(n, 14) / 12), .34, .3);
+export const pant = () => { sla('metall', 988, .16, .11); sla('metall', 1319, .4, .11, .07); if (c) metall([[2350, 1], [3900, .8]], .16, .5, .01); }; // en burk som kläms ihop
+export const klonk = () => { if (!c) return; metall([[430, 1], [1130, .8], [2140, .5]], .22, 2.2); sla('metall', 392, .3, .07); brus(.03, 700, .3, 1); }; // klon tar tag
+export const fel = () => { if (!c) return; blas([155.6], .2, .13, {tak: 850, sats: .05, klang: 420, fall: .03}); blas([116.5], .5, .14, {da: .27, tak: 700, sats: .07, klang: 380, fall: .2, vib: .012}); }; // en trött tuba
+export const rap = () => rapa(0, .5); // facket mår inte bra
+export const bilhorn = () => { if (c) pagatan(() => { for (const d of [0, .2]) blas([415, 523], .11, .075, {da: d, tak: 3000, sats: .02, klang: 1500}); }); };
+export const billarm = () => { if (c) pagatan(() => { for (let i = 0; i < 6; i++) blas([370, 466], .13, .05, {da: .3 + i * .27, tak: 2800, sats: .02, klang: 1400}); }); };
