@@ -203,7 +203,7 @@ olika strategier. **[A]**
 
 | Kollega | Strategi |
 |---------|----------|
-| **Niklas** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
+| **Niklas** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** Precis på gränsen till att få vara kvar. **[A]** |
 | **Sassa** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
 | **Vidar** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
 | **Dima N.** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
@@ -213,6 +213,16 @@ olika strategier. **[A]**
   nivå 3. **[F]**
 - Figurerna är typer och ska inte gå att känna igen som riktiga personer.
   **[F]**
+
+### Niklas humor
+
+- Han är aningen trög, men det ska finnas lite tanke bakom. Ingen barnhumor.
+  Till exempel: "Har alla sparat sina resultat i dokumentet?" "Ah, jädrar. Jag
+  skrev ut mitt." **[A]**
+- Han lyssnar, försöker och tänker ett steg, men det blir fel steg. Högst en
+  sådan replik per tillfälle. **[F]**
+- Ibland är hans hjälpsamma fråga den farligaste: "Vem är det du pratar med
+  på Nordvik?" **[F]**
 
 ### Chefen
 

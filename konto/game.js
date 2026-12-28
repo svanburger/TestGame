@@ -86,7 +86,7 @@ function andra(o) {
 }
 
 // ---------- repliker ----------
-const SIDA = { chef: "vanster", vidar: "vanster", pernilla: "hoger", jonas: "hoger", stjarnan: "hoger" };
+const SIDA = { chef: "vanster", vidar: "vanster", pernilla: "hoger", jonas: "hoger", bastisen: "hoger", stjarnan: "hoger" };
 const iBild = { vanster: null, hoger: null };
 async function kliverIn(vem) {
   const sida = SIDA[vem], el = $(sida);
@@ -454,7 +454,7 @@ const DAG = {
     await telefon(); await sag("v1/nej");
     const v = await fraga("v1/blad", [["blad", "Det gör jag"], ["behov", "Vad behöver ni?"]]);
     if (v === "behov") { S.gjort.behov = true; await sag("v1/behov"); await sag("v1/behov-svar"); andra({ E: -5 }); } else await sag("v1/blad-ja");
-    lagtPa(); await sag("v1/b-blad"); await jobba({ hr: true });
+    lagtPa(); await sag("v1/b-blad"); await sag("v1/niklas-prio"); await jobba({ hr: true });
   },
   async 3() {
     const v = await fraga("v1/rapport", [["jag", "Jag gör den"], ["jonas", "Skicka till Jonas"]]);
@@ -465,7 +465,7 @@ const DAG = {
   async 4() { await sag("v1/vidar-1"); await sag("v1/vidar-2"); await jobba({ chef: true, hr: true }); },
   async 5() {
     await startaMote();
-    for (const r of ["tack", "mal", "runt", "stjarnan", "stjarnan-svar", "bastisen", "bastisen-svar", "dimman", "dimman-svar"]) await sag("fre/1-" + r);
+    for (const r of ["tack", "mal", "sparat", "utskrift", "runt", "stjarnan", "stjarnan-svar", "bastisen", "bastisen-svar", "dimman", "dimman-svar"]) await sag("fre/1-" + r);
     await sag("fre/hur"); const l = await lova("Nordvik Industri"); S.gjort.v1 = l.zon;
     await sag(l.zon === "hogst" ? "fre/b-hogst" : l.zon === "noll" ? "fre/b-noll" : "fre/b-liten");
     await sag(avslutning()); await lamnaMote();
@@ -506,6 +506,10 @@ const DAG = {
     for (const r of ["tack", "mal", "stjarnan", "stjarnan-svar", "mute"]) await sag("fre/2-" + r);
     talare("dimman"); $("mote").classList.remove("pratar"); $("prat").hidden = true; await vanta(1800);   // Ingen hör något
     await sag("fre/2-mute-svar");
+    await sag("fre/2-niklas"); await sag("fre/2-niklas-chef");
+    const vem = await fraga("fre/2-niklas-vem", [["vaxeln", "Växeln"], ["slutat", "Han har slutat"], ["flera", "Flera personer"]]);
+    await sag("fre/2-" + vem); andra({ vaxeln: { F: -3, L: -6 }, slutat: { L: 5 }, flera: { F: 2, L: 7 } }[vem]);
+    await sag("fre/2-niklas-tack"); await sag("fre/2-b-niklas");
     const v = await fraga("fre/hur", alt), forra = S.affarer[0]; S.gjort.v2 = v;
     if (v === "bra") { await sag("fre/bra"); await sag("v2/folja"); forra.dod = false; andra({ F: 5, L: 14 }); }
     if (v === "jonas") { await sag("v2/var-jonas"); await sag("v2/jonas-med"); await sag("v2/var-jonas-chef"); andra({ L: -10 }); S.gjort.skyllde = true; await lova("Halleby Logistik"); }

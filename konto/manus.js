@@ -32,6 +32,9 @@ const MANUS = {
   "v1/behov-svar": ["nordvik", "Behöver? Det har ingen säljare frågat förut. Ring igen om ett par veckor. Och skicka ett produktblad."],
   "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer."],
 
+  // Niklas lyssnar, försöker och tänker ett steg, men det blir fel steg. Högst en sådan replik per tillfälle.
+  "v1/niklas-prio": ["bastisen", "Tjena! Niklas. Chefen sa att vi skulle prioritera kunderna. Jag är redan klar. Alla ligger på prio ett."],
+
   "v1/rapport": ["chef", "Hej, superstjärna! Någon behöver äga rapporten om varför rapporterna är sena. Jag tänkte direkt på dig. Vad var det du hette?"],
   "v1/rapport-jag": ["du", "Jag tar den."],
   "v1/rapport-jonas": ["du", "Jonas, du är bra på sånt här."],
@@ -47,6 +50,8 @@ const MANUS = {
   "fre/1-tack": ["chef", "Hej allihop! Först och främst: tack. Tack för allt ni gör, varje dag."],
   "fre/1-mal": ["chef", "Ni är vår viktigaste resurs. Därför har vi höjt målet."],
   "fre/1-runt": ["chef", "Då går vi laget runt. Öppet, ärligt och helst uppåt."],
+  "fre/1-sparat": ["chef", "Har alla sparat sina resultat i dokumentet?"],
+  "fre/1-utskrift": ["bastisen", "Ah, jädrar. Jag skrev ut mitt."],
   "fre/1-stjarnan": ["stjarnan", "Fyra miljoner. Påskrivet."],
   "fre/1-stjarnan-svar": ["chef", "Starkt. Jag ser mycket av mig själv i den siffran."],
   "fre/1-bastisen": ["bastisen", "Tre. Och tack för matchen i går!"],
@@ -59,6 +64,14 @@ const MANUS = {
   "fre/2-stjarnan-svar": ["chef", "Tack. Vad kan vi göra för att det ska kännas som åtta?"],
   "fre/2-mute": ["chef", "Dima, din mikrofon är av."],
   "fre/2-mute-svar": ["chef", "Tack, Dima. Mycket klokt."],
+  "fre/2-niklas": ["bastisen", "Du, Nordvik låg inte i kundregistret, så jag la upp dem åt dig."],
+  "fre/2-niklas-chef": ["chef", "Snyggt initiativ, Niklas."],
+  "fre/2-niklas-vem": ["bastisen", "Vem är det du pratar med där?"],
+  "fre/2-vaxeln": ["du", "Växeln. Vi har en väldigt bra dialog."],
+  "fre/2-slutat": ["du", "Han har tyvärr precis slutat."],
+  "fre/2-flera": ["du", "Flera personer, på olika nivåer."],
+  "fre/2-niklas-tack": ["bastisen", "Toppen. Då skriver jag in det."],
+  "fre/2-b-niklas": ["berattare", "Det var mötets enda riktiga fråga."],
   // Chefens avslutningar: en ny varje fredag, i tur och ordning. Lägg gärna till fler (fre/slut-6 och så vidare).
   "fre/slut-1": ["chef", "Tack för ert engagemang, och tack för allt ni gör. Verkligen. Cirkulera denna forecast med era peers offline, så enas vi om att detta är baseline. Och kom ihåg: vinnare rycker i uppförsbackar."],
   "fre/slut-2": ["chef", "Stort tack, allihop. Jag ser er. Jag hör er. Frågorna tar vi i ett annat forum. Och kom ihåg: diamanter skapas under tryck."],
@@ -189,6 +202,7 @@ const MEJL = {
     { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen? Tack på förhand. Och i efterhand." },
   ],
   6: [
+    { fran: "Niklas", amne: "Färre möten", text: "Chefen vill att vi drar ner på antalet möten. Jag har bokat en tid för det. Varje tisdag." },
     { fran: "Marknad", amne: "Kundcase Nordvik!", text: "Vi vill filma en nöjd kund. Har du någon?" },
     { fran: "IT", amne: "Byt lösenord", text: "Ditt nya lösenord är för nytt." },
   ],
