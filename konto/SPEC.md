@@ -37,6 +37,10 @@ samma sak om, en nivå upp.
   kan menyer, felmeddelanden och uppdateringar också bli skämt. **[F]**
 - Mejl, chattar, samtal och säljsystemet är fönster som poppar upp och slåss
   om uppmärksamheten. **[F]**
+- Spelet ska fungera på både dator och mobil. **[A]** Inget får kräva en mus.
+- Folk kan kliva in i bild utan att fråga: Pernilla från höger, som när HR
+  bara öppnar dörren, och kanske chefen från andra hållet. Det ökar stressen.
+  **[A]** *(Spånat, inte bestämt.)*
 
 ## 3. Öppningen
 
@@ -87,7 +91,8 @@ Ett kvartal är åtta veckor, ungefär 10 minuter. Varje nivå på karriärstege
 
 **Det man jonglerar:**
 
-- **Statuslampan.** Man måste röra musen för att inte bli gul. **[A]** Andra
+- **Statuslampan.** Man måste röra musen för att inte bli gul. **[A]** Skämtet
+  är inte kritiskt och ska i så fall fungera utan mus också. **[A]** Andra
   uppgifter kräver att man håller den stilla, så att de krockar. **[F]**
 - **Luftslottet.** Påhittade affärer måste underhållas. **[A]**
 - **Delegering.** Allt går att skicka vidare. **[A]** Det kommer tillbaka
@@ -206,17 +211,18 @@ Det är dyrare att läsa in om dem.
    heter företaget man jobbar på?
 2. **Pernilla:** äkta godtrogen, eller vet hon precis vad hon gör? *Förslag:
    man får aldrig riktigt veta.*
-3. **Dator eller mobil?** Musskämtet kräver en mus. *Förslag: dator först.*
-   På pekskärm behövs en annan variant.
-4. **Var ska spelet ligga?** De andra spelen i menyn är för barn. Ska det här
-   synas i menyn, ligga på en egen adress eller få ett eget repo?
+3. ~~Dator eller mobil?~~ **Bestämt [A]:** båda (se avsnitt 2). *Kvar:* hur
+   statuslampan och fönstren fungerar på en liten pekskärm.
+4. ~~Var ska spelet ligga?~~ **Bestämt [A]:** på samma plats som de andra
+   spelen. Det läggs på startsidan när det är klart.
 5. **Språk:** bara svenska, som Ett kärl till, eller engelska också?
 6. **Vad är nytt på varje nivå,** så att den inte bara är en repris?
 7. **Hur lång är en hel omgång?** Fem nivåer på 10 minuter är 50 minuter. Går
    den att pausa och spara?
-8. **Hur vinner man tjänsten?** Räcker det med mest förtroende när kvartalet
-   är slut, eller ska man kunna fälla de andra?
-9. **Utseendet:** ritat, 3D-figurer i videosamtalen eller bara fönster?
+8. ~~Hur vinner man tjänsten?~~ **Bestämt [A]:** mest förtroende när kvartalet
+   är slut, och man kan sänka de andras.
+9. **Utseendet:** ett skrivbord med fönster. **[A]** *Kvar:* hur Pernilla och
+   chefen ritas när de kliver in.
 
 ## 11. Ordningen
 
