@@ -29,7 +29,7 @@ const MANUS = {
   "v1/blad-ja": ["du", "Absolut! Jag skickar ett produktblad."],
   "v1/behov": ["du", "Vad är det ni behöver?"],
   "v1/behov-svar": ["nordvik", "Behöver? Det har ingen säljare frågat förut. Ring igen om ett par veckor. Och skicka ett produktblad."],
-  "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer. Den här slutade också där."],
+  "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer."],
 
   "v1/rapport": ["chef", "Du, någon behöver skriva en rapport om varför rapporterna är sena."],
   "v1/rapport-jag": ["du", "Jag tar den."],

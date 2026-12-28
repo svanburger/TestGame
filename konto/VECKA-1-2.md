@@ -73,7 +73,7 @@ Telefonen står på bordet. Man ringer sin enda kund.
 
 | Vem | Replik |
 |-----|--------|
-| Berättaren | Ett produktblad. Så börjar alla stora affärer. Den här slutade också där. |
+| Berättaren | Ett produktblad. Så börjar alla stora affärer. |
 
 *Produktbladet är allt som finns. Hela karriären byggs på det.*
 
