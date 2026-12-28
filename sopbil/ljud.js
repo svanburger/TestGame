@@ -184,7 +184,9 @@ export function spelaLat(nr, nasta) {
   radio.spelar = nr >= 0; if (nr < 0) return radio.pause(); radio.src = `ljud/lat-${LATAR[nr][0]}.mp3`; radio.play().catch(() => {});
 }
 // Kommunsången i finalen
-export const sang = () => spelaLat(LATAR.findIndex(l => l[0] === 'vi-sjunger-anda'), () => {});
+// Den är klippt mitt i förspelet, och själva sången börjar efter 5,3 sekunder.
+export const sang = () => { gorRadio(); radio.onended = radio.onerror = null; radio.spelar = true; radio.src = 'ljud/final-sang.mp3'; radio.play().catch(() => {}); };
+export const sjunger = () => !!radio && !radio.paused && radio.src.endsWith('final-sang.mp3') && radio.currentTime >= 5.3;
 // Radio Fjärhällas jinglar, jingel-1.mp3 till jingel-5.mp3. Går jinglen inte att hämta fortsätter radion direkt.
 let jingel = 1 + Math.floor(Math.random() * 5);
 export function spelaJingel(sen) {

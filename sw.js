@@ -75,7 +75,7 @@ self.addEventListener("fetch", (e) => {
   const fraga = e.request;
   if (fraga.method !== "GET" || new URL(fraga.url).origin !== self.location.origin) return;
   // Låtarna i Ett kärl till strömmas i bitar. Safari spelar dem bara om de kommer direkt från servern.
-  if (/\/sopbil\/ljud\/(lat-|jingel-|tyst)/.test(fraga.url)) return;
+  if (/\/sopbil\/ljud\/(lat-|final-sang|jingel-|tyst)/.test(fraga.url)) return;
   e.respondWith(hamta(fraga));
 });
 
