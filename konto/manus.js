@@ -9,7 +9,7 @@
 // =====================================================================
 const NAMN = {
   pernilla: "Pernilla, HR", chef: "Chefen", nordvik: "Nordvik Industri", jonas: "Jonas",
-  ville: "Ville Vesslan", stjarnan: "Sara", bastisen: "Niklas", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
+  ville: "Ville Vesslan", stjarnan: "Sassa", bastisen: "Niklas", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
 };
 
 const MANUS = {
@@ -39,7 +39,7 @@ const MANUS = {
   "v1/b-rapport": ["berattare", "Rapporten blev klar. Den lämnades in för sent."],
   "v1/b-jonas": ["berattare", "Jonas tog uppdraget på allvar. Ingen hade varnat honom."],
 
-  "v1/ville-1": ["ville", "Sara har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
+  "v1/ville-1": ["ville", "Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
   "v1/ville-2": ["ville", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
 
   // Fredagsmötet: chefen är alltid artig och tacksam. Kraven är stenhårda.
@@ -218,7 +218,7 @@ const SIGNATUR = {
   "Marknad": ["Kram", "Marknad · Vi berättar din historia"],
   "Ledningen": ["Tillsammans framåt", "Ledningen"],
   "Juridik": ["Med reservation", "Det här mejlet innebär inget åtagande."],
-  "Sara": ["Hälsningar", "Årets säljare, fyra år i rad"],
+  "Sassa": ["Hälsningar", "Årets säljare, fyra år i rad"],
   "Jonas": ["Glada hälsningar!", "Corporate Accounts · Fråga mig gärna!"],
   "Jonas, med 14 på kopia": ["Glada hälsningar!", "Corporate Accounts · Fråga mig gärna!"],
   "Konkursförvaltaren, Åkerby Plåt": ["Med vänlig hälsning", "Advokat"],
@@ -254,7 +254,7 @@ const RAPPORTER = {
 };
 // Den man har lagt miljonerna på hör av sig dagen efter
 const RAPPORT_MEJL = {
-  "Sara": { fran: "Sara", amne: "Min siffra", text: "Någon har ändrat min siffra. Jag sparar alla versioner. Alltid." },
+  "Sassa": { fran: "Sassa", amne: "Min siffra", text: "Någon har ändrat min siffra. Jag sparar alla versioner. Alltid." },
   "Niklas": { fran: "Niklas", amne: "Min nya siffra", text: "Chefen gratulerade mig på padeln. Jag sa att det var du som hade räknat." },
   "Jonas": { fran: "Jonas", amne: "Jag har sålt!", text: "Jag ser att jag har sålt för miljoner. Vad roligt! Vad har jag sålt?" },
   "Övrigt": { fran: "Ekonomi", amne: "Vem är Övrigt?", text: "Övrigt är nu vår största kund. Har du ett telefonnummer?" },
