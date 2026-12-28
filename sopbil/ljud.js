@@ -17,7 +17,7 @@ export const hamtaRoster = () => Promise.all([...Object.keys(REPLIKER), ...OMORG
 // Volymen går genom Web Audio, eftersom iPhone inte låter webbsidor ändra volymen på en ljudspelare
 let nivaer = {ljud: 1, musik: .7};
 export function volym(n) { nivaer = n; if (!c) return; ljudVol.gain.setTargetAtTime(n.ljud ** 1.6, c.currentTime, .03); musikVol.gain.setTargetAtTime(n.musik ** 1.6, c.currentTime, .03); }
-const vol = (v, till) => { const g = c.createGain(); g.gain.value = v; g.connect(till); return g; };
+const vol = (v, till) => { const g = c.createGain(); g.gain.value = v; if (till) g.connect(till); return g; };
 export async function starta() {
   // iPhone: utan det här tystnar spelet när telefonen står på ljudlöst
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
@@ -55,7 +55,6 @@ const metall = (fs, tid, v, dt = 0) => { const t = c.currentTime + dt; for (cons
 export const knarr = v => { if (!c) return; const f = 210 + Math.random() * 160; for (let i = 0; i < 4; i++) metall([[f * (1 + i * .03), 1], [f * 2.76, .4]], .07, v * .9, i * .035 + Math.random() * .02); };
 export function brus(tid, f, v, q = 1) { if (!c) return; const s = c.createBufferSource(); s.buffer = brusbuf; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; const g = vol(v, ut); g.gain.setValueAtTime(v, c.currentTime); g.gain.exponentialRampToValueAtTime(.0008, c.currentTime + tid); s.connect(b).connect(g); s.start(0, Math.random() * .4); s.stop(c.currentTime + tid); }
 export function ton(f, tid, v, typ = 'sine', da = 0) { if (!c) return; const o = c.createOscillator(), t = c.currentTime + da; o.type = typ; o.frequency.value = f; const g = vol(0, ut); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, t + tid - .04); g.gain.linearRampToValueAtTime(0, t + tid); o.connect(g); o.start(t); o.stop(t + tid); }
-export const tuta = tyst => { if (tyst) { ton(233, .16, .03, 'triangle'); ton(233, .16, .03, 'triangle', .24); return; } for (const d of [0, .24]) for (const f of [233, 294]) ton(f, .2, .13, 'sawtooth', d); };
 // En ton som klingar av, som en klocka
 const pling = (f, tid, v, da = 0, typ = 'sine') => { if (!c) return; const o = c.createOscillator(), t = c.currentTime + da, g = vol(0, ut); o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + tid); o.connect(g); o.start(t); o.stop(t + tid); };
 // En ton som glider, genom ett filter: djur, tubor och sådant man inte pratar om. fladder = hur mycket den darrar
@@ -68,24 +67,50 @@ export const kyrkklocka = lag => { for (const [k, v] of [[.5, .5], [1, 1], [1.19
 export const applad = (tid = 1.6, v = .13) => { for (let i = 0; i < tid * 34; i++) setTimeout(() => brus(.05, 1100 + Math.random() * 1500, v * (.5 + Math.random() * .5) * (1 - i / (tid * 40)), 1.3), i * 1000 / 34 + Math.random() * 30); };
 export const kassa = () => { pling(1319, .12, .09, 0, 'triangle'); pling(1760, .5, .1, .09, 'triangle'); brus(.05, 3800, .1, 2); };
 export const smack = () => { brus(.05, 900, .4, 1); pling(620, .1, .1, .02, 'triangle'); };
+// Ett blåsinstrument med riktig luft: varje ton är två tungor som inte stämmer helt. De tar sats underifrån,
+// pressas genom en tratt (mättnad och ett filter som öppnar sig) och sjunker lite när luften tar slut.
+let tratt = null;
+const blas = (toner, tid, v, {da = 0, tak = 2400, sats = .06, fall = .04, vib = 0, klang = 900} = {}) => {
+  if (toner.length > 1) return toner.forEach(f => blas([f], tid, v * (.42 + .3 / toner.length), {da, tak, sats, fall, vib, klang})); // ett horn för varje ton
+  if (!tratt) { tratt = new Float32Array(513); for (let i = 0; i < 513; i++) tratt[i] = Math.tanh((i / 256 - 1) * 2.4); }
+  const t = c.currentTime + da, slut = t + tid, in1 = vol(1, null), sh = c.createWaveShaper(), lp = c.createBiquadFilter(), pk = c.createBiquadFilter(), hp = c.createBiquadFilter(), g = vol(0, ut);
+  sh.curve = tratt; sh.oversample = '2x'; lp.type = 'lowpass'; lp.Q.value = .6; pk.type = 'peaking'; pk.frequency.value = klang; pk.gain.value = 6; pk.Q.value = .9; hp.type = 'highpass'; hp.frequency.value = 90;
+  lp.frequency.setValueAtTime(tak * .25, t); lp.frequency.exponentialRampToValueAtTime(tak, t + sats * 1.4); lp.frequency.setValueAtTime(tak, slut - .04); lp.frequency.exponentialRampToValueAtTime(tak * .3, slut + .1);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + sats * .8); g.gain.setTargetAtTime(v * .82, t + sats, .12); g.gain.setTargetAtTime(0, slut, .035);
+  const f = toner[0]; for (const [k, st] of [[.9965, .6], [1.0035, .6], [.5, .22]]) {
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k * .93, t); o.frequency.exponentialRampToValueAtTime(f * k, t + sats); o.frequency.setValueAtTime(f * k, slut); o.frequency.exponentialRampToValueAtTime(f * k * (1 - fall), slut + .14);
+    if (vib) { const l = c.createOscillator(), d = vol(f * k * vib, null); l.frequency.value = 5.5; l.connect(d).connect(o.frequency); l.start(t + .15); l.stop(slut + .2); }
+    o.connect(vol(st, in1)); o.start(t); o.stop(slut + .2);
+  }
+  in1.connect(sh).connect(lp).connect(pk).connect(hp).connect(g);
+  const n = c.createBufferSource(), nb = c.createBiquadFilter(), ng = vol(0, g); n.buffer = brusbuf; n.loop = true; nb.type = 'bandpass'; nb.frequency.value = 1700; nb.Q.value = .7; // luften som pyser
+  ng.gain.setValueAtTime(.22, t); ng.gain.setTargetAtTime(.035, t + sats * .5, .05); n.connect(nb).connect(ng); n.start(t, .2); n.stop(slut + .2);
+};
 // Tutorna. Nyckeln är samma som i affar.js.
 const TUT = {
-  vanlig: () => { for (const d of [0, .24]) for (const f of [233, 294]) ton(f, .2, .13, 'sawtooth', d); },
-  synt: () => [440, 554, 659, 880, 659, 880].forEach((f, i) => ton(f, .09, .08, 'square', i * .075)),
-  fanfar: () => [[392, 0, .1], [523, .1, .1], [659, .2, .1], [784, .3, .2], [659, .5, .1], [784, .6, .4]].forEach(([f, d, l]) => { ton(f, l, .09, 'sawtooth', d); ton(f / 2, l, .06, 'triangle', d); }),
+  vanlig: () => { blas([233, 294], .13, .34); blas([233, 294], .52, .36, {da: .24}); },
+  fanfar: () => [[392, 0, .08], [523, .12, .08], [659, .24, .08], [784, .36, .2], [659, .62, .08], [784, .74, .5]].forEach(([f, d, l]) => blas([f, f / 2], l, .3, {da: d, tak: 3400, sats: .03, klang: 1300, vib: l > .4 ? .006 : 0})),
   klocka: () => { pling(784, 1.6, .16); pling(1568, 1, .05); pling(1047, 1.8, .15, .28); pling(2094, 1, .04, .28); },
-  tuba: () => { for (const [f, d, l] of [[98, 0, .22], [73.4, .26, .22], [98, .52, .5]]) glid(f, f * .985, l, .42, {tak: 520, da: d}); },
-  horn: () => { glid(104, 156, .5, .3, {tak: 900}); glid(156, 156, 1, .32, {tak: 1000, da: .45, fladder: .012, takt: 6}); },
+  tuba: () => { for (const [f, d, l] of [[116.5, 0, .2], [87.3, .28, .2], [116.5, .56, .5]]) blas([f], l, .46, {da: d, tak: 900, sats: .05, klang: 420, vib: l > .4 ? .006 : 0}); },
+  horn: () => { blas([110], .3, .4, {tak: 1000, sats: .12, klang: 480}); blas([165, 110], 1, .44, {da: .4, tak: 1500, sats: .14, klang: 560, vib: .008}); },
   ko: () => { glid(150, 205, .35, .3, {tak: 750}); glid(205, 118, .95, .34, {tak: 700, da: .32, fladder: .015, takt: 7}); },
   anka: () => { for (const d of [0, .2, .4]) { glid(430, 300, .15, .16, {typ: 'square', tak: 1900, da: d, fladder: .08, takt: 60}); } },
   asna: () => { for (const d of [0, .52]) { glid(420, 640, .22, .16, {tak: 1900, da: d, fladder: .05, takt: 40}); glid(300, 190, .26, .24, {tak: 1000, da: d + .23, fladder: .07, takt: 34}); } },
-  skepp: () => { for (const f of [82.4, 110, 123.5]) glid(f, f * .99, 1.5, .2, {tak: 620}); },
+  skepp: () => blas([110, 146.8, 185], 1.4, .46, {tak: 1000, sats: .22, klang: 420, fall: .06}),
   glassbil: () => [659, 784, 988, 784, 880, 784, 659].forEach((f, i) => pling(f, .35, .12, i * .15, 'triangle')),
   prutt: () => { glid(118, 62, .62, .5, {tak: 640, fladder: .22, takt: 31}); glid(92, 74, .2, .4, {tak: 560, da: .68, fladder: .25, takt: 26}); },
   rap: () => { glid(132, 78, .55, .45, {tak: 880, fladder: .16, takt: 44}); },
   forlat: () => { for (const d of [0, .36]) { glid(520, 430, .14, .06, {typ: 'triangle', tak: 1500, da: d}); glid(430, 330, .16, .06, {typ: 'triangle', tak: 1300, da: d + .14}); } },
 };
-export const tutaMed = (typ, svagt) => { if (!c) return; if (svagt) return tuta(true); (TUT[typ] || TUT.vanlig)(); };
+// Allt går genom en egen kanal med lite eko från husen. Tutar man igen tystnar den förra, så att det inte blir gröt.
+let gata = null, forraTut = null;
+const ekoljud = () => { const n = Math.floor(c.sampleRate * .7), b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let m = 0; for (let i = 0; i < n; i++) { m += .35 * ((Math.random() * 2 - 1) - m); d[i] = i < c.sampleRate * .025 ? 0 : m * Math.exp(-i / (c.sampleRate * .13)); } } return b; };
+export const tutaMed = (typ, svagt) => {
+  if (!c) return; const t = c.currentTime, forr = ut;
+  if (!gata) { gata = c.createConvolver(); gata.buffer = ekoljud(); gata.connect(vol(.55, ut)); }
+  forraTut?.gain.setTargetAtTime(0, t, .02); const kanal = forraTut = vol(.8, ut); kanal.connect(gata); setTimeout(() => kanal.disconnect(), 4500);
+  ut = kanal; try { if (svagt) { for (const d of [0, .22]) blas([233, 294], .1, .07, {da: d, tak: 900}); } else (TUT[typ] || TUT.vanlig)(); } finally { ut = forr; }
+};
 export const duns = () => { if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = vol(0, ut); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); o.start(t); o.stop(t + .24); brus(.06, 1500, .3, .5); metall([[340, 1], [927, .7], [1810, .45], [2990, .25]], .32, 1.5); };
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
 export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => ton(f, .16, .09, 'triangle', i * .08));
