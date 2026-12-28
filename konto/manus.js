@@ -353,7 +353,7 @@ const CRM_SAMTAL = [
   ] },
   // Vill bara att någon lyssnar
   { svar: "frys-1", val: [
-    ["Jag ringer bara för att bekräfta det.", { svar: "frys-2", efter: "Nöjda med att vi slutat", ger: { F: 3 } }],
+    ["Jag ringer för att bekräfta det.", { svar: "frys-2", efter: "Nöjda med att vi slutat", ger: { F: 3 } }],
     ["Ni kan inte säga nej till det här.", { svar: "frys-nej", efter: "Kunde säga nej", ger: { F: -4 } }],
   ] },
   // Ett gemensamt intresse, men bara om man är ärlig
