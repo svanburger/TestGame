@@ -2,7 +2,8 @@
 //  SPELARE – vem som spelar, spelarens rekord och resultaten till topplistan
 //
 //  I webbläsaren sparas:
-//    sopbil-spelare   [{id, namn, rekord: {sopskola: 1499, ...}}]
+//    sopbil-spelare   [{id, namn, rekord: {sopskola: 1499, ...}, framsteg: {kudos, totalt, pant, ...}}]
+//    sopbil-gast      framsteg för den som spelar utan namn
 //    sopbil-aktiv     id för den som spelar, eller "gast" (spelar utan namn)
 //  id:t är hemligt. Det gör att varje spelare har en enda rad på topplistan.
 // =====================================================================
@@ -15,6 +16,17 @@ let alla = las('sopbil-spelare', []); if (!Array.isArray(alla)) alla = [];
 let gast = lasText('sopbil-aktiv') === 'gast', aktiv = alla.find(s => s.id === lasText('sopbil-aktiv')) || null, klar = null;
 const gastRekord = {};
 
+// ---------- framsteg: plånbok, verktyg och pynt ----------
+// kudos och pant är det man har kvar att handla för. totalt är allt man har tjänat, och det låser upp nya kärl.
+const NYTT = () => ({kudos: 0, totalt: 0, pant: 0, handelser: 0, nya: 0, final: 0, period: 0, rutiner: {}, verktyg: {arm: 0, motor: 0, magnet: 0}, ager: {lack: ['gul'], monster: ['inget'], tuta: ['egen'], tak: ['inget'], marken: []}, lack: 'gul', monster: 'inget', tuta: 'egen', tak: 'inget', marken: [], figur: 'idris', diplom: {}, milstolpar: 0, sett: [], antal: {karl: 0, pant: 0, pasar: 0, tut: 0, turer: 0, rivna: 0, steg: 0}});
+const fyll = f => { const n = NYTT(); if (!f || typeof f !== 'object') return n; const ut = {...n, ...f}; for (const k of ['verktyg', 'ager', 'antal']) ut[k] = {...n[k], ...f[k]}; return ut; };
+let gastF = fyll(las('sopbil-gast', null)); const klara = new WeakSet();
+// Den som har spelat sedan tidigare får börja med det hon redan har tjänat
+export const framsteg = () => { if (!aktiv) return gastF; if (!klara.has(aktiv)) { const forr = aktiv.framsteg, summa = Object.values(aktiv.rekord || {}).reduce((a, b) => a + b, 0); aktiv.framsteg = fyll(forr); if (!forr) aktiv.framsteg.kudos = aktiv.framsteg.totalt = summa; klara.add(aktiv); } return aktiv.framsteg; };
+export const sparaFramsteg = () => { framsteg(); if (aktiv) return spara(); try { localStorage.setItem('sopbil-gast', JSON.stringify(gastF)); } catch {} };
+let bytt = () => {}; export const narSpelarenByts = f => { bytt = f; };
+addEventListener('pagehide', () => sparaFramsteg());
+
 export const spelare = () => aktiv;
 export const vald = () => !!aktiv || gast; // har man svarat på vem som spelar?
 const nyttId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
@@ -22,10 +34,10 @@ const visaNamn = () => { $('vem').textContent = aktiv ? `${aktiv.namn} spelar. B
 
 function valj(namn) {
   namn = namn.trim().replace(/\s+/g, ' ').slice(0, LANGST); if (!namn) return;
-  aktiv = alla.find(s => s.namn.toLowerCase() === namn.toLowerCase()); if (!aktiv) alla.push(aktiv = {id: nyttId(), namn, rekord: {}});
+  aktiv = alla.find(s => s.namn.toLowerCase() === namn.toLowerCase()); if (!aktiv) { alla.push(aktiv = {id: nyttId(), namn, rekord: {}}); if (gastF.totalt || gastF.pant || JSON.stringify(gastF.ager) !== JSON.stringify(NYTT().ager)) { aktiv.framsteg = gastF; gastF = NYTT(); try { localStorage.removeItem('sopbil-gast'); } catch {} } } // gästens framsteg följer med
   alla = [aktiv, ...alla.filter(s => s !== aktiv)]; gast = false; stang(true);
 }
-function stang(valt) { if (valt) { spara(); visaNamn(); } document.activeElement?.blur(); $('namnruta').hidden = true; const k = klar; klar = null; if (valt) k?.(); }
+function stang(valt) { if (valt) { spara(); visaNamn(); } document.activeElement?.blur(); $('namnruta').hidden = true; const k = klar; klar = null; if (valt) { bytt(); k?.(); } }
 
 // Frågar vem som spelar. "sen" körs direkt i trycket, så att iPhone låter ljudet starta.
 export function fragaNamn(sen) {

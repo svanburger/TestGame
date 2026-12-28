@@ -40,7 +40,7 @@ const sorter = lov => ({
     farg: g => { for (let k = 0; k < 7; k += 2) box(g, .3, 2.1, 1.7, .03, VIT, -.9 + k * .3, 1.15, 0); for (const q of [-1, 1]) box(g, 1.35, .1, 2.05, .04, VIT, q * .55, 2.5, 0, 0, 0, -q * .62); }},
   boll: {r: .3, h: .3, trog: 1, hur: 'spark', flis: 0, sker: 'sno', ord: ['Mål!', 'Avspark'], fast: g => { klot(g, .3, LJUS, 0, .3, 0); cyl(g, .305, .305, .1, M(0xd8473a), 0, .3, 0); }},
 });
-const FLISOR = {lov: null, brev: [0xffffff, 0xf4ecd8, 0xcfe2f5], glas: [0xfff0b8, 0xdfeaf0], sno: [0xffffff, 0xeef4fa], tra: [0xfbf6ea, 0x8a5a3a], rok: [0xe8e4dc, 0xcfcac0], jord: [0x7a5a3a, 0x6a4d32]};
+const FLISOR = {lov: null, brev: [0xffffff, 0xf4ecd8, 0xcfe2f5], glas: [0xfff0b8, 0xdfeaf0], sno: [0xffffff, 0xeef4fa], tra: [0xfbf6ea, 0x8a5a3a], rok: [0xe8e4dc, 0xcfcac0], jord: [0x7a5a3a, 0x6a4d32], blad: [0xe8518a, 0xffcf3f, 0xffffff, 0x7da544], band: [0xe2304a, 0xffcf3f, 0xffffff]};
 // Samma ordning som ljud/hus/hus-0.mp3 och framåt
 export const HUSORD = ['Ingen hemma.', 'De är på möte.', 'Vi har redan bredband.', 'Kom igen på torsdag.', 'Vi köper inget.', 'Har ni bokat tid?', 'Dörren är öppen. Väggen är stängd.', 'Ställ den vid häcken. Jaså, den är borta.'];
 const HORN = new T.Vector3(0, 1, 0), NOLL = new T.Matrix4().makeScale(0, 0, 0);
@@ -99,14 +99,16 @@ export function byggSaker(s, lov, slotAntal) {
   const hus = (x, z) => { if (tid - husT < 1.2) return; husT = tid; stank('rok', 9, x, 7.4, z, .3); for (const d of [0, .2, .4]) L.ton(150, .07, .22, 'triangle', d); tyst = tid + 2.6; svara({x, y: 1, z}); };
 
   const p1 = new T.Vector3(), u4 = new T.Quaternion();
-  function uppdatera(dt, B, kor) {
+  function uppdatera(dt, B, kor, slap = []) {
     tid += dt; let broms = 1;
     // bilens låda: 1,35 åt sidan, 4,2 framåt och 4,4 bakåt
     if (kor && Math.abs(B.v) > .3) { const c = Math.cos(B.a), n = Math.sin(B.a), vx = -Math.sin(B.va ?? B.a) * B.v, vz = -Math.cos(B.va ?? B.a) * B.v;
       for (const l of lista) for (const a of l) {
         const dx = a.p.x - B.x, dz = a.p.z - B.z; if (dz > 7 || dz < -7 || a.lage === 'borta' || a.p.y > 1.6 || (a.lage !== 'star' && a.lage !== 'skakar' && !(a.d.hur === 'spark' && a.t > .25))) continue;
         const lx = dx * c - dz * n, lz = dx * n + dz * c, r = a.d.r * a.k; if (Math.abs(lx) < 1.35 + r && lz > -4.2 - r && lz < 4.4 + r) { if (a.lage === 'skakar' && a.d.namn === 'trad' && Math.abs(B.v) < 2.5) continue; broms *= riv(a, vx, vz, Math.sign(lx) || 1); }
-      } }
+      }
+      // Släpet svänger med och river det som står i vägen, men bromsar inte bilen
+      for (const v of slap) { const c = Math.cos(v.a), n = Math.sin(v.a); for (const l of lista) for (const a of l) { const dx = a.p.x - v.x, dz = a.p.z - v.z; if (dz > 3 || dz < -3 || a.lage !== 'star' || a.p.y > 1.6) continue; const r = a.d.r * a.k; if (Math.abs(dx * c - dz * n) < 1.15 + r && Math.abs(dx * n + dz * c) < .8 + r) { riv(a, vx * .7, vz * .7, Math.sign(dx) || 1); v.studs = .8; } } } }
     for (const a of aktiva) {
       a.t += dt;
       if (a.lage === 'skakar') { const e = Math.max(0, 1 - a.t / .9); a.q.setFromAxisAngle(a.ax, Math.sin(a.t * 24) * .13 * e * e).multiply(a.q0); if (!e) { a.q.copy(a.q0); a.lage = 'star'; aktiva.delete(a); } }

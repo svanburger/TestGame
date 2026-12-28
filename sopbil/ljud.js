@@ -2,6 +2,7 @@
 //  LJUD – motor, tuta, arm och Börjes röst. Motorn och pipen räknas
 //  fram i webbläsaren, rösten är färdiga ljudfiler i ljud/.
 // =====================================================================
+import {INLAST, MANUS} from './manus.js';
 let c, ut, ljudVol, musikVol, tal = null, motor, motorVol, arm, armVol, radioVol, brusbuf, mork, radio, tyst, armK = 0, knarrTid = 0;
 const klipp = {}, MUSIK = 1.2, UNDERTAL = .14; // radions styrka när reglaget står på max, och när någon pratar
 export const REPLIKER = {
@@ -55,6 +56,36 @@ export const knarr = v => { if (!c) return; const f = 210 + Math.random() * 160;
 export function brus(tid, f, v, q = 1) { if (!c) return; const s = c.createBufferSource(); s.buffer = brusbuf; const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; const g = vol(v, ut); g.gain.setValueAtTime(v, c.currentTime); g.gain.exponentialRampToValueAtTime(.0008, c.currentTime + tid); s.connect(b).connect(g); s.start(0, Math.random() * .4); s.stop(c.currentTime + tid); }
 export function ton(f, tid, v, typ = 'sine', da = 0) { if (!c) return; const o = c.createOscillator(), t = c.currentTime + da; o.type = typ; o.frequency.value = f; const g = vol(0, ut); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.setValueAtTime(v, t + tid - .04); g.gain.linearRampToValueAtTime(0, t + tid); o.connect(g); o.start(t); o.stop(t + tid); }
 export const tuta = tyst => { if (tyst) { ton(233, .16, .03, 'triangle'); ton(233, .16, .03, 'triangle', .24); return; } for (const d of [0, .24]) for (const f of [233, 294]) ton(f, .2, .13, 'sawtooth', d); };
+// En ton som klingar av, som en klocka
+const pling = (f, tid, v, da = 0, typ = 'sine') => { if (!c) return; const o = c.createOscillator(), t = c.currentTime + da, g = vol(0, ut); o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + tid); o.connect(g); o.start(t); o.stop(t + tid); };
+// En ton som glider, genom ett filter: djur, tubor och sådant man inte pratar om. fladder = hur mycket den darrar
+const glid = (fran, till, tid, v, {typ = 'sawtooth', tak = 1200, da = 0, fladder = 0, takt = 28} = {}) => {
+  if (!c) return; const o = c.createOscillator(), t = c.currentTime + da, b = c.createBiquadFilter(), g = vol(0, ut); o.type = typ; o.frequency.setValueAtTime(fran, t); o.frequency.exponentialRampToValueAtTime(till, t + tid); b.type = 'lowpass'; b.frequency.value = tak; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .04); g.gain.setValueAtTime(v, t + tid * .7); g.gain.linearRampToValueAtTime(0, t + tid); o.connect(b); b.connect(g);
+  if (fladder) { const l = c.createOscillator(), k = c.createGain(); l.frequency.value = takt; k.gain.value = fran * fladder; l.connect(k).connect(o.frequency); l.start(t); l.stop(t + tid); } o.start(t); o.stop(t + tid);
+};
+export const klirr = () => { for (let i = 0; i < 4; i++) pling(2300 + Math.random() * 2600, .25, .06, i * .045, 'triangle'); };
+export const kyrkklocka = lag => { for (const [k, v] of [[.5, .5], [1, 1], [1.19, .55], [1.5, .4], [2, .45], [2.6, .2]]) pling((lag ? 330 : 392) * k, 2.6 / Math.sqrt(k), .075 * v); };
+export const applad = (tid = 1.6, v = .13) => { for (let i = 0; i < tid * 34; i++) setTimeout(() => brus(.05, 1100 + Math.random() * 1500, v * (.5 + Math.random() * .5) * (1 - i / (tid * 40)), 1.3), i * 1000 / 34 + Math.random() * 30); };
+export const kassa = () => { pling(1319, .12, .09, 0, 'triangle'); pling(1760, .5, .1, .09, 'triangle'); brus(.05, 3800, .1, 2); };
+export const smack = () => { brus(.05, 900, .4, 1); pling(620, .1, .1, .02, 'triangle'); };
+// Tutorna. Nyckeln är samma som i affar.js.
+const TUT = {
+  vanlig: () => { for (const d of [0, .24]) for (const f of [233, 294]) ton(f, .2, .13, 'sawtooth', d); },
+  synt: () => [440, 554, 659, 880, 659, 880].forEach((f, i) => ton(f, .09, .08, 'square', i * .075)),
+  fanfar: () => [[392, 0, .1], [523, .1, .1], [659, .2, .1], [784, .3, .2], [659, .5, .1], [784, .6, .4]].forEach(([f, d, l]) => { ton(f, l, .09, 'sawtooth', d); ton(f / 2, l, .06, 'triangle', d); }),
+  klocka: () => { pling(784, 1.6, .16); pling(1568, 1, .05); pling(1047, 1.8, .15, .28); pling(2094, 1, .04, .28); },
+  tuba: () => { for (const [f, d, l] of [[98, 0, .22], [73.4, .26, .22], [98, .52, .5]]) glid(f, f * .985, l, .42, {tak: 520, da: d}); },
+  horn: () => { glid(104, 156, .5, .3, {tak: 900}); glid(156, 156, 1, .32, {tak: 1000, da: .45, fladder: .012, takt: 6}); },
+  ko: () => { glid(150, 205, .35, .3, {tak: 750}); glid(205, 118, .95, .34, {tak: 700, da: .32, fladder: .015, takt: 7}); },
+  anka: () => { for (const d of [0, .2, .4]) { glid(430, 300, .15, .16, {typ: 'square', tak: 1900, da: d, fladder: .08, takt: 60}); } },
+  asna: () => { for (const d of [0, .52]) { glid(420, 640, .22, .16, {tak: 1900, da: d, fladder: .05, takt: 40}); glid(300, 190, .26, .24, {tak: 1000, da: d + .23, fladder: .07, takt: 34}); } },
+  skepp: () => { for (const f of [82.4, 110, 123.5]) glid(f, f * .99, 1.5, .2, {tak: 620}); },
+  glassbil: () => [659, 784, 988, 784, 880, 784, 659].forEach((f, i) => pling(f, .35, .12, i * .15, 'triangle')),
+  prutt: () => { glid(118, 62, .62, .5, {tak: 640, fladder: .22, takt: 31}); glid(92, 74, .2, .4, {tak: 560, da: .68, fladder: .25, takt: 26}); },
+  rap: () => { glid(132, 78, .55, .45, {tak: 880, fladder: .16, takt: 44}); },
+  forlat: () => { for (const d of [0, .36]) { glid(520, 430, .14, .06, {typ: 'triangle', tak: 1500, da: d}); glid(430, 330, .16, .06, {typ: 'triangle', tak: 1300, da: d + .14}); } },
+};
+export const tutaMed = (typ, svagt) => { if (!c) return; if (svagt) return tuta(true); (TUT[typ] || TUT.vanlig)(); };
 export const duns = () => { if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = vol(0, ut); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); o.start(t); o.stop(t + .24); brus(.06, 1500, .3, .5); metall([[340, 1], [927, .7], [1810, .45], [2990, .25]], .32, 1.5); };
 export const skrammel = () => { for (let i = 0; i < 7; i++) setTimeout(() => brus(.09 + Math.random() * .1, 500 + Math.random() * 2600, .35, 3), i * 70 + Math.random() * 40); };
 export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEach((f, i) => ton(f, .16, .09, 'triangle', i * .08));
@@ -62,15 +93,24 @@ export const poangljud = bra => (bra ? [523, 659, 784, 1047] : [523, 659]).forEa
 function spela(b, v, dorr) {
   tystna(); const t = c.currentTime, k = c.createBufferSource(), g = vol(v, ut); k.buffer = b;
   if (dorr) { const d = c.createBiquadFilter(); d.type = 'lowpass'; d.frequency.value = 2400; k.connect(d); d.connect(g); } else k.connect(g); // som genom en dörr
-  k.start(); tal = {k, g, slut: t + b.duration};
+  k.start(); tal = {k, g, slut: t + b.duration, b, fran: t, topp: .05};
   const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(UNDERTAL, t, .1); r.setTargetAtTime(MUSIK, t + b.duration, .4); return b.duration;
 }
 export function tystna() { if (!tal || !c) return; const t = c.currentTime; if (tal.slut > t) { tal.g.gain.setTargetAtTime(0, t, .03); tal.k.stop(t + .15); const r = radioVol.gain; r.cancelScheduledValues(t); r.setTargetAtTime(MUSIK, t, .3); } tal = null; }
+// Hur starkt rösten låter just nu (0 till 1) och hur ljust (andel nollgenomgångar), eller -1 när ingen pratar.
+// Läses direkt ur ljudklippet, så ljudkedjan (och iPhone) påverkas inte alls. Används av figurernas munnar.
+const niva = [-1, 0];
+export function rostniva() {
+  if (!c || !tal || tal.slut <= c.currentTime) { niva[0] = -1; return niva; }
+  const d = tal.b.getChannelData(0), s = tal.b.sampleRate, i0 = Math.floor((c.currentTime - tal.fran) * s), n = Math.floor(s * .03); let e = 0, z = 0, m = 0;
+  for (let i = Math.max(0, i0), slut = Math.min(d.length - 1, i0 + n); i < slut; i += 2) { e += d[i] * d[i]; if (d[i] * d[i + 1] < 0) z++; m++; }
+  e = m ? Math.sqrt(e / m) : 0; tal.topp = Math.max(tal.topp, e); niva[0] = e / tal.topp; niva[1] = m ? z / m : 0; return niva;
+}
 export const talar = () => !!(c && tal && tal.slut > c.currentTime);
 export function prata(n) { const b = klipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.1) : 2.6; }
 // Växelns repliker om soporna hämtas när gatan väljs, så att starten inte blir tyngre
 const sopklipp = {};
-export const hamtaSopor = namn => { for (const n of namn) sopklipp[n] ??= fetch(`ljud/sopor/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
+export const hamtaSopor = namn => { for (const n of namn) if (!('sopor/' + n in MANUS) || INLAST.has('sopor/' + n)) sopklipp[n] ??= fetch(`ljud/sopor/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); };
 // Introts repliker. Svarar med längden, eller 0 om rösten inte kan höras.
 const introklipp = {};
 // Gerd och de som bor i husen. Svarar med längden, eller 0 om någon annan pratar eller rösten saknas.
@@ -83,6 +123,9 @@ export async function prataGatan(n, giltig) {
 export const hamtaIntroljud = namn => Promise.all(namn.map(async n => { introklipp[n] ??= await fetch(`ljud/intro/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
 export const tolkaIntroljud = () => Promise.all(Object.keys(introklipp).map(async n => { const b = introklipp[n]; if (c && b instanceof ArrayBuffer) introklipp[n] = await c.decodeAudioData(b).catch(() => null); }));
 export const prataIntro = n => { const b = introklipp[n]; return c && b instanceof AudioBuffer ? spela(b, 1.2) : 0; };
+// Repliker ur manus.js: hämtas bara om de är inlästa. Annars visar spelet texten.
+export const hamtaManus = namn => hamtaGatan(namn.filter(n => INLAST.has(n)));
+export const hamtaFilmljud = namn => Promise.all(namn.filter(n => INLAST.has(n)).map(async n => { introklipp[n] ??= await fetch(`ljud/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }));
 export async function prataSopa(n, giltig) {
   if (!c) return; let b = await sopklipp[n]; if (b instanceof ArrayBuffer) { b = await c.decodeAudioData(b).catch(() => null); sopklipp[n] = Promise.resolve(b); } if (b && giltig()) spela(b, 1.15);
 }
@@ -95,6 +138,8 @@ export function spelaLat(nr, nasta) {
   gorRadio(); radio.onended = () => nasta(); radio.onerror = null;
   radio.spelar = nr >= 0; if (nr < 0) return radio.pause(); radio.src = `ljud/lat-${LATAR[nr][0]}.mp3`; radio.play().catch(() => {});
 }
+// Kommunsången i finalen
+export const sang = () => spelaLat(LATAR.findIndex(l => l[0] === 'vi-sjunger-anda'), () => {});
 // Radio Fjärhällas jinglar, jingel-1.mp3 till jingel-5.mp3. Går jinglen inte att hämta fortsätter radion direkt.
 let jingel = 1 + Math.floor(Math.random() * 5);
 export function spelaJingel(sen) {

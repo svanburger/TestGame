@@ -6,12 +6,13 @@
 //  aldrig slut, men datorn behöver bara komma ihåg några få rutor.
 // =====================================================================
 import * as T from 'three';
-import {M, plast, stal, gummi, krom, add, box, cyl, klot, G, F, bild, skylt, bak} from './delar.js';
+import {M, plast, stal, gummi, svart, krom, add, box, cyl, klot, G, F, bild, skylt, bak} from './delar.js';
 import {byggSaker} from './saker.js';
+import {FARG} from './sorter.js';
 
 export const RUTA = 16, FRAM = 7, BAK = 3;
-export const SORTER = ['mat', 'papper', 'plast', 'rest'];
-export const FARG = {mat: 0x7a4b2a, papper: 0x2f74c4, plast: 0xf0862b, rest: 0x3b4147};
+export const SORTER = ['mat', 'papper', 'plast', 'rest']; // de fyra som bilen har från början
+export {FARG};
 
 let fro = 7;
 const R = (a = 0, b = 1) => { fro = (fro * 16807) % 2147483647; return a + (b - a) * fro / 2147483647; };
@@ -48,6 +49,10 @@ export function ikon(c, t, w) {
   if (t === 'papper') { c.strokeRect(-22, -30, 44, 60); for (const y of [-12, 4, 18]) { c.beginPath(); c.moveTo(-10, y); c.lineTo(10, y); c.stroke(); } }
   if (t === 'plast') { c.moveTo(-8, -36); c.lineTo(8, -36); c.lineTo(8, -22); c.quadraticCurveTo(20, -14, 20, 0); c.lineTo(20, 34); c.lineTo(-20, 34); c.lineTo(-20, 0); c.quadraticCurveTo(-20, -14, -8, -22); c.closePath(); c.stroke(); c.fillRect(-20, 4, 40, 14); }
   if (t === 'rest') { c.moveTo(-24, 34); c.quadraticCurveTo(-36, -6, -8, -18); c.lineTo(-14, -34); c.lineTo(14, -34); c.lineTo(8, -18); c.quadraticCurveTo(36, -6, 24, 34); c.closePath(); c.fill(); }
+  if (t === 'glas') { c.beginPath(); c.roundRect(-20, -14, 40, 48, 8); c.stroke(); c.fillRect(-17, -34, 34, 12); c.fillRect(-20, 6, 40, 16); }
+  if (t === 'metall') { for (const y of [-24, 26]) { c.beginPath(); c.ellipse(0, y, 23, 8, 0, 0, 7); y < 0 ? c.fill() : c.stroke(); } c.beginPath(); c.moveTo(-23, -24); c.lineTo(-23, 26); c.moveTo(23, -24); c.lineTo(23, 26); c.moveTo(-23, 2); c.lineTo(23, 2); c.stroke(); }
+  if (t === 'kanske') { c.font = '700 84px Fredoka'; c.textAlign = 'center'; c.fillText('?', 0, 30); }
+  if (t === 'ek') { c.beginPath(); c.moveTo(-17, -2); c.lineTo(17, -2); c.quadraticCurveTo(15, 30, 0, 36); c.quadraticCurveTo(-15, 30, -17, -2); c.fill(); c.beginPath(); c.ellipse(0, -10, 23, 11, 0, Math.PI, 0); c.fill(); c.beginPath(); c.moveTo(0, -20); c.lineTo(5, -34); c.stroke(); }
 }
 const mallar = {};
 export function karl(t) {
@@ -56,13 +61,19 @@ export function karl(t) {
     const kr = new T.ExtrudeGeometry(sh, {depth: .62, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 3}); kr.translate(0, 0, -.31); add(g, kr, m, 0, .14, 0);
     box(g, .98, .1, .86, .05, m, 0, 1.36, 0);
     for (const q of [-.3, .3]) cyl(g, .17, .17, .12, gummi, q, .17, -.38, 0, 0, Math.PI / 2);
+    if (t === 'metall') for (const y of [.36, 1.18]) box(g, .84 + y * .13, .07, .8, .03, stal, 0, y, 0);
+    // Åttonde kärlet: ekplankor, järnband och en etikett med innehåll och material, precis som upphandlingen kräver
+    if (t === 'ek') { const tr = [0xd9a860, 0xc8924c, 0xe3b874, 0xcf9c58]; for (const d of [-1, 1]) for (let i = 0; i < 6; i++) box(g, .125, 1.1, .05, .02, M(tr[(i * 3 + d + 1) % 4], {roughness: .75}), -.325 + i * .13, .76, d * .375); for (const d of [-1, 1]) for (let i = 0; i < 5; i++) box(g, .05, 1.08, .12, .02, M(tr[(i * 2 + d + 1) % 4], {roughness: .75}), d * .415, .76, -.26 + i * .13, 0, 0, -d * .085); for (const y of [.34, 1.2]) box(g, .82 + y * .13, .06, .86, .02, svart, 0, y, 0); skylt(g, .62, .2, (c, w, h) => { c.fillStyle = '#fbf4e2'; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, 8); c.fill(); c.fillStyle = '#3a2a18'; c.textAlign = 'center'; F(c, h * .62); c.fillText('KÄRL, EK', w / 2, h * .72, w * .9); }, 0, .47, .425, 0, 300); }
     cyl(g, .035, .035, .7, m, 0, 1.3, -.5, 0, 0, Math.PI / 2);
     const l = G(g, 0, 1.4, -.4); l.userData.rorlig = true; box(l, 1, .13, .92, .06, m, 0, .06, .44); box(l, .4, .06, .14, .03, m, 0, .05, .94); bak(l);
     bak(g);
-    skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .86, .39); skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .8, -.385, Math.PI);
+    skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .86, t === 'ek' ? .425 : .39); skylt(g, .5, .5, (c, w) => ikon(c, t, w), 0, .8, t === 'ek' ? -.42 : -.385, Math.PI);
+    // Det som bara vissa kärl har. "extra" visas och döljs av kranen: hörselkåpor när glaset sover, band innan Kanske är invigt.
+    if (t === 'glas') { const e = G(g); e.userData = {rorlig: true, extra: true}; const h = M(0xd8352c, {roughness: .5}); for (const q of [-1, 1]) { cyl(e, .2, .2, .12, svart, q * .53, 1.38, 0, 0, 0, Math.PI / 2); cyl(e, .15, .17, .1, h, q * .62, 1.38, 0, 0, 0, Math.PI / 2); } add(e, new T.TorusGeometry(.53, .035, 8, 20, Math.PI), h, 0, 1.42, 0); bak(e); }
+    if (t === 'kanske') { const e = G(g); e.userData = {rorlig: true, extra: true}; const r = M(0xe2304a, {roughness: .35}); box(e, 1.06, .17, .9, .03, r, 0, .5, 0); for (const q of [-1, 1]) { const o = add(e, new T.TorusGeometry(.13, .05, 8, 16), r, q * .14, .52, .52, 0, q * .3, 0); o.scale.y = .75; box(e, .1, .32, .04, .02, r, q * .09, .32, .5, 0, 0, q * .35); } klot(e, .07, r, 0, .52, .54); bak(e); }
     mallar[t] = g;
   }
-  const g = mallar[t].clone(); g.userData = {sort: t, lock: g.children.find(b => b.userData.rorlig)}; return g;
+  const g = mallar[t].clone(); g.userData = {sort: t, lock: g.children.find(b => b.userData.rorlig && !b.userData.extra), extra: g.children.find(b => b.userData.extra)}; if (g.userData.extra) g.userData.extra.visible = false; return g;
 }
 
 // Kontur som följer kärlets siluett. Kärlets egen form ritas först osynligt som schablon (stencil),
@@ -188,7 +199,7 @@ export function gata(s) {
   const mGras = new T.MeshStandardMaterial({roughness: .97}), mVag = mGras.clone(), mGang = mGras.clone(), hav = plan(260, new T.MeshStandardMaterial({color: 0x2f9ec4, roughness: .12, metalness: .1}), -145, -.02); plan(300, mGras, 0, -.03); plan(7.5, mVag, 0, 0);
   for (const q of [-1, 1]) plan(2.3, mGang, q * 5.05, .1);
   const fond = G(s);
-  for (let i = 0; i < N; i++) { const l = {nr: null, g: G(s), hus: [], karl: [...SORTER, ...SORTER].map(karl)}; l.g.add(...l.karl); slott.push(l); }
+  for (let i = 0; i < N; i++) { slott.push({nr: null, g: G(s), hus: [], karl: [], forrad: {}}); }
   // Byter gata: bygger nya hus och träd i turens färger
   const satTema = t => {
     tema = t; lott = Math.random() * 100; LOV.splice(0, 9, ...t.lov.map(c => M(c, {roughness: 1}))); fro = 7; const slang = g => g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); mall.forEach(slang); slang(fond); fond.clear(); platser = Array.from({length: VAR}, () => []); mall = platser.map((p, i) => rutmall(i, p)); saker.ny(platser, t.lov);
@@ -196,16 +207,22 @@ export function gata(s) {
     for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; if (t.hav && Math.sin(a) < -.1) continue; trad(fond, Math.sin(a) * R(74, 96), -Math.cos(a) * R(74, 96), R(2.6, 4), i % 5, true); add(fond, langt, LOV[i % 3], Math.sin(a) * 72, 1, -Math.cos(a) * 72).scale.set(5.5, 4.2, 3.5); } bak(fond); fond.traverse(o => { o.castShadow = false; });
     for (const l of slott) { l.g.remove(...l.hus); l.hus = mall.map(m => m.clone()); l.g.add(...l.hus); l.nr = null; } tomda.clear();
   };
+  // Vilka sorter som finns på gatan. a gäller fram till omorganisationen, b efter den.
+  let val = {a: SORTER, b: SORTER, maste: null}; const satSorter = v => { val = v; for (const l of slott) l.nr = null; tomda.clear(); };
+  const sorterVid = nr => (nr - 1) / 3 % tema.karl.length + 1 >= tema.omorg ? val.b : val.a;
   // Vilka kärl som står vid ett stopp, i ordning. Listan börjar om efter sista stoppet, för den som har kört förbi några.
   const rad = nr => {
-    const i = (nr - 1) / 3, n = tema.karl[i % tema.karl.length]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + lott) * 1e4; return x - Math.floor(x); }; const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) o.length = n; if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, 4 + Math.floor(f(8) * 4)); return o;
+    const i = (nr - 1) / 3, n = tema.karl[i % tema.karl.length]; if (!n) return []; const f = k => { const x = Math.sin(nr * 91.7 + k * 47.3 + lott) * 1e4; return x - Math.floor(x); }, alla = sorterVid(nr), m = alla.indexOf(val.maste);
+    const o = [0, 1, 2, 3]; if (tema.blanda) o.sort((a, b) => f(a) - f(b)); if (n < 4) { const bort = o.splice(n); if (bort.includes(m)) o[Math.floor(f(7) * n)] = m; } if (n > 4) o.splice(1 + Math.floor(f(9) * 4), 0, Math.floor(f(8) * 4)); return o.map(k => alla[k]);
   };
-  // Var tredje ruta är ett stopp med fyra kärl. På de andra ligger påsar och ibland gäss.
+  // Var tredje ruta är ett stopp med tre till fem kärl. På de andra ligger påsar och ibland gäss.
   const placera = (l, nr) => {
-    l.nr = nr; l.g.position.z = -nr * RUTA; const v = ((nr % VAR) + VAR) % VAR; l.hus.forEach((h, i) => { h.visible = i === v; }); saker.placera(slott.indexOf(l), nr, platser[v]); const o = arStopp(nr) ? rad(nr) : [], av = o.length > 4 ? 1.1 : 1.25;
-    l.karl.forEach((k, i) => {
-      const id = nr + ':' + i, j = Math.sin(nr * 12.9 + i * 78.2), n = o.indexOf(i), u = k.userData; k.visible = n >= 0; u.id = id; u.tomd = tomda.has(id); u.fall = 0; u.flyg = null; u.gas = 0; u.vagg = 0;
-      l.g.add(k); k.position.set(4.72 + j * .08, .1, -11.97 - (n - (o.length - 1) / 2) * av); k.rotation.set(0, -Math.PI / 2 + j * .08, 0); u.lock.rotation.x = 0; u.hem = {p: k.position.clone(), r: k.rotation.y};
+    l.nr = nr; l.g.position.z = -nr * RUTA; const v = ((nr % VAR) + VAR) % VAR; l.hus.forEach((h, i) => { h.visible = i === v; }); saker.placera(slott.indexOf(l), nr, platser[v]);
+    const o = arStopp(nr) ? rad(nr) : [], av = o.length > 4 ? 1.1 : 1.25, antal = {}; for (const k of l.karl) k.visible = false;
+    // Kärlen lånas ur rutans förråd, så att bara de sorter som används behöver finnas
+    l.karl = o.map((t, i) => {
+      const f = l.forrad[t] ??= [], k = f[antal[t] = (antal[t] ?? -1) + 1] ??= karl(t), id = nr + ':' + i, j = Math.sin(nr * 12.9 + i * 78.2), u = k.userData; k.visible = true; Object.assign(u, {id, tomd: tomda.has(id), fall: 0, flyg: null, gas: 0, vagg: 0, sover: 0, invigd: t !== 'kanske' || tomda.has(id)}); if (u.extra) u.extra.visible = !u.invigd;
+      l.g.add(k); k.position.set(4.72 + j * .08, .1, -11.97 - (i - (o.length - 1) / 2) * av); k.rotation.set(0, -Math.PI / 2 + j * .08, 0); u.lock.rotation.x = 0; u.hem = {p: k.position.clone(), r: k.rotation.y}; return k;
     });
   };
   const uppdatera = z => {
@@ -213,5 +230,5 @@ export function gata(s) {
     for (let nr = fran; nr < fran + N; nr++) { const l = slott[((nr % N) + N) % N]; if (l.nr !== nr) placera(l, nr); }
     if (tomda.size > 400) tomda.clear();
   };
-  return {saker, uppdatera, satTema, rad, tomda, karl: () => slott.flatMap(l => l.karl).filter(k => k.visible), slott};
+  return {saker, uppdatera, satTema, satSorter, sorterVid, rad, tomda, karl: () => slott.flatMap(l => l.karl).filter(k => k.visible), slott};
 }
