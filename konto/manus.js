@@ -16,7 +16,7 @@ const MANUS = {
   // ---------- vecka 1 ----------
   "v1/dorr": ["pernilla", "Hej! Jag knackar inte, för här har vi öppna dörrar."],
   "v1/familj": ["pernilla", "Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. Med kvartalsmål."],
-  "v1/foretradare": ["pernilla", "Din företrädare har valt att gå vidare. Ganska plötsligt."],
+  "v1/foretradare": ["pernilla", "Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt."],
   "v1/mar": ["pernilla", "Och hur mår du?"],
   "v1/mar-bra": ["du", "Bara bra, tack!"],
   "v1/mar-bra-svar": ["pernilla", "Vad skönt. Då skriver jag bra."],
@@ -120,7 +120,8 @@ const MANUS = {
   "ovr/b-crm": ["berattare", "Åtta dialoger pågick. Ingen av dem hade två deltagare."],
   "ovr/b-rapport": ["berattare", "Nu stämde summan. Det var det enda som stämde."],
   "ovr/b-rapport-sann": ["berattare", "Rapporten var sann. Ingen hade bett om det."],
-  "ovr/sparken": ["pernilla", "Vi har valt att du går vidare. Ganska plötsligt."],
+  "ovr/sparken": ["pernilla", "Du har valt att gå vidare mot nya utmaningar. Ganska plötsligt."],
+  "ovr/brev": ["pernilla", "Jag har skrivit ditt avskedsbrev. Du får välja orden."],
   "ovr/b-sparken": ["berattare", "Och så var skrivbordet tomt igen."],
 
   // ---------- rätten (bara med ?ratten i adressen än så länge) ----------
@@ -132,6 +133,15 @@ const MANUS = {
   "ratt/storre": ["berattare", "När den första affären föll ersattes den av en större. Som inte heller fanns."],
   "ratt/fraga": ["berattare", "Hur ställer sig den tilltalade till åtalet?"],
 };
+
+// ---------- avskedsbrevet när man får sparken ----------
+// Tre ställen där man väljer. {tid} och {pipeline} fylls i av spelet.
+const BREV = [
+  "Kära kollegor!",
+  ["Efter {tid} och {pipeline} i pipeline känns det ", ["motigt", "vemodigt", "helt frivilligt"], " att gå vidare mot nya utmaningar."],
+  ["Jag kommer att sakna er allihop. Mest ", ["Jonas, som aldrig sa nej. Han borde ha gjort det", "Ville Vesslan, som alltid tog sig tid att prata om er andra", "Dimman, vem det nu är"], "."],
+  ["Ni har varit som en familj för mig. Med mig härifrån tar jag ", ["minnena, skratten och en häftapparat", "allt jag har lärt mig om produktblad", "inget, för Pernilla har räknat pennorna"], "."],
+];
 
 // ---------- mejlen ----------
 // Alla går att göra, delegera, skjuta upp eller låtsas att de är klara.

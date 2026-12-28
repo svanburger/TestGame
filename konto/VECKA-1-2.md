@@ -38,7 +38,7 @@ Skrivbordet är tomt. Dörren till höger öppnas utan knackning.
 |-----|--------|
 | Pernilla | Hej! Jag knackar inte, för här har vi öppna dörrar. |
 | Pernilla | Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. Med kvartalsmål. |
-| Pernilla | Din företrädare har valt att gå vidare. Ganska plötsligt. |
+| Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Och hur mår du? |
 
 | Knapp | Du säger | Pernilla svarar |

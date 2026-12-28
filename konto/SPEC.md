@@ -130,7 +130,7 @@ spelet. **[A]**
 | Pernilla | Välkommen till Corporate Accounts! Vi har sett *så* mycket fram emot dig. |
 | Pernilla | Här är vi inte kollegor. Vi är en familj. Med kvartalsmål. |
 | Pernilla | Det viktigaste för oss är att du mår bra. Det näst viktigaste kommer i ett separat mejl. |
-| Pernilla | Din företrädare har valt att gå vidare. Ganska plötsligt. |
+| Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Jag ser att du är borta från datorn. Ingen stress. Det loggas bara. |
 | Det här är du | Första dagen på jobbet. Du ligger redan efter. |
 
@@ -253,6 +253,14 @@ Fallet kommer ur det spelaren själv har gjort **[F]**:
 - Nästa omgång är man efterträdaren. Den förra omgångens filer ligger kvar
   på skrivbordet, till exempel *pipeline_FINAL_v7_riktiga_siffror*, och man
   ärver sin egen luft. **[F]**
+
+### Avskedsbrevet
+
+När man får sparken skickar man ett avskedsbrev till alla: "Efter två veckor
+och 4,5 miljoner i pipeline känns det motigt att gå vidare mot nya
+utmaningar", och sedan något sliskigt om hur mycket man kommer att sakna sina
+kollegor. Man skriver själv eller läser upp det. **[A]** Pernilla har redan
+skrivit brevet, och man väljer orden och lägger till ett eget P.S. **[F]**
 
 ## 9. Det vi kan återanvända från Ett kärl till
 

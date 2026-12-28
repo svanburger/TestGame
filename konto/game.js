@@ -506,13 +506,30 @@ function loggaIn() {
   });
 }
 const borjaOm = () => { try { sessionStorage.setItem("konto-om", S.namn); } catch { /* går till inloggningen */ } location.reload(); };
-function slut(sparkad) {
-  const luft = S.affarer.filter((a) => !a.riktig).reduce((s, a) => s + a.v, 0), g = S.gjort;
+const luftIAllt = () => S.affarer.filter((a) => !a.riktig).reduce((s, a) => s + a.v, 0);
+// Avskedsbrevet: man trycker på orden för att byta dem, och kan lägga till ett P.S.
+function avskedsbrev() {
+  const val = [0, 0, 0, 0], luft = luftIAllt(), tid = S.dag > 5 ? "två veckor" : S.dag === 1 ? "en dag" : ["två", "tre", "fyra", "fem"][S.dag - 2] + " dagar";
+  const fyll = (s) => s.replace("{tid}", tid).replace("{pipeline}", luft ? milj(luft) : "noll kronor");
+  $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut brevskriv"><h2>Till: Alla på kontoret</h2><p class="dov">Tryck på orden för att byta dem.</p>${BREV.map((r, i) => typeof r === "string" ? `<p>${r}</p>` : `<p>${fyll(r[0])}<button type="button" class="ord" data-ord="${i}">${r[1][0]}${r[2] === "." ? "." : ""}</button>${r[2] === "." ? "" : r[2]}</p>`).join("")}<p>Vi hörs!<br>${esc(S.namn === "Du" ? "Er före detta kollega" : S.namn)}</p><label>P.S. <input type="text" maxlength="120" placeholder="Något eget, om du vill" autocomplete="off"></label><div class="knapprad"><button type="button" id="skicka">Skicka till alla</button></div></div>`;
+  $("skarm").hidden = false;
+  return new Promise((klar) => {
+    $("skarm").onclick = (e) => {
+      const o = e.target.closest("[data-ord]");
+      if (o) { const i = +o.dataset.ord; val[i] = (val[i] + 1) % BREV[i][1].length; o.textContent = BREV[i][1][val[i]] + (BREV[i][2] === "." ? "." : ""); LJUD.pling(); }
+      if (e.target.id !== "skicka") return;
+      const ps = $("skarm").querySelector("input").value.trim(); document.activeElement?.blur();
+      $("skarm").onclick = null; $("skarm").hidden = true;
+      klar([...BREV.map((r, i) => typeof r === "string" ? r : fyll(r[0]) + r[1][val[i]] + r[2]), "Vi hörs!\n" + (S.namn === "Du" ? "Er före detta kollega" : S.namn), ...(ps ? ["P.S. " + ps] : [])].join("\n\n"));
+    };
+  });
+}
+function slut(sparkad, brev) {
+  const luft = luftIAllt(), g = S.gjort;
   spara("konto-senast", { ...g, namn: S.namn });
-  const tid = sparkad ? (S.dag > 5 ? "mindre än två veckor" : "mindre än en vecka") : "två veckor";
-  const inlagg = `Efter ${tid} och ${luft ? milj(luft).replace("miljon", luft === 1 ? "påhittad miljon" : "påhittade miljon") : "noll påhittade kronor"} ${sparkad ? "går jag vidare mot nya utmaningar" : "är jag stolt över att fortfarande vara kvar på Corporate Accounts"}. ${g.skyllde ? "Ett särskilt tack till Jonas, som tog ansvar." : g.behov && g.v2 === "sann" ? "Tre licenser såldes på riktigt. Ingen märkte det." : g.delegerat > 2 ? "Jag har lärt mig så mycket om att släppa taget." : "Det ser bra ut."}`;
-  $("skarm").innerHTML = `<div class="slut"><h2>${sparkad ? "Ditt konto är spärrat" : "Du klarade två veckor"}</h2><blockquote>${esc(inlagg)}</blockquote><dl class="siffror"><dt>Förtroende</dt><dd>${S.F}</dd><dt>Luft</dt><dd>${S.L}</dd><dt>Skickat till Jonas</dt><dd>${g.delegerat || 0}</dd><dt>Miljoner fixade i Rapporten</dt><dd>${g.fixat || 0}</dd><dt>Dialoger som ”pågår”</dt><dd>${(g.crm || 0) * CRM.length}</dd><dt>Pokern</dt><dd>${(g.poker || 0) > 0 ? "+ " : g.poker < 0 ? "− " : ""}${kr(Math.abs(g.poker || 0))}</dd>${sparkad ? "" : `<dt>Hyran</dt><dd class="${g.hyra ? "" : "rodtext"}">${g.hyra ? "Betald" : "Obetald"}</dd>`}</dl><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">Kopiera inlägget</button></div></div>`;
-  $("skarm").hidden = false; $("igen").onclick = borjaOm;
+  const inlagg = brev || `Efter två veckor och ${luft ? milj(luft).replace("miljon", luft === 1 ? "påhittad miljon" : "påhittade miljon") : "noll påhittade kronor"} är jag stolt över att fortfarande vara kvar på Corporate Accounts. ${g.skyllde ? "Ett särskilt tack till Jonas, som tog ansvar." : g.behov && g.v2 === "sann" ? "Tre licenser såldes på riktigt. Ingen märkte det." : g.delegerat > 2 ? "Jag har lärt mig så mycket om att släppa taget." : "Det ser bra ut."}`;
+  $("skarm").className = sparkad ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${sparkad ? "Ditt konto är spärrat" : "Du klarade två veckor"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror"><dt>Förtroende</dt><dd>${S.F}</dd><dt>Luft</dt><dd>${S.L}</dd><dt>Skickat till Jonas</dt><dd>${g.delegerat || 0}</dd><dt>Miljoner fixade i Rapporten</dt><dd>${g.fixat || 0}</dd><dt>Dialoger som ”pågår”</dt><dd>${(g.crm || 0) * CRM.length}</dd><dt>Pokern</dt><dd>${(g.poker || 0) > 0 ? "+ " : g.poker < 0 ? "− " : ""}${kr(Math.abs(g.poker || 0))}</dd>${sparkad ? "" : `<dt>Hyran</dt><dd class="${g.hyra ? "" : "rodtext"}">${g.hyra ? "Betald" : "Obetald"}</dd>`}</dl><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
+  $("skarm").hidden = false; $("skarm").scrollTop = 0; $("igen").onclick = borjaOm;
   $("kopiera").onclick = async (e) => { try { await navigator.clipboard.writeText(inlagg); e.target.textContent = "Kopierat"; } catch { e.target.textContent = "Markera texten i stället"; } };
 }
 async function rattssalen() {
@@ -544,7 +561,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pausa
   for (S.dag = 1; S.dag <= 10; S.dag++) {
     if (S.dag > 1) { S.E = Math.min(100, S.E + I.natt * (S.dag === 6 ? 3 : 1)); visaMatare(); }
     visaIkoner(); await visaDag(); await DAG[S.dag]();
-    if (S.F <= 0) { await gar(); await sag("ovr/sparken"); await sag("ovr/b-sparken"); return slut(true); }
+    if (S.F <= 0) { await gar(); await sag("ovr/sparken"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut(true, brev); }
   }
   await hyran(); slut(false);
 })();
