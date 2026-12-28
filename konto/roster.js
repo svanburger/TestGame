@@ -7,14 +7,15 @@ const rostfiler = {};
 let rost = null;   // Den som pratar just nu: { ms, klocka, slut, kalla }
 
 function hamtaRost(nyckel) {
-  if (MANUS[nyckel][0] === "du") return Promise.resolve(null);   // Spelaren är tyst
-  return rostfiler[nyckel] ??= fetch("ljud/" + nyckel.replace("/", "-") + ".mp3").then((r) => r.ok ? r.arrayBuffer() : null).catch(() => { delete rostfiler[nyckel]; return null; });
+  if (MANUS[nyckel]?.[0] === "du" || typeof ROSTFILER !== "undefined" && !ROSTFILER.has(nyckel)) return Promise.resolve(null);   // Spelaren är tyst
+  return rostfiler[nyckel] ??= fetch("ljud/" + nyckel.replaceAll("/", "-") + ".mp3").then((r) => r.ok ? r.arrayBuffer() : null).catch(() => { delete rostfiler[nyckel]; return null; });
 }
 // Hämtar allt i bakgrunden, i den ordning det kommer i spelet, tre åt gången
 let forhamtat = false;
 function forhamtaRoster() {
   if (forhamtat || !ljudPa || location.protocol === "file:") return; forhamtat = true;
-  const ko = Object.keys(MANUS);
+  // Bara de närmaste dagarna. Resten hämtas när man kommer dit.
+  const nu = "v" + Math.max(1, Math.ceil(S.dag / 5)) + "/", ko = Object.keys(MANUS).filter((k) => !/^(v[3-6]|slut|ratt)\//.test(k) || k.startsWith(nu));
   for (let i = 0; i < 3; i++) (async () => { while (ko.length && ljudPa) await hamtaRost(ko.shift()); if (ko.length) forhamtat = false; })();
 }
 async function startaRost(nyckel) {

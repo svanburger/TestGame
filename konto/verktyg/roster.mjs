@@ -1,6 +1,7 @@
-// Läser in replikerna i manus.js som ljudfiler i konto/ljud/. Kräver ffmpeg.
+// Läser in alla repliker (manus.js och innehall/, även mejl och fikasamtal) som ljudfiler i konto/ljud/. Kräver ffmpeg.
 //   node konto/verktyg/roster.mjs            visar vad som saknas och vad det kostar
 //   node konto/verktyg/roster.mjs kor [del]  läser in det som saknas (bara nycklar som börjar på del)
+//   node konto/verktyg/roster.mjs prompter   skriver ut exakt vad som skulle skickas, utan att skicka något
 //   node konto/verktyg/roster.mjs kolla      lyssnar igenom filerna och jämför med texten
 // Har en replik ändrats: ta bort dess mp3 och kör igen. Du (spelaren) är tyst och läses aldrig in.
 import fs from "node:fs";
@@ -9,7 +10,12 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), ut = path.join(rot, "ljud");
-const { MANUS } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";return { MANUS };")();
+const filer = fs.readdirSync(path.join(rot, "innehall")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b)).map((f) => fs.readFileSync(path.join(rot, "innehall", f), "utf8"));
+const { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER };")();
+// Mejlen och fikasamtalen läses upp av den som har skrivit eller säger dem
+for (const m of Object.values(POST).flat()) if (FRAN[m.fran] && m.id) MANUS["mejl/" + m.id] = [FRAN[m.fran], m.text];
+for (const k in SENARE) if (FRAN[SENARE[k].fran]) MANUS["mejl/" + (SENARE[k].id || "sen-" + k)] = [FRAN[SENARE[k].fran], SENARE[k].text];
+for (const p in FIKA) FIKA[p].samtal.forEach((x, i) => { MANUS[`fika/${p}-${i}`] = [p, x.text]; x.val.forEach((v, j) => { MANUS[`fika/${p}-${i}-${j}`] = [p, v.text]; }); });
 const API = "https://api.elevenlabs.io/v1/", nyckel = process.env.ELEVENLABS_API_KEY || "satts-av-proxyn";
 
 // Röst och regi för varje roll
@@ -43,8 +49,20 @@ const REGI = {
 };
 // Så sägs repliken, när det som står i rutan läses konstigt
 const UTTAL = { "v2/jonas-med": "Hej, jag är också med på mötet.", "fre/b-hogst": "Det … skulle vår hjälte inte ha sagt." };
-const roll = (k) => MANUS[k][0] === "kund" ? KUNDER[k.split("/")[1].split("-")[0]] : ROLLER[MANUS[k][0]];
-const fil = (k) => path.join(ut, k.replace("/", "-") + ".mp3");
+// Nya roller. Får sitt id när rösten är godkänd och skapad. Beskrivningen är prompten till röstverktyget.
+export const NYA = {
+  elsa: ["", "bright, curious, quick, sincere", "Swedish woman, 23, fresh graduate. Clear, light, quick voice with natural Stockholm Swedish. Genuinely curious, asks simple questions without knowing they are dangerous. Never sarcastic. Clean studio recording."],
+  birgitta: ["", "slow, dry, unimpressed, long pauses", "Swedish woman, 61, senior executive. Low, dry, slightly husky voice, neutral Swedish. Speaks slowly with very few words and lets the silence work. Sees through everything. Not unkind, just finished with nonsense. Clean studio recording."],
+  vd: ["", "soft, warm, almost whispering, unfinished sentences", "Swedish woman, 54, chief executive. Soft, warm, very quiet voice that makes everyone lean in. Polished neutral Swedish. Kind on the surface, completely unreadable underneath. Never raises her voice. Clean studio recording."],
+  ekonomi: ["", "precise, polite, relentless", "Swedish man, 58, accountant. Thin, precise, slightly nasal voice with careful articulation, mild Småland accent. Extremely polite and patient. Every word sounds like it has been checked against a receipt. Clean studio recording."],
+  juridik: ["", "fast, playful, conspiratorial", "Swedish woman, 38, corporate lawyer. Fast, witty, slightly raspy alto voice, neutral Swedish with a smile in it. Sounds like she is always about to add a reservation. Clean studio recording."],
+  it: ["", "exhausted, monotone, deep sigh in the voice", "Swedish man, 46, the only person in the IT department. Deep, slow, exhausted voice with mild Norrland accent. Has answered every question before. Dry, not angry. Clean studio recording."],
+  marknad: ["", "gushing, breathless, thrilled", "Swedish woman, 34, marketing manager. Bubbly, breathless, musical voice with mild Gothenburg accent. Gushes about everything, stretches her vowels, sounds like a hug that lasts too long. Clean studio recording."],
+  konsult: ["", "smooth, over-confident, friendly presentation voice", "Swedish man, 26, management consultant. Smooth, bright, well-rehearsed voice, polished Stockholm Swedish. Friendly and certain about things he learned this morning. Clean studio recording."],
+  mamma: ["", "warm, proud, a little worried", "Swedish woman, 66, someone's mother. Warm, soft, slightly worn voice with mild Dalarna accent. Proud and a little worried, like she is on the phone in her kitchen. Clean studio recording."],
+};
+const roll = (k) => MANUS[k][0] === "kund" ? KUNDER[k.split("/")[1].split("-")[0]] || (KUND_ROSTER[k.split("/")[1].split("-")[0]] ? ["", KUND_ROSTER[k.split("/")[1].split("-")[0]][1]] : undefined) : ROLLER[MANUS[k][0]] || NYA[MANUS[k][0]];
+const fil = (k) => path.join(ut, k.replaceAll("/", "-") + ".mp3");
 const alla = Object.keys(MANUS).filter((k) => MANUS[k][0] !== "du");
 const ord = (t) => t.toLowerCase().replace(/[^a-zåäöé0-9 ]/g, " ").split(/\s+/).filter(Boolean).join(" ");
 const flera = (lista, n, gor) => Promise.all(Array.from({ length: n }, async () => { while (lista.length) await gor(lista.shift()); }));
@@ -56,12 +74,13 @@ export function putsa(in_, k) {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", in_, "-af", `${klipp},${vand},${klipp},${vand},${tel}loudnorm=I=-17:TP=-2:LRA=11`, "-ar", "44100", "-ac", "1", "-b:a", "64k", fil(k)]);
 }
 async function las(k) {
-  const [id, ton] = roll(k), s = await fetch(API + "text-to-speech/" + id + "?output_format=mp3_44100_128", {
+  const [id, ton] = roll(k) || []; if (!id) { console.log("saknar röst:", k); return 0; }
+  const s = await fetch(API + "text-to-speech/" + id + "?output_format=mp3_44100_128", {
     method: "POST", headers: { "content-type": "application/json", "xi-api-key": nyckel },
     body: JSON.stringify({ model_id: "eleven_v4", language_code: "sv", text: `[${REGI[k] || ton}] ${UTTAL[k] || MANUS[k][1]}` }),
   });
   if (!s.ok) { console.log("FEL", k, s.status, (await s.text()).slice(0, 200)); return 0; }
-  const tmp = path.join(os.tmpdir(), "rost-" + process.pid + "-" + k.replace("/", "-") + ".mp3");
+  const tmp = path.join(os.tmpdir(), "rost-" + process.pid + "-" + k.replaceAll("/", "-") + ".mp3");
   fs.writeFileSync(tmp, Buffer.from(await s.arrayBuffer())); putsa(tmp, k); fs.unlinkSync(tmp);
   return Number(s.headers.get("character-cost")) || 0;
 }
@@ -76,6 +95,7 @@ const [vad, del = ""] = process.argv.slice(2);
 if (vad === "kolla") { await flera(alla.filter((k) => k.startsWith(del) && fs.existsSync(fil(k))), 4, kolla); }
 else {
   const saknas = alla.filter((k) => k.startsWith(del) && !fs.existsSync(fil(k)));
+  if (vad === "prompter") { for (const k of saknas) console.log(JSON.stringify([k, MANUS[k][0], roll(k)?.[0] ? "" : "ny röst", `[${REGI[k] || roll(k)?.[1] || "?"}] ${UTTAL[k] || MANUS[k][1]}`])); process.exit(); }
   console.log(`${saknas.length} av ${alla.length} saknas, ${saknas.reduce((s, k) => s + MANUS[k][1].length, 0)} tecken`);
   if (vad === "kor") { let kr = 0; fs.mkdirSync(ut, { recursive: true }); await flera(saknas, 3, async (k) => { const pris = await las(k); kr += pris; }); console.log("Kostade", kr, "krediter"); }
 }

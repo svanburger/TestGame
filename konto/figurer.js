@@ -9,6 +9,14 @@ const UTSEENDE = {
   jonas: { hy: "#f0c4a3", har: "#a65a2e", frisyr: "rufs", troja: "#e0a83c", krage: "#fff7e6", detalj: "kort", min: "glad" },
   vidar: { hy: "#d9a37e", har: "#2b2530", frisyr: "lugg", troja: "#6b4c78", krage: "#54395f", detalj: "polo", min: "slug" },
   stjarnan: { hy: "#8f5b3e", har: "#241a1a", frisyr: "knut", troja: "#b8433a", krage: "#fbf3ea", detalj: "kavaj", min: "lugn" },
+  elsa: { hy: "#f2cdb2", har: "#6b4226", frisyr: "knut", troja: "#8fb6cf", krage: "#ffffff", detalj: "kort", min: "glad" },
+  birgitta: { hy: "#ecc6ab", har: "#b9b7b4", frisyr: "page", troja: "#3c4a42", krage: "#e9e3d6", detalj: "kavaj", min: "bestamd", halsband: true },
+  vd: { hy: "#eac2a4", har: "#3a2c28", frisyr: "page", troja: "#e6dccb", krage: "#fbf7ef", detalj: "kavaj", min: "snall", halsband: true },
+  ekonomi: { hy: "#e8bd9e", har: "#a9a39a", frisyr: "bakat", troja: "#6f7d5c", krage: "#f2efe4", detalj: "vast", min: "bestamd" },
+  juridik: { hy: "#c98f68", har: "#1f1a1e", frisyr: "lugg", troja: "#5b2f45", krage: "#f7eef0", detalj: "kavaj", min: "slug" },
+  it: { hy: "#e6b996", har: "#7a5a3c", frisyr: "rufs", troja: "#3b3f46", krage: "#2b2e33", detalj: "polo", min: "lugn", skagg: true },
+  marknad: { hy: "#f4cbb0", har: "#c2552d", frisyr: "page", troja: "#e07a6a", krage: "#fff0e2", detalj: "ingen", min: "glad", halsband: true },
+  konsult: { hy: "#e9bb95", har: "#2f2620", frisyr: "bakat", troja: "#1f3a5f", krage: "#ffffff", detalj: "kavaj", min: "artig" },
   aklagare: { hy: "#e2b699", har: "#8d8d92", frisyr: "bakat", troja: "#17181d", krage: "#f4f4f4", detalj: "kavaj", min: "bestamd" },
 };
 
