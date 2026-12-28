@@ -9,7 +9,7 @@
 // =====================================================================
 const NAMN = {
   pernilla: "Pernilla, HR", chef: "Chefen", nordvik: "Nordvik Industri", jonas: "Jonas",
-  vidar: "Vidar", stjarnan: "Sassa", bastisen: "Niklas", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
+  kund: "Kunden", vidar: "Vidar", stjarnan: "Sassa", bastisen: "Niklas", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
 };
 
 const MANUS = {
@@ -162,6 +162,7 @@ const MANUS = {
 
   // ---------- när som helst ----------
   "ovr/borta": ["pernilla", "Jag ser att du är borta från datorn. Ingen stress. Det loggas bara."],
+  "ovr/lever": ["pernilla", "Jag ville bara se att du lever. Vad bra! Då skriver jag in det."],
   "ovr/ertappad": ["chef", "Förlåt att jag stör, superstjärna. Är det där en kund?"],
   "ovr/ertappad-svar": ["du", "En möjlig kund."],
   "ovr/hr-kollar": ["pernilla", "Jag ville bara se att du satt kvar. Fortsätt må bra!"],
@@ -169,6 +170,30 @@ const MANUS = {
   "ovr/jobbsajt": ["pernilla", "Jag såg att du tittade på andra jobb. Så fint att du är nyfiken. Det är ditt eget jobb du har sökt."],
   "ovr/b-poker": ["berattare", "Det kunde vara sista chansen att betala hyran. Det kunde också vara skälet till att den inte gick att betala."],
   "ovr/b-bluff": ["berattare", "En bluff. Veckans ärligaste. Här visste åtminstone alla vad som pågick."],
+  "ring/tra-1": ["kund", "Äntligen! Jag har väntat hela veckan. Äter du ordentligt?"],
+  "ring/tra-du": ["du", "Ja, tack. Jag ringer från Corporate Accounts."],
+  "ring/tra-2": ["kund", "Jaha. Jag trodde att det var min son."],
+  "ring/plat-1": ["kund", "Konkursförvaltaren. Gäller det pengar?"],
+  "ring/plat-du": ["du", "Ja! Fast åt andra hållet."],
+  "ring/plat-2": ["kund", "Då får ni ställa er i kön."],
+  "ring/gummi-1": ["kund", "Det här är en frisersalong. Ni ringer hit varje kvartal. Ska det vara samma tid som vanligt?"],
+  "ring/gummi-du": ["du", "Ja, tack."],
+  "ring/frys-1": ["kund", "Vi har bett er att sluta ringa."],
+  "ring/frys-du": ["du", "Jag ringer bara för att bekräfta det."],
+  "ring/frys-2": ["kund", "Tack. Det var faktiskt proffsigt."],
+  "ring/el-1": ["kund", "Jag har gått i pension. Men berätta gärna. Jag har hela dagen."],
+  "ring/el-du": ["du", "Har du någon budget?"],
+  "ring/el-2": ["kund", "Nej. Men jag har kaffe."],
+  "ring/mejeri-1": ["kund", "Är det banken?"],
+  "ring/mejeri-du": ["du", "Nej, det är en säljare."],
+  "ring/mejeri-2": ["kund", "Åh, vad skönt!"],
+  "ring/grus-1": ["kund", "Vi köpte av er 2019. Du är den första som hör av sig."],
+  "ring/grus-du": ["du", "Vad roligt! Hur fungerar det?"],
+  "ring/grus-2": ["kund", "Vi vet inte. Vi väntar fortfarande på lösenordet."],
+  "ring/hiss-1": ["kund", "Äntligen! Jag bad om en offert för två år sedan. Är den klar?"],
+  "ring/hiss-du": ["du", "Den blev klar precis nu."],
+  "ring/hiss-2": ["kund", "Bra. Då tar vi fem licenser."],
+  "ring/b-affar": ["berattare", "En riktig affär. Hemligheten var att ringa."],
   "ovr/b-crm": ["berattare", "Åtta dialoger pågick. Ingen av dem hade två deltagare."],
   "ovr/b-rapport": ["berattare", "Nu stämde summan. Det var det enda som stämde."],
   "ovr/b-rapport-sann": ["berattare", "Rapporten var sann. Ingen hade bett om det."],
@@ -239,6 +264,17 @@ const MEJL = {
   ],
 };
 // Hälsningen och raden längst ner i mejlet
+// Kommer när man står still och lampan har blivit gul
+const HAGEL = [
+  { fran: "IT", amne: "Din lampa är gul", text: "Din lampa är gul. Om du är borta, svara på det här mejlet.", svar: "Jag är inte borta. Räknas det här som ett svar?" },
+  { fran: "Pernilla, HR", amne: "Allt bra?", text: "Jag såg att lampan blev gul. Mår du bra? Det finns bara ett svar i formuläret.", svar: "Ja." },
+  { fran: "Chefen", amne: "Din tid", text: "Jag ser att du har tid över. Tack för att du erbjuder den.", svar: "Så klart! Vad har jag erbjudit mig att göra?" },
+  { fran: "Niklas", amne: "Skrivaren", text: "Papperet är slut i skrivaren. Jag har gjort en lapp om det, men den går inte att skriva ut.", svar: "Skicka den till mig, så skriver jag den för hand." },
+  { fran: "Ekonomi", amne: "Din tidrapport", text: "Du har skrivit åtta timmar. Lampan säger sju. Vem har rätt?", svar: "Lampan. Den har jobbat här längre." },
+  { fran: "Marknad", amne: "Spontant citat", text: "Vi behöver ett spontant citat från dig. Det är redan skrivet. Godkänner du det?", svar: "Godkänt! Vad sa jag?" },
+  { fran: "Vidar", amne: "Din lampa", text: "Folk pratar om din lampa. Jag sa att du säkert har dina skäl.", svar: "Tack. Vilka folk?" },
+  { fran: "Jonas", amne: "Vi är med!", text: "Jag såg att du hade en lucka, så jag anmälde oss till kursen i tidshantering. Den krockar med allt.", svar: "Vad snällt. Då prioriterar jag den." },
+];
 const SIGNATUR = {
   "Vidar": ["I förtroende", "Account Executive · Skickat till 23 personer"],
   "IT": ["Mvh", "Svara inte på det här mejlet. Vi läser det inte."],
@@ -272,7 +308,19 @@ const CRM = [
   ["Tallmo Trä", "Svarar inte"], ["Åkerby Plåt", "I konkurs"], ["Sjöviks Gummi", "Fel nummer"], ["Lundåsens Frys", "Bad oss sluta ringa"],
   ["Brännby El", "Har gått i pension"], ["Mossens Mejeri", "Trodde vi var banken"], ["Grindtorps Grus", "Okänt sedan 2019"], ["Kvarnby Hiss", "Fastnade mellan två möten"],
 ];
-const CRM_SVAR = ["Nej tack", "Nej", "Nej, igen", "Absolut inte"];
+// När man ringer svarar alltid någon, en gång per kund. Samma ordning som raderna ovanför.
+// En av dem är en riktig affär. Ledtråden är att den fastnade hos oss, inte hos kunden.
+const CRM_SAMTAL = [
+  { rader: ["tra-1", "tra-du", "tra-2"], efter: "Väntar på sin son" },
+  { rader: ["plat-1", "plat-du", "plat-2"], efter: "Fortfarande i konkurs" },
+  { rader: ["gummi-1", "gummi-du"], efter: "Klipptid på torsdag" },
+  { rader: ["frys-1", "frys-du", "frys-2"], efter: "Nöjda med att vi slutat" },
+  { rader: ["el-1", "el-du", "el-2"], efter: "Vill gärna prata mer", ger: { E: 8 } },
+  { rader: ["mejeri-1", "mejeri-du", "mejeri-2"], efter: "Lättade" },
+  { rader: ["grus-1", "grus-du", "grus-2"], efter: "Kund sedan 2019" },
+  { rader: ["hiss-1", "hiss-du", "hiss-2"], efter: "Köper fem licenser", ger: { F: 5, L: -6 }, affar: "Kvarnby Hiss, fem licenser" },
+];
+const AFFAR_MEJL = { fran: "Chefen", amne: "Kvarnby Hiss", text: "Tack för din insats. Fem licenser är också licenser. Nu vill jag se dig göra det i stor skala.", svar: "Tack! Jag ringer alla jag inte har ringt." };
 // Dagen efter att man har satt alla till "Dialog pågår"
 const CRM_MEJL = [
   { fran: "Konkursförvaltaren, Åkerby Plåt", amne: "Er pågående dialog", text: "Enligt er har ni en dialog med bolaget. Det är nedlagt. Med vem pratar ni?", svar: "Med er, uppenbarligen. Hur ser er budget ut i år?" },

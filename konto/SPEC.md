@@ -57,6 +57,11 @@ samma sak om, en nivå upp.
 - **Timingen** ska vara oförutsägbar, men man ska hinna reagera. **[A]** Slumpen
   väljer när, med ett minsta andrum mellan sakerna. Ibland går stegen bara
   förbi. **[F]**
+- **Spelaren styr tempot.** Håller man på med ett mejl eller ett samtal kommer
+  högst en ny sak under tiden. Efter 7–8 sekunder utan att göra något blir
+  lampan gul, och då haglar det in nya saker. Ibland kommer HR och ser efter
+  att man lever. **[A]** Har man något framme dröjer det längre, för då kanske
+  man läser. **[F]**
 - **Dagen** fylls från vänster till höger fram till klockan 17. Sedan går man
   hem av sig själv, ett par sekunder efter att man är klar med det man håller
   på med. Man blir aldrig avbruten mitt i ett mejl. **[A]** Börjar man på något
@@ -106,6 +111,9 @@ spelet. **[A]**
 - **Rapporten:** ett kalkylblad som ska summera rätt. **[A]** Chefen har redan
   sagt en högre siffra uppåt, så man höjer någons cell tills det stämmer. Den
   man väljer hör av sig dagen efter. Man kan också skicka in sanningen. **[F]**
+- **Att anstränga sig ska löna sig, lite.** **[A]** Ringer man en kund i Tratten
+  svarar alltid någon. En tror att det är sonen som ringer. **[A]** En av åtta
+  köper på riktigt, och ger provision. Den hade väntat på en offert i två år. **[F]**
 - **Tratten (CRM):** en knapp sätter alla kunder till "Dialog pågår". **[A]**
   Det ger förtroende direkt och mer luft. Att ringa på riktigt tar tid och ger
   ett nej, men minskar luften. **[F]**
