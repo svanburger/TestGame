@@ -385,3 +385,10 @@ skrivs. **[A]**
 ## Att inte få gå hem
 - Ungefär en gång av fem när man trycker på Gå hem tidigt säger berättaren bara ”Nej.” på svart skärm. Sedan kommer en jobbig uppgift och man jobbar till klockan 24. **[A]**
 - Uppgiften kommer tillbaka två gånger när man trodde att den var klar. När allt är gjort rusar klockan till midnatt. Kvällen kostar energi men ger lite förtroende. Gäller inte första dagen. **[F]**
+
+## Säljroboten
+- Ett verktyg som skickar 100 000 mejl, så att det alltid finns något att göra. **[A]** Man väljer mottagare och ton. Varje utskick ger två svar, som man tar själv (kostar energi) eller låter roboten ta (kan gå hur som helst). **[F]**
+- Installeras under första dagen, eller direkt när man har ringt alla kunder. Tre utskick om dagen, nio totalt. Säljer den något går provisionen till roboten, så pokern behövs fortfarande till hyran. **[F]**
+
+## Dagväljaren
+- ”Hoppa till” i pausmenyn, för den som testar. **[A]** Stäng av den med `dagval: false` i game.js innan spelet släpps.

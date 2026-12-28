@@ -214,6 +214,7 @@ const MANUS = {
   "ring/hiss-mote": ["kund", "Det mötet har vi redan haft. Två gånger."],
   "ring/b-affar": ["berattare", "En riktig affär. Hemligheten var att ringa."],
   "ovr/b-nej": ["berattare", "Nej."],
+  "ovr/b-robot": ["berattare", "Hundratusen personer hörde av vår hjälte. Två hörde av sig."],
   "ovr/b-crm": ["berattare", "Åtta dialoger pågick. Ingen av dem hade två deltagare."],
   "ovr/b-rapport": ["berattare", "Nu stämde summan. Det var det enda som stämde."],
   "ovr/b-rapport-sann": ["berattare", "Rapporten var sann. Ingen hade bett om det."],
@@ -296,6 +297,49 @@ const HAGEL = [
   { fran: "Vidar", amne: "Din lampa", text: "Folk pratar om din lampa. Jag sa att du säkert har dina skäl.", svar: "Tack. Vilka folk?" },
   { fran: "Jonas", amne: "Vi är med!", text: "Jag såg att du hade en lucka, så jag anmälde oss till kursen i tidshantering. Den krockar med allt.", svar: "Vad snällt. Då prioriterar jag den." },
 ];
+// ---------- Säljroboten ----------
+const ROBOT_VEM = [["Alla", "Hej {förnamn}!"], ["Alla chefer", "Hej, beslutsfattare!"], ["Alla Anders", "Hej Anders!"]];
+// Tonen, exemplet och ungefär hur många som blir arga
+const ROBOT_TON = [
+  ["Personlig", "Jag tänkte på dig i morse. Hur mår din {husdjur}?", 1900],
+  ["Brådskande", "SISTA CHANSEN! Erbjudandet går ut innan du har läst klart.", 6400],
+  ["Ödmjuk", "Förlåt att jag stör. Har du 15 minuter? Eller tio? Fem räcker.", 12],
+];
+// Sex svar per målgrupp, två åt gången. sjalv = [vad som händer, mätarna]. robot = [vad den skriver, vad som händer, mätarna].
+// kop = vilken väg som ger en såld licens.
+const ROBOT_SVAR = [
+  [
+    { fran: "Gunnel, 81", text: "Hej {förnamn}! Vilket vackert namn. Vem är du?", sjalv: ["Du ringer upp och förklarar. Det tar fyrtio minuter. Ni säljer inget till varandra.", { E: 10 }], robot: ["Jag är din {relation}.", "Gunnel har bjudit hem {relation} på middag.", { L: 2 }] },
+    { fran: "En kommun", text: "Er fråga är registrerad. Handläggningstid: fyra år.", sjalv: ["Du tackar. Tacket är registrerat som ett nytt ärende.", { L: 1 }], robot: ["Har du hunnit titta på detta?", "Roboten frågar 400 gånger på en minut. De köper en licens för att få tyst.", { F: 3 }], kop: "robot" },
+    { fran: "Autosvar", text: "Jag är på semester till den 14 augusti.", sjalv: ["Du önskar en trevlig semester. Autosvaret svarar.", { L: 0 }], robot: ["Tack för ditt snabba svar!", "De har nu skickat 3 100 mejl till varandra. Det räknas som en dialog.", { F: 4, L: 4 }] },
+    { fran: "Er egen vd", text: "Varför får jag det här?", sjalv: ["Du skriver att du ville visa att det fungerar. Vd:n svarar: ”Bra.”", { F: 6 }], robot: ["Vad roligt att du är nyfiken på oss!", "Vd:n har bokat ett möte. Med dig.", { F: -6 }] },
+    { fran: "En student", text: "Jag skriver en uppsats om dåliga säljmejl. Får jag använda ert?", sjalv: ["Du säger ja. Ni hamnar på omslaget.", { F: 3 }], robot: ["Självklart! Det kostar 900 kronor.", "Studenten betalar. Ingen vet hur det ska bokföras.", { F: 4 }] },
+    { fran: "Någon som fyller år", text: "Tack! Ni är de enda som kom ihåg.", sjalv: ["Du skriver grattis. Det var det första sanna i hela utskicket.", { E: 8 }], robot: ["Grattis! Du har fyllt {ålder}.", "De blev ändå glada.", { F: 1 }] },
+  ],
+  [
+    { fran: "En inköpschef", text: "Vi har pengar som måste ta slut före årsskiftet. Vad kostar ni?", sjalv: ["Du skickar ett pris. De tycker att det är för lågt, men köper en licens.", { F: 4 }], robot: ["Vad är din största smärta?", "Inköpschefen hinner göra av med pengarna någon annanstans.", { F: -3 }], kop: "sjalv" },
+    { fran: "En mellanchef", text: "Intressant! Jag lyfter det internt.", sjalv: ["Du frågar till vem. Det blir tyst i tre veckor.", { F: -1 }], robot: ["Toppen! Då lyfter jag det också.", "Nu lyfts det i två bolag. Ingen vet hur tungt det är.", { F: 4, L: 6 }] },
+    { fran: "En vd-assistent", text: "Vd:n läser inte mejl. Det gör jag. Jag har läst ert.", sjalv: ["Du ber om ursäkt och frågar vad som brukar fungera. Ni får en tid på torsdag.", { F: 5 }], robot: ["Hej, beslutsfattare!", "Assistenten har fattat ett beslut.", { F: -3 }] },
+    { fran: "En annan säljrobot", text: "Tack för ditt mejl! Har du 15 minuter?", sjalv: ["Du pratar med en robot i elva minuter. Den tackar för ett givande samtal.", { E: -4 }], robot: ["Har DU 15 minuter?", "De kommer överens direkt. Ingen vet om vad. En licens är såld.", { F: 4 }], kop: "robot" },
+    { fran: "En finanschef", text: "Vad tjänar vi på det här?", sjalv: ["Du räknar på det. Inget, visar det sig. De uppskattar att du räknade.", { F: 3, L: -4 }], robot: ["340 procent.", "Av vad, undrar finanschefen. Roboten svarar: ”Ja.”", { L: 6 }] },
+    { fran: "En HR-chef", text: "Så fint att ni hör av er! Vi är en familj här.", sjalv: ["Du svarar att ni också är en familj. Ni kommer överens om att inte ses.", { E: 3 }], robot: ["Vad härligt! Vem är pappa?", "Roboten har fått ett jobberbjudande.", { F: -2 }] },
+  ],
+  [
+    { fran: "Anders", text: "Det var länge sedan någon skrev bara till mig.", sjalv: ["Du låter det vara så. Anders köper en licens.", { F: 2 }], robot: ["Detsamma, {förnamn}!", "Anders är tyst en stund.", { F: -3 }], kop: "sjalv" },
+    { fran: "Anders", text: "Vilken Anders menar du? Vi är fyra här.", sjalv: ["Du svarar att du menar just den här. Nu är tre Anders ledsna.", { F: -1 }], robot: ["Ja.", "Alla fyra har tackat ja till ett möte. Det är oklart med vem.", { F: 4, L: 3 }] },
+    { fran: "Andrea", text: "Jag heter Andrea.", sjalv: ["Du ber om ursäkt. Andrea säger att det händer varje vecka.", { F: 2 }], robot: ["Tack, Anders!", "Andrea har börjat svara på det.", { F: -1 }] },
+    { fran: "Anders sambo", text: "Anders är i stugan. Där finns ingen täckning. Det är därför han är där.", sjalv: ["Du hälsar så gott. Det låter som en bra stuga.", { E: 6 }], robot: ["Vad är adressen till stugan?", "Anders har flyttat längre in i skogen.", { F: -3 }] },
+    { fran: "Föreningen Anders", text: "Vi har årsmöte på lördag. Vill ni komma och tala?", sjalv: ["Du talar för 340 personer. Alla heter Anders. En av dem köper.", { F: 4 }], robot: ["Gärna! Vad heter ni?", "Roboten blev vald till kassör.", { F: 2, L: 2 }], kop: "sjalv" },
+    { fran: "Anders, jurist", text: "Varifrån har ni fått min adress?", sjalv: ["Du säger som det är. Anders blir så förvånad att han lägger ner saken.", { F: 3, L: -4 }], robot: ["Från dig, Anders.", "Anders har tagit fram ett papper.", { F: -5 }] },
+  ],
+];
+// Dagen efter de första utskicken
+const ROBOT_MEJL = [
+  { fran: "Juridik", amne: "Ditt utskick", text: "Hundratusen personer undrar om de har sagt ja till det här. Har de det?", svar: "Roboten säger att de har det. Den var väldigt säker." },
+  { fran: "IT", amne: "Din robot", text: "Din robot har bokat 214 möten i natt. Alla är med andra robotar. De verkar trivas.", svar: "Vad bra! Kan den ta mina möten också?" },
+  { fran: "Marknad", amne: "Vilket genomslag!", text: "Hela {bransch} pratar om ditt mejl. Vi vet inte om det är bra. Kan du göra det igen?", svar: "Tack, {förnamn}! Det gör jag gärna." },
+];
+
 // När man inte får gå hem. En del i taget: nästa kommer när man trodde att man var klar.
 const NATT = [
   [

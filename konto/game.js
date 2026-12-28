@@ -20,6 +20,8 @@ const INSTALLNINGAR = {
   // Andrum: minst och mest antal sekunder mellan två saker som händer (vecka 1 och 2).
   // Slumpen väljer, så att man inte vet när nästa sak kommer men alltid hinner reagera.
   andrum: { 1: [11, 20], 2: [8, 16] },
+  dagval: true,        // Dagväljaren i pausmenyn. Stäng av den när spelet släpps.
+  utskick: 3,          // Så många gånger om dagen får säljroboten skicka
   nej: .2,             // Hur ofta man vägras när man försöker gå hem tidigt. Då jobbar man till klockan 24.
   natten: 45,          // Så många sekunder tar det fram till dess. När allt är gjort går tiden mycket fortare.
   nattPris: { E: -10, F: 5 },
@@ -210,13 +212,14 @@ const PROGRAM = {
   mejl: { namn: "Mejl", ikon: "✉️", jobb: true, rita: ritaMejl },
   tratten: { namn: "Tratten", ikon: "📈", jobb: true, rita: ritaTratten },
   rapporten: { namn: "Rapporten", ikon: "📊", jobb: true, fran: 3, rita: ritaRapporten },
+  roboten: { namn: "Säljroboten", kort: "Roboten", ikon: "🤖", jobb: true, nar: () => S.robot, rita: ritaRoboten },
   banken: { namn: "Banken", ikon: "🏦", jobb: true, rita: ritaBanken },
   mappen: { namn: "Företrädarens mapp", kort: "Mappen", ikon: "🗂️", fran: 2, rita: () => MAPPEN.map(([n, t]) => `<details class="brev"><summary><b>${n}</b></summary><p>${t}</p></details>`).join("") },
   jobb: { namn: "Lediga jobb", kort: "Jobb", ikon: "🔎", fran: 2, rita: () => JOBBEN.map(([n, t], i) => `<div class="brev"><h3>${n}</h3><p>${t}</p><button class="knapp" data-sok="${i}" ${i === 2 || S.sagt.jobbsajt ? "disabled" : ""}>${i === 2 ? "Tillsatt" : "Ansök"}</button></div>`).join("") },
   poker: { namn: "Kort & Klöver", kort: "Poker", ikon: "🃏", fran: 3, rita: ritaPoker },
 };
 function visaIkoner() {
-  $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0)).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${k === "mejl" && ogjorda().length ? `<b>${ogjorda().length}</b>` : k === "rapporten" && rapport ? "<b>!</b>" : ""}</button>`).join("");
+  $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0) && (!p.nar || p.nar())).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${k === "mejl" && ogjorda().length ? `<b>${ogjorda().length}</b>` : k === "rapporten" && rapport ? "<b>!</b>" : ""}</button>`).join("");
 }
 function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; slutaRundtur(); oppet = k; ritaFonster(); if (k === "poker" && !S.sagt.poker) { S.sagt.poker = 1; avbrott(() => sag("ovr/b-poker")); } }
 function ritaFonster() {
@@ -224,7 +227,7 @@ function ritaFonster() {
   const p = PROGRAM[oppet];
   const rullat = $("fonster").querySelector(".inne." + oppet)?.scrollTop || 0;
   $("fonster").innerHTML = `<div class="titel">${p.namn}<button type="button" data-stang>${p.jobb ? "Stäng" : "Göm"}</button></div><div class="inne ${oppet}">${p.rita()}</div>`;
-  const inne = $("fonster").querySelector(".inne"); inne.scrollTop = inne.querySelector(".svaret") ? inne.scrollHeight : rullat;
+  const inne = $("fonster").querySelector(".inne"); inne.scrollTop = inne.querySelector(".svaret, .robotsvar") ? inne.scrollHeight : rullat;
 }
 const stang = () => { oppet = null; ritaFonster(); };
 $("ikoner").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b && !upptagen) oppna(b.dataset.p); });
@@ -287,6 +290,44 @@ function ritaTratten() {
 }
 // Ett tryck gör alla rader fina. Att ringa på riktigt tar tid och kraft, men någon svarar alltid och en av dem köper.
 const crm = CRM.map((r) => [...r]); let crmTryckt = false, crmGanger = 0;
+// ---------- Säljroboten: hundratusen mejl, två svar ----------
+// Man väljer mottagare och ton. Varje utskick ger två svar, som man tar själv eller låter roboten ta.
+const robot = { vem: 0, ton: 0, kvar: 0, skickat: 0, svar: [], nu: null, sant: {}, ko: {} };
+const femsiffrigt = (n) => Math.round(n).toLocaleString("sv-SE");
+function installeraRobot() {
+  if (S.robot) return;
+  S.robot = true; visaIkoner(); LJUD.bra(); notis("<b>Nytt verktyg</b>Säljroboten är installerad. Den når alla.", "", 6000, () => oppna("roboten"));
+}
+function ritaRoboten() {
+  if (robot.skickar) return `<div class="utskick"><strong id="antal">${femsiffrigt(robot.skickat)}</strong><span>av 100 000 skickade</span><div class="matt"><i style="width:${robot.skickat / 1000}%"></i></div></div>`;
+  const s = robot.nu || robot.svar[0];
+  if (s) return `<dl class="siffror"><dt>Skickade</dt><dd>100 000</dd><dt>I skräpposten</dt><dd>${femsiffrigt(100000 - robot.arga - 2)}</dd><dt>Arga svar</dt><dd class="rodtext">${femsiffrigt(robot.arga)}</dd><dt>Andra svar</dt><dd>2</dd></dl><div class="brev robotsvar"><h3>${s.fran}</h3><p>${s.text}</p>${robot.nu ? `<p class="utfall">${s.hur === "robot" ? `<b>Roboten:</b> ”${s.robot[0]}”<br>` : ""}${s[s.hur].at(-2)}</p></div><button class="knapp stark bred" data-robot="vidare">${robot.svar.length ? "Nästa svar" : "Klar"}</button>` : `</div><div class="rad tva"><button data-robot="sjalv" ${S.E < 4 ? "disabled" : ""}>Svara själv<small>${S.E < 4 ? "du orkar inte" : "kostar energi"}</small></button><button data-robot="robot">Låt roboten svara<small>kostar inget. Kanske.</small></button></div>`}`;
+  const val = (namn, lista, k) => `<p class="dov">${namn}</p><div class="rad tre">${lista.map((x, i) => `<button data-robot="${k}${i}" aria-pressed="${robot[k] === i}">${x[0]}</button>`).join("")}</div>`, redan = robot.sant[robot.vem + "-" + robot.ton];
+  return val("Till vem?", ROBOT_VEM, "vem") + val("I vilken ton?", ROBOT_TON, "ton") + `<div class="brev utkast"><p>${ROBOT_VEM[robot.vem][1]}<br>${ROBOT_TON[robot.ton][1]}</p></div><button class="knapp stark bred" data-robot="skicka" ${redan || !robot.kvar ? "disabled" : ""}>${!robot.kvar ? "Roboten laddar till i morgon" : redan ? "Det har alla redan fått" : "Skicka till 100 000"}</button><p class="dov">Utskick kvar i dag: ${robot.kvar}</p>`;
+}
+async function robotVal(v) {
+  if (/^(vem|ton)\d$/.test(v)) { robot[v.slice(0, 3)] = +v[3]; LJUD.pling(); return ritaFonster(); }
+  if (v === "vidare") { robot.nu = null; return ritaFonster(); }
+  if (v === "skicka") {
+    if (robot.skickar || !robot.kvar) return;
+    const dag = S.dag; robot.kvar--; robot.sant[robot.vem + "-" + robot.ton] = 1; robot.skickar = true; robot.skickat = 0; nyssKlar = true; kostaOvertid(); ritaFonster();
+    while (robot.skickat < 100000 && S.dag === dag && S.arbetar) {
+      await vanta(110); robot.skickat = Math.min(100000, robot.skickat + slump(1500, 5200)); orord = 0;
+      const a = $("antal"); if (a) { a.textContent = femsiffrigt(robot.skickat); a.parentNode.querySelector("i").style.width = robot.skickat / 1000 + "%"; }
+    }
+    robot.skickar = false; if (S.dag !== dag || !S.arbetar) return;
+    const ko = robot.ko[robot.vem] ||= blanda(ROBOT_SVAR[robot.vem]); robot.svar = ko.splice(0, 2).map((x) => ({ ...x })); robot.arga = Math.round(ROBOT_TON[robot.ton][2] * slump(.8, 1.2));
+    andra({ L: 3, F: 1 }); S.gjort.utskick = (S.gjort.utskick || 0) + 1; if (ROBOT_MEJL[S.gjort.utskick - 1]) S.tillbaka.push(ROBOT_MEJL[S.gjort.utskick - 1]);
+    LJUD.pling(); if (oppet === "roboten") ritaFonster(); else notis("<b>Säljroboten</b>Två har svarat", "", 5000, () => oppna("roboten"));
+    if (S.gjort.utskick === 1) avbrott(() => sag("ovr/b-robot"));
+    return;
+  }
+  const s = robot.svar[0]; if (!s || robot.nu || (v === "sjalv" && S.E < 4)) return;
+  robot.svar.shift(); s.hur = v; robot.nu = s; nyssKlar = true; S.tid += 1; if (v === "sjalv") andra({ E: -4 });
+  andra(s[v].at(-1));
+  if (s.kop === v) { S.sma.push({ namn: `${s.fran}, en licens`, riktig: true, sald: true, antal: "en licens" }); LJUD.bra(); notis("<b>Banken</b>Provisionen gick till roboten", "", 5000); } else LJUD.pling();
+  ritaFonster();
+}
 const ringda = {}, blanda = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 async function ringKund(i) {
   let k = CRM_SAMTAL[i]; nyssKlar = true; kostaOvertid();
@@ -307,7 +348,7 @@ async function ringKund(i) {
       if (!S.gjort.affar) await sag("ring/b-affar"); S.gjort.affar = true;
       await gar(); notis(`<b>Banken</b>Provision: ${kr(pengar)}`, "", 6000, () => oppna("banken"));
     }
-    ritaFonster();
+    ritaFonster(); if (Object.keys(ringda).length === CRM.length) installeraRobot();
   });
 }
 async function crmVal(v) {
@@ -362,9 +403,9 @@ function ritaPoker() {
   const saknas = I.hyra - S.konto - I.lon, trott = S.overtid && S.E < I.overtid, kan = S.konto >= Poker.INSATS + Poker.HOGT && !trott;
   const topp = `<dl class="siffror"><dt>På kontot</dt><dd>${kr(S.konto)}</dd><dt>${saknas > 0 ? "Saknas till hyran" : "Hyran är räddad, om du slutar nu"}</dt><dd class="${saknas > 0 ? "rodtext" : ""}">${saknas > 0 ? kr(saknas) : "✓"}</dd></dl>`;
   if (!giv) return topp + `<p></p><div class="filt"><p class="besked">${trott ? "Du orkar inte mer i dag." : kan ? "Bordet är ledigt." : "Kortet nekades."}</p></div><div class="rad"><button data-kort="ny" ${kan ? "" : "disabled"}>Ge kort<small>insats ${kr(Poker.INSATS)}</small></button></div>`;
-  const visa = utfall && utfall.slut !== "lade" && utfall.slut !== "bluff", hand = (v) => Poker.HANDER[v[0]].toLowerCase(), namn = POKER_NAMN[motst % POKER_NAMN.length];
+  const visa = utfall && utfall.slut !== "lade" && utfall.slut !== "bluff", hand = Poker.beskriv, mina = Poker.ihop([...giv.jag, ...giv.bord]), namn = POKER_NAMN[motst % POKER_NAMN.length];
   const text = !utfall ? `Du har ${hand(Poker.varde([...giv.jag, ...giv.bord]))}.` : { lade: `Du lade dig. ${kr(-utfall.netto)} borta.`, bluff: `${namn} lade sig. Du vann ${kr(utfall.netto)}.`, vann: `Du vann ${kr(utfall.netto)}! ${namn} hade ${hand(utfall.den)}.`, forlorade: `Du förlorade ${kr(-utfall.netto)}. ${namn} hade ${hand(utfall.den)}.`, lika: "Lika. Alla får tillbaka sitt." }[utfall.slut];
-  return topp + `<p></p><div class="filt"><p>${namn}</p>${giv.den.map((k) => Poker.kortHTML(k, !visa)).join("")}<p>Bordet</p>${giv.bord.map((k) => Poker.kortHTML(k)).join("")}<p>Du</p>${giv.jag.map((k) => Poker.kortHTML(k)).join("")}<p class="besked">${text}</p></div><div class="rad">${utfall ? `<button data-kort="ny" ${kan ? "" : "disabled"}>${trott ? "Orkar inte" : kan ? "Ge kort igen" : "Kortet nekades"}</button>` : `<button data-kort="lagg">Lägg dig</button><button data-kort="litet">Satsa<small>${kr(Poker.LAGT)}</small></button><button data-kort="stort">Satsa stort<small>${kr(Poker.HOGT)}</small></button>`}</div>`;
+  return topp + `<p></p><div class="filt"><p>${namn}</p>${giv.den.map((k) => Poker.kortHTML(k, !visa)).join("")}<p>Bordet</p>${giv.bord.map((k) => Poker.kortHTML(k, false, mina(k))).join("")}<p>Du</p>${giv.jag.map((k) => Poker.kortHTML(k, false, mina(k))).join("")}<p class="besked">${text}</p></div><div class="rad">${utfall ? `<button data-kort="ny" ${kan ? "" : "disabled"}>${trott ? "Orkar inte" : kan ? "Ge kort igen" : "Kortet nekades"}</button>` : `<button data-kort="lagg">Lägg dig</button><button data-kort="litet">Satsa<small>${kr(Poker.LAGT)}</small></button><button data-kort="stort">Satsa stort<small>${kr(Poker.HOGT)}</small></button>`}</div>`;
 }
 function pokerVal(v) {
   if (v === "ny") { kostaOvertid(); giv = Poker.nyGiv(); utfall = null; motst++; LJUD.pling(); }
@@ -383,6 +424,7 @@ $("fonster").addEventListener("click", (e) => {
   if (b.dataset.crm) return crmVal(b.dataset.crm);
   if (b.dataset.cell) { rapport.rader[b.dataset.cell].v += +b.dataset.d; LJUD.pling(); return ritaFonster(); }
   if (b.dataset.rapport) return rapportVal(b.dataset.rapport);
+  if (b.dataset.robot) return robotVal(b.dataset.robot);
   if (b.dataset.kort) return pokerVal(b.dataset.kort);
   if (b.dataset.sok) { S.sagt.jobbsajt = 1; stang(); avbrott(async () => { await sag("ovr/jobbsajt"); andra({ F: -5 }); await gar(); }); }
 });
@@ -525,13 +567,14 @@ async function jobba({ chef = false, hr = false } = {}) {
   $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
   const nya = [...S.tillbaka.splice(0), ...(MEJL[S.dag] || [])];
   if (S.dag === 6 && S.gjort.v1 === "hogst") nya.push(EXTRA_KONTROLL);
-  crmTryckt = false; nyRapport();
+  crmTryckt = false; nyRapport(); robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
   // Dialogerna svalnar av sig själva, så knappen går att trycka på igen
   if (S.dag % 2) crm.forEach((r, i) => { if (r[1] === "Dialog pågår") r[1] = ringda[i] || CRM[i][1]; });
   if (S.fNatt) { andra({ F: S.fNatt }); S.fNatt = 0; }
   schema = nya.map((m, i) => ({ vid: i ? slump(.05, .7) * I.dag : slump(2, 5), gor: () => nyttMejl(m) }));
   if (rapport) schema.push({ vid: I.dag * slump(.1, .4), rapport: true, gor: () => { LJUD.pling(); notis("<b>Rapporten</b>Summan stämmer inte", "", 5000, () => oppna("rapporten")); } });
   if (S.dag === 2) schema.push({ vid: I.dag * slump(.1, .5), rapport: true, gor: () => { LJUD.pling(); notis("<b>Tratten</b>8 kunder utan aktivitet", "", 5000, () => oppna("tratten")); } });
+  if (!S.robot) schema.push({ vid: I.dag * slump(.3, .45), besok: true, gor: installeraRobot });
   if (chef) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn("chef") });
   if (hr) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn("pernilla") });
   // Dagar utan besök kan det ändå gå någon i korridoren
@@ -771,6 +814,19 @@ const ljudText = () => $("ljudKnapp").setAttribute("aria-checked", ljudPa); ljud
 let hall = 0; $("klocka").addEventListener("pointerdown", () => { hall = setTimeout(spola, 900); }); for (const h of ["pointerup", "pointerleave", "pointercancel"]) $("klocka").addEventListener(h, () => clearTimeout(hall));
 $("klocka").addEventListener("contextmenu", (e) => e.preventDefault());
 $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
+// Hoppa till en dag, för den som testar. Det man redan har gjort följer med, resten fylls i som om man hade spelat.
+if (I.dagval) {
+  $("dagval").hidden = false; $("dagval").querySelector("select").innerHTML = '<option value="">Välj dag</option>' + Object.keys(DAGNAMN()).map((d) => `<option value="${d}">${DAGNAMN()[d]}</option>`).join("");
+  $("dagval").querySelector("select").onchange = (e) => { if (!e.target.value) return; try { sessionStorage.setItem("konto-dag", JSON.stringify({ dag: +e.target.value, gjort: S.gjort, affar: S.affarer[0] })); } catch { return; } borjaOm(); };
+}
+function DAGNAMN() { const d = {}; for (let i = 1; i <= 10; i++) d[i] = `Vecka ${i > 5 ? 2 : 1}, ${DAGAR[(i - 1) % 5]}`; return d; }
+function hoppaTill({ dag, gjort, affar }) {
+  const ta = (fran, k, annars) => { if (dag > fran) S.gjort[k] = gjort[k] ?? annars; };
+  ta(2, "behov", true); ta(5, "v1", "mitt"); if (S.gjort.v1 !== "lagst") ta(7, "anteckningar", "jag");
+  if (dag > 5) { S.affarer.push({ namn: "Nordvik Industri", v: affar?.v || 4, dod: dag > 9 }); S.L = 20; }
+  if (dag > 1) S.robot = true;
+  return dag;
+}
 const autoText = () => $("autoKnapp").setAttribute("aria-checked", autoPa); autoText();
 $("autoKnapp").onclick = () => { autoPa = !autoPa; spara("konto-auto", autoPa); autoText(); };
 $("ljudKnapp").onclick = () => { ljudPa = !ljudPa; spara("konto-ljud", ljudPa); ljudText(); if (ljudPa) forhamtaRoster(); else { rost?.kalla.stop(); if (rundtur) $("turtext").hidden = false; } };   // Texten fortsätter i samma takt, men tyst
@@ -781,8 +837,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { pau
   if (new URLSearchParams(location.search).has("ratten") || location.hash === "#ratten") return rattssalen();
   let om = null; try { om = sessionStorage.getItem("konto-om"); sessionStorage.removeItem("konto-om"); } catch { /* privat läge */ }
   if (om) S.namn = om; else await loggaIn();
-  for (S.dag = 1; S.dag <= 10; S.dag++) {
-    if (S.dag > 1) { S.E = Math.min(100, S.E + I.natt * (S.dag === 6 ? 3 : 1)); visaMatare(); }
+  let fran = 1; try { const h = JSON.parse(sessionStorage.getItem("konto-dag")); sessionStorage.removeItem("konto-dag"); if (h && om) fran = hoppaTill(h); } catch { /* börjar på måndag */ }
+  for (S.dag = fran; S.dag <= 10; S.dag++) {
+    if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt * (S.dag === 6 ? 3 : 1)); visaMatare(); }
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
     S.tid = 0; visaTid(); visaIkoner();
     await visaDag(); landa(); await DAG[S.dag]();

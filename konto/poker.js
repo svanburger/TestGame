@@ -37,7 +37,12 @@ const Poker = (() => {
     const c = jamfor(jag, den);
     return { netto: c > 0 ? INSATS + satsat : c < 0 ? -INSATS - satsat : 0, slut: c > 0 ? "vann" : c < 0 ? "forlorade" : "lika", jag, den };
   }
-  const kortHTML = (k, dolt) => dolt ? `<span class="kort baksida"></span>` : `<span class="kort${k.f === 1 || k.f === 2 ? " rott" : ""}"><b>${RANG[k.r] || k.r}</b>${FARG[k.f]}</span>`;
-  return { INSATS, LAGT, HOGT, HANDER, nyGiv, avgor, varde, jamfor, kortHTML };
+  // "par i sexor", och vilka kort det är som hör ihop
+  const FLERA = { 2: "tvåor", 3: "treor", 4: "fyror", 5: "femmor", 6: "sexor", 7: "sjuor", 8: "åttor", 9: "nior", 10: "tior", 11: "knektar", 12: "damer", 13: "kungar", 14: "ess" };
+  const EN = { 11: "knekt", 12: "dam", 13: "kung", 14: "ess" };
+  const beskriv = (v) => v[0] === 0 ? `inget par, bara ${EN[v[1]] || v[1]} som högst` : v[0] === 2 ? `två par, ${FLERA[v[1]]} och ${FLERA[v[2]]}` : [1, 3, 7].includes(v[0]) ? `${HANDER[v[0]].toLowerCase()} i ${FLERA[v[1]]}` : HANDER[v[0]].toLowerCase();
+  const ihop = (kort) => { const s = varde(kort)[0]; return (k) => [4, 5, 6, 8].includes(s) || kort.filter((x) => x.r === k.r).length > 1; };
+  const kortHTML = (k, dolt, med) => dolt ? `<span class="kort baksida"></span>` : `<span class="kort${k.f === 1 || k.f === 2 ? " rott" : ""}${med ? " ihop" : ""}"><b>${RANG[k.r] || k.r}</b>${FARG[k.f]}</span>`;
+  return { INSATS, LAGT, HOGT, HANDER, beskriv, ihop, nyGiv, avgor, varde, jamfor, kortHTML };
 })();
 if (typeof module !== "undefined") module.exports = Poker;
