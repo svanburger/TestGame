@@ -9,7 +9,7 @@ import {ljus, karl} from './varld.js';
 import {ALLA, NAMN, handelse} from './sorter.js';
 import {VERKTYG, verktygspris, LACK, MONSTER, TUTOR, TAK, MARKEN, MAXMARKEN, FIGURER, RUTINER, DIPLOM, MILSTOLPAR, bolag} from './affar.js';
 import {markeIkon, monsterbild} from './pynt.js';
-import {DELAR, gorMarke} from './bil.js';
+import {VILA, DELAR, gorMarke} from './bil.js';
 import {laddaFigur, figur} from './figur.js';
 import {TURER} from './turer.js';
 import {text, vem, ROSTNAMN} from './manus.js';
@@ -114,7 +114,7 @@ export function byggDepa({r, bil, framsteg, spara, kla, bytFigur, tutTyp}) {
 
   // ---------- öppna och stäng ----------
   async function oppna(sen, start = 'verktyg') {
-    if (pa) return; if (!s) byggRum(); narStangd = sen; pa = true; hem = bil.g.parent; plan.add(bil.g); bil.g.position.set(0, .06, 0); bil.kaross.rotation.set(0, 0, 0); bil.kaross.position.y = 0; vrid = -2; mal = -.42; tid = 0; flik = start; scen = null; const f = framsteg();
+    if (pa) return; if (!s) byggRum(); narStangd = sen; pa = true; hem = bil.g.parent; plan.add(bil.g); bil.g.position.set(0, .06, 0); bil.kaross.rotation.set(0, 0, 0); bil.kaross.position.y = 0; bil.satt(VILA); vrid = -2; mal = -.42; tid = 0; flik = start; scen = null; const f = framsteg();
     document.body.classList.add('depa'); $('depa').hidden = false; $('depa-upph').hidden = true; $('depa-butik').hidden = false; sagText(''); kla(); fyllHylla(f); fyll(); L.fart(0, 0); L.armljud(0); for (const n of ['yngve', 'gunbritt']) if (figurer[n]) figurer[n].visible = false; stall('borje', 'borje'); stall(f.figur, 'jag');
   }
   function stang() { if (!pa) return; pa = false; scen = null; hem.add(bil.g); document.body.classList.remove('depa'); $('depa').hidden = true; spara(); const k = narStangd; narStangd = null; k?.(); }
