@@ -206,13 +206,21 @@ olika strategier. **[A]**
 | **Bästisen** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
 | **Stjärnan** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
 | **Ville Vesslan** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
-| **Dimman** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
+| **Dima N.** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
 
 - Man kan låna allas strategier. **[F]**
 - Kollegorna minns. Den man körde över på nivå 1 kan bli ens chef på
   nivå 3. **[F]**
 - Figurerna är typer och ska inte gå att känna igen som riktiga personer.
   **[F]**
+
+### Chefen
+
+- Artig, karismatisk och med pondus, men en riktig narcissist. Han saknar
+  empati, bryr sig bara om resultat och slickar uppåt. **[A]**
+- Därför använder han inövade klyschor som (tycker han) passar i de flesta
+  sammanhang. **[A]** Han minns inte vad man heter. **[F]**
+- Han avslutar varje fredagsmöte med en ny peppande fras. **[A]**
 
 ## 7. Karriärstegen
 

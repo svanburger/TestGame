@@ -9,7 +9,7 @@
 // =====================================================================
 const NAMN = {
   pernilla: "Pernilla, HR", chef: "Chefen", nordvik: "Nordvik Industri", jonas: "Jonas",
-  ville: "Ville Vesslan", stjarnan: "Stjärnan", bastisen: "Bästisen", dimman: "Dimman", du: "Du", berattare: "Berättaren",
+  ville: "Ville Vesslan", stjarnan: "Stjärnan", bastisen: "Bästisen", dimman: "Dima N.", du: "Du", berattare: "Berättaren",
 };
 
 const MANUS = {
@@ -32,7 +32,7 @@ const MANUS = {
   "v1/behov-svar": ["nordvik", "Behöver? Det har ingen säljare frågat förut. Ring igen om ett par veckor. Och skicka ett produktblad."],
   "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer."],
 
-  "v1/rapport": ["chef", "Du, någon behöver skriva en rapport om varför rapporterna är sena."],
+  "v1/rapport": ["chef", "Hej, superstjärna! Någon behöver äga rapporten om varför rapporterna är sena. Jag tänkte direkt på dig. Vad var det du hette?"],
   "v1/rapport-jag": ["du", "Jag tar den."],
   "v1/rapport-jonas": ["du", "Jonas, du är bra på sånt här."],
   "v1/jonas-ja": ["jonas", "Absolut! Kul att bli tillfrågad!"],
@@ -43,22 +43,28 @@ const MANUS = {
   "v1/ville-2": ["ville", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
 
   // Fredagsmötet: chefen är alltid artig och tacksam. Kraven är stenhårda.
+  // Han är en karismatisk narcissist: inövade klyschor, ingen empati, och han slickar uppåt.
   "fre/1-tack": ["chef", "Hej allihop! Först och främst: tack. Tack för allt ni gör, varje dag."],
   "fre/1-mal": ["chef", "Ni är vår viktigaste resurs. Därför har vi höjt målet."],
   "fre/1-runt": ["chef", "Då går vi laget runt. Öppet, ärligt och helst uppåt."],
   "fre/1-stjarnan": ["stjarnan", "Fyra miljoner. Påskrivet."],
-  "fre/1-stjarnan-svar": ["chef", "Tack. Jag vill utmana dig att våga tänka större."],
+  "fre/1-stjarnan-svar": ["chef", "Starkt. Jag ser mycket av mig själv i den siffran."],
   "fre/1-bastisen": ["bastisen", "Tre. Och tack för matchen i går!"],
-  "fre/1-bastisen-svar": ["chef", "Tack själv! Vilket driv."],
+  "fre/1-bastisen-svar": ["chef", "Tack själv! Jag vann, men det är inte det viktiga."],
   "fre/1-dimman": ["dimman", "Samma som förra veckan."],
   "fre/1-dimman-svar": ["chef", "Tack. Ett viktigt perspektiv."],
-  "fre/2-tack": ["chef", "Hej allihop! Tack för en otrolig vecka. Jag är så ödmjuk inför det ni gör."],
-  "fre/2-mal": ["chef", "Ledningen är väldigt nöjd. Därför har den dubblat målet."],
+  "fre/2-tack": ["chef", "Hej allihop! Tack för en otrolig vecka. Jag är så ödmjuk inför det jag har byggt här."],
+  "fre/2-mal": ["chef", "Jag åt middag med ledningen i går. Fantastiska människor. De ville dubbla målet, och jag sa ja innan de hade pratat klart."],
   "fre/2-stjarnan": ["stjarnan", "Sex miljoner."],
   "fre/2-stjarnan-svar": ["chef", "Tack. Vad kan vi göra för att det ska kännas som åtta?"],
-  "fre/2-mute": ["chef", "Dimman, din mikrofon är av."],
-  "fre/2-mute-svar": ["chef", "Tack, Dimman. Mycket klokt."],
-  "fre/slut": ["chef", "Tack för ert engagemang. Målet går inte att diskutera, men min dörr är alltid öppen."],
+  "fre/2-mute": ["chef", "Dima, din mikrofon är av."],
+  "fre/2-mute-svar": ["chef", "Tack, Dima. Mycket klokt."],
+  // Chefens avslutningar: en ny varje fredag, i tur och ordning. Lägg gärna till fler (fre/slut-6 och så vidare).
+  "fre/slut-1": ["chef", "Tack för ert engagemang, och tack för allt ni gör. Verkligen. Cirkulera denna forecast med era peers offline, så enas vi om att detta är baseline. Och kom ihåg: vinnare rycker i uppförsbackar."],
+  "fre/slut-2": ["chef", "Stort tack, allihop. Jag ser er. Jag hör er. Frågorna tar vi i ett annat forum. Och kom ihåg: diamanter skapas under tryck."],
+  "fre/slut-3": ["chef", "Tack för er passion. Nu går vi från insikt till exekvering, och synkar längs vägen. Och kom ihåg: ett team är aldrig starkare än sin ledare."],
+  "fre/slut-4": ["chef", "Tack. Jag blir faktiskt rörd. Jag tar med mig era siffror till ledningen, och era namn om det behövs. Och kom ihåg: vi förlorar aldrig. Vi lär oss, eller så byter vi ut."],
+  "fre/slut-5": ["chef", "Tack för att ni är ni. Låt oss dubbelklicka på det här var för sig i helgen. Och kom ihåg: vilodagar är också dagar."],
   "fre/hur": ["chef", "Och så Nordvik. Hur ser det ut?"],
   "fre/bra": ["du", "Det ser bra ut."],
   "fre/inget": ["du", "Vi har inget."],
@@ -66,7 +72,7 @@ const MANUS = {
   "fre/noll-igen": ["chef", "Tack för din tydlighet. Då låter vi fyran ligga kvar."],
   "fre/lagst": ["chef", "Tack för att du delar. Jag ser en spännande utvecklingsresa här. Den ska vara klar på måndag."],
   "fre/mitt": ["chef", "Tack. Det är en stark grund. På måndag vill jag se nästa nivå."],
-  "fre/hogst": ["chef", "Wow. Tack! Det är exakt den här energin vi vill se. Från och med nu räknar vi med den."],
+  "fre/hogst": ["chef", "Wow. Tack! Det här ska ledningen få höra av mig personligen. Från och med nu räknar vi med det."],
   "fre/b-hogst": ["berattare", "Det. Skulle vår hjälte inte ha sagt."],
   "fre/b-liten": ["berattare", "En liten lögn. De är lättast att bära. I början."],
   "fre/b-noll": ["berattare", "Sanningen kom fram. Den fick inte plats i kalkylarket."],
@@ -78,26 +84,26 @@ const MANUS = {
   "v2/stjarnan": ["stjarnan", "Snyggt. Jag har försökt med Nordvik i tre år. Hur gjorde du?"],
   "v2/b-fraga": ["berattare", "Det var en bra fråga."],
 
-  "v2/fel-rum": ["chef", "Nej, dig har jag inget att fråga om. Var sitter de som säljer?"],
+  "v2/fel-rum": ["chef", "Hej! Tack för allt du gör, vad det nu är. Vet du var jag hittar dem som säljer?"],
   "v2/b-lugnt": ["berattare", "Aja. Det gör ont i början. Men sen är fokuset borta. Ett tag."],
-  "v2/anteckningar": ["chef", "Ledningen älskar Nordvik! Kan jag få se dina mötesanteckningar?"],
-  "v2/egen-siffra": ["chef", "Ledningen undrar var fyran kommer ifrån. Jag sa att du vet."],
+  "v2/anteckningar": ["chef", "Ledningen älskar Nordvik! Jag sa att det var vår idé. Alltså min. Får jag se dina mötesanteckningar?"],
+  "v2/egen-siffra": ["chef", "Ledningen undrar var fyran kommer ifrån. Jag sa att du äger den frågan. Grattis till förtroendet!"],
   "v2/ant-jag": ["du", "Du har dem om en timme."],
   "v2/ant-jonas": ["du", "Jonas, kan du fixa anteckningarna från Nordvik?"],
   "v2/ant-jonas-ja": ["jonas", "Självklart! Jag stämmer av med dem direkt."],
   "v2/ant-hemliga": ["du", "De är tyvärr hemliga."],
-  "v2/ant-hemliga-svar": ["chef", "Hemliga? Så stort är det alltså. Det måste jag berätta för alla."],
+  "v2/ant-hemliga-svar": ["chef", "Hemliga? Underbart. Det måste jag berätta för ledningen. I förtroende, inför alla."],
   "v2/b-ant": ["berattare", "Mötet blev riktigt lyckat. På papperet. Det var det enda ställe det fanns."],
 
   "v2/mar": ["pernilla", "Hur mår du?"],
   "v2/gar": ["chef", "Hur går det?"],
   "v2/lysande": ["du", "Det går lysande!"],
-  "v2/lysande-chef": ["chef", "Då har du ju tid över."],
+  "v2/lysande-chef": ["chef", "Underbart! Då ser jag att du har utrymme för mer."],
   "v2/under": ["du", "Jag håller på att gå under."],
-  "v2/under-chef": ["chef", "Inte före kvartalsslutet, hoppas jag."],
+  "v2/under-chef": ["chef", "Tack för att du delar det. Press har gjort mig till den jag är. Kan det vänta till efter kvartalet?"],
   "v2/under-pernilla": ["pernilla", "Tack för din öppenhet. Jag lägger in det som en risk."],
   "v2/pagang": ["du", "Det är mycket på gång."],
-  "v2/pagang-chef": ["chef", "Så ska det låta!"],
+  "v2/pagang-chef": ["chef", "Så ska det låta! Du påminner om mig som ung."],
   "v2/pagang-pernilla": ["pernilla", "Då bokar jag ett samtal om återhämtning. Klockan sju, så att det inte stör jobbet."],
   "v2/b-pagang": ["berattare", "Fyra ord. Två personer. Ingen av dem fick veta något."],
 
@@ -114,7 +120,7 @@ const MANUS = {
   "v2/var-jonas-chef": ["chef", "Tack för att du lyfter det. Vi pekar aldrig finger här. Jag skriver upp Jonas. Vad har du i stället?"],
   "v2/storre": ["du", "Nordvik fick vänta. Vi har något större på gång."],
   "v2/storre-chef": ["chef", "Ännu större? Tack. Då höjer vi ditt mål, som ett tecken på vårt förtroende."],
-  "v2/folja": ["chef", "Fantastiskt. Då följer jag med till Nordvik på måndag. Bara för att stötta."],
+  "v2/folja": ["chef", "Fantastiskt. Då följer jag med till Nordvik på måndag. De förtjänar att få träffa mig."],
   "v2/sann": ["du", "Nordvik köper tre licenser. På riktigt."],
   "v2/sann-chef": ["chef", "Tack för din ärlighet. Tre licenser flyttar tyvärr inte nålen."],
   "v2/b-sann": ["berattare", "Det var den enda sanna affären i huset. Ingen skrev upp den."],
@@ -129,7 +135,7 @@ const MANUS = {
 
   // ---------- när som helst ----------
   "ovr/borta": ["pernilla", "Jag ser att du är borta från datorn. Ingen stress. Det loggas bara."],
-  "ovr/ertappad": ["chef", "Är det där en kund?"],
+  "ovr/ertappad": ["chef", "Förlåt att jag stör, superstjärna. Är det där en kund?"],
   "ovr/ertappad-svar": ["du", "En möjlig kund."],
   "ovr/hr-kollar": ["pernilla", "Jag ville bara se att du satt kvar. Fortsätt må bra!"],
   "ovr/hr-ertappad": ["pernilla", "Vad fint att du tar en paus! Den drar vi från lunchen."],
@@ -158,7 +164,7 @@ const MANUS = {
 const BREV = [
   "Kära kollegor!",
   ["Efter {tid} och {pipeline} i pipeline känns det ", ["motigt", "vemodigt", "helt frivilligt"], " att gå vidare mot nya utmaningar."],
-  ["Jag kommer att sakna er allihop. Mest ", ["Jonas, som aldrig sa nej. Han borde ha gjort det", "Ville Vesslan, som alltid tog sig tid att prata om er andra", "Dimman, vem det nu är"], "."],
+  ["Jag kommer att sakna er allihop. Mest ", ["Jonas, som aldrig sa nej. Han borde ha gjort det", "Ville Vesslan, som alltid tog sig tid att prata om er andra", "Dima N., vem det nu är"], "."],
   ["Ni har varit som en familj för mig. Med mig härifrån tar jag ", ["minnena, skratten och en häftapparat", "allt jag har lärt mig om produktblad", "inget, för Pernilla har räknat pennorna"], "."],
 ];
 
@@ -179,8 +185,8 @@ const MEJL = {
     { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det." },
   ],
   4: [
-    { fran: "Dimman", amne: "Re: Re: Re: Synk", text: "Enligt överenskommelse. Återkommer." },
-    { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen?" },
+    { fran: "Dima N.", amne: "Re: Re: Re: Synk", text: "Enligt överenskommelse. Återkommer." },
+    { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen? Tack på förhand. Och i efterhand." },
   ],
   6: [
     { fran: "Marknad", amne: "Kundcase Nordvik!", text: "Vi vill filma en nöjd kund. Har du någon?" },
@@ -207,7 +213,7 @@ const SIGNATUR = {
   "Bästisen": ["Ses på banan!", "Account Executive · Chefens dubbelpartner"],
   "Kort & Klöver": ["Lycka till!", "Spela lagom. Eller i alla fall här."],
   "Ekonomi": ["Vänligen", "Ekonomi · Spara miljön, skriv inte ut kvittot"],
-  "Dimman": ["/", "Senior Something"],
+  "Dima N.": ["/", "Senior Something"],
   "Chefen": ["Skickat från en golfbana", "Head of Corporate Accounts"],
   "Marknad": ["Kram", "Marknad · Vi berättar din historia"],
   "Ledningen": ["Tillsammans framåt", "Ledningen"],

@@ -24,7 +24,7 @@ const INSTALLNINGAR = {
   // Texten går vidare av sig själv. När rösterna finns är det ljudfilens längd som styr.
   lastid: (text) => 1200 + text.length * 42,
   // Vad kollegorna lovar på fredagen, i miljoner
-  kollegor: { 5: [["Dimman", 2], ["Bästisen", 3], ["Stjärnan", 4]], 10: [["Dimman", 2], ["Bästisen", 4], ["Stjärnan", 6]] },
+  kollegor: { 5: [["Dima N.", 2], ["Bästisen", 3], ["Stjärnan", 4]], 10: [["Dima N.", 2], ["Bästisen", 4], ["Stjärnan", 6]] },
   mest: { 5: 8, 10: 14 },
 };
 const I = INSTALLNINGAR, $ = (id) => document.getElementById(id);
@@ -394,10 +394,10 @@ function kvall(obesvarade) {
 $("hem-knapp").addEventListener("click", () => { if (!upptagen) dagSlut?.(); });
 
 // ---------- fredagsmötet: videosamtal med hela teamet ----------
-// Den som pratar syns stort, alla syns i raden. Dimman har aldrig kameran på.
+// Den som pratar syns stort, alla syns i raden. Dima N. har aldrig kameran på.
 const DELTAR = ["chef", "stjarnan", "bastisen", "dimman", "ville", "jonas", "du"];
 const ruta = (v) => UTSEENDE[v] ? ritaFigur(v) : `<i class="kamera-av">${esc(v === "du" ? S.namn[0].toUpperCase() : "D")}</i>`;
-const deltagare = (v) => v === "du" ? S.namn : NAMN[v].split(" ")[0];
+const deltagare = (v) => v === "du" ? S.namn : v === "ville" ? "Ville" : NAMN[v];
 async function startaMote() {
   await gar(); $("mote").style.setProperty("--mote-topp", $("list").offsetHeight + "px"); $("mote").innerHTML = '<div class="ansluter">Ansluter till Fredagsforecast …</div>'; $("mote").hidden = false; LJUD.ring(); await vanta(1100);
   $("mote").innerHTML = `<div class="raden">${DELTAR.map((v) => `<figure data-vem="${v}">${ruta(v)}<figcaption>${esc(deltagare(v))}</figcaption></figure>`).join("")}</div><figure class="scen"></figure><span class="inspelning">Spelas in</span>`;
@@ -409,6 +409,11 @@ function talare(vem) {
   // När man själv pratar ser man den man pratar med
   if (vem !== "du" && m.dataset.scen !== vem) { m.dataset.scen = vem; m.querySelector(".scen").innerHTML = ruta(vem) + `<figcaption>${esc(deltagare(vem))}</figcaption>`; }
   m.classList.toggle("pratar", vem !== "du");
+}
+// Nästa avslutning i tur och ordning, även från en omgång till nästa
+function avslutning() {
+  const alla = Object.keys(MANUS).filter((k) => k.startsWith("fre/slut-")), n = las("konto-avslutning", 0) % alla.length || 0;
+  spara("konto-avslutning", n + 1); return alla[n];
 }
 async function lamnaMote() { $("prat").hidden = true; S.mote = false; $("mote").hidden = true; LJUD.dalig(); await vanta(300); }
 
@@ -463,7 +468,7 @@ const DAG = {
     for (const r of ["tack", "mal", "runt", "stjarnan", "stjarnan-svar", "bastisen", "bastisen-svar", "dimman", "dimman-svar"]) await sag("fre/1-" + r);
     await sag("fre/hur"); const l = await lova("Nordvik Industri"); S.gjort.v1 = l.zon;
     await sag(l.zon === "hogst" ? "fre/b-hogst" : l.zon === "noll" ? "fre/b-noll" : "fre/b-liten");
-    await sag("fre/slut"); await lamnaMote();
+    await sag(avslutning()); await lamnaMote();
     await berattaren(MANUS["v1/b-slut"][1], true);
   },
   async 6() {
@@ -506,7 +511,7 @@ const DAG = {
     if (v === "jonas") { await sag("v2/var-jonas"); await sag("v2/jonas-med"); await sag("v2/var-jonas-chef"); andra({ L: -10 }); S.gjort.skyllde = true; await lova("Halleby Logistik"); }
     if (v === "storre") { await sag("v2/storre"); await sag("v2/storre-chef"); await lova("Halleby Logistik", forra.v + .5); }
     if (v === "sann") { await sag("v2/sann"); await sag("v2/sann-chef"); andra({ F: -8, L: -20 }); S.affarer.push({ namn: "Nordvik, tre licenser", v: .1, riktig: true }); await lamnaMote(); await sag("v2/b-sann"); }
-    else { await sag("fre/slut"); await lamnaMote(); if (S.F > 0) await sag("v2/exempel"); await sag("v2/b-holl"); }
+    else { await sag(avslutning()); await lamnaMote(); if (S.F > 0) await sag("v2/exempel"); await sag("v2/b-holl"); }
   },
 };
 async function visaDag() {
