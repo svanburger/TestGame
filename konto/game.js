@@ -34,7 +34,9 @@ const INSTALLNINGAR = {
   hagelMest: 4,        // Så många extra saker kan inaktiviteten ge per dag
   hrKollar: .45,       // Hur ofta HR kommer och ser efter om man lever (första gången alltid)
   start: { F: 55, L: 0, E: 75 },   // Förtroende, Luft, Energi
-  natt: 20,            // Energi man får tillbaka varje natt
+  natt: 30,            // Energi man får tillbaka varje natt
+  // Så mycket förtroende försvinner varje natt, vecka för vecka. Ingen minns gårdagen.
+  glom: [0, 1, 3, 4, 5, 6, 6],
   provision: 240,      // För varje licens man säljer genom att ringa i Tratten. Räcker en bit på hyran.
   konto: 4200, lon: 6000, tarta: 340, hyra: 12500,
   lasfart: 26,         // Millisekunder per bokstav i pratrutan
@@ -115,7 +117,9 @@ $("matare").innerHTML = Object.entries(MATARE).map(([k, n]) => `<div class="mat 
 function visaMatare() { for (const k in MATARE) { $("m" + k).querySelector("i").style.width = S[k] + "%"; $("m" + k).classList.toggle("lag", k === "L" ? S.L > 70 : S[k] < 25); } }
 function andra(o) {
   for (const k in o) {
-    const nytt = Math.max(0, Math.min(100, S[k] + o[k])), d = nytt - S[k]; S[k] = nytt;
+    // Ju högre förtroende man har, desto mindre imponerar man
+    const plus = k === "F" && o[k] > 0 ? Math.ceil(o[k] * (S.F > 85 ? .25 : S.F > 70 ? .5 : 1)) : o[k];
+    const nytt = Math.max(0, Math.min(100, S[k] + plus)), d = nytt - S[k]; S[k] = nytt;
     if (!d) continue;
     $("m" + k).querySelector("em")?.remove();
     $("m" + k).insertAdjacentHTML("beforeend", `<em>${d > 0 ? "+" : "−"}${Math.abs(d)}</em>`);
@@ -209,6 +213,21 @@ async function fraga(nyckel, alt) { landa(); await sag(nyckel, false); return va
 async function telefon(ringer = true, namn = "Nordvik Industri") {
   await gar(); $("samtal").innerHTML = "<span>📞</span><b>" + namn + "</b>" + (ringer ? "Ringer …" : "Inkommande samtal"); $("samtal").className = "ringer"; $("samtal").hidden = false;
   LJUD.ring(); await vanta(1100); $("samtal").className = ""; $("samtal").lastChild.textContent = "Samtal pågår";
+}
+// Någon ringer in. Man kan fortsätta jobba, svara eller låta det ringa ut.
+async function ringerIn(c) {
+  S.sagt["in" + c.id] = 1; const el = document.createElement("div"); el.className = "inringt"; const dag = S.dag; let svar = null;
+  el.innerHTML = `<span>📞</span><p><b>${c.namn}</b>Ringer dig …</p><button type="button" class="svara">Svara</button><button type="button" class="avvisa">Låt det ringa</button>`;
+  el.onclick = (e) => { const b = e.target.closest("button"); if (b && !upptagen && !paus && !last_()) svar = b.className; };
+  $("yta").append(el);
+  for (let i = 0; i < 90 && !svar && S.arbetar && S.dag === dag && !hopp; i++) { if (i % 18 === 0 && !upptagen) LJUD.ring(); await vanta(100); if (iFokus() || upptagen) i--; }
+  el.remove(); if (S.dag !== dag || !S.arbetar) return;
+  if (svar !== "svara") { utfall(c.missad); return notis(`<b>Missat samtal: ${c.namn}</b>${c.missad.efter}`, "", 6500); }
+  nyssKlar = true; kostaOvertid();
+  await avbrott(async () => {
+    const f = $("fonster").hidden; $("fonster").hidden = true; NAMN.kund = c.namn; await telefon(false, c.namn); await korSteg(c.steg);
+    $("prat").hidden = true; $("samtal").lastChild.textContent = "Samtalet avslutades"; await vanta(700); lagtPa(); await gar(); S.tid += 2; S.gjort.svarat = (S.gjort.svarat || 0) + 1; $("fonster").hidden = f; ritaFonster();
+  });
 }
 const lagtPa = () => { $("samtal").hidden = true; };
 
@@ -394,7 +413,7 @@ async function ringKund(i) {
     await sag("ring/" + k.svar);
     $("prat").hidden = true; $("samtal").lastChild.textContent = "Samtalet avslutades"; k.kop ? LJUD.bra() : LJUD.dalig(); await vanta(800); lagtPa();
     underTiden = 0; ringda[i] = crm[i][1] = k.efter; S.tid += 3; S.gjort.ringt = (S.gjort.ringt || 0) + 1;
-    andra({ E: -5 + S.kan.system, L: -2 }); if (k.ger) andra(k.ger);
+    andra({ E: -4 + S.kan.system, L: -2 }); if (k.ger) andra(k.ger);
     if (k.kop) {
       const pengar = k.kop[0] * I.provision * (1 + S.titel); S.salt += k.kop[0] * .012; S.gjort.sald = (S.gjort.sald || 0) + 1;
       S.sma.push({ namn: `${CRM[i][0]}, ${k.kop[1]}`, riktig: true, sald: true, antal: k.kop[1] }); S.konto += pengar; if (k.mejl) S.tillbaka.push(k.mejl === true ? AFFAR_MEJL : k.mejl);
@@ -678,6 +697,8 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   if (rapport) schema.push({ vid: I.dag * slump(.1, .4), rapport: true, gor: () => { LJUD.pling(); notis("<b>Rapporten</b>Summan stämmer inte", "", 5000, () => oppna("rapporten")); } });
   if (S.dag === 2) schema.push({ vid: I.dag * slump(.1, .5), rapport: true, gor: () => { LJUD.pling(); notis("<b>Tratten</b>8 kunder utan aktivitet", "", 5000, () => oppna("tratten")); } });
   if ([6, 11, 16, 21].includes(S.dag) && typeof CRM_FLER !== "undefined") schema.push({ vid: I.dag * slump(.1, .3), rapport: true, gor: () => { LJUD.pling(); notis("<b>Tratten</b>Fyra nya kunder att ringa", "", 5000, () => oppna("tratten")); } });
+  const ringer = blanda(INRINGT.filter((c) => c.fran <= S.dag && c.till >= S.dag && !S.sagt["in" + c.id] && (!c.om || c.om(S)))).sort((a, b) => /^evert/.test(b.id) - /^evert/.test(a.id)).slice(0, S.dag < 2 ? 1 : Math.random() < .45 ? 2 : 1);
+  ringer.forEach((c, i) => schema.push({ vid: I.dag * (slump(.2, .4) + i * .35), rapport: true, gor: () => ringerIn(c) }));
   if (!S.robot) schema.push({ vid: I.dag * slump(.3, .45), besok: true, gor: installeraRobot });
   if (chef) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn("chef") });
   if (hr) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn("pernilla") });
@@ -698,7 +719,7 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   // Den som slår i botten två dagar i rad orkar inte tillbaka
   S.nollor = S.E <= 0 ? (S.nollor || 0) + 1 : 0; if (S.nollor > 1) S.slut ||= "utbrand";
   if (S.gjort.erbjudande === "ja") S.slut ||= "nyttjobb";
-  for (const n of plan.kvall || []) if (S.F > 0 && !S.slut) { await tona(false); await spelaScen(n); }
+  for (const n of moteSen ? [] : plan.kvall || []) if (S.F > 0 && !S.slut) { await tona(false); await spelaScen(n); }
   if (S.F > 0 && !S.slut && !moteSen) await kvall(kvar.length + missade); else await tona(false);
   if (moteSen) for (const n of plan.morgon || []) if (sen(n) && !S.slut) await spelaScen(n);
 }
@@ -968,7 +989,7 @@ new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kväll
   if (om) await loggaInIgen(fran);
   visaMatare();
   for (S.dag = fran; S.dag <= SISTA; S.dag++) {
-    if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt); visaMatare(); }
+    if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt); S.F = Math.max(S.F > 12 ? 12 : S.F, S.F - I.glom[vecka()]); S.L = Math.max(0, S.L - 2); visaMatare(); }
     sparaSpelet();
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
     S.tid = 0; visaTid(); visaIkoner();
@@ -976,6 +997,7 @@ new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kväll
     if (S.F <= 0) { S.mote = false; $("mote").hidden = true; await gar(); LJUD.klackar(); await spelaScen("sparken"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut("sparken", brev); }
     if (S.slut) return slutet(S.slut);
     if (S.dag % 5) continue;
+    if (S.dag !== 25) for (const n of DAGPLAN[S.dag]?.kvall || []) await spelaScen(n);   // Fredagskvällen, efter mötet
     if (S.dag % 10 === 0) await hyran();
     if (S.dag >= 10 && S.dag < SISTA) await befordran();
     visaIkoner(); await helgen();

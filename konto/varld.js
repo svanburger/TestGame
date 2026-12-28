@@ -14,7 +14,7 @@ const V = {
   lon: [6000, 14000, 21000, 34000, 58000, 90000],
   provision: [1, 3, 4, 6, 8, 10],   // Så många gånger bättre provision per titel
   // De fyra vägarna uppåt, och hur stark man måste vara för titel 1–5. Man behöver flera på en gång.
-  salj: [.25, .9, 2.2, 4, 6.5], folk: [5, 9, 13, 17, 21], kan: [3, 5, 8, 10, 12], luft: [30, 40, 50, 60, 65], krav: [1, 2, 2, 3, 3],
+  salj: [.25, .9, 2.2, 4, 6.5], folk: [2, 3, 5, 6, 8], kan: [3, 5, 8, 10, 12], luft: [30, 45, 60, 70, 75], krav: [1, 2, 2, 3, 3], minF: [50, 55, 60, 62, 65],
   rik: 400000, pension: 1500000,
   kurs: { 12: 100, 13: 104, 14: 101, 15: 112, 16: 119, 17: 117, 18: 128, 19: 134, 20: 146, 21: 171, 22: 196, 23: 214, 24: 239, 25: 268, 26: 257, 27: 221, 28: 148, 29: 163, 30: 159 },
 };
@@ -34,6 +34,7 @@ function utfall(u) {
   if (minns) minnet(minns);
   Object.assign(S.gjort, u.f);
   for (const k in u.kan || {}) S.kan[k] = klamma(S.kan[k] + u.kan[k], 0, 3);
+  if (u.salt) sald(u.salt[0], u.salt[1], u.salt[2] * V.provision[S.titel]);
   if (u.sen) S.senare.push({ dag: S.dag + u.sen[0], id: u.sen[1] });
 }
 // Man får veta att någon la märke till det, men aldrig om det var bra
@@ -97,7 +98,7 @@ function svaraVal(m, i) {
   const v = i < 0 ? { e: { F: -2 }, efter: "Du hann inte svara. Det syns att du har läst.", ...m.tyst } : m.val[i];
   tystRost(); m.klar = i < 0 ? "tyst" : "val"; m.svar = v.s || ""; m.efter = v.efter || ""; nyssKlar = true; if (m !== paborjat) kostaOvertid();
   dagens[m.klar] = (dagens[m.klar] || 0) + 1; S.tid += .6; document.body.classList.remove("fokus");
-  if (i >= 0 && v.e?.E === undefined) andra({ E: -2 });
+  if (i >= 0 && v.e?.E === undefined) andra({ E: -1 });
   i < 0 ? LJUD.dalig() : LJUD.pling(); utfall(v); ritaFonster(); visaIkoner();
 }
 const ritaBeslut = (m, i) => m.las > 0 || m.las === undefined ? '<div class="beslut vantar">…</div>'
@@ -128,7 +129,7 @@ function ritaAffarer() {
 function affarVal(i) {
   const a = affaren(oppenAffar), s = S.aff[a.id], v = a.steg[s.steg].val[i]; if (affarSvar || saknar(v.kraver) || S.E < 3) return;
   const u = v.chans && Math.random() > v.chans ? v.miss : v; nyssKlar = true; kostaOvertid(); S.tid += 2;
-  if (u.e?.E === undefined) andra({ E: -3 });
+  if (u.e?.E === undefined) andra({ E: -2 });
   utfall(u); affarSvar = s.sist = u.text; dagens.affar = (dagens.affar || 0) + 1;
   if (typeof u.till === "number") { s.steg = u.till; s.nar = S.dag + (u.vanta ?? 1); LJUD.pling(); }
   else {
@@ -213,10 +214,10 @@ function introVal(j) { const u = INTRO()[introOppen].val[j][1]; S.intro[introOpp
 // ---------- banken: aktier ----------
 const kurs = () => V.kurs[klamma(S.dag, 12, 30)];
 const formogenhet = () => S.konto + S.aktier * kurs();
-const RACKER = () => { const v = formogenhet() / 6250; return v < 0 ? "i går" : v < 1 ? Math.max(0, Math.round(v * 7)) + " dagar" : v < 8 ? Math.round(v) + " veckor" : v < 60 ? Math.round(v / 4.3) + " månader" : formogenhet() < V.pension ? Math.round(v / 52) + " år" : "resten"; };
+const RACKER = () => { const v = formogenhet() / 6250; return v < 0 ? "i går" : v < 1 ? Math.max(0, Math.round(v * 7)) + " dagar" : v < 1.5 ? "en vecka" : v < 8 ? Math.round(v) + " veckor" : v < 60 ? Math.round(v / 4.3) + " månader" : formogenhet() < V.pension ? (Math.round(v / 52) < 2 ? "ett år" : Math.round(v / 52) + " år") : "resten"; };
 function ritaAktier() {
   if (S.dag < 12) return "";
-  const k = kurs(), forra = V.kurs[Math.max(12, S.dag - 1)], d = k - forra, kan = Math.floor(Math.max(0, S.konto) / k), punkter = Object.entries(V.kurs).filter(([x]) => +x <= S.dag).map(([x, y]) => `${(x - 12) * 16 + 4},${64 - y / 270 * 58}`).join(" ");
+  const k = kurs(), forra = V.kurs[Math.max(12, S.dag - 1)], d = k - forra, kan = Math.floor(Math.max(0, S.konto) / k), punkter = [...[88, 91, 86, 90, 95, 93, 97].map((y, i) => [i + 5, y]), ...Object.entries(V.kurs).filter(([x]) => +x <= S.dag)].map(([x, y]) => `${(x - 5) * 11.6 + 4},${64 - y / 270 * 58}`).join(" ");
   return `<h3 class="aktierubrik">Personalaktier i Corporate Accounts</h3><svg class="kurva" viewBox="0 0 300 68" aria-hidden="true"><polyline points="${punkter}"/></svg><dl class="siffror"><dt>Kurs i dag</dt><dd class="${d < 0 ? "rodtext" : ""}">${kr(k)}${d ? ` (${d > 0 ? "+" : "−"}${Math.abs(d)})` : ""}</dd><dt>Du äger</dt><dd>${S.aktier} st, ${kr(S.aktier * k)}</dd></dl><div class="rad"><button data-aktie="kop1" ${kan < 10 ? "disabled" : ""}>Köp 10</button><button data-aktie="kopalla" ${kan < 1 ? "disabled" : ""}>Köp för allt</button><button data-aktie="salj1" ${S.aktier < 10 ? "disabled" : ""}>Sälj 10</button><button data-aktie="saljalla" ${S.aktier < 1 ? "disabled" : ""}>Sälj allt</button></div>`;
 }
 function aktieVal(v) {
@@ -226,9 +227,9 @@ function aktieVal(v) {
 }
 
 // ---------- vägarna uppåt ----------
-const folkpoang = () => PERSONER.filter((p) => p !== "mamma").reduce((s, p) => s + Math.max(0, S.rel[p]), 0), kunpoang = () => Object.values(S.kan).reduce((a, b) => a + b, 0);
+const folkpoang = () => PERSONER.filter((p) => p !== "mamma" && S.rel[p] >= 3).length, kunpoang = () => Object.values(S.kan).reduce((a, b) => a + b, 0);
 const vagar = (t) => ["salj", "folk", "kan", "luft"].filter((v) => ({ salj: S.salt, folk: folkpoang(), kan: kunpoang(), luft: S.L })[v] >= V[v][t - 1]);
-const kvalar = (t) => t <= 5 && S.F >= (t > 3 ? 55 : 45) && vagar(t).length >= V.krav[t - 1];
+const kvalar = (t) => t <= 5 && S.F >= V.minF[t - 1] && vagar(t).length >= V.krav[t - 1];
 async function befordran() {
   const t = kvalar(S.titel + 2) && S.titel < 3 ? S.titel + 2 : S.titel + 1;
   if (t > 4) return; if (!kvalar(t)) { if (S.titel || S.dag < 15 || S.sagt.ingenBef) return; S.sagt.ingenBef = 1; return spelaScen("ingen-befordran"); }
@@ -237,7 +238,7 @@ async function befordran() {
   else S.gjort.nejtack = (S.gjort.nejtack || 0) + 1;
 }
 // Varslet: den som någon behöver får vara kvar
-const behovd = () => Object.values(S.kan).some((v) => v === 3) || S.kan.makro >= 2 || S.titel >= 3 || S.salt >= 2.5 || folkpoang() >= 14 && S.F >= 45;
+const behovd = () => Object.values(S.kan).some((v) => v === 3) || S.kan.makro >= 2 || S.titel >= 3 || S.salt >= 2.5 || folkpoang() >= 5 && S.F >= 50;
 async function varslet() {
   if (S.gjort.pekade && !["sjalv", "ingen"].includes(S.gjort.pekade) && S.gjort.pekade !== "dimman") S.gjort["borta_" + S.gjort.pekade] = 1;
   if (behovd()) return spelaScen("varsel-kvar");

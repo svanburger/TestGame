@@ -4,7 +4,7 @@ import fs from "node:fs"; import path from "node:path";
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), dir = path.join(rot, "innehall");
 const filer = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b));
 const kod = [fs.readFileSync(path.join(rot, "manus.js"), "utf8"), ...filer.map((f) => fs.readFileSync(path.join(dir, f), "utf8"))].join("\n;\n");
-const { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN } = new Function(kod + ";return { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN };")();
+const { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT } = new Function(kod + ";return { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT };")();
 let fel = 0; const F = (...a) => { fel++; console.log("FEL", ...a); };
 const REL = new Set(Object.values(FRAN)), KAN = new Set(["rapport", "pres", "system", "avtal", "makro"]);
 const VARDEN = { kvitto: ["betalt", "bluff", "arligt"], skip: ["sann", "lojal", "slug"], vdfraga: ["sann", "floskel", "lovade"], elsa: ["larde", "utnyttjade"], niklas: ["stottade", "undergravde"], chefen: ["hjalpte", "svek"], pekade: ["vidar", "jonas", "stjarnan", "bastisen", "dimman", "elsa", "sjalv", "ingen"], granskning: ["sann", "putsade", "skyllde"], litade_vidar: [1], litade_sassa: [1], skriftligt: [1] };
@@ -47,7 +47,8 @@ for (const k in SCENER) { steg(SCENER[k].steg, "SCEN " + k); if (SCENER[k].plats
 const spelas = new Set();
 for (const d in DAGPLAN) for (const n of ["morgon", "mitt", "kvall"]) for (const s of DAGPLAN[d][n] || []) { spelas.add(s); if (!SCENER[s]) F(`DAGPLAN ${d}.${n}: scenen saknas`, s); }
 for (const k in SCENER) if (!spelas.has(k) && !SCENER[k].fri) F("SCEN spelas aldrig (lägg i DAGPLAN eller sätt fri: true):", k);
-for (const k in MANUS) { const [vem, t] = MANUS[k]; if (!NAMN[vem]) F("MANUS", k, "okänd röst", vem); if (!/^(v1|v2|fre|ovr|ring|hyra|ratt)\//.test(k)) langd(t, 170, "MANUS " + k); }
+for (const c of INRINGT) { steg(c.steg, "INRINGT " + c.id); utfall(c.missad, "INRINGT " + c.id + ".missad"); if (!c.missad.efter) F("INRINGT", c.id, "missad.efter"); }
+for (const k in MANUS) { const [vem, t] = MANUS[k]; if (!NAMN[vem] && vem !== "kund") F("MANUS", k, "okänd röst", vem); if (!/^(v1|v2|fre|ovr|ring|hyra|ratt)\//.test(k)) langd(t, k.startsWith("in/") ? 190 : 170, "MANUS " + k); }
 for (const a of AFFARER) {
   const v = "AFFÄR " + a.id; if (idn.has("a:" + a.id)) F(v, "dubbel"); idn.add("a:" + a.id);
   langd(a.namn, 30, v); langd(a.typ, 16, v); langd(a.hur, 180, v + ".hur"); if (typeof a.varde !== "number" || !(a.fran >= 1 && a.fran <= 29)) F(v, "varde/fran");

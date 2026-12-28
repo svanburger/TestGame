@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), ut = path.join(rot, "ljud");
 const filer = fs.readdirSync(path.join(rot, "innehall")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b)).map((f) => fs.readFileSync(path.join(rot, "innehall", f), "utf8"));
-const { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER };")();
+const { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER, IN_ROSTER } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER, IN_ROSTER };")();
 // Mejlen och fikasamtalen läses upp av den som har skrivit eller säger dem
 for (const m of Object.values(POST).flat()) if (FRAN[m.fran] && m.id) MANUS["mejl/" + m.id] = [FRAN[m.fran], m.text];
 for (const k in SENARE) if (FRAN[SENARE[k].fran]) MANUS["mejl/" + (SENARE[k].id || "sen-" + k)] = [FRAN[SENARE[k].fran], SENARE[k].text];
@@ -50,6 +50,7 @@ const REGI = {
 // Så sägs repliken, när det som står i rutan läses konstigt
 const UTTAL = { "v2/jonas-med": "Hej, jag är också med på mötet.", "fre/b-hogst": "Det … skulle vår hjälte inte ha sagt." };
 // Nya roller. Får sitt id när rösten är godkänd och skapad. Beskrivningen är prompten till röstverktyget.
+Object.assign(KUND_ROSTER, IN_ROSTER); for (const n of [2, 3, 4]) KUND_ROSTER["evert" + n] = IN_ROSTER.evert;
 export const NYA = {
   elsa: ["", "bright, curious, quick, sincere", "Swedish woman, 23, fresh graduate. Clear, light, quick voice with natural Stockholm Swedish. Genuinely curious, asks simple questions without knowing they are dangerous. Never sarcastic. Clean studio recording."],
   birgitta: ["", "slow, dry, unimpressed, long pauses", "Swedish woman, 61, senior executive. Low, dry, slightly husky voice, neutral Swedish. Speaks slowly with very few words and lets the silence work. Sees through everything. Not unkind, just finished with nonsense. Clean studio recording."],
