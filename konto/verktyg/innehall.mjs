@@ -4,7 +4,7 @@ import fs from "node:fs"; import path from "node:path";
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), dir = path.join(rot, "innehall");
 const filer = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b));
 const kod = [fs.readFileSync(path.join(rot, "manus.js"), "utf8"), ...filer.map((f) => fs.readFileSync(path.join(dir, f), "utf8"))].join("\n;\n");
-const { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT } = new Function(kod + ";return { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT };")();
+const { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT, EXTRA_POST } = new Function(kod + ";return { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT, EXTRA_POST };")();
 let fel = 0; const F = (...a) => { fel++; console.log("FEL", ...a); };
 const REL = new Set(Object.values(FRAN)), KAN = new Set(["rapport", "pres", "system", "avtal", "makro"]);
 const VARDEN = { kvitto: ["betalt", "bluff", "arligt"], skip: ["sann", "lojal", "slug"], vdfraga: ["sann", "floskel", "lovade"], elsa: ["larde", "utnyttjade"], niklas: ["stottade", "undergravde"], chefen: ["hjalpte", "svek"], pekade: ["vidar", "jonas", "stjarnan", "bastisen", "dimman", "elsa", "sjalv", "ingen"], granskning: ["sann", "putsade", "skyllde"], litade_vidar: [1], litade_sassa: [1], skriftligt: [1] };
@@ -15,6 +15,7 @@ function utfall(u, v) {
   for (const k in u.kan || {}) if (!KAN.has(k)) F(v, "kan." + k);
   for (const k in u.f || {}) if (VARDEN[k] && !VARDEN[k].includes(u.f[k])) F(v, "flagga", k, u.f[k]);
   if (u.sen && (!Array.isArray(u.sen) || typeof u.sen[0] !== "number" || !SENARE[u.sen[1]])) F(v, "sen pekar på mejl som saknas:", JSON.stringify(u.sen));
+  if (u.sparken && !SCENER[u.sparken]) F(v, "scenen saknas", u.sparken);
   if (u.efter) langd(u.efter, 130, v + ".efter");
 }
 const idn = new Set();
@@ -30,6 +31,7 @@ function mejl(m, v) {
   if (m.tyst) utfall(m.tyst, v + ".tyst");
 }
 for (const d in POST) { if (!(d >= 1 && d <= 30)) F("POST dag", d); POST[d].forEach((m, i) => { if (!m.id) F(`POST ${d}:${i} saknar id`); mejl(m, `POST ${d} ${m.id || i}`); }); if (POST[d].filter((m) => m.bara).length > 2) F("POST", d, "för många som bara läses"); }
+for (const d in EXTRA_POST) EXTRA_POST[d].forEach((m) => mejl(m, `EXTRA_POST ${d} ${m.id}`));
 for (const k in SENARE) mejl(SENARE[k], "SENARE " + k);
 const anvand = new Set();
 function steg(l, v) {

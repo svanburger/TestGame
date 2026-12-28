@@ -34,6 +34,7 @@ function utfall(u) {
   if (minns) minnet(minns);
   Object.assign(S.gjort, u.f);
   for (const k in u.kan || {}) S.kan[k] = klamma(S.kan[k] + u.kan[k], 0, 3);
+  if (u.sparken) { S.sparkas = u.sparken; upptagen = true; vanta(3200).then(() => { upptagen = false; S.F = 0; visaMatare(); dagSlut?.(); }); }
   if (u.salt) sald(u.salt[0], u.salt[1], u.salt[2] * V.provision[S.titel]);
   if (u.sen) S.senare.push({ dag: S.dag + u.sen[0], id: u.sen[1] });
 }
@@ -66,7 +67,7 @@ function valUtan(val) { landa(); if ($("prat").hidden) { $("vem").textContent = 
 async function valt_(u) { if (u.sag) await korSteg(u.sag); utfall(u); }
 const personerI = (l, ut = new Set()) => { for (const s of l || []) { if (typeof s === "string") ut.add(MANUS[s]?.[0]); else { personerI(s.da, ut); personerI(s.annars, ut); for (const v of s.val || []) personerI(v[1].sag, ut); } } return ut; };
 async function spelaScen(id) {
-  const sc = SCENER[id]; if (!sc || S.F <= 0 && id !== "sparken" || sc.om && !sc.om(S)) return;
+  const sc = SCENER[id]; if (!sc || S.F <= 0 && !id.startsWith("sparken") || sc.om && !sc.om(S)) return;
   if (sc.plats === "mote") await startaMote(sc.titel || "Stora mötet", [...personerI(sc.steg)].filter((v) => v && v !== "berattare" && v !== "du"));
   else if (sc.plats === "telefon") await telefon(false, sc.namn || "Okänt nummer");
   await korSteg(sc.steg);
@@ -165,7 +166,7 @@ function fikaKlick(p) {
   const i = fikaSamtal(p); if (i < 0 || !S.fikaKvar) return;
   S.fikaKvar--; S.fikat[p + i] = 1; S.fikat["d" + p] = S.dag; fikar = { p, i }; nyssKlar = true; kostaOvertid(); S.tid += 1.5; andra({ E: 2 }); LJUD.pling(); ritaFonster(); lasUpp(`fika/${p}-${i}`);
 }
-function fikaVal(i) { lasUpp(`fika/${fikar.p}-${fikar.i}-${i}`); const v = FIKA[fikar.p].samtal[fikar.i].val[i]; fikar.svar = v.text; dagens.fika = (dagens.fika || 0) + 1; utfall(v); LJUD.pling(); ritaFonster(); }
+function fikaVal(i) { lasUpp(`fika/${fikar.p}-${fikar.i}-${i}`); const v = FIKA[fikar.p].samtal[fikar.i].val[i]; fikar.svar = (v.gor ? `<small>${v.gor}</small>` : "") + v.text; dagens.fika = (dagens.fika || 0) + 1; utfall(v); LJUD.pling(); ritaFonster(); }
 
 // ---------- lära sig saker ----------
 const makrotFinns = () => S.dag >= 12 || S.gjort.makrot || S.kan.makro > 0;
@@ -290,6 +291,7 @@ const glomSpelet = (n) => { try { localStorage.removeItem(sparnyckel(n)); } catc
 function flerKunder() { if (typeof CRM_FLER === "undefined") return; for (const k of CRM_FLER) if (k.fran <= S.dag && !k.inne) { k.inne = true; CRM.push(k.rad); CRM_SAMTAL.push(k.samtal); crm.push([...k.rad]); } }
 
 for (const k in SENARE) SENARE[k].id ||= "sen-" + k;
+if (typeof HJALP_POST !== "undefined") for (const m of Object.values(HJALP_POST).flat()) m.id ||= m.hjalp;
 
 // ---------- sluten ----------
 const slutRader = async (id) => { for (const r of SLUTEN[id].rader) if (typeof r === "string") await sag(r); else await korSteg([r]); await gar(); };

@@ -232,3 +232,48 @@ Object.assign(SENARE, {
     { k: "Be om en referens i stället", s: "Skriv gärna några rader om hur det kändes.", e: { F: 5 }, r: { marknad: 1 }, efter: "Han skrev fyra sidor. Fanny grät på ett bra sätt." } ] },
 });
 Object.assign(SIGNATUR, { "Evert": ["Vänliga hälsningar", "Skickat av barnbarnet"], "Rasmus Hed": ["Allt gott", "Verkställande direktör, sedan i tisdags"] });
+
+// =====================================================================
+//  KONKURRENTEN – Corporate Relations hör av sig på mejlen. Den som
+//  nappar får sparken på en gång. Någon läser alltid det man skickar.
+//  `sparken` i ett utfall = scenen som spelas direkt efteråt.
+// =====================================================================
+const EXTRA_POST = {
+  4: [{ id: "konk-1", fran: "Malte Sund", amne: "Kul profil!", text: "Hej! Jag jobbar på Corporate Relations. Vi gör samma sak som ni, fast i ett annat hus. Vi har ett bättre kylskåp. Är du öppen för en förutsättningslös kaffe?", val: [
+    { k: "Tacka nej", s: "Tack, men jag började i måndags.", e: { F: 1 }, efter: "Han svarade att det är då det är som lättast att sluta." },
+    { k: "Ta en kaffe", s: "Gärna! En kaffe skadar väl inte.", sparken: "sparken-konk", efter: "Mejlet skickades. Någon i korridoren började gå fortare." },
+    { k: "Skicka mejlet till Pernilla", s: "Hej Pernilla! Jag fick det här. Jag tänkte att du ville veta.", e: { F: 3, E: -3 }, r: { pernilla: 1 }, f: { konk_visade: 1 }, efter: "Pernilla svarade med ett hjärta. Sedan frågade hon varför de valde just dig." } ] }],
+  9: [{ id: "konk-2", fran: "Malte Sund", amne: "Bara en siffra", text: "Hej igen! Du behöver inte byta jobb. Jag är bara nyfiken. Vad skulle det kosta om du gjorde det? Rent teoretiskt. Skriv en siffra, så skriver jag en större.", val: [
+    { k: "Skriv en siffra", s: "Rent teoretiskt? Fyrtiofem tusen.", sparken: "sparken-konk", efter: "Han skrev en större. Det hann du nästan läsa." },
+    { k: "Svara inte på frågan", s: "Jag trivs bra. Hälsa kylskåpet.", e: { E: 2 }, efter: "Han skickade en bild på det. Det hade is i dörren." } ] }],
+  14: [{ id: "konk-3", fran: "Corporate Relations", amne: "Inbjudan: branschfrukost", text: "Välkommen på frukost för framtidens ledare! Inget säljsnack. Ta gärna med visitkort, meritförteckning och uppsägningstid.", val: [
+    { k: "Anmäl dig", s: "Låter trevligt! Jag kommer.", sparken: "sparken-konk", efter: "Du fick en bekräftelse. Pernilla stod på kopia. Det gör hon på alla." },
+    { k: "Be att få slippa utskicken", s: "Ta bort mig från listan, tack.", e: { F: 1 }, efter: "Du är borttagen från listan. Du står nu på listan över borttagna." },
+    { k: "Skicka dit Niklas", s: "Jag kan inte, men min kollega Niklas äter frukost.", r: { bastisen: 1 }, e: { E: 3 }, efter: "Niklas åt för tre. Han förstod aldrig vad det var. De erbjöd honom inget." } ] }],
+  19: [{ id: "konk-4", fran: "Malte Sund", amne: "Jag har hört att ni gör om", text: "Omorganisation, va? Vi hade en i våras. Det är jag som är kvar. Jag har en stol till dig. Den är till och med inställd på din längd. Säg bara ja, så ringer jag.", val: [
+    { k: "”Ja”", s: "Ja.", sparken: "sparken-konk", efter: "Det var två bokstäver. Det räckte." },
+    { k: "”Fråga mig om en vecka”", s: "Fråga mig om en vecka.", e: { E: -3, F: -3 }, f: { konk_vecka: 1 }, efter: "Tommy såg det i loggen. Han skrev inget. Han såg det bara." },
+    { k: "”Nej tack”", s: "Nej tack. Jag vill se hur det slutar.", e: { E: 3, F: 1 }, efter: "Han svarade: ”Det gör alla.”" } ] }],
+  23: [{ id: "konk-5", fran: "Malte Sund", amne: "Sista chansen", text: "Jag vet att ni har samtal på fredag. Skicka din kundlista, så har du ett kontrakt i kväll. Ingen får veta. Vi har gjort så med flera av dina kollegor. Du är den sista som svarar.", val: [
+    { k: "Skicka kundlistan", s: "Här kommer den. Var snabb.", sparken: "sparken-konk", efter: "Listan gick i väg. Hälften av kunderna finns inte. Det märks först nästa kvartal." },
+    { k: "Fråga vilka kollegor det är", s: "Vilka kollegor?", e: { E: -4 }, r: { vidar: -1 }, f: { konk_vet: 1 }, efter: "Han nämnde ett namn. Du kommer att titta på Vidar på ett nytt sätt." },
+    { k: "Visa mejlet för Birgitta", s: "Birgitta, du bör se det här. Jag har inte svarat.", e: { F: 5, E: -3 }, r: { birgitta: 1 }, efter: "Birgitta läste det två gånger. Hon sa: ”Han jobbade här förut.”" } ] }],
+};
+Object.assign(SIGNATUR, { "Malte Sund": ["Vi hörs!", "Talent Hunter · Corporate Relations"], "Corporate Relations": ["Hjärtligt välkommen", "Vi bygger relationer. Med era kunder."] });
+Object.assign(MANUS, {
+  "sparken/k-hej": ["pernilla", "Hej hej! Nej men gud, vi såg ditt mejl! Vilket driv!"],
+  "sparken/k-c1": ["chef", "Superstjärna. Du vågar tänka större. Du vågar tänka utanför huset. Det är precis det vi letar efter."],
+  "sparken/k-n1": ["bastisen", "Alltså, så modigt. Jag hade aldrig vågat. Jag hade trott att nån läste mejlen."],
+  "sparken/k-du-las": ["du", "Läser ni mina mejl?"],
+  "sparken/k-p-las": ["pernilla", "Läser och läser! Vi bryr oss. Det står i avtalet, på en sida som vi också bryr oss om."],
+  "sparken/k-du-kaffe": ["du", "Det var bara en förutsättningslös fråga."],
+  "sparken/k-p-kaffe": ["pernilla", "Åh, det är vi också! Helt förutsättningslösa. Det finns inga förutsättningar kvar."],
+  "sparken/k-c2": ["chef", "Vi vill aldrig stå i vägen för någons resa. Så vi har öppnat dörren. Den går utåt."],
+  "sparken/k-n2": ["bastisen", "Så vi tänkte att du kan få börja där i dag. Vi har redan sagt att du inte gör det."],
+  "sparken/k-p-slut": ["pernilla", "Vi har ringt dem och berättat hur glada vi är! Då tog de tillbaka erbjudandet. De ville ha någon lojal."],
+  "sparken/b-konk": ["berattare", "Klockan var inte ens fem. Det var, trots allt, det snabbaste beslut bolaget hade fattat på flera år."],
+});
+{
+  const vem = (k) => ({ om: (S) => S.dag > 15, da: ["sparken/k-n" + k], annars: ["sparken/k-c" + k] });
+  SCENER["sparken-konk"] = { fri: true, steg: ["sparken/k-hej", vem(1), { val: [["Läser ni mina mejl?", { sag: ["sparken/k-du-las", "sparken/k-p-las"] }], ["Det var bara en fråga", { sag: ["sparken/k-du-kaffe", "sparken/k-p-kaffe"] }]] }, vem(2), "sparken/k-p-slut", "sparken/b-konk"] };
+}

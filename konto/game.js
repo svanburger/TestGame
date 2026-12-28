@@ -246,10 +246,10 @@ const PROGRAM = {
   teamet: { namn: "Ditt team", kort: "Teamet", ikon: "👥", jobb: true, nar: () => S.titel >= 2, rita: ritaTeamet },
   intro: { namn: "Din introduktion", kort: "Introduktion", ikon: "📋", jobb: true, nar: () => S.dag < 11 && INTRO().length > 0, rita: ritaIntro },
   mappen: { namn: "Företrädarens mapp", kort: "Mappen", ikon: "🗂️", fran: 2, rita: () => [...MAPPEN, ...(typeof MAPPEN_FLER === "undefined" ? [] : MAPPEN_FLER.filter((x) => x.fran <= S.dag).map((x) => [x.namn, x.text]).reverse())].map(([n, t]) => `<details class="brev"><summary><b>${n}</b></summary><p>${t}</p></details>`).join("") },
-  jobb: { namn: "Lediga jobb", kort: "Jobb", ikon: "🔎", fran: 2, rita: () => jobben().map(([n, t], i) => `<div class="brev"><h3>${n}</h3><p>${t}</p><button class="knapp" data-sok="${i}" ${i === 2 || S.sagt.jobbsajt ? "disabled" : ""}>${i === 2 ? "Tillsatt" : "Ansök"}</button></div>`).join("") },
+  jobb: { namn: "Lediga jobb", kort: "Jobb", ikon: "🔎", fran: 2, rita: () => jobben().map(([n, t, slut], i) => `<div class="brev"><h3>${n}</h3><p>${t}</p><button class="knapp" data-sok="${i}" ${i === 2 || slut || S.sagt.jobbsajt ? "disabled" : ""}>${i === 2 || slut ? "Tillsatt" : "Ansök"}</button></div>`).join("") },
   poker: { namn: "Kort & Klöver", kort: "Poker", ikon: "🃏", fran: 3, rita: ritaPoker },
 };
-const jobben = () => [...JOBBEN, ...(typeof JOBBEN_FLER === "undefined" ? [] : JOBBEN_FLER.filter((x) => x.fran <= S.dag).map((x) => Array.isArray(x.rad) ? x.rad : [x.namn, x.text]))];
+const jobben = () => [...JOBBEN, ...(typeof JOBBEN_FLER === "undefined" ? [] : JOBBEN_FLER.filter((x) => x.fran <= S.dag).map((x) => [x.namn, x.text, x.tillsatt || /^(Chef|Fyrvaktare)/.test(x.namn)]))];
 const marke = (k) => k === "mejl" ? ogjorda().length : k === "rapporten" ? rapport && "!" : k === "affarer" ? antalAffarer() : k === "intro" ? INTRO().filter((x, i) => x.dag <= S.dag && !S.intro[i]).length : 0;
 function visaIkoner() {
   $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0) && (!p.nar || p.nar())).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${marke(k) ? `<b>${marke(k)}</b>` : ""}</button>`).join("");
@@ -346,7 +346,7 @@ function hjalpVal(v) {
     andra(fel ? { E: -8, F: -2 } : { E: -8, F: 3 }); if (FRAN[m.fran]) utfall({ r: { [FRAN[m.fran]]: fel ? -1 : 1 } }); if (!fel) S.vanner.push(m.fran);
     visaIkoner(); valt = m; return oppna("mejl");
   }
-  if (v === "vidare") { hjalp.nr++; hjalp.svar = null; hjalp.ifyllt = hjalp.h.steg[hjalp.nr]?.falt?.map((f) => f[3]); LJUD.pling(); ritaFonster(); if (hjalp.h.steg[hjalp.nr]) $("fonster").querySelector(".inne").scrollTop = 0; return; }
+  if (v === "vidare") { hjalp.nr++; hjalp.svar = null; hjalp.ifyllt = hjalp.h.steg[hjalp.nr]?.falt?.map((f) => f[3]); LJUD.pling(); ritaFonster(); if (!hjalp.h.steg[hjalp.nr] && hjalp.m) lasUpp(`hjalp/${hjalp.m.hjalp}-${hjalp.fel ? "daligt" : "bra"}`); if (hjalp.h.steg[hjalp.nr]) $("fonster").querySelector(".inne").scrollTop = 0; return; }
   if (!s || hjalp.svar) return;
   if (v === "spara") {
     const fel = s.falt.filter((f, i) => hjalp.ifyllt[i] !== f[2]);
@@ -666,7 +666,7 @@ async function tittarIn(vem, forbi = S.sagt.steg && Math.random() < I.forbi, kol
 function dagensPost() {
   const d = S.dag, forfallna = S.senare.filter((x) => x.dag <= d); S.senare = S.senare.filter((x) => x.dag > d);
   const borta = (m) => FRAN[m.fran] && S.gjort["borta_" + FRAN[m.fran]] && !m.om;
-  const nya = [...S.tillbaka.splice(0), ...forfallna.map((x) => SENARE[x.id]), ...(POST[d] || MEJL[d] || []), ...((typeof HJALP_POST === "undefined" ? {} : HJALP_POST)[d] || []), ...(typeof POKER_MEJL_FLER === "undefined" ? [] : POKER_MEJL_FLER.filter((m) => m.dag === d))];
+  const nya = [...S.tillbaka.splice(0), ...forfallna.map((x) => SENARE[x.id]), ...(POST[d] || MEJL[d] || []), ...(EXTRA_POST[d] || []), ...((typeof HJALP_POST === "undefined" ? {} : HJALP_POST)[d] || []), ...(typeof POKER_MEJL_FLER === "undefined" ? [] : POKER_MEJL_FLER.filter((m) => m.dag === d))];
   if (d === 7) nya.push(POKER_MEJL[pokerGick() || "inget"]);
   if (d === 6 && S.gjort.v1 === "hogst") nya.push(EXTRA_KONTROLL);
   if (d === 11 && S.gjort.hyra === false || d === 21 && S.gjort.hyra20 === false) nya.push(HYRES_MEJL[d]);
@@ -994,7 +994,7 @@ new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kväll
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
     S.tid = 0; visaTid(); visaIkoner();
     await visaDag(); landa(); await DAG[S.dag]();
-    if (S.F <= 0) { S.mote = false; $("mote").hidden = true; await gar(); LJUD.klackar(); await spelaScen("sparken"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut("sparken", brev); }
+    if (S.F <= 0) { S.mote = false; $("mote").hidden = true; await gar(); LJUD.klackar(); await spelaScen(S.sparkas || "sparken"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut("sparken", brev); }
     if (S.slut) return slutet(S.slut);
     if (S.dag % 5) continue;
     if (S.dag !== 25) for (const n of DAGPLAN[S.dag]?.kvall || []) await spelaScen(n);   // Fredagskvällen, efter mötet
