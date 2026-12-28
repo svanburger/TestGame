@@ -43,6 +43,9 @@
     familjelista: false, // true = familjer med samma familjekod delar topplista (används inte när global är på)
   };
 
+  // Adressen till den här filen. Spelens bilder letas upp därifrån.
+  const HAR = document.currentScript.src;
+
   // Spelen som har en topplista, i samma ordning som i menyn.
   //  grupp: spel med samma grupp får en flik i menyns topplista och knappar för varje lista (etikett)
   //  niva: raderna visar nivån man klarade, t.ex. "Elsa · nivå 7 · 640 poäng"
@@ -66,6 +69,7 @@
     ...[["sopbil", "Alla gator", "All streets"], ["sopskola", "Skolvägen", "School Road"], ["sopnatt", "Nattskiftet", "Night Shift"], ["sopsno", "Snögatan", "Snow Street"], ["sopstrand", "Strandvägen", "Beach Road"]].map(([id, sv, en]) => ({
       id,
       ikon: "🚛",
+      bild: "sopbil/bil.png", // visas i stället för ikonen
       namn: t("Ett kärl till – " + sv, "One More Bin – " + en),
       enhet: "kudos",
       grupp: "sopbil",
@@ -338,6 +342,19 @@
   let ruta = null;      // Hela rutan, eller null när den är stängd
   let narStangd = null; // Körs när rutan stängs
 
+  // Sätter spelets bild eller ikon först i ett element. Bilden ligger bredvid den här filen, vilken sida man än är på.
+  function medIkon(element, spel) {
+    if (!spel.bild) {
+      element.prepend(spel.ikon);
+      return element;
+    }
+    const bild = skapa("img", "tl-bild");
+    bild.alt = "";
+    bild.src = new URL(spel.bild, HAR).href;
+    element.prepend(bild);
+    return element;
+  }
+
   function skapa(tagg, klass, text) {
     const el = document.createElement(tagg);
     if (klass) el.className = klass;
@@ -541,7 +558,7 @@
     let valt = null;
     function valj(spel) {
       valt = spel;
-      plats.replaceChildren(skapa("h3", "tl-spelnamn", spel.ikon + " " + spel.namn));
+      plats.replaceChildren(medIkon(skapa("h3", "tl-spelnamn", " " + spel.namn), spel));
       // Spel med flera listor (t.ex. en per ålder) får en rad med knappar
       if (spel.grupp) {
         const rad = skapa("div", "tl-grupp");
@@ -567,7 +584,7 @@
         // Spel i en grupp får bara en flik
         if (spel.grupp && sedda.has(spel.grupp)) continue;
         if (spel.grupp) sedda.add(spel.grupp);
-        const f = skapa("button", "tl-flik", spel.ikon);
+        const f = medIkon(skapa("button", "tl-flik", ""), spel);
         if (spel.grupp) f.dataset.grupp = spel.grupp;
         f.type = "button";
         f.dataset.spel = spel.id;
@@ -752,6 +769,8 @@
     .tl-ruta .menyknapp:disabled { opacity: 0.45; cursor: default; }
     .tl-rubrik { margin: 0; font-size: 1.7rem; text-wrap: balance; }
     .tl-spelnamn { margin: 0; font-size: 1.2rem; }
+    .tl-bild { height: 1.25em; width: auto; vertical-align: -.25em; }
+    .tl-spelnamn .tl-bild { height: 2.6em; vertical-align: middle; margin-right: .2em; }
     .tl-info { margin: 0; font-size: 1.25rem; font-weight: 700; }
     .tl-innehall { display: grid; gap: 10px; }
     .tl-tom { margin: 8px 0; font-size: 1.1rem; color: #6b5a48; }

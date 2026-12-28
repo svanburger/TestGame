@@ -1181,6 +1181,11 @@ kvoten slut innan dess babblar barnen i de brev som saknar fil. Med
 5. Har spelet poäng: lägg till det i `SPELEN` i `topplista.js` och anropa
    `Topplista.nyttResultat(...)` när spelet är slut (se Topplista ovan).
 
+Spelet behöver också två bilder: `dela/kort/<spel>.jpg` (800 × 450, visas på
+startsidan) och `dela/<spel>.jpg` (1200 × 630, visas när man delar länken).
+Kopiera `og:`-raderna från ett annat spels `index.html` och byt namn, text och
+adress. De nyaste spelen ligger överst på startsidan.
+
 ## Köra spelet
 
 ### På datorn
