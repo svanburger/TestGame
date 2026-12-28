@@ -5,8 +5,11 @@
 //    sopbil-spelare   [{id, namn, rekord: {sopskola: 1499, ...}, framsteg: {kudos, totalt, pant, ...}}]
 //    sopbil-gast      framsteg för den som spelar utan namn
 //    sopbil-aktiv     id för den som spelar, eller "gast" (spelar utan namn)
+//  En spelare som har valt fyra siffror har också moln: {kod, version, bas}, se moln.js.
 //  id:t är hemligt. Det gör att varje spelare har en enda rad på topplistan.
 // =====================================================================
+import * as M from './moln.js';
+
 const $ = id => document.getElementById(id), LANGST = 12;
 const las = (n, annars) => { try { return JSON.parse(localStorage.getItem(n)) ?? annars; } catch { return annars; } };
 const lasText = n => { try { return localStorage.getItem(n); } catch { return null; } };
@@ -35,7 +38,8 @@ const nyttId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n =>
 // Välkomstskärmen: en knapp per spelare, med ansiktet på den figur man kör som. "sen" körs direkt i trycket.
 const ANSIKTEN = ['idris', 'alva', 'noor', 'elton', 'tuva'];
 export function visaForare(sen) {
-  $('forare').replaceChildren(...alla.map(s => { const k = document.createElement('button'), b = new Image(), f = s.framsteg?.figur; b.src = `fig/${ANSIKTEN.includes(f) ? f : 'idris'}.png`; b.alt = ''; k.append(b, s.namn); k.onclick = () => { klar = sen; valj(s.namn); }; return k; }));
+  $('forare').replaceChildren(...alla.map(s => { const k = document.createElement('button'), b = new Image(), f = s.framsteg?.figur; b.src = `fig/${ANSIKTEN.includes(f) ? f : 'idris'}.png`; b.alt = ''; k.append(b, s.namn); k.onclick = () => { klar = sen; ta(s); }; return k; }));
+  $('har-kod').hidden = !M.finns(); $('har-kod').onclick = () => visaKod(sen);
   $('ny-forare').textContent = alla.length ? '＋ Ny spelare' : 'Skriv ditt namn'; $('ny-forare').classList.toggle('forst', !alla.length); $('ny-forare').onclick = () => fragaNamn(sen, true);
 }
 const visaNamn = () => { $('vem').textContent = aktiv ? `${aktiv.namn} spelar. Byt` : 'Vem spelar?'; };
@@ -43,8 +47,9 @@ const visaNamn = () => { $('vem').textContent = aktiv ? `${aktiv.namn} spelar. B
 function valj(namn) {
   namn = namn.trim().replace(/\s+/g, ' ').slice(0, LANGST); if (!namn) return;
   aktiv = alla.find(s => s.namn.toLowerCase() === namn.toLowerCase()); if (!aktiv) { alla.push(aktiv = {id: nyttId(), namn, rekord: {}}); if (gastF.totalt || gastF.pant || JSON.stringify(gastF.ager) !== JSON.stringify(NYTT().ager)) { aktiv.framsteg = gastF; gastF = NYTT(); try { localStorage.removeItem('sopbil-gast'); } catch {} } } // gästens framsteg följer med
-  alla = [aktiv, ...alla.filter(s => s !== aktiv)]; gast = false; stang(true);
+  ta(aktiv);
 }
+function ta(s) { aktiv = s; alla = [s, ...alla.filter(a => a !== s)]; gast = false; stang(true); }
 function stang(valt) { if (valt) { spara(); visaNamn(); } document.activeElement?.blur(); $('namnruta').hidden = true; const k = klar; klar = null; if (valt) { bytt(); k?.(); } }
 
 // Frågar vem som spelar. "sen" körs direkt i trycket, så att iPhone låter ljudet starta.
@@ -71,3 +76,61 @@ export function resultat(lista, poang) {
   if (!window.Topplista) return 0; const vem = {namn: aktiv.namn, spelare: aktiv.id};
   const plats = Topplista.nyttResultat(lista, poang, vem); Topplista.nyttResultat('sopbil', Object.values(r).reduce((a, b) => a + b, 0), vem); return plats || 0;
 }
+
+// ---------- samma spelare på flera enheter ----------
+const paket = s => JSON.parse(JSON.stringify({framsteg: s.framsteg, rekord: s.rekord}));
+const packaUpp = (s, d) => { s.framsteg = Object.assign(s.framsteg || {}, fyll(d.framsteg)); s.rekord = Object.assign(s.rekord || {}, d.rekord); klara.add(s); };
+let synkar = null;
+// Skickar det nya till molnet och hämtar det som har hänt på andra enheter. Utan internet händer ingenting, och då försöker spelet igen senare.
+export function synka() {
+  const s = aktiv; if (!s?.moln || synkar) return synkar || Promise.resolve(); framsteg();
+  return synkar = (async () => {
+    for (let i = 0; i < 4; i++) {
+      const nu = paket(s), svar = await M.spara(s.id, s.moln.version, nu);
+      if (svar.svar === 'saknas') { delete s.moln; break; }
+      if (svar.svar === 'ok') { s.moln.version = svar.version; s.moln.bas = nu; break; }
+      packaUpp(s, M.slaIhop(s.moln.bas, paket(s), svar.data)); s.moln.version = svar.version; s.moln.bas = svar.data; if (s === aktiv) bytt();
+    }
+    spara();
+  })().catch(() => {}).finally(() => { synkar = null; if (aktiv !== s) return synka(); }); // någon annan började spela under tiden
+}
+addEventListener('online', () => synka()); document.addEventListener('visibilitychange', () => synka());
+
+// Rutan har två lägen: välja siffror för den som spelar, eller hämta en spelare med namn och siffror
+let hamtar = null, hittad = null;
+const kodSvar = t => { $('kodsvar').textContent = t; }, stangKod = () => { document.activeElement?.blur(); $('kodruta').hidden = true; hamtar = hittad = null; };
+function visaKod(sen) {
+  hamtar = sen || null; hittad = null; const s = aktiv, kod = !sen && s?.moln?.kod; $('kodfraga').hidden = true; $('kodform').querySelector('.rad').hidden = false; kodSvar('');
+  $('kodrubrik').textContent = sen ? 'Välkommen tillbaka' : 'Spela på fler enheter'; $('kodnamn').hidden = !sen; $('kodnamn').value = $('kodfalt').value = '';
+  $('kodtext').textContent = sen ? 'Skriv ditt namn och dina fyra siffror.' : kod ? `${s.namn} har koden ${kod}. Tryck på "Jag har en kod" på den andra enheten. Vill du byta siffror skriver du nya här.` : 'Välj fyra siffror som du kommer ihåg. Med ditt namn och siffrorna kan du fortsätta på en annan enhet.';
+  $('kodruta').hidden = false;
+}
+$('meny-kod').hidden = !M.finns(); $('meny-kod').onclick = () => aktiv ? visaKod() : fragaNamn(() => { if (aktiv) visaKod(); });
+$('kodstang').onclick = stangKod; $('kodruta').addEventListener('pointerdown', e => { if (e.target === $('kodruta')) stangKod(); });
+addEventListener('keydown', e => { if ($('kodruta').hidden) return; if (e.key === 'Escape') stangKod(); e.stopPropagation(); }, true);
+const LATTA = k => /^(\d)\1{3}$/.test(k) || '0123456789'.includes(k) || '9876543210'.includes(k);
+const klarMedHamtning = s => { const k = hamtar; stangKod(); klar = k; ta(s); };
+$('kodform').onsubmit = async e => {
+  e.preventDefault(); if ($('kodform').upptagen || hittad) return; const kod = $('kodfalt').value.trim(), namn = $('kodnamn').value.trim().replace(/\s+/g, ' '), sen = hamtar, s = aktiv;
+  if (sen && !namn) return kodSvar('Skriv ditt namn också.'); if (!/^\d{4}$/.test(kod)) return kodSvar('Koden ska vara fyra siffror.');
+  if (!sen && LATTA(kod)) return kodSvar('De siffrorna är för lätta att gissa. Välj några andra.');
+  $('kodform').upptagen = true; kodSvar('Vänta lite …'); const oppen = () => !$('kodruta').hidden && hamtar === sen;
+  try {
+    if (!sen) {
+      framsteg(); const nu = paket(s), svar = await M.valjKod(s.id, s.namn, kod, nu);
+      if (svar.svar === 'ok') { s.moln = s.moln ? {...s.moln, kod} : {kod, version: svar.version, bas: nu}; spara(); synka(); if (oppen()) { visaKod(); kodSvar('Klart! Kom ihåg siffrorna.'); } }
+      else if (oppen()) kodSvar(svar.svar === 'upptagen' ? 'De siffrorna går inte att välja. Ta några andra.' : 'Det blev för många försök. Vänta en timme.');
+    } else {
+      const svar = await M.hamta(namn, kod); if (!oppen()) return;
+      if (svar.svar !== 'ok') return kodSvar(svar.svar === 'fel' ? 'Namnet och siffrorna hör inte ihop. Försök igen.' : 'Det blev för många försök. Vänta en timme.');
+      const moln = {kod, version: svar.version, bas: svar.data}, redan = alla.find(a => a.id === svar.spelare);
+      if (redan) { if (redan.moln) redan.moln.kod = kod; else { redan.moln = moln; packaUpp(redan, svar.data); } return klarMedHamtning(redan); }
+      hittad = {id: svar.spelare, namn: svar.namn, moln, data: svar.data}; const samma = alla.find(a => a.namn.toLowerCase() === svar.namn.toLowerCase());
+      if (!samma) return laggTill();
+      $('kodtext').textContent = `Det finns redan en ${samma.namn} på den här enheten. Är det samma person?`; $('kodform').querySelector('.rad').hidden = true; $('kodfraga').hidden = false; kodSvar('');
+      $('kod-samma').onclick = () => { samma.framsteg = fyll(samma.framsteg); packaUpp(samma, M.slaIhop(undefined, paket(samma), hittad.data)); samma.id = hittad.id; samma.moln = moln; klarMedHamtning(samma); };
+      $('kod-annan').onclick = laggTill;
+    }
+  } catch { if (oppen()) kodSvar('Det går inte att nå kommunen just nu. Kontrollera internet och försök igen.'); } finally { $('kodform').upptagen = false; }
+};
+function laggTill() { const s = {id: hittad.id, namn: hittad.namn, rekord: {}, moln: hittad.moln}; packaUpp(s, hittad.data); alla.push(s); klarMedHamtning(s); }
