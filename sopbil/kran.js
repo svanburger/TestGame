@@ -180,5 +180,5 @@ export function byggKran({s, bil, vag, sag, plus, poang, omorg, sopor, handel = 
   const HP = new T.Vector3(0, -.98, 0), HQ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2), UPP = new T.Vector3(0, 1, 0), Q1 = new T.Quaternion();
   const sluta = () => { if (K.kar) slapp(false); K.pa = false; K.fas = null; K.org = 0; K.ner = 0; if (gaslage.k) flyGas(true); };
   const nollstall = () => { K.flyt = K.bastaFlyt = 1; K.prick = 0; K.ringer = 0; const l = vag.sorterVid(1); bil.fack.forEach((f, i) => { f.userData.z = FACKZ[i]; f.userData.blir = f.userData.vagn = null; f.userData.satSort(l[i]); }); };
-  return {finns, K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
+  return {gomMark: () => { mark.visible = false; }, finns, K, borja, sluta, tryck, uppdatera, kvar, nabar, lokal, tuta: () => flyGas(true), under, over, nollstall, aterstar};
 }
