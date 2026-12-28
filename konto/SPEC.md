@@ -57,8 +57,13 @@ samma sak om, en nivå upp.
 - **Timingen** ska vara oförutsägbar, men man ska hinna reagera. **[A]** Slumpen
   väljer när, med ett minsta andrum mellan sakerna. Ibland går stegen bara
   förbi. **[F]**
-- **Dagen** räknar ner till klockan 17. Då stannar tiden, och man går själv
-  vidare till nästa dag. **[A]** Att sitta kvar går, men kostar energi. **[F]**
+- **Dagen** fylls från vänster till höger fram till klockan 17. Sedan går man
+  hem av sig själv, ett par sekunder efter att man är klar med det man håller
+  på med. Man blir aldrig avbruten mitt i ett mejl. **[A]** Börjar man på något
+  nytt efter klockan 17 kostar det energi. **[F]**
+- **Tempot:** ju mer som händer, desto längre är dagen. Första veckan hinner
+  man tänka, andra veckan är tätare. Lusten att spela om ska komma av valen,
+  inte av att man inte hann. **[F]**
 
 ### Berättaren
 

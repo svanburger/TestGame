@@ -33,22 +33,28 @@ const MANUS = {
   "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer."],
 
   // Niklas lyssnar, försöker och tänker ett steg, men det blir fel steg. Högst en sådan replik per tillfälle.
-  "v1/niklas-prio": ["bastisen", "Tjena! Niklas. Chefen sa att vi skulle prioritera kunderna. Jag är redan klar. Alla ligger på prio ett."],
+  // Första gången man träffar någon: välkommen, hur länge de har jobbat här och något som säger vem de är.
+  "v1/niklas-hej": ["bastisen", "Tjena, och välkommen! Niklas heter jag. Jag har varit här i fyra år. Jag skulle egentligen bara lämna ett paket."],
+  "v1/niklas-prio": ["bastisen", "Chefen sa att vi skulle prioritera kunderna. Jag är redan klar. Alla ligger på prio ett."],
 
   // Jonas är ärlig, lojal och livsfarlig: han säger sanningen vid helt fel tillfälle.
-  "v1/jonas-kund": ["jonas", "Hej! Jonas. Jag sa till kunden precis som det var. De blev jättetacksamma. De inväntar prissänkningen i stället."],
+  "v1/jonas-hej": ["jonas", "Hej och välkommen! Jag heter Jonas. Jag började i våras. Jag är den enda som har läst hela personalhandboken. Fråga mig vad som helst!"],
+  "v1/jonas-kund": ["jonas", "Jag kommer precis från en kund. Jag sa precis som det var. De blev jättetacksamma. De inväntar prissänkningen i stället."],
   "v1/rapport": ["chef", "Hej, superstjärna! Någon behöver äga rapporten om varför rapporterna är sena. Jag tänkte direkt på dig. Vad var det du hette?"],
   "v1/rapport-jag": ["du", "Jag tar den."],
   "v1/rapport-jonas": ["du", "Jonas, du är bra på sånt här."],
   "v1/jonas-ja": ["jonas", "Absolut! Kul att bli tillfrågad!"],
+  "v1/rapport-enkelt": ["chef", "Bra. Om det hade varit enkelt hade vi inte anställt dig."],
   "v1/b-rapport": ["berattare", "Rapporten blev klar. Den lämnades in för sent."],
   "v1/b-jonas": ["berattare", "Jonas tog uppdraget på allvar. Ingen hade varnat honom."],
 
   // Vidar skvallrar av omtanke, och allt är i förtroende. Sassa är den enda som faktiskt jobbar: torr, exakt och trött.
+  "v1/vidar-hej": ["vidar", "Hej! Vidar. Välkommen hit. Jag har suttit bredvid kaffemaskinen i sju år. Man får höra så mycket då."],
   "v1/vidar-1": ["vidar", "Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
   "v1/vidar-2": ["vidar", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
   "v1/vidar-3": ["vidar", "Det här stannar mellan oss. Det sa Sassa också."],
-  "v1/sassa": ["stjarnan", "Hej, Sassa. Jag fick pris som årets säljare. Jag gjorde bara mitt jobb."],
+  "v1/sassa-hej": ["stjarnan", "Hej, och välkommen. Sassa. Jag har varit här i elva år och haft nio chefer. Alla har infört samma nya arbetssätt."],
+  "v1/sassa": ["stjarnan", "Jag fick pris som årets säljare. Jag gjorde bara mitt jobb."],
 
   // Fredagsmötet: chefen är alltid artig och tacksam. Kraven är stenhårda.
   // Han är en karismatisk narcissist: inövade klyschor, ingen empati, och han slickar uppåt.
@@ -121,7 +127,7 @@ const MANUS = {
   "v2/lysande": ["du", "Det går lysande!"],
   "v2/lysande-chef": ["chef", "Underbart! Då ser jag att du har utrymme för mer."],
   "v2/under": ["du", "Jag håller på att gå under."],
-  "v2/under-chef": ["chef", "Tack för att du delar det. Press har gjort mig till den jag är. Kan det vänta till efter kvartalet?"],
+  "v2/under-chef": ["chef", "Tack för att du delar det. Jag hör att det är svårt. Det är därför vi har anställt dig. Kan resten vänta till efter kvartalet?"],
   "v2/under-pernilla": ["pernilla", "Tack för din öppenhet. Jag lägger in det som en risk."],
   "v2/pagang": ["du", "Det är mycket på gång."],
   "v2/pagang-chef": ["chef", "Så ska det låta! Du påminner om mig som ung."],
@@ -194,6 +200,7 @@ const BREV = [
 // Skriv dem korta: de ska hinnas med medan det plingar.
 const MEJL = {
   1: [
+    { fran: "Dima N.", amne: "Välkommen", text: "Välkommen. Jag sitter längst in. Det är inget du behöver komma ihåg.", bara: true },
     { fran: "IT", amne: "Byt lösenord", text: "Ditt lösenord är för gammalt. Det nya får inte likna något du kan komma ihåg.", svar: "Klart! Jag har skrivit upp det på en lapp, så att jag inte glömmer." },
     { fran: "Pernilla, HR", amne: "Enkät: Trivs du?", text: "Enkäten är anonym. Du är den enda som inte har svarat.", svar: "Nu har jag svarat. Det är jag som är nöjd." },
   ],
