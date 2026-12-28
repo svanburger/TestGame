@@ -19,10 +19,10 @@ function forhamtaRoster() {
 }
 async function startaRost(nyckel) {
   tystRost();
-  if (!ljudPa || !ac || ac.state !== "running") return null;
+  if (!ljudPa || !ac || ac.state !== "running" || hopp) return null;
   const data = await Promise.race([hamtaRost(nyckel), vanta(1200)]);   // Dåligt nät: texten väntar inte för evigt
   const ljud = data && await ac.decodeAudioData(data.slice(0)).catch(() => null);
-  if (!ljud || !ljudPa) return null;
+  if (!ljud || !ljudPa || hopp) return null;
   const kalla = ac.createBufferSource(); kalla.buffer = ljud; kalla.connect(ac.destination); kalla.start();
   // Spelets egen klocka avgör när rösten är klar. Den stannar vid paus, och spelet fastnar inte om ljudet stryps.
   const r = { ms: ljud.duration * 1000, kalla }; r.slut = new Promise((klar) => { r.klocka = { kvar: r.ms, klar }; klockor.add(r.klocka); });

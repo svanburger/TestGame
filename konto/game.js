@@ -59,13 +59,30 @@ setInterval(() => {
   for (const k of [...klockor]) { k.kvar -= dt; if (k.kvar <= 0) { klockor.delete(k); k.klar(); } }
   tick(dt / 1000);
 }, 50);
-const vanta = (ms) => new Promise((klar) => klockor.add({ kvar: ms, klar }));
+const vanta = (ms) => hopp ? Promise.resolve() : new Promise((klar) => klockor.add({ kvar: ms, klar }));
+
+// ---------- snabbspolning, för den som testar ----------
+// Högerpil hoppar till nästa scen: nästa val, skrivbordet eller nästa morgon. Vid ett val tas det första
+// alternativet. På mobilen: håll fingret på klockan i en sekund. Syns inte i spelet.
+let hopp = false, hoppad = null;   // hoppad = senaste repliken man hoppade över
+const landa = () => { hopp = false; };
+function spola() {
+  if (paus || hopp || !S.dag && !S.ratten) return;
+  if (rundtur) return slutaRundtur();
+  const val = !$("prat").hidden && $("val").querySelector("button"), kvallen = !$("skarm").hidden && $("skarm").querySelector(".knapprad button");
+  if (kvallen) { if ($("skarm").querySelector("#igen, #skicka")) return; hopp = true; return kvallen.click(); }
+  hopp = true; tystRost();
+  for (const k of [...klockor]) { klockor.delete(k); k.klar(); }
+  if (val) return val.click();
+  if (gaVidare) return gaVidare();
+  if (S.arbetar && !upptagen) dagSlut?.();
+}
 
 // ---------- ljud ----------
 let autoPa = las("konto-auto", true);
 let ljudPa = las("konto-ljud", true), ac = null;
 function ton(f, langd = .12, typ = "sine", styrka = .08, efter = 0, till = f) {
-  if (!ljudPa || !ac) return;
+  if (!ljudPa || !ac || hopp) return;
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + efter;
   o.type = typ; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(till, t + langd);
   g.gain.setValueAtTime(styrka, t); g.gain.exponentialRampToValueAtTime(.0005, t + langd);
@@ -114,6 +131,7 @@ async function gar(...sidor) {
 let gaVidare = null;
 // Väntar på ett tryck, eller tills rösten har talat klart (utan röst: tills man har hunnit läsa)
 async function lastKlart(text, langsam = 1, r = null) {
+  if (hopp) return;
   $("prat").classList.toggle("klar", !autoPa);
   const tryck = new Promise((k) => gaVidare = k);
   await (autoPa ? Promise.race([tryck, r ? r.slut.then(() => vanta(I.efterRost * langsam)) : vanta(I.lastid(text) * langsam * I.lasfart / 26)]) : tryck);
@@ -125,6 +143,7 @@ $("prat").addEventListener("click", (e) => { if (!e.target.closest("#val")) vida
 $("berattare").addEventListener("click", vidare);
 addEventListener("keydown", (e) => {
   if (e.target.matches?.("input[type=text]")) return;
+  if (e.key === "ArrowRight" && !e.repeat && !e.target.matches?.("input")) { e.preventDefault(); return spola(); }
   if (e.key === "Escape" || e.key === "p") return paus ? fortsatt() : pausa();
   if ((e.key === " " || e.key === "Enter") && gaVidare && !e.target.closest?.("button,a,input")) { e.preventDefault(); vidare(); }
 });
@@ -135,11 +154,11 @@ async function skriv(el, text, fart, vantaPa = true, r = null) {
   gaVidare = () => { klart = true; };
   // Med röst följer texten talet, med längre stopp vid skiljetecken
   const vikt = bokstaver.map((t) => /[.?!,]/.test(t) ? 6 : 1), summa = vikt.reduce((a, v) => a + v, 0);
-  for (let i = 0, lagt = 0; r && r.klocka.kvar > 0 && i < bokstaver.length && !klart;) {
+  for (let i = 0, lagt = 0; r && r.klocka.kvar > 0 && i < bokstaver.length && !klart && !hopp;) {
     const nu = (1 - r.klocka.kvar / r.ms) / .93 * summa; while (i < bokstaver.length && lagt < nu) lagt += vikt[i++];
     el.firstChild.textContent = bokstaver.slice(0, i).join(""); el.lastChild.textContent = bokstaver.slice(i).join(""); await vanta(40);
   }
-  for (let i = 1; !r && i <= bokstaver.length && !klart; i++) {
+  for (let i = 1; !r && i <= bokstaver.length && !klart && !hopp; i++) {
     el.firstChild.textContent = bokstaver.slice(0, i).join(""); el.lastChild.textContent = bokstaver.slice(i).join("");
     await vanta(/[.?!,]/.test(bokstaver[i - 1]) ? fart * 6 : fart);
   }
@@ -147,6 +166,7 @@ async function skriv(el, text, fart, vantaPa = true, r = null) {
   if (vantaPa) await lastKlart(text, 1.35, r);
 }
 async function sag(nyckel, vantaPa = true) {
+  if (hopp) { hoppad = nyckel; return; }
   const [vem, text] = MANUS[nyckel];
   if (vem === "berattare" && !S.ratten) return berattaren(nyckel);
   if (S.mote) talare(vem); else if (SIDA[vem]) await kliverIn(vem);
@@ -159,6 +179,7 @@ async function sag(nyckel, vantaPa = true) {
   if (vantaPa) await lastKlart(text, 1, r);
 }
 async function berattaren(nyckel, svart = false) {
+  if (hopp) return;
   const text = MANUS[nyckel][1];
   await gar(); $("berattare").className = svart ? "svart" : ""; $("berattare").firstElementChild.textContent = ""; $("berattare").hidden = false; LJUD.berattare(); await vanta(250);
   await skriv($("berattare").firstElementChild, text, I.lasfart * 1.5, true, await startaRost(nyckel));
@@ -166,12 +187,13 @@ async function berattaren(nyckel, svart = false) {
 }
 // Visar knappar under den senaste repliken. [[värde, knapptext], ...]
 function valj(alt) {
+  landa();
   return new Promise((klar) => {
     $("val").innerHTML = alt.map(([, t], i) => `<button type="button" data-i="${i}">${esc(t)}</button>`).join("");
     $("val").onclick = (e) => { const b = e.target.closest("button"); if (!b || paus) return; $("val").onclick = null; $("val").innerHTML = ""; tystRost(); klar(alt[b.dataset.i][0]); };
   });
 }
-async function fraga(nyckel, alt) { await sag(nyckel, false); return valj(alt); }
+async function fraga(nyckel, alt) { landa(); await sag(nyckel, false); return valj(alt); }
 async function telefon(ringer = true, namn = "Nordvik Industri") {
   await gar(); $("samtal").innerHTML = "<span>📞</span><b>" + namn + "</b>" + (ringer ? "Ringer …" : "Inkommande samtal"); $("samtal").className = "ringer"; $("samtal").hidden = false;
   LJUD.ring(); await vanta(1100); $("samtal").className = ""; $("samtal").lastChild.textContent = "Samtal pågår";
@@ -360,7 +382,7 @@ let dagens = {}, lugn = 0;
 const slump = (a, b) => a + Math.random() * (b - a), andrum = () => slump(...I.andrum[S.dag > 5 ? 2 : 1]);
 const kostaOvertid = () => { if (S.overtid) andra({ E: -I.overtid }); };
 let upptagen = false, orord = 0, dagSlut = null, schema = [];
-const avbrott = async (f) => { if (upptagen) return; upptagen = true; await f(); upptagen = false; orord = 0; lugn = Math.max(lugn, andrum()); if (S.F <= 0) dagSlut?.(); };
+const avbrott = async (f) => { if (upptagen) return; upptagen = true; await f(); upptagen = false; landa(); orord = 0; lugn = Math.max(lugn, andrum()); if (S.F <= 0) dagSlut?.(); };
 function notis(html, klass = "", tid = 4200, klick) {
   const b = document.createElement("button"); b.type = "button"; b.className = "notis " + klass; b.innerHTML = html; b.onclick = () => { b.remove(); if (!upptagen) klick?.(); };
   $("notiser").append(b); vanta(tid).then(() => b.remove());
@@ -486,10 +508,11 @@ async function jobba({ chef = false, hr = false } = {}) {
   // Dagar utan besök kan det ändå gå någon i korridoren
   if (S.dag > 2 && !chef && !hr && Math.random() < .5) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn(Math.random() < .5 ? "chef" : "pernilla", true) });
   schema.sort((a, b) => a.vid - b.vid);
-  visaIkoner(); $("hem-knapp").hidden = false; if (S.dag === 1) visaRunt();
+  visaIkoner(); $("hem-knapp").hidden = false; landa(); if (S.dag === 1) visaRunt();
   await new Promise((klar) => dagSlut = klar); dagSlut = null;
   slutaRundtur(); S.arbetar = false; S.overtid = false; await tona(true); $("dagen").hidden = true; stang(); lampan(false); $("notiser").innerHTML = ""; $("hem-knapp").hidden = true;
   // Det som inte ens öppnades märks, och det man gick ifrån kommer tillbaka
+  if (hopp) { S.mejl.length = schema.length = 0; rapport = null; }   // Hoppade dagar kostar inget
   const kvar = S.mejl.splice(0).filter((m) => !m.bara && !m.klar), missade = schema.filter((s) => !s.besok && !s.rapport).length; schema = [];
   // Det som haglade in kostar mindre att strunta i
   if (kvar.length + missade) andra({ F: -3 * (kvar.filter((m) => !m.hagel).length + missade) - kvar.filter((m) => m.hagel).length });
@@ -509,6 +532,7 @@ function kvall(obesvarade) {
   const antal = [["Besvarade mejl", d.gor], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
   const ord = obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}</dl><div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
+  if (hopp) { $("skarm").hidden = true; return Promise.resolve(); }   // Nästa morgon tar vid
   $("skarm").hidden = false; tona(false);
   return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; klar(); }; });
 }
@@ -540,6 +564,7 @@ async function lamnaMote() { $("prat").hidden = true; S.mote = false; $("mote").
 
 // ---------- hur mycket lovar man? ----------
 function reglage(minst = 0) {
+  landa();
   const kol = I.kollegor[S.dag], max = I.mest[S.dag], siffror = kol.map((k) => k[1]), lag = Math.min(...siffror), hog = Math.max(...siffror);
   const zon = (v) => v === 0 ? "noll" : v < lag ? "lagst" : v > hog ? "hogst" : "mitt";
   const ORD = { noll: "Sanningen", lagst: "Lägst i teamet", mitt: "Mitt i teamet", hogst: "Högst i teamet" }, pl = (v) => `calc(${v / max} * (100% - 20px) + 10px)`;
@@ -554,6 +579,7 @@ function reglage(minst = 0) {
 const FOLJD = { noll: { F: -12, L: 6 }, lagst: { F: -9, L: 7 }, mitt: { L: 14 }, hogst: { F: 14, L: 26 } };
 async function lova(namn, minst = 0) {
   // Chefens senaste replik står kvar medan man drar i reglaget
+  landa(); if ($("prat").hidden) await sag(hoppad, false);
   const l = await reglage(minst); if (l.zon === "noll") l.v = 4;
   await sag(l.zon === "noll" ? "fre/inget" : "fre/bra");
   await sag(l.zon === "noll" && S.gjort.v1 === "noll" && S.dag === 10 ? "fre/noll-igen" : "fre/" + l.zon);
@@ -650,6 +676,7 @@ async function visaDag() {
   await vanta(1000); $("skarm").classList.add("bort"); await vanta(650); $("skarm").hidden = true; $("skarm").classList.remove("bort");
 }
 async function hyran() {
+  landa();
   await gar(); await sag("hyra/provision"); await sag("hyra/b-kund");
   const klar = S.konto + I.lon >= I.hyra; S.konto += I.lon - (klar ? I.hyra : 0); S.gjort.hyra = klar;
   await berattaren(klar ? "hyra/b-klar" : "hyra/b-nekad", true);
@@ -670,6 +697,7 @@ const borjaOm = () => { try { sessionStorage.setItem("konto-om", S.namn); } catc
 const luftIAllt = () => S.affarer.filter((a) => !a.riktig).reduce((s, a) => s + a.v, 0);
 // Avskedsbrevet: man trycker på orden för att byta dem, och kan lägga till ett P.S.
 function avskedsbrev() {
+  landa();
   const val = [0, 0, 0, 0], luft = luftIAllt(), tid = S.dag > 5 ? "två veckor" : S.dag === 1 ? "en dag" : ["två", "tre", "fyra", "fem"][S.dag - 2] + " dagar";
   const fyll = (s) => s.replace("{tid}", tid).replace("{pipeline}", luft ? milj(luft) : "noll kronor");
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut brevskriv"><h2>Till: Alla på kontoret</h2><p class="dov">Tryck på orden för att byta dem.</p>${BREV.map((r, i) => typeof r === "string" ? `<p>${r}</p>` : `<p>${fyll(r[0])}<button type="button" class="ord" data-ord="${i}">${r[1][0]}${r[2] === "." ? "." : ""}</button>${r[2] === "." ? "" : r[2]}</p>`).join("")}<p>Vi hörs!<br>${esc(S.namn === "Du" ? "Er före detta kollega" : S.namn)}</p><label>P.S. <input type="text" maxlength="120" placeholder="Något eget, om du vill" autocomplete="off"></label><div class="knapprad"><button type="button" id="skicka">Skicka till alla</button></div></div>`;
@@ -686,6 +714,7 @@ function avskedsbrev() {
   });
 }
 function slut(sparkad, brev) {
+  landa();
   const luft = luftIAllt(), g = S.gjort;
   spara("konto-senast", { ...g, namn: S.namn });
   const inlagg = brev || `Efter två veckor och ${luft ? milj(luft).replace("miljon", luft === 1 ? "påhittad miljon" : "påhittade miljon") : "noll påhittade kronor"} är jag stolt över att fortfarande vara kvar på Corporate Accounts. ${g.skyllde ? "Ett särskilt tack till Jonas, som tog ansvar." : g.behov && g.v2 === "sann" ? "Tre licenser såldes på riktigt. Ingen märkte det." : g.delegerat > 2 ? "Jag har lärt mig så mycket om att släppa taget." : "Det ser bra ut."}`;
@@ -709,6 +738,8 @@ let lampaFore = false;   // Rasten syns på lampan
 function pausa() { if (paus || !$("skarm").hidden) return; paus = true; ac?.suspend(); lampaFore = $("lampa").classList.contains("borta"); lampan(true); $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
 function fortsatt() { paus = false; lampan(lampaFore); ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
 const ljudText = () => $("ljudKnapp").setAttribute("aria-checked", ljudPa); ljudText();
+let hall = 0; $("klocka").addEventListener("pointerdown", () => { hall = setTimeout(spola, 900); }); for (const h of ["pointerup", "pointerleave", "pointercancel"]) $("klocka").addEventListener(h, () => clearTimeout(hall));
+$("klocka").addEventListener("contextmenu", (e) => e.preventDefault());
 $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
 const autoText = () => $("autoKnapp").setAttribute("aria-checked", autoPa); autoText();
 $("autoKnapp").onclick = () => { autoPa = !autoPa; spara("konto-auto", autoPa); autoText(); };
@@ -724,7 +755,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { pau
     if (S.dag > 1) { S.E = Math.min(100, S.E + I.natt * (S.dag === 6 ? 3 : 1)); visaMatare(); }
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
     S.tid = 0; visaTid(); visaIkoner();
-    await visaDag(); await DAG[S.dag]();
+    await visaDag(); landa(); await DAG[S.dag]();
     if (S.F <= 0) { await gar(); await sag("ovr/sparken"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut(true, brev); }
   }
   await hyran(); slut(false);

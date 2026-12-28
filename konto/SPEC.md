@@ -375,3 +375,6 @@ skrivs. **[A]**
 - Texten följer rösten och går vidare när den har talat klart. Utan ljud gäller vanlig läsfart.
 - Ändras en replik i `manus.js`: ta bort dess ljudfil och kör `node konto/verktyg/roster.mjs kor`, sedan `kolla`. Roller, röster och regi står överst i skriptet.
 - Första morgonen visar berättaren skrivbordet, bara med röst. Han behåller sin ton och vänder sig till spelaren först på slutet. Öppnar man något avbryts han. Utan ljud syns texten.
+
+## För den som testar
+- **Högerpil** hoppar till nästa scen: nästa val, skrivbordet eller nästa morgon. Vid ett val tas det första alternativet. På mobil: håll fingret på klockan i en sekund. Hoppade arbetsdagar kostar inget. Syns inte i spelet. **[A]**
