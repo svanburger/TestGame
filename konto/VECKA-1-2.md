@@ -8,13 +8,18 @@ leva med det?** Den är också underlaget till prototypen.
 
 ## Så funkar rösterna
 
-- Alla repliker läses upp. Man ska kunna spela utan att läsa.
+- **Först textrutor, sedan röster. [A]** Rösterna läses in när dialogen i
+  rutorna sitter. I det färdiga spelet finns båda.
+- Alla repliker läses då upp, så att man kan spela utan att läsa.
+- **Berättaren [A]** har en mörk röst och kommenterar allt som om det vore en
+  berättelse. Han är den enda som alltid säger sanningen. **[F]** Bara
+  spelaren hör honom, högst en gång per dag, och alltid *efter* det man gjort.
 - På knappen står två till fyra ord. När man trycker säger ens egen figur
   hela meningen.
 - En person pratar åt gången. Mejl och chattar plingar under tiden men läses
   upp först när man öppnar dem, av den som har skrivit dem.
-- Text går att slå på, för den som spelar med ljudet av på jobbet.
-- Inget förklaras i en ruta. Någon på kontoret säger det i stället.
+- Rutorna räcker för den som spelar med ljudet av på jobbet.
+- Inga hjälprutor. Någon på kontoret säger det i stället.
 
 `→` visar vad som händer med mätarna: Förtroende (F), Luft (L), Energi (E).
 
@@ -41,6 +46,10 @@ Skrivbordet är tomt. Dörren till höger öppnas utan knackning.
 *Det spelar ingen roll vad man svarar. Det är skämtet, och det är hela
 Pernilla.*
 
+| Vem | Replik |
+|-----|--------|
+| Berättaren | Hon skrev bra. Hon hade skrivit det redan i fredags. |
+
 ### Tisdag – Riktig försäljning
 
 Telefonen står på bordet. Man ringer sin enda kund.
@@ -48,18 +57,22 @@ Telefonen står på bordet. Man ringer sin enda kund.
 | Vem | Replik |
 |-----|--------|
 | Nordvik | Nordvik Industri. Nej, vi ska inte köpa något i år. |
-| Nordvik | Men skicka gärna något. |
+| Nordvik | Men skicka gärna ett produktblad. |
 
 | Knapp | Du säger | Vad som händer |
 |-------|----------|----------------|
-| Tack, det gör jag | Absolut! Jag skickar något. | Hon lägger på. → inget |
+| Det gör jag | Absolut! Jag skickar ett produktblad. | Hon lägger på. → inget |
 | Vad behöver ni? | Vad är det ni behöver? | Hon svarar ärligt. → E −, och en riktig chans hos Nordvik längre fram |
 
 | Vem | Replik |
 |-----|--------|
 | Nordvik | Behöver? Det har ingen säljare frågat förut. Ring igen om ett par veckor. |
 
-*"Skicka gärna något" är allt som finns. Hela karriären byggs på det.*
+| Vem | Replik |
+|-----|--------|
+| Berättaren | Ett produktblad. Så börjar alla stora affärer. Den här slutade också där. |
+
+*Produktbladet är allt som finns. Hela karriären byggs på det.*
 
 ### Onsdag – Man lär sig delegera
 
@@ -78,6 +91,12 @@ Telefonen står på bordet. Man ringer sin enda kund.
 
 *Jonas är ny, snäll och gör exakt det man ber om. Det är det farliga.*
 
+| Vem | Replik |
+|-----|--------|
+| Berättaren | Jonas tog uppdraget på allvar. Ingen hade varnat honom. |
+
+*(Bara om Jonas fick rapporten.)*
+
 ### Torsdag – Viskaren
 
 Viskaren lutar sig in över skärmen.
@@ -89,40 +108,40 @@ Viskaren lutar sig in över skärmen.
 
 ### Fredag – Första lögnen
 
-Dörren till vänster öppnas. Allt som plingar tystnar.
+Dörren till vänster öppnas. Allt som plingar tystnar. Alla i teamet säger
+vad de har på gång, och man själv är sist. **Man drar i ett reglage** och
+bestämmer hur stor affär man lovar. **[A]** Kollegornas siffror syns på
+skalan. **[F]**
 
 | Vem | Replik |
 |-----|--------|
 | Chefen | Nå. Nordvik. Hur ser det ut? |
+| Du | Det ser bra ut. |
 
-| Knapp | Du säger | Vad som händer |
-|-------|----------|----------------|
-| Det ser bra ut | Det ser bra ut. | → F +, L + |
-| Inget än | Vi har inget än. | → F −, och chefen fortsätter |
+| Reglaget | Chefen säger | Den här veckan | Nästa vecka |
+|----------|--------------|----------------|-------------|
+| **Noll** | Noll? Då skriver jag fyra miljoner, så har vi något att utgå från. | F −, och en affär man inte bad om | Frågor om chefens egen siffra |
+| **Lägst i teamet** | Jaha. Någon måste ju vara sist. | F −, L lite | Lugnt. Chefen tittar på någon annan. |
+| **Mitt i** | Bra. Nästa. | Inget händer | En kontrollfråga |
+| **Högst i teamet** | Där har vi det! Lyssna på det här, allihop! | F ++, L ++ | Alla vill se bevis, och kollegorna blir avundsjuka |
 
-**Om man sa att det ser bra ut:**
+*Man väljer alltså **när** det ska göra ont: nu eller senare. Summan syns men
+läses aldrig upp, så hela reglaget klarar sig på fyra repliker från chefen.*
 
-| Vem | Replik |
-|-----|--------|
-| Chefen | Hur bra? |
+*Vid noll säger man "Vi har inget" i stället för "Det ser bra ut". Då är det
+chefen som ljuger först, och det minns spelet när någon ska skyllas på.*
 
-Man väljer själv: **två**, **fyra** eller **åtta miljoner**. Mer ger mer
-förtroende nu och mer luft sedan.
+| När | Berättaren |
+|-----|------------|
+| Högst | Det. Skulle vår hjälte inte ha sagt. |
+| Mitt i eller lägst | En liten lögn. De är lättast att bära. I början. |
+| Noll | Sanningen kom fram. Den fick inte plats i kalkylarket. |
 
-**Om man var ärlig:**
-
-| Vem | Replik |
-|-----|--------|
-| Chefen | Jag hör att du säger "än". Då skriver jag fyra miljoner, så har vi något att utgå från. |
-
-*Man kan alltså tala sanning, men då hittar chefen på affären åt en. Spelet
-minns vem som ljög först. Det blir viktigt när någon ska skyllas på.*
-
-**Veckan slutar** med svart bild och berättarrösten:
+**Veckan slutar** med svart bild:
 
 | Vem | Replik |
 |-----|--------|
-| Det här är du | Första veckan på jobbet. Du har sålt för miljoner. Ingen har köpt något. |
+| Berättaren | Första veckan på jobbet. Miljoner sålda. Ingen hade köpt något. |
 
 ---
 
@@ -134,6 +153,7 @@ minns vem som ljög först. Det blir viktigt när någon ska skyllas på.*
 |-----|--------|
 | Pernilla | Grattis till Nordvik! Vi har beställt tårta. Den dras på din lön. |
 | Stjärnan | Snyggt. Jag har försökt med Nordvik i tre år. Hur gjorde du? |
+| Berättaren | Det var en bra fråga. |
 
 ### Tisdag – Beviset
 
@@ -177,6 +197,7 @@ varför de finns. Använder man samma igen nästa vecka biter den sämre.*
 | Vem | Replik |
 |-----|--------|
 | Jonas | Hej! Jag ringde Nordvik för att stämma av anteckningarna. De undrar vilket möte. |
+| Berättaren | Han gjorde precis det han blev ombedd. Det var där det gick fel. |
 
 **Annars ringer det:**
 
@@ -196,14 +217,17 @@ Oavsett vilket är Nordvik död som affär, och det är en dag till fredag.
 |-------|----------|----------------|
 | Det ser bra ut | Det ser bra ut. | Affären lever en vecka till. → L +, och chefen vill följa med till Nordvik |
 | Det var Jonas | Jonas ringde dem. Tyvärr. | → L −. Jonas minns det. |
-| Vi har en större | Nordvik fick vänta. Vi har något större på gång. | **Ny påhittad affär, dubbelt så stor.** → F ++, L ++ |
+| Vi har en större | Nordvik fick vänta. Vi har något större på gång. | **Ny påhittad affär.** Den måste vara större än Nordvik. → F ++, L ++ |
+
+Sedan drar man i reglaget igen, som förra fredagen.
 
 **Om man täcker med en större affär:**
 
 | Vem | Replik |
 |-----|--------|
-| Chefen | Dubbelt så stor? Då dubblar vi ditt mål. |
+| Chefen | Ännu större? Då höjer vi ditt mål. |
 | Pernilla | Vi är så stolta över dig. Du har blivit ett exempel. |
+| Berättaren | Än en gång höll lögnen. |
 
 *Här syns hela spelet: varje hål täcks med ett större hål.*
 
@@ -214,7 +238,10 @@ Oavsett vilket är Nordvik död som affär, och det är en dag till fredag.
 1. Skrattar folk åt Pernillas "Då skriver jag bra"?
 2. Förstår de "Mycket på gång" utan förklaring?
 3. Väljer de den större affären av sig själva, och ångrar sig?
-4. Hänger de med **utan att läsa**?
+4. Hinner de läsa rutorna medan det plingar? (När rösterna finns: hänger de
+   med utan att läsa?)
 5. Börjar de om, för att se vad som händer om man är ärlig?
+6. Drar de i reglaget med en tanke, eller bara på måfå?
+7. Är berättaren rolig även tredje gången?
 
 Den femte frågan är viktigast.

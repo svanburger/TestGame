@@ -48,8 +48,35 @@ samma sak om, en nivå upp.
 - Pernilla frågar hur man mår och chefen hur det går. Står båda där samtidigt
   krockar svaren. **[F]**, Andreas gillar det.
 - **Spelet är verbalt.** Man ska inte behöva läsa texterna, och det som
-  händer ska förklaras i tal när det passar. **[A]** Text går att slå på.
-  **[F]**
+  händer ska förklaras i tal när det passar. **[A]** Allt finns också i
+  textrutor. Rösterna läses in först när dialogen i rutorna sitter. **[A]**
+
+### Berättaren
+
+- En mörkare berättarröst i bakgrunden kommenterar allt som om det vore en
+  berättelse, med en fot i verkligheten. **[A]** Till exempel: "DET. Skulle
+  han inte ha gjort." och "Än en gång höll lögnen." **[A]**
+- Berättaren är den enda som alltid säger sanningen, och tar över rollen som
+  "Det här är du" hade i öppningen. **[F]**
+- **Idé till slutet [F]:** berättaren visar sig vara åklagaren. Hela spelet
+  har varit förundersökningen som läses upp.
+- Säger "vår hjälte" i stället för han eller hon, så att det passar alla
+  spelare och bara behöver läsas in en gång. **[F]**
+
+### Annat på datorn
+
+Saker att göra i stället för att jobba. **[A]** Kommer chefen in måste man
+hinna gömma fönstret, vilket fungerar lika bra på mobil. **[F]**
+
+| Program | Vad det är |
+|---------|------------|
+| **Nätpoker** | Försök få ihop en alternativ lön. **[A]** Bara låtsaspengar. Vinsten går till fallskärmen, och förlusten också. **[F]** |
+| **Kalendern** | Ett fallande blockspel **[A]** där blocken är möten som ska få plats i veckan. Eget namn och utseende. **[F]** |
+| **Företrädarens mapp** | Filer som avslöjar vad som hände förra gången. **[F]** |
+| **Utläggen** | Lämna in kvitton och se vad som går igenom. **[F]** |
+| **Jobbsajten** | Sök andra jobb. Pernilla ser att du är inne. **[F]** |
+
+De läggs till ett i taget, efter prototypen. **[F]**
 
 ## 3. Öppningen
 
@@ -94,7 +121,10 @@ innehåll. Hon är berättare, handledning och löpande skämt. **[F]**
    man att *göra*, *delegera*, *skjuta upp* eller *låtsas att den är klar*.
    Man hinner aldrig allt.
 2. **Fredag, forecastmöte.** Tiden stannar. Chefen frågar om affärerna och
-   man väljer hur mycket man lovar.
+   man väljer hur mycket man lovar med ett reglage. **[A]** Lovar man mest i
+   teamet skiner man nu och får kontrollfrågor sedan. Lovar man försiktigt får
+   man skit direkt men slipper fokus en vecka. **[A]** Summan läses aldrig
+   upp, så att det räcker med några få repliker. **[F]**
 3. **Helg.** Man lägger förtroende på en relation, en ursäkt i reserv eller
    en uppgradering, till exempel en praktikant.
 
