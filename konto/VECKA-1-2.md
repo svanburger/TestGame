@@ -1,5 +1,8 @@
 # Vecka 1 och 2 – skiss
 
+> **Prototypen är byggd.** Replikerna som gäller står i `manus.js`. Där finns
+> även mejlen, Rapporten, Tratten, pokern och hyran, som inte är med här.
+
 *Första utkast. Allt här är förslag **[F]** om inget annat står. Bakgrunden
 finns i `SPEC.md`.*
 

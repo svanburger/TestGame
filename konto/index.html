@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Corporate Accounts">
+  <meta name="theme-color" content="#1d2733">
+  <!-- Prototyp: ska inte hittas av sökmotorer än -->
+  <meta name="robots" content="noindex">
+  <title>Corporate Accounts</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../spel.css">
+  <link rel="stylesheet" href="konto.css">
+</head>
+<body>
+  <div id="dator">
+    <header id="list">
+      <a class="listknapp" href="../" aria-label="Till menyn">🏠</a>
+      <button id="paus" class="listknapp" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+      <button id="lampa" type="button" aria-label="Status: tillgänglig"><i></i><span>Tillgänglig</span></button>
+      <div id="matare"></div>
+      <time id="klocka"></time>
+    </header>
+    <main id="yta">
+      <div id="ikoner"></div>
+      <section id="fonster" hidden></section>
+      <div id="notiser" aria-live="polite"></div>
+      <button id="hem-knapp" type="button" hidden>Gå hem för dagen</button>
+    </main>
+    <div id="vanster" class="person"></div>
+    <div id="hoger" class="person"></div>
+    <div id="samtal" hidden></div>
+    <section id="prat" hidden aria-live="polite">
+      <b id="vem"></b>
+      <p id="replik"></p>
+      <div id="val"></div>
+      <span id="vidare" aria-hidden="true">▾</span>
+    </section>
+  </div>
+  <div id="berattare" hidden><p aria-live="polite"></p></div>
+  <div id="skarm" hidden></div>
+  <div id="pausmeny" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="paustitel">
+      <h2 id="paustitel">Fikarast</h2>
+      <button id="fortsatt" class="menyknapp" type="button">▶ Fortsätt</button>
+      <button id="borjaOm" class="menyknapp sekundar" type="button">↻ Börja om</button>
+      <button id="ljudKnapp" class="menyknapp sekundar" type="button">🔊 Ljud: på</button>
+      <a class="menyknapp sekundar" href="../">🏠 Till menyn</a>
+    </div>
+  </div>
+  <script src="../offline.js"></script>
+  <script src="manus.js"></script>
+  <script src="figurer.js"></script>
+  <script src="poker.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

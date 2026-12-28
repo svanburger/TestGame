@@ -7,8 +7,8 @@ affärer, delegerar allt som går att delegera och rör musen för att inte bli
 gul. Målet är att bli befordrad innan bubblan spricker. Lyckas man börjar
 samma sak om, en nivå upp.
 
-> **Status:** Idé. **Inget är byggt än.** Först ska vecka 1 och 2 skissas och
-> testas som prototyp (se avsnitt 11).
+> **Status:** Idé. **En prototyp av vecka 1 och 2 finns** i `konto/`, med
+> textrutor men utan röster. Den ska testas innan resten byggs (se avsnitt 11).
 >
 > Så här är texten märkt:
 > - **[A]** = Andreas idé eller uttalade önskan.
@@ -58,8 +58,13 @@ samma sak om, en nivå upp.
   han inte ha gjort." och "Än en gång höll lögnen." **[A]**
 - Berättaren är den enda som alltid säger sanningen, och tar över rollen som
   "Det här är du" hade i öppningen. **[F]**
-- **Idé till slutet [F]:** berättaren visar sig vara åklagaren. Hela spelet
-  har varit förundersökningen som läses upp.
+- Berättaren kommenterar gärna när en taktik fungerar, till exempel när man
+  har lovat minst: "Aja, det gör ont i början, men sen är fokuset borta. Ett
+  tag." **[A]**
+- **Slutet [A]:** berättaren visar sig vara åklagaren, och hela spelet har
+  varit förundersökningen. Man slungas in i en rättssal där rösten säger "Och
+  det var så det gick till, när den tilltalade …". Öppna `konto/?ratten` för
+  att se ett utkast. Den bygger på vad man gjorde i sin senaste omgång. **[F]**
 - Säger "vår hjälte" i stället för han eller hon, så att det passar alla
   spelare och bara behöver läsas in en gång. **[F]**
 
@@ -70,13 +75,26 @@ hinna gömma fönstret, vilket fungerar lika bra på mobil. **[F]**
 
 | Program | Vad det är |
 |---------|------------|
-| **Nätpoker** | Försök få ihop en alternativ lön. **[A]** Bara låtsaspengar. Vinsten går till fallskärmen, och förlusten också. **[F]** |
-| **Kalendern** | Ett fallande blockspel **[A]** där blocken är möten som ska få plats i veckan. Eget namn och utseende. **[F]** |
+| **Nätpoker** | Försök få ihop en alternativ lön. **[A]** Bara låtsaspengar. Det ska vara tydligt att det KAN vara sista chansen att betala hyran. **[A]** Vinsten går till fallskärmen, och förlusten också. **[F]** |
 | **Företrädarens mapp** | Filer som avslöjar vad som hände förra gången. **[F]** |
 | **Utläggen** | Lämna in kvitton och se vad som går igenom. **[F]** |
 | **Jobbsajten** | Sök andra jobb. Pernilla ser att du är inne. **[F]** |
 
-De läggs till ett i taget, efter prototypen. **[F]**
+Poängen är att man aldrig ska ha tråkigt, och att man kan ta ett sidospår i
+någon minut och släppa fokuset på jobbet. **[A]** Pokern, mappen och
+jobbsajten finns i prototypen. Tetris är struket. **[A]**
+
+### Rapporter och CRM
+
+Man jobbar mycket i rapporter och kalkylblad, så det ska vara en del av
+spelet. **[A]**
+
+- **Rapporten:** ett kalkylblad som ska summera rätt. **[A]** Chefen har redan
+  sagt en högre siffra uppåt, så man höjer någons cell tills det stämmer. Den
+  man väljer hör av sig dagen efter. Man kan också skicka in sanningen. **[F]**
+- **Tratten (CRM):** en knapp sätter alla kunder till "Dialog pågår". **[A]**
+  Det ger förtroende direkt och mer luft. Att ringa på riktigt tar tid och ger
+  ett nej, men minskar luften. **[F]**
 
 ## 3. Öppningen
 
@@ -273,8 +291,8 @@ Det är dyrare att läsa in om dem.
 Andreas har sagt ja till att testa de två första veckorna innan resten
 skrivs. **[A]**
 
-1. **Skissa vecka 1 och 2.** Första utkastet finns i `konto/VECKA-1-2.md`.
-2. **Bygg en prototyp** av bara de två veckorna.
+1. **Skissa vecka 1 och 2.** Skissen finns i `konto/VECKA-1-2.md`. *Klart.*
+2. **Bygg en prototyp** av bara de två veckorna. *Första versionen är klar.*
 3. **Låt fem personer prova,** varav minst två inte är säljare. Skrattar de,
    och börjar de om utan att man ber dem? Annars ändrar vi innan vi bygger
    mer.

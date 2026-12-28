@@ -1,0 +1,211 @@
+// =====================================================================
+//  MANUS – allt som sägs i Corporate Accounts, vecka 1 och 2
+//
+//  Ändra en replik här, spara och ladda om sidan. Nyckeln blir ljudfilens
+//  namn när rösterna läses in (det gör vi först när texterna sitter).
+//    "nyckel": [vem, text]
+//  Skriv inga siffror som ändras mellan omgångarna i en replik. Då behövs
+//  en inläsning per siffra.
+// =====================================================================
+const NAMN = {
+  pernilla: "Pernilla, HR", chef: "Chefen", nordvik: "Nordvik Industri", jonas: "Jonas",
+  viskaren: "Viskaren", stjarnan: "Stjärnan", du: "Du", berattare: "Berättaren",
+};
+
+const MANUS = {
+  // ---------- vecka 1 ----------
+  "v1/dorr": ["pernilla", "Hej! Jag knackar inte, för här har vi öppna dörrar."],
+  "v1/familj": ["pernilla", "Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. Med kvartalsmål."],
+  "v1/foretradare": ["pernilla", "Din företrädare har valt att gå vidare. Ganska plötsligt."],
+  "v1/mar": ["pernilla", "Och hur mår du?"],
+  "v1/mar-bra": ["du", "Bara bra, tack!"],
+  "v1/mar-bra-svar": ["pernilla", "Vad skönt. Då skriver jag bra."],
+  "v1/mar-nervos": ["du", "Lite nervös, faktiskt."],
+  "v1/mar-nervos-svar": ["pernilla", "Tack för att du delar det. Jag skriver bra."],
+  "v1/b-bra": ["berattare", "Hon skrev bra. Hon hade skrivit det redan i fredags."],
+
+  "v1/nej": ["nordvik", "Nordvik Industri. Nej, vi ska inte köpa något i år."],
+  "v1/blad": ["nordvik", "Men skicka gärna ett produktblad."],
+  "v1/blad-ja": ["du", "Absolut! Jag skickar ett produktblad."],
+  "v1/behov": ["du", "Vad är det ni behöver?"],
+  "v1/behov-svar": ["nordvik", "Behöver? Det har ingen säljare frågat förut. Ring igen om ett par veckor. Och skicka ett produktblad."],
+  "v1/b-blad": ["berattare", "Ett produktblad. Så börjar alla stora affärer. Den här slutade också där."],
+
+  "v1/rapport": ["chef", "Du, någon behöver skriva en rapport om varför rapporterna är sena."],
+  "v1/rapport-jag": ["du", "Jag tar den."],
+  "v1/rapport-jonas": ["du", "Jonas, du är bra på sånt här."],
+  "v1/jonas-ja": ["jonas", "Absolut! Kul att bli tillfrågad!"],
+  "v1/b-rapport": ["berattare", "Rapporten blev klar. Den lämnades in för sent."],
+  "v1/b-jonas": ["berattare", "Jonas tog uppdraget på allvar. Ingen hade varnat honom."],
+
+  "v1/viskar-1": ["viskaren", "Stjärnan har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
+  "v1/viskar-2": ["viskaren", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
+
+  "fre/hur": ["chef", "Nå. Nordvik. Hur ser det ut?"],
+  "fre/bra": ["du", "Det ser bra ut."],
+  "fre/inget": ["du", "Vi har inget."],
+  "fre/noll": ["chef", "Noll? Då skriver jag fyra miljoner, så har vi något att utgå från."],
+  "fre/noll-igen": ["chef", "Noll igen? Då låter vi fyran stå."],
+  "fre/lagst": ["chef", "Jaha. Någon måste ju vara sist."],
+  "fre/mitt": ["chef", "Bra. Nästa."],
+  "fre/hogst": ["chef", "Där har vi det! Lyssna på det här, allihop!"],
+  "fre/b-hogst": ["berattare", "Det. Skulle vår hjälte inte ha sagt."],
+  "fre/b-liten": ["berattare", "En liten lögn. De är lättast att bära. I början."],
+  "fre/b-noll": ["berattare", "Sanningen kom fram. Den fick inte plats i kalkylarket."],
+  "v1/b-slut": ["berattare", "Första veckan på jobbet. Miljoner sålda. Ingen hade köpt något."],
+
+  // ---------- vecka 2 ----------
+  "v2/tarta": ["pernilla", "Grattis till Nordvik! Vi har beställt tårta. Den dras på din lön."],
+  "v2/lag": ["pernilla", "Jag såg din siffra. Alla är olika. Vi mäter det."],
+  "v2/stjarnan": ["stjarnan", "Snyggt. Jag har försökt med Nordvik i tre år. Hur gjorde du?"],
+  "v2/b-fraga": ["berattare", "Det var en bra fråga."],
+
+  "v2/fel-rum": ["chef", "Nej, dig har jag inget att fråga om. Var sitter de som säljer?"],
+  "v2/b-lugnt": ["berattare", "Aja. Det gör ont i början. Men sen är fokuset borta. Ett tag."],
+  "v2/anteckningar": ["chef", "Ledningen älskar Nordvik! Kan jag få se dina mötesanteckningar?"],
+  "v2/egen-siffra": ["chef", "Ledningen undrar var fyran kommer ifrån. Jag sa att du vet."],
+  "v2/ant-jag": ["du", "Du har dem om en timme."],
+  "v2/ant-jonas": ["du", "Jonas, kan du fixa anteckningarna från Nordvik?"],
+  "v2/ant-jonas-ja": ["jonas", "Självklart! Jag stämmer av med dem direkt."],
+  "v2/ant-hemliga": ["du", "De är tyvärr hemliga."],
+  "v2/ant-hemliga-svar": ["chef", "Hemliga? Så stort är det alltså. Det måste jag berätta för alla."],
+  "v2/b-ant": ["berattare", "Mötet blev riktigt lyckat. På papperet. Det var det enda ställe det fanns."],
+
+  "v2/mar": ["pernilla", "Hur mår du?"],
+  "v2/gar": ["chef", "Hur går det?"],
+  "v2/lysande": ["du", "Det går lysande!"],
+  "v2/lysande-chef": ["chef", "Då har du ju tid över."],
+  "v2/under": ["du", "Jag håller på att gå under."],
+  "v2/under-chef": ["chef", "Inte före kvartalsslutet, hoppas jag."],
+  "v2/under-pernilla": ["pernilla", "Tack för din öppenhet. Jag lägger in det som en risk."],
+  "v2/pagang": ["du", "Det är mycket på gång."],
+  "v2/pagang-chef": ["chef", "Så ska det låta!"],
+  "v2/pagang-pernilla": ["pernilla", "Då bokar jag ett samtal om återhämtning. Klockan sju, så att det inte stör jobbet."],
+  "v2/b-pagang": ["berattare", "Fyra ord. Två personer. Ingen av dem fick veta något."],
+
+  "v2/jonas-ringt": ["jonas", "Hej! Jag ringde Nordvik för att stämma av anteckningarna. De undrar vilket möte."],
+  "v2/b-jonas-ringt": ["berattare", "Han gjorde precis det han blev ombedd. Det var där det gick fel."],
+  "v2/kort": ["nordvik", "Hej, det är från Nordvik. Vi har fått ett grattiskort från er. Varför då?"],
+  "v2/annan": ["nordvik", "Hej, det är från Nordvik. Tack för produktbladet. Vi har köpt av någon annan."],
+  "v2/riktig": ["nordvik", "Men du frågade vad vi behöver. Vi behöver tre licenser."],
+  "v2/riktig-jonas": ["nordvik", "Hej, det är från Nordvik. Din kollega är trevlig. Vi behöver faktiskt tre licenser."],
+  "v2/b-sprack": ["berattare", "Affären var död. Den hade aldrig levt. Och i morgon var det fredag."],
+
+  "v2/var-jonas": ["du", "Jonas ringde dem. Tyvärr."],
+  "v2/var-jonas-chef": ["chef", "Jonas? Han som är så noggrann? Jaha. Vad har du i stället?"],
+  "v2/storre": ["du", "Nordvik fick vänta. Vi har något större på gång."],
+  "v2/storre-chef": ["chef", "Ännu större? Då höjer vi ditt mål."],
+  "v2/folja": ["chef", "Härligt. Då följer jag med till Nordvik på måndag."],
+  "v2/sann": ["du", "Nordvik köper tre licenser. På riktigt."],
+  "v2/sann-chef": ["chef", "Tre? Jag sa ju att vi inte tar småsaker."],
+  "v2/b-sann": ["berattare", "Det var den enda sanna affären i huset. Ingen skrev upp den."],
+  "v2/exempel": ["pernilla", "Vi är så stolta över dig. Du har blivit ett exempel."],
+  "v2/b-holl": ["berattare", "Än en gång höll lögnen."],
+
+  // ---------- hyran ----------
+  "hyra/provision": ["pernilla", "Lönen är här! Provisionen kommer så fort kunden har betalat."],
+  "hyra/b-kund": ["berattare", "Kunden fanns inte."],
+  "hyra/b-klar": ["berattare", "Hyran gick igenom. Pengarna kom från det enda bordet där alla visste att det bluffades."],
+  "hyra/b-nekad": ["berattare", "Hyran gick inte igenom. På papperet var vår hjälte husets rikaste säljare."],
+
+  // ---------- när som helst ----------
+  "ovr/borta": ["pernilla", "Jag ser att du är borta från datorn. Ingen stress. Det loggas bara."],
+  "ovr/ertappad": ["chef", "Är det där en kund?"],
+  "ovr/ertappad-svar": ["du", "En möjlig kund."],
+  "ovr/jobbsajt": ["pernilla", "Jag såg att du tittade på andra jobb. Så fint att du är nyfiken. Det är ditt eget jobb du har sökt."],
+  "ovr/b-poker": ["berattare", "Det kunde vara sista chansen att betala hyran. Det kunde också vara skälet till att den inte gick att betala."],
+  "ovr/b-bluff": ["berattare", "En bluff. Veckans ärligaste. Här visste åtminstone alla vad som pågick."],
+  "ovr/b-crm": ["berattare", "Åtta dialoger pågick. Ingen av dem hade två deltagare."],
+  "ovr/b-rapport": ["berattare", "Nu stämde summan. Det var det enda som stämde."],
+  "ovr/b-rapport-sann": ["berattare", "Rapporten var sann. Ingen hade bett om det."],
+  "ovr/sparken": ["pernilla", "Vi har valt att du går vidare. Ganska plötsligt."],
+  "ovr/b-sparken": ["berattare", "Och så var skrivbordet tomt igen."],
+
+  // ---------- rätten (bara med ?ratten i adressen än så länge) ----------
+  "ratt/start": ["berattare", "Och det var så det gick till, när den tilltalade började på Corporate Accounts."],
+  "ratt/hogst": ["berattare", "Redan första fredagen lovade den tilltalade mest av alla."],
+  "ratt/liten": ["berattare", "Det började, som så ofta, med en liten lögn."],
+  "ratt/noll": ["berattare", "Den tilltalade försökte tala sanning. En gång. Det noteras."],
+  "ratt/jonas": ["berattare", "Vittnet Jonas har fått frågan varför han ringde. Han svarade: för att någon bad mig."],
+  "ratt/storre": ["berattare", "När den första affären föll ersattes den av en större. Som inte heller fanns."],
+  "ratt/fraga": ["berattare", "Hur ställer sig den tilltalade till åtalet?"],
+};
+
+// ---------- mejlen ----------
+// Alla går att göra, delegera, skjuta upp eller låtsas att de är klara.
+// Skriv dem korta: de ska hinnas med medan det plingar.
+const MEJL = {
+  1: [
+    { fran: "IT", amne: "Byt lösenord", text: "Ditt lösenord är för gammalt. Det nya får inte likna något du kan komma ihåg." },
+    { fran: "Pernilla, HR", amne: "Enkät: Trivs du?", text: "Enkäten är anonym. Du är den enda som inte har svarat." },
+  ],
+  2: [
+    { fran: "Hyresvärden", amne: "Hyran", text: "Hyran dras på fredag nästa vecka. Det du har på kontot räcker inte. Bara så att du vet.", bara: "Oj" },
+    { fran: "Bästisen", amne: "Padel med chefen", text: "Vi blev fyra ändå. Men kan du boka banan?" },
+  ],
+  3: [
+    { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: "Intressant" },
+    { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det." },
+  ],
+  4: [
+    { fran: "Dimman", amne: "Re: Re: Re: Synk", text: "Enligt överenskommelse. Återkommer." },
+    { fran: "Chefen", amne: "Snabb fråga", text: "Kan du göra en presentation av det du ska göra i stället för presentationen?" },
+  ],
+  6: [
+    { fran: "Marknad", amne: "Kundcase Nordvik!", text: "Vi vill filma en nöjd kund. Har du någon?" },
+    { fran: "IT", amne: "Byt lösenord", text: "Ditt nya lösenord är för nytt." },
+  ],
+  7: [
+    { fran: "Bästisen", amne: "Padel igen", text: "Du bokade fel bana. Chefen skrattade. Inte åt banan." },
+    { fran: "Ledningen", amne: "Omorganisation", text: "Alla behåller sina jobb men får andras arbetsuppgifter. Kan du rita schemat?" },
+  ],
+  8: [
+    { fran: "Pernilla, HR", amne: "Återhämtning", text: "Du har missat din återhämtning. Fyll i varför." },
+    { fran: "Juridik", amne: "Avtalet", text: "Vi hittar inte avtalet med Nordvik. Vi antar att felet är vårt?" },
+  ],
+  9: [
+    { fran: "Hyresvärden", amne: "I morgon", text: "Hyran dras i morgon. Jag brukar inte höra av mig två gånger.", bara: "Jag vet" },
+    { fran: "Ekonomi", amne: "Faktura", text: "Vart skickar vi fakturan till Nordvik? De säger att de inte vet." },
+  ],
+};
+const EXTRA_KONTROLL = { fran: "Ekonomi", amne: "Bara en liten kontroll", text: "Din siffra är högst i huset. Kan du visa var den kommer ifrån?" };
+
+// ---------- Tratten: raderna i säljsystemet ----------
+const CRM = [
+  ["Tallmo Trä", "Svarar inte"], ["Åkerby Plåt", "I konkurs"], ["Sjöviks Gummi", "Fel nummer"], ["Lundåsens Frys", "Bad oss sluta ringa"],
+  ["Brännby El", "Har gått i pension"], ["Mossens Mejeri", "Trodde vi var banken"], ["Grindtorps Grus", "Okänt sedan 2019"], ["Kvarnby Hiss", "Fastnade mellan två möten"],
+];
+const CRM_SVAR = ["Nej tack", "Nej", "Nej, igen", "Absolut inte"];
+// Dagen efter att man har satt alla till "Dialog pågår"
+const CRM_MEJL = [
+  { fran: "Konkursförvaltaren, Åkerby Plåt", amne: "Er pågående dialog", text: "Enligt er har ni en dialog med bolaget. Det är nedlagt. Med vem pratar ni?" },
+  { fran: "Lundåsens Frys", amne: "Sluta", text: "Ni ringer inte längre, men nu får vi nyhetsbrevet." },
+];
+
+// ---------- Rapporten: kalkylbladet som måste gå ihop ----------
+// Chefen har redan sagt en summa uppåt. saknas = hur många miljoner för lite det är.
+const RAPPORTER = {
+  3: { namn: "Veckorapport_v1", saknas: 2 },
+  6: { namn: "Månadsrapport_NY", saknas: 3 },
+  8: { namn: "Kvartalsrapport_NY_NY", saknas: 4 },
+};
+// Den man har lagt miljonerna på hör av sig dagen efter
+const RAPPORT_MEJL = {
+  "Stjärnan": { fran: "Stjärnan", amne: "Min siffra", text: "Någon har ändrat min siffra. Jag sparar alla versioner. Alltid." },
+  "Bästisen": { fran: "Bästisen", amne: "Min nya siffra", text: "Chefen gratulerade mig på padeln. Jag sa att det var du som hade räknat." },
+  "Jonas": { fran: "Jonas", amne: "Jag har sålt!", text: "Jag ser att jag har sålt för miljoner. Vad roligt! Vad har jag sålt?" },
+  "Övrigt": { fran: "Ekonomi", amne: "Vem är Övrigt?", text: "Övrigt är nu vår största kund. Har du ett telefonnummer?" },
+};
+
+const MAPPEN = [
+  ["pipeline_FINAL_v7_riktiga_siffror", "Alla rutor är tomma. Längst ner står det: Förlåt."],
+  ["Nordvik_påminnelse", "De köper inget. De har aldrig köpt något. De vill ha produktbladet."],
+  ["om_Jonas", "Be aldrig Jonas om något du inte vill ska bli gjort."],
+  ["avskedstal_utkast_3", "Tack för den här tiden. Jag går vidare mot nya (skriv något här)."],
+];
+const JOBBEN = [
+  ["Säljare, Corporate Accounts", "Start: måndag. Vi är en familj."],
+  ["Säljare, annat bolag", "Samma sak, fast med bordtennis."],
+  ["Fyrvaktare", "Inga möten. Tillsatt 1987."],
+];
+const POKER_NAMN = ["Padelkungen_74", "LugnaAnna", "Kvartalet", "Inte_Chefen"];
