@@ -106,3 +106,9 @@ body:has(#slut:not([hidden])) #radio{display:none}
 body:has(#skylten.visa) #radio{visibility:hidden}
 @media(min-height:700px){#depa-butik,#depa-upph{zoom:1.3}#depa-hoger{width:min(54vw,760px)}#slut .kort{zoom:1.25}}
 #bubbla.lang{max-width:min(500px,52vw)}#bubbla.lang b,#bubbla.lang{font-size:15px;line-height:1.2}
+/* välkomstskärmen: bara titeln och vem som spelar */
+#valkommen,#andra-spel{display:none!important}.valkomst #valkommen{display:flex!important;flex-direction:column;align-items:flex-start;gap:12px;width:100%}.start.valkomst #intro>:not(h1):not(#valkommen),.start.valkomst #hoger>*{display:none}.start.valkomst #hoger #andra-spel{display:inline-flex!important;font-weight:600}
+.start.valkomst #intro{gap:16px;width:min(46vw,500px)}#valkomsttext{margin:0;font-weight:700;font-size:28px;color:#fff8e8;text-shadow:0 3px 0 #12665e,0 0 12px #12665e}
+#forare{display:flex;flex-wrap:wrap;gap:10px;max-height:calc(100vh - 270px);min-height:76px;overflow-y:auto;touch-action:pan-y;padding:2px 2px 8px;margin:-2px}#forare:empty{display:none}
+#forare button,#ny-forare.forst{min-height:64px;padding:0 24px 0 6px;border-radius:32px;background:#ffb51f;border:4px solid #fff;box-shadow:0 5px 0 #0003;font-weight:700;font-size:22px;color:#3c2700;display:flex;align-items:center;gap:10px}#forare img{width:48px;height:48px;border-radius:50%;background:#fff8e8}
+#ny-forare{min-height:44px;padding:0 18px;border-radius:22px;background:#fff8e8;font-weight:600;box-shadow:0 3px 0 #0003}#ny-forare.forst{padding:0 30px}
