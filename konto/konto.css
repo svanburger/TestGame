@@ -52,8 +52,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 @keyframes in { from { opacity: 0; transform: translateX(30px); } }
 #hem-knapp { position: absolute; z-index: 1; right: calc(var(--sakert-hoger) + 14px); bottom: calc(var(--sakert-botten) + 14px); min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #1d2733; color: #fff; font-weight: 700; }
 
-#dagen { position: relative; z-index: 8; height: 5px; background: #11161d; } #dagen i { display: block; height: 100%; background: #f1e7d3; } #dagen.snart i { background: var(--gul); }
+#dagen[hidden] { display: block !important; visibility: hidden; } #dagen { position: relative; z-index: 8; height: 5px; background: #11161d; } #dagen i { display: block; height: 100%; background: #f1e7d3; } #dagen.snart i { background: var(--gul); }
 #hem-knapp.nu { background: var(--gul); color: #20262e; box-shadow: 0 4px 18px #0006; }
+#skarm.bort { opacity: 0; transition: opacity .6s ease-in-out; }
 #slojan { position: fixed; inset: 0; z-index: 19; background: #0d141c; opacity: 0; pointer-events: none; transition: opacity 1.05s ease-in-out; } #slojan.mork { opacity: 1; pointer-events: auto; }
 #skarm.kvall { background: linear-gradient(#26364a, #7c6676 62%, #1d2a33 62.2%); } .kvall .slut p { margin: 0 0 16px; font-size: 18px; }
 

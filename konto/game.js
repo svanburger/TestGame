@@ -478,7 +478,7 @@ function kvall(obesvarade) {
   const ord = obesvarade ? KVALL.obesvarat : d.delegera ? KVALL.jonas : d.latsas ? KVALL.latsas : d.skjut ? KVALL.skjut : KVALL.tomt;
   $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}</dl><div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
   $("skarm").hidden = false; tona(false);
-  return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; await tona(false); klar(); }; });
+  return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; klar(); }; });
 }
 $("hem-knapp").addEventListener("click", () => { if (!upptagen) dagSlut?.(); });
 
@@ -614,7 +614,8 @@ const DAG = {
 async function visaDag() {
   const v = S.dag > 5 ? 2 : 1; $("klocka").textContent = DAGAR[(S.dag - 1) % 5].slice(0, 3) + " 09.00";
   $("skarm").className = ""; $("skarm").innerHTML = `<div class="mitten"><p style="margin:0">Vecka ${v}</p><h1>${DAGAR[(S.dag - 1) % 5].replace(/^./, (c) => c.toUpperCase())}</h1></div>`; $("skarm").hidden = false;
-  await vanta(1100); $("skarm").hidden = true;
+  if ($("slojan")?.classList.contains("mork")) await tona(false);
+  await vanta(1000); $("skarm").classList.add("bort"); await vanta(650); $("skarm").hidden = true; $("skarm").classList.remove("bort");
 }
 async function hyran() {
   await gar(); await sag("hyra/provision"); await sag("hyra/b-kund");
@@ -688,7 +689,9 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pausa
   if (om) S.namn = om; else await loggaIn();
   for (S.dag = 1; S.dag <= 10; S.dag++) {
     if (S.dag > 1) { S.E = Math.min(100, S.E + I.natt * (S.dag === 6 ? 3 : 1)); visaMatare(); }
-    visaIkoner(); await visaDag(); await DAG[S.dag]();
+    // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
+    S.tid = 0; visaTid(); visaIkoner();
+    await visaDag(); await DAG[S.dag]();
     if (S.F <= 0) { await gar(); await sag("ovr/sparken"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut(true, brev); }
   }
   await hyran(); slut(false);
