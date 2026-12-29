@@ -69,14 +69,14 @@ def dag(namn,staplar,marke=True,delning=False):
       for c in t: D.text((xx,yy*W/1920),c,font=F,fill=styrka,anchor='ls'); xx+=F.getlength(c)+sp
   if marke: text('Corporate Accounts',904,44 if delning else 40,'InterDisplay-SemiBold.otf',255 if delning else 215,-.008)
   if delning:
-    for i,rad in enumerate(('Din företrädare har gått vidare.','Välkommen in, superstjärna.')): text(rad,948+i*39,30,'Inter-Medium.otf',255,.004)
+    for i,rad in enumerate(('Din företrädare har gått vidare.','Välkommen in, superstjärna.')): text(rad,944+i*31,23,'Inter-Medium.otf',235,.004)
   elif marke: text(SLOGAN,946,26,'Inter-Medium.otf',205,.008)
   a=np.asarray(lager).astype(np.float32)[...,None]/255; im=im*(1-a)+np.array([.97,.98,.99] if delning else [.86,.885,.90])*a
   im+=(np.random.default_rng(1).random((H,W,1))-.5)*.008
   if namn: spara(im,namn)
   return im
 im=dag('bakgrund-dag.webp',3); beskar(im,'../dela/kort/corp.jpg',800,450,.42)
-beskar(dag(None,3,delning=True),'../dela/corp.jpg',1200,630,.475,.662)
+beskar(dag(None,3,delning=True),'../dela/corp.jpg',1200,630,.475,.655)
 for n in (2,1,0): dag(f'bakgrund-dag-{n}.webp',n)
 im=dag('bakgrund-tom.webp',0,False)
 spara(im*np.array([.34,.38,.45]),'bakgrund-kvall.webp')
