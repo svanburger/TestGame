@@ -7,8 +7,13 @@ affärer, delegerar allt som går att delegera och rör musen för att inte bli
 gul. Målet är att bli befordrad innan bubblan spricker. Lyckas man börjar
 samma sak om, en nivå upp.
 
-> **Status:** Idé. **Inget är byggt, och inget ska byggas än.** Först ska
-> konceptet slipas och replikerna skrivas (se avsnitt 11).
+> **Status (29 december 2026):** Spelet är byggt för sex veckor, 30 dagar, med
+> tolv slut. Innehållet ligger i `innehall/`, motorn i `varld.js` och `game.js`,
+> och tonen, personerna och formaten beskrivs i `VARLDEN.md`. Vecka 1 och 2 har
+> delvis röster. Resten väntar på att Andreas godkänner prompterna. Kör
+> `node konto/verktyg/innehall.mjs` efter ändringar i texten.
+> `verktyg/roster.mjs` och `verktyg/effekter.mjs` visar och läser in röster och
+> ljud, `verktyg/bakgrund.py` ritar skrivbordsbilden (abstrakta vågor **[A]**).
 >
 > Så här är texten märkt:
 > - **[A]** = Andreas idé eller uttalade önskan.
@@ -20,6 +25,10 @@ samma sak om, en nivå upp.
 
 ## 1. Kärnan
 
+- **Den röda tråden: man gör karriär på luftslott. [A]** Första fredagen
+  hittar man på en affär. När den spricker täcker man förlusten med en ny
+  **[A]**, som måste vara större **[F]**. Allt annat i spelet ska hjälpa eller
+  hota luftslottet, annars stryks det. **[F]**
 - Varje lögn löser dagens problem och skapar ett större nästa vecka. **[F]**
 - Spelaren är en charmig överlevare i ett absurt system, inte en skurk.
   Även säljare ska skratta och vilja skicka spelet vidare. **[F]**
@@ -37,6 +46,84 @@ samma sak om, en nivå upp.
   kan menyer, felmeddelanden och uppdateringar också bli skämt. **[F]**
 - Mejl, chattar, samtal och säljsystemet är fönster som poppar upp och slåss
   om uppmärksamheten. **[F]**
+- Spelet ska fungera på både dator och mobil. **[A]** Inget får kräva en mus.
+- Folk kan kliva in i bild utan att fråga: Pernilla från höger, som när HR
+  bara öppnar dörren, och kanske chefen från andra hållet. Det ökar stressen.
+  **[A]** *(Spånat, inte bestämt.)*
+- Pernilla frågar hur man mår och chefen hur det går. Står båda där samtidigt
+  krockar svaren. **[F]**, Andreas gillar det.
+- **Spelet är verbalt.** Man ska inte behöva läsa texterna, och det som
+  händer ska förklaras i tal när det passar. **[A]** Allt finns också i
+  textrutor. Rösterna läses in först när dialogen i rutorna sitter. **[A]**
+- Samtalen går vidare av sig själva, så att man slipper trycka. **[A]** Nu
+  styr textens längd, sedan ljudfilens. Ett tryck hoppar vidare. **[F]**
+- **Steg i korridoren** varnar innan någon tittar in. **[A]** Chefen har tunga
+  steg och Pernilla har klackar, så man hör vem det är. **[F]**
+- **Timingen** ska vara oförutsägbar, men man ska hinna reagera. **[A]** Slumpen
+  väljer när, med ett minsta andrum mellan sakerna. Ibland går stegen bara
+  förbi. **[F]**
+- **Spelaren styr tempot.** Håller man på med ett mejl eller ett samtal kommer
+  högst en ny sak under tiden. Efter 7–8 sekunder utan att göra något blir
+  lampan gul, och då haglar det in nya saker. Ibland kommer HR och ser efter
+  att man lever. **[A]** Har man något framme dröjer det längre, för då kanske
+  man läser. **[F]**
+- **Dagen** fylls från vänster till höger fram till klockan 17. Sedan går man
+  hem av sig själv, ett par sekunder efter att man är klar med det man håller
+  på med. Man blir aldrig avbruten mitt i ett mejl. **[A]** Börjar man på något
+  nytt efter klockan 17 kostar det energi. **[F]**
+- **Tempot:** ju mer som händer, desto längre är dagen. Första veckan hinner
+  man tänka, andra veckan är tätare. Lusten att spela om ska komma av valen,
+  inte av att man inte hann. **[F]**
+
+### Berättaren
+
+- En mörkare berättarröst i bakgrunden kommenterar allt som om det vore en
+  berättelse, med en fot i verkligheten. **[A]** Till exempel: "DET. Skulle
+  han inte ha gjort." och "Än en gång höll lögnen." **[A]**
+- Berättaren är den enda som alltid säger sanningen, och tar över rollen som
+  "Det här är du" hade i öppningen. **[F]**
+- Berättaren kommenterar gärna när en taktik fungerar, till exempel när man
+  har lovat minst: "Aja, det gör ont i början, men sen är fokuset borta. Ett
+  tag." **[A]**
+- **Slutet [A]:** berättaren visar sig vara åklagaren, och hela spelet har
+  varit förundersökningen. Man slungas in i en rättssal där rösten säger "Och
+  det var så det gick till, när den tilltalade …". Öppna `konto/?ratten` för
+  att se ett utkast. Den bygger på vad man gjorde i sin senaste omgång. **[F]**
+- Säger "vår hjälte" i stället för han eller hon, så att det passar alla
+  spelare och bara behöver läsas in en gång. **[F]**
+
+### Annat på datorn
+
+Saker att göra i stället för att jobba. **[A]** Kommer chefen in måste man
+hinna gömma fönstret, vilket fungerar lika bra på mobil. **[F]**
+
+| Program | Vad det är |
+|---------|------------|
+| **Nätpoker** | Försök få ihop en alternativ lön. **[A]** Bara låtsaspengar. Det ska vara tydligt att det KAN vara sista chansen att betala hyran. **[A]** Vinsten går till fallskärmen, och förlusten också. **[F]** |
+| **Företrädarens mapp** | Filer som avslöjar vad som hände förra gången. **[F]** |
+| **Utläggen** | Lämna in kvitton och se vad som går igenom. **[F]** |
+| **Jobbsajten** | Sök andra jobb. Pernilla ser att du är inne. **[F]** |
+
+Poängen är att man aldrig ska ha tråkigt, och att man kan ta ett sidospår i
+någon minut och släppa fokuset på jobbet. **[A]** Pokern, mappen och
+jobbsajten finns i prototypen. Tetris är struket. **[A]**
+
+### Rapporter och CRM
+
+Man jobbar mycket i rapporter och kalkylblad, så det ska vara en del av
+spelet. **[A]**
+
+- **Rapporten:** ett kalkylblad som ska summera rätt. **[A]** Chefen har redan
+  sagt en högre siffra uppåt, så man höjer någons cell tills det stämmer. Den
+  man väljer hör av sig dagen efter. Man kan också skicka in sanningen. **[F]**
+- **Att anstränga sig ska löna sig, lite.** **[A]** Ringer man en kund i Tratten
+  svarar alltid någon. En tror att det är sonen som ringer. **[A]** Man väljer själv
+  vad man säger, minst två knappar, och kunden reagerar olika. **[A]** Varje kund har
+  sin egen nyckel: omtanke, skvaller, ett intresse, ärlighet eller ren tur. Fyra kan
+  köpa på riktigt, och varje licens ger provision, men aldrig nog till hela hyran. **[F]**
+- **Tratten (CRM):** en knapp sätter alla kunder till "Dialog pågår". **[A]**
+  Det ger förtroende direkt och mer luft. Att ringa på riktigt tar tid och ger
+  ett nej, men minskar luften. **[F]**
 
 ## 3. Öppningen
 
@@ -60,12 +147,16 @@ samma sak om, en nivå upp.
 
 | Vem | Replik |
 |-----|--------|
+| Pernilla | Jag heter Pernilla och jobbar med HR. Vad roligt att du är här! Till mig kan du komma med precis allt. |
 | Pernilla | Välkommen till Corporate Accounts! Vi har sett *så* mycket fram emot dig. |
-| Pernilla | Här är vi inte kollegor. Vi är en familj. Med kvartalsmål. |
+| Pernilla | Här är vi inte kollegor. Vi är en familj. |
 | Pernilla | Det viktigaste för oss är att du mår bra. Det näst viktigaste kommer i ett separat mejl. |
-| Pernilla | Din företrädare har valt att gå vidare. Ganska plötsligt. |
+| Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Jag ser att du är borta från datorn. Ingen stress. Det loggas bara. |
 | Det här är du | Första dagen på jobbet. Du ligger redan efter. |
+
+**Pernilla bryr sig inte alls.** Hon låter vänlig, snäll och stöttande, men
+bryr sig bara om bolagets bästa. **[A]**
 
 Pernilla återkommer hela spelet med samma snälla röst men allt värre
 innehåll. Hon är berättare, handledning och löpande skämt. **[F]**
@@ -77,8 +168,13 @@ innehåll. Hon är berättare, handledning och löpande skämt. **[F]**
 1. **Måndag till torsdag, i realtid.** Saker trillar in. För varje sak väljer
    man att *göra*, *delegera*, *skjuta upp* eller *låtsas att den är klar*.
    Man hinner aldrig allt.
-2. **Fredag, forecastmöte.** Tiden stannar. Chefen frågar om affärerna och
-   man väljer hur mycket man lovar.
+2. **Fredag, forecastmöte i videosamtal.** **[A]** Chefen tackar alla för
+   jobbet de gör. Kraven är stenhårda, men språket är hövligt, förutsägbart
+   och fullt av floskler som knappt betyder något. **[A]** Tiden stannar. Chefen frågar om affärerna och
+   man väljer hur mycket man lovar med ett reglage. **[A]** Lovar man mest i
+   teamet skiner man nu och får kontrollfrågor sedan. Lovar man försiktigt får
+   man skit direkt men slipper fokus en vecka. **[A]** Summan läses aldrig
+   upp, så att det räcker med några få repliker. **[F]**
 3. **Helg.** Man lägger förtroende på en relation, en ursäkt i reserv eller
    en uppgradering, till exempel en praktikant.
 
@@ -87,7 +183,8 @@ Ett kvartal är åtta veckor, ungefär 10 minuter. Varje nivå på karriärstege
 
 **Det man jonglerar:**
 
-- **Statuslampan.** Man måste röra musen för att inte bli gul. **[A]** Andra
+- **Statuslampan.** Man måste röra musen för att inte bli gul. **[A]** Skämtet
+  är inte kritiskt och ska i så fall fungera utan mus också. **[A]** Andra
   uppgifter kräver att man håller den stilla, så att de krockar. **[F]**
 - **Luftslottet.** Påhittade affärer måste underhållas. **[A]**
 - **Delegering.** Allt går att skicka vidare. **[A]** Det kommer tillbaka
@@ -126,16 +223,45 @@ olika strategier. **[A]**
 
 | Kollega | Strategi |
 |---------|----------|
-| **Bästisen** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** |
-| **Stjärnan** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
-| **Viskaren** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
-| **Dimman** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
+| **Niklas** | Bästa kompis med chefen. **[A]** Spelar padel med hen och är nästan omöjlig att skylla på. **[F]** Precis på gränsen till att få vara kvar. **[A]** |
+| **Sassa** | Duktig, visar alltid upp bra resultat. **[A]** Höjer ribban för alla men blir aldrig befordrad, eftersom hen är "för viktig där hen är". **[F]** |
+| **Vidar** | Pratar skit om de andra. **[A]** En användbar allierad, tills man själv är ämnet. **[F]** |
+| **Dima N.** | Ingen vet vad hen gör. Har varit där i 14 år och överlever allt. **[F]** |
 
 - Man kan låna allas strategier. **[F]**
 - Kollegorna minns. Den man körde över på nivå 1 kan bli ens chef på
   nivå 3. **[F]**
 - Figurerna är typer och ska inte gå att känna igen som riktiga personer.
   **[F]**
+
+### Kollegornas röster
+
+Fem sätt att överleva på jobbet. **[F]** Några av replikerna är **[A]**.
+
+- **Sassa jobbar.** Torr, exakt och trött. "Jag gjorde bara mitt jobb." **[A]**
+- **Niklas har rätt vänner.** Se nedan.
+- **Vidar vet saker.** Säger aldrig något elakt, är bara orolig för folk.
+- **Dima N. syns inte.** Säger så lite som möjligt och är ibland klokast.
+- **Jonas är ärlig.** Säger sanningen vid helt fel tillfälle. "Om den inte är
+  öppen, alltså om den är stängd, låt den vara det." **[A]** Det går sämst för honom.
+
+### Niklas humor
+
+- Han är aningen trög, men det ska finnas lite tanke bakom. Ingen barnhumor.
+  Till exempel: "Har alla sparat sina resultat i dokumentet?" "Ah, jädrar. Jag
+  skrev ut mitt." **[A]**
+- Han lyssnar, försöker och tänker ett steg, men det blir fel steg. Högst en
+  sådan replik per tillfälle. **[F]**
+- Ibland är hans hjälpsamma fråga den farligaste: "Vem är det du pratar med
+  på Nordvik?" **[F]**
+
+### Chefen
+
+- Artig, karismatisk och med pondus, men en riktig narcissist. Han saknar
+  empati, bryr sig bara om resultat och slickar uppåt. **[A]**
+- Därför använder han inövade klyschor som (tycker han) passar i de flesta
+  sammanhang. **[A]** Han minns inte vad man heter. **[F]**
+- Han avslutar varje fredagsmöte med en ny peppande fras. **[A]**
 
 ## 7. Karriärstegen
 
@@ -169,7 +295,7 @@ Fallet kommer ur det spelaren själv har gjort **[F]**:
 |-------------------|---------------|
 | Mycket luft | Ekobrottsmyndigheten knackar på. Säpo kommer också, men har gått till fel våning. |
 | Allt delegerat | Praktikanten har alla lösenord, och man blir hackad. |
-| Många ovänner | Viskaren har pratat med pressen. |
+| Många ovänner | Vidar har pratat med pressen. |
 
 - **Fallskärmen är poängen** och hamnar på topplistan. **[F]**
 - Man kan **hoppa av i förtid** med den fallskärm man har. Då blir varje
@@ -179,6 +305,14 @@ Fallet kommer ur det spelaren själv har gjort **[F]**:
 - Nästa omgång är man efterträdaren. Den förra omgångens filer ligger kvar
   på skrivbordet, till exempel *pipeline_FINAL_v7_riktiga_siffror*, och man
   ärver sin egen luft. **[F]**
+
+### Avskedsbrevet
+
+När man får sparken skickar man ett avskedsbrev till alla: "Efter två veckor
+och 4,5 miljoner i pipeline känns det motigt att gå vidare mot nya
+utmaningar", och sedan något sliskigt om hur mycket man kommer att sakna sina
+kollegor. Man skriver själv eller läser upp det. **[A]** Pernilla har redan
+skrivit brevet, och man väljer orden och lägger till ett eget P.S. **[F]**
 
 ## 9. Det vi kan återanvända från Ett kärl till
 
@@ -202,38 +336,38 @@ Det är dyrare att läsa in om dem.
 
 ## 10. Öppna frågor
 
-1. **Namnet:** Corporate Account, Corporate Accounts eller något annat? Vad
+1. **Namnet:** ska låta som en säljavdelning på ett stort bolag, i samma anda
+   som *Office Space* och *The Office*. **[A]** Kandidater: Corporate Accounts,
+   Commercial Sales, Enterprise Sales. *Förslag: Corporate Accounts.* Vad
    heter företaget man jobbar på?
-2. **Pernilla:** äkta godtrogen, eller vet hon precis vad hon gör? *Förslag:
-   man får aldrig riktigt veta.*
-3. **Dator eller mobil?** Musskämtet kräver en mus. *Förslag: dator först.*
-   På pekskärm behövs en annan variant.
-4. **Var ska spelet ligga?** De andra spelen i menyn är för barn. Ska det här
-   synas i menyn, ligga på en egen adress eller få ett eget repo?
+2. ~~Pernilla: godtrogen eller inte?~~ **Bestämt [A]:** hon bryr sig inte
+   (se avsnitt 3).
+3. ~~Dator eller mobil?~~ **Bestämt [A]:** båda (se avsnitt 2). *Kvar:* hur
+   statuslampan och fönstren fungerar på en liten pekskärm.
+4. ~~Var ska spelet ligga?~~ **Bestämt [A]:** på samma plats som de andra
+   spelen. Det läggs på startsidan när det är klart.
 5. **Språk:** bara svenska, som Ett kärl till, eller engelska också?
 6. **Vad är nytt på varje nivå,** så att den inte bara är en repris?
 7. **Hur lång är en hel omgång?** Fem nivåer på 10 minuter är 50 minuter. Går
    den att pausa och spara?
-8. **Hur vinner man tjänsten?** Räcker det med mest förtroende när kvartalet
-   är slut, eller ska man kunna fälla de andra?
-9. **Utseendet:** ritat, 3D-figurer i videosamtalen eller bara fönster?
+8. ~~Hur vinner man tjänsten?~~ **Bestämt [A]:** mest förtroende när kvartalet
+   är slut, och man kan sänka de andras.
+9. **Utseendet:** ett skrivbord med fönster. **[A]** *Kvar:* hur Pernilla och
+   chefen ritas när de kliver in.
 
 ## 11. Ordningen
 
-1. **Slipa konceptet.** Gå igenom avsnitt 10 och flytta svaren till rätt
-   avsnitt.
-2. **Skriv replikerna** i `konto/MANUS.md`:
-   - Pernillas välkomsttal och hennes återkomster
-   - kollegorna, med några repliker per strategi
-   - chefens frågor på fredagsmötet och spelarens svar
-   - mejl, chattar och ämnesrader
-   - floskellistan
-   - befordringarna och slutscenerna
-3. **Skissa skrivbordet.**
-4. **Bygg en liten prototyp:** ett kvartal med statuslampan, luftslottet,
-   delegeringen och en chef. Är inte det roligt hjälper det inte att bygga
+Andreas har sagt ja till att testa de två första veckorna innan resten
+skrivs. **[A]**
+
+1. **Skissa vecka 1 och 2.** Skissen finns i `konto/VECKA-1-2.md`. *Klart.*
+2. **Bygg en prototyp** av bara de två veckorna. *Första versionen är klar.*
+3. **Låt fem personer prova,** varav minst två inte är säljare. Skrattar de,
+   och börjar de om utan att man ber dem? Annars ändrar vi innan vi bygger
    mer.
-5. **Bygg resten,** och läs in rösterna sist.
+4. **Skriv resten av replikerna** i `konto/MANUS.md`: kollegorna, mejl och
+   chattar, floskellistan, befordringarna och slutscenerna.
+5. **Bygg resten,** och läs in de riktiga rösterna sist.
 
 ## 12. Tonen
 
@@ -241,3 +375,40 @@ Det är dyrare att läsa in om dem.
 - Skämta om systemet, inte om dem som är svaga i det.
 - Inga riktiga företag, produkter eller personer.
 - Korta repliker som går att läsa medan det plingar.
+
+## Röster (beslutat 28 december 2026)
+- Spelaren är tyst och har bara text. Alla andra har röst, 168 repliker i `ljud/`.
+- Berättaren har en egen, nyskapad röst: gammalt nyhetsankare, kraftig, skrovlig, saklig. Han låter aldrig om att han vet att det är roligt.
+- Texten följer rösten och går vidare när den har talat klart. Utan ljud gäller vanlig läsfart.
+- Ändras en replik i `manus.js`: ta bort dess ljudfil och kör `node konto/verktyg/roster.mjs kor`, sedan `kolla`. Roller, röster och regi står överst i skriptet.
+- Första morgonen visar berättaren skrivbordet, bara med röst. Han behåller sin ton och vänder sig till spelaren först på slutet. Öppnar man något avbryts han. Utan ljud syns texten.
+
+## För den som testar
+- **Högerpil** hoppar till nästa scen: nästa val, skrivbordet eller nästa morgon. Vid ett val tas det första alternativet. På mobil: håll fingret på klockan i en sekund. Hoppade arbetsdagar kostar inget. Syns inte i spelet. **[A]**
+- **Pil ner** på skrivbordet tvingar fram att man inte får gå hem.
+
+## Att inte få gå hem
+- Ungefär en gång av fem när man trycker på Gå hem tidigt säger berättaren bara ”Nej.” på svart skärm. Sedan kommer en jobbig uppgift och man jobbar till klockan 24. **[A]**
+- Uppgiften kommer tillbaka två gånger när man trodde att den var klar. När allt är gjort rusar klockan till midnatt. Kvällen kostar energi men ger lite förtroende. Gäller inte första dagen. **[F]**
+
+## Säljroboten
+- Ett verktyg som skickar 100 000 mejl, så att det alltid finns något att göra. **[A]** Man väljer mottagare och ton. Varje utskick ger två svar, som man tar själv (kostar energi) eller låter roboten ta (kan gå hur som helst). **[F]**
+- Installeras under första dagen, eller direkt när man har ringt alla kunder. Tre utskick om dagen, nio totalt. Säljer den något går provisionen till roboten, så pokern behövs fortfarande till hyran. **[F]**
+
+## Dagväljaren
+- ”Hoppa till” i pausmenyn, för den som testar. **[A]** Stäng av den med `dagval: false` i game.js innan spelet släpps.
+
+## Hjälpa kollegor
+- Kollegor ber om konkret hjälp i mejlen: hitta och visa rätt presentation, lägga in en affär, räkna ut priset till kund, komma in i systemet. Man får gå in i filen, arket eller formuläret och lösa det. Den som har jobbat längst kan minst. Det bygger cred i teamet. **[A]**
+- Har man rätt är kollegan skyldig en tjänst och kan ta ett jobbigt mejl åt en. Alla gör det på sitt eget sätt. **[F]**
+- Sex uppgifter: tisdag till torsdag vecka 1, måndag till onsdag vecka 2. Innehållet står i `HJALP` i manus.js, bara text och inga röster. **[F]**
+
+## Samma sak två gånger
+- Samma historia ska inte berättas varje vecka, framför allt inte om pokern. **[A]**
+- Pokern: första gången handlar om hyran. I vecka 2 beror berättaren och ett mejl på hur det gick förra veckan, och motståndarna har fått nya namn av samma skäl. **[F]**
+- Blir man ertappad igen har chefen och Pernilla en följdreplik. Tredje gången räcker en blick. Kvällstexterna har tre varianter var och tas i tur och ordning. **[F]**
+- Dagväljaren kommer ihåg vad man har hört. Hoppar man bakåt får man höra det igen. **[F]**
+
+## Bakgrunden
+- Ett luftslott över ett hav av moln: karriären på luftslott, som skrivbordsbild. Dag på skrivbordet och vid inloggningen, kväll när dagen är slut. **[F]**
+- Bilderna målas av `konto/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**

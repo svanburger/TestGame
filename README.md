@@ -10,7 +10,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `sprak.js`   | Väljer svenska eller engelska och översätter texterna.    |
 | `topplista.js` | Topplistan: de 50 bästa i varje spel, med namn.         |
 | `supabase.sql` | Det som ska in i Supabase för familjens topplista.     |
-| `profiler.sql` | Det som ska in i Supabase för att en spelare i Ett kärl till ska kunna fortsätta på en annan enhet. |
+| `profiler.sql` | Det som ska in i Supabase för att en spelare i Ett kärl till eller Corporate Accounts ska kunna fortsätta på en annan enhet. |
 | `sopbilar.sql` | Databasdelen som gör att topplistan för Ett kärl till visar varje spelares sopbil. Körs en gång i Supabase, efter `supabase.sql`. |
 | `offline.js`, `sw.js` | Sparar spelen på enheten så att de fungerar utan internet. |
 | `manifest.webmanifest` | Gör att menyn kan installeras som en app. `ikon-192.png` och `ikon-512.png` är appens ikon. |
@@ -28,7 +28,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `skidor/`    | Skidspelet "Det går utför med Morfar": fyra backar och en oändlig. |
 | `matte/`     | Mattespelet "Katten Görans matteresa". Specifikationen finns i `matte/SPEC.md`. |
 | `sopbil/`    | "Ett kärl till", i 3D. Finns bara på svenska. Styrningen finns i `spel.js`, gatan i `varld.js`, bilen och armen i `bil.js`, klon man styr och facken i `kran.js` (bilen har alltid fyra fack, och de kärl som vilar åker på släpet, en vagn per kärl), figurerna i `figur.js` och `fig/` (ansiktena ritas av `ansikte.js`, och figurerna byggs med `verktyg/bygg.py`, se `verktyg/LÄSMIG.md`), torget och kommunhuset i filmerna i `kuliss.js`, ljuden i `ljud.js` och `ljud/`, spelarna och resultaten i `spelare.js`. Vilka kärl som finns och när något nytt händer står i `sorter.js`, allt man kan köpa och alla rutiner i `affar.js`, depån i `depa.js`, filmerna i `intro.js` och `filmer.js`. Nya repliker skrivs i `manus.js`: en replik läses upp först när ljudfilen finns och nyckeln står i `INLAST`, annars visas bara texten. `node sopbil/verktyg/manus.mjs` räknar ut vad inläsningen kostar. Tryck fem gånger på ordet Meny i spelet för att få knappar som hoppar fram till nya kärl och finalen. Öppna `sopbil/?mat` för att se bilder per sekund. Figurerna görs med `verktyg/skulpt.py` och packas med `verktyg/packa.py`. Använder en egen, nyare Three.js i `sopbil/lib/`. |
-| `konto/`     | "Corporate Accounts", ett spel för vuxna om IT-sälj. Bara en idé än: konceptet finns i `konto/SPEC.md`. Inget är byggt och det syns inte i menyn. |
+| `konto/`     | "Corporate Accounts", ett spel för vuxna om IT-sälj. En prototyp av de två första veckorna, som inte syns i menyn än. Finns bara på svenska. Konceptet finns i `konto/SPEC.md`, allt som sägs i `manus.js`, spelet i `game.js` (med `INSTALLNINGAR` högst upp), figurerna i `figurer.js` och pokern i `poker.js`. Öppna `konto/?ratten` för att se slutscenen. |
 | `test3d/`    | Testsida för 3D (inte i menyn): visar vad iPad/Xbox klarar. |
 | `three.min.js` | Three.js r159, som 3D-spelen använder (MIT-licens, se `three-LICENSE.txt`). |
 
