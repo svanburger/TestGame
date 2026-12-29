@@ -75,16 +75,16 @@ Object.assign(KUND_ROSTER, IN_ROSTER); for (const n of [2, 3, 4]) KUND_ROSTER["e
 // [id, ton, prompt till röstverktyget, provreplik]
 const REN = " Native Swedish. Clean studio recording.";
 export const NYA = {
-  elsa: ["", "bright, sincerely curious", "Woman, 23, fresh graduate. Clear, light, quick voice, natural Stockholm Swedish. Genuinely curious, asks simple questions without knowing they are dangerous. Never sarcastic." + REN],
-  birgitta: ["", "slow, dry, unimpressed", "Woman, 61, senior executive. Low, dry, slightly husky voice, neutral Swedish. Speaks slowly with very few words and lets the silence work. Sees through everything. Not unkind, just finished with nonsense." + REN],
-  vd: ["", "soft, warm, trailing off", "Woman, 54, chief executive. Soft, warm, very quiet voice that makes everyone lean in. Polished neutral Swedish. Kind on the surface, completely unreadable underneath. Never raises her voice." + REN],
-  ekonomi: ["", "precise, polite, relentless", "Man, 58, accountant. Thin, precise, slightly nasal voice, careful articulation, mild Småland accent. Extremely polite and patient. Every word sounds as if it has been checked against a receipt." + REN],
-  juridik: ["", "fast, amused, conspiratorial", "Woman, 38, corporate lawyer. Fast, witty, slightly raspy alto, neutral Swedish with a smile in it. Always sounds as if she is about to add a reservation." + REN],
-  it: ["", "exhausted, flat, sighing", "Man, 46, the only person in the IT department. Deep, slow, exhausted voice, mild Norrland accent. Has answered every question before. Dry, not angry." + REN],
-  marknad: ["", "gushing, breathless", "Woman, 34, marketing manager. Bubbly, breathless, musical voice, mild Gothenburg accent. Gushes about everything and stretches her vowels, like a hug that lasts too long." + REN],
-  konsult: ["", "smooth, over-confident", "Man, 26, management consultant. Smooth, bright, well-rehearsed voice, polished Stockholm Swedish. Friendly and completely certain about things he learned this morning." + REN],
-  mamma: ["", "warm, proud, a bit worried", "Woman, 66, someone's mother. Warm, soft, slightly worn voice, mild Dalarna accent. Proud and a little worried, as if on the phone in her kitchen." + REN],
-  foretradare: ["", "calm, rested, kind, wind outside", "Person, 45, androgynous low voice, neutral Swedish. Used to be stressed and no longer is. Very calm and rested, speaks slowly from a lighthouse far away. Kind, with something slightly unsettling left unsaid." + REN],
+  elsa: ["swfXihwLbmFcrPFZgecx", "bright, sincerely curious", "Woman, 23, fresh graduate. Clear, light, quick voice, natural Stockholm Swedish. Genuinely curious, asks simple questions without knowing they are dangerous. Never sarcastic." + REN],
+  birgitta: ["LQ7vxRUh63jsq1xCEfPm", "slow, dry, unimpressed", "Woman, 61, senior executive. Low, dry, slightly husky voice, neutral Swedish. Speaks slowly with very few words and lets the silence work. Sees through everything. Not unkind, just finished with nonsense." + REN],
+  vd: ["lfZ9jmWGXbcYUFIpPg5H", "soft, warm, trailing off", "Woman, 54, chief executive. Soft, warm, very quiet voice that makes everyone lean in. Polished neutral Swedish. Kind on the surface, completely unreadable underneath. Never raises her voice." + REN],
+  ekonomi: ["2s0rGPU42DLgm8MHGIYq", "precise, polite, relentless", "Man, 58, accountant. Thin, precise, slightly nasal voice, careful articulation, mild Småland accent. Extremely polite and patient. Every word sounds as if it has been checked against a receipt." + REN],
+  juridik: ["Au1o1tpJVmfJjTh84YTn", "fast, amused, conspiratorial", "Woman, 38, corporate lawyer. Fast, witty, slightly raspy alto, neutral Swedish with a smile in it. Always sounds as if she is about to add a reservation." + REN],
+  it: ["Io2QCSyzUL7oz0zVVChs", "exhausted, flat, sighing", "Man, 46, the only person in the IT department. Deep, slow, exhausted voice, mild Norrland accent. Has answered every question before. Dry, not angry." + REN],
+  marknad: ["zbcT2HYDNWFheImQS2vG", "gushing, breathless", "Woman, 34, marketing manager. Bubbly, breathless, musical voice, mild Gothenburg accent. Gushes about everything and stretches her vowels, like a hug that lasts too long." + REN],
+  konsult: ["ZO6B3GdrEoA43HjiuLX8", "smooth, over-confident", "Man, 26, management consultant. Smooth, bright, well-rehearsed voice, polished Stockholm Swedish. Friendly and completely certain about things he learned this morning." + REN],
+  mamma: ["bocxDUYpKRQkosn0cUA3", "warm, proud, a bit worried", "Woman, 66, someone's mother. Warm, soft, slightly worn voice, mild Dalarna accent. Proud and a little worried, as if on the phone in her kitchen." + REN],
+  foretradare: ["4nCwDevscNg4ufiP4SX7", "calm, rested, kind, wind outside", "Person, 45, androgynous low voice, neutral Swedish. Used to be stressed and no longer is. Very calm and rested, speaks slowly from a lighthouse far away. Kind, with something slightly unsettling left unsaid." + REN],
 };
 // Kunder och de som ringer in. Text = en färdig röst ur det svenska röstbiblioteket (tar ingen röstplats). Annars skapas en ny.
 const BIBLIOTEK = {
@@ -97,13 +97,13 @@ const BIBLIOTEK = {
   forskola: ["dJzZcvlDgItQyHtAWC1J", "Elin"],
 };
 export const NYA_KUNDER = {
-  hult: ["", "Woman, 72, runs a plant nursery. Soft, slightly hoarse, very slow voice, broad Småland accent. Dry and warm, talks while watering her plants." + REN],
-  taxi: ["", "Woman, 63, taxi dispatcher. Smoky, solid, motherly voice, Gothenburg accent. Quick and unshakeable. Has heard everything twice." + REN],
-  ur: ["", "Man, 81, watchmaker. Thin, dry, almost whispering voice, Norrland accent. Extremely slow and precise, with long pauses. Quietly tender." + REN],
-  kennel: ["", "Woman, 45, runs a dog kennel. Strong, loud, laughing voice, broad Scanian accent. Shouts happily as if over twelve barking dogs." + REN],
-  advokat: ["", "Man, 66, attorney. Low, dry, nasal voice, old-fashioned upper-class Stockholm Swedish. Icy and precise, amused only at the edges." + REN],
-  golf: ["", "Woman, 61, golf club chair. Cool, superior voice with drawn-out vowels, upper-class Lidingö Swedish. Haughty, and then suddenly curious." + REN],
-  slott: ["", "Man, 78, owner of a leaking castle. Cracked, delighted, lonely voice, old aristocratic Swedish with rolling r. Charmingly distracted." + REN],
+  hult: ["aD974PQiTREJTTLsGjwC", "Woman, 72, runs a plant nursery. Soft, slightly hoarse, very slow voice, broad Småland accent. Dry and warm, talks while watering her plants." + REN],
+  taxi: ["lgILsnzhZ9FQ1qXVnXbh", "Woman, 63, taxi dispatcher. Smoky, solid, motherly voice, Gothenburg accent. Quick and unshakeable. Has heard everything twice." + REN],
+  ur: ["GMsH6GexH0R4NNcHIOEr", "Man, 81, watchmaker. Thin, dry, almost whispering voice, Norrland accent. Extremely slow and precise, with long pauses. Quietly tender." + REN],
+  kennel: ["f9MYPlktA9xrUxMvRPMO", "Woman, 45, runs a dog kennel. Strong, loud, laughing voice, broad Scanian accent. Shouts happily as if over twelve barking dogs." + REN],
+  advokat: ["hEXOjuPC8W7YkjHPJCLE", "Man, 66, attorney. Low, dry, nasal voice, old-fashioned upper-class Stockholm Swedish. Icy and precise, amused only at the edges." + REN],
+  golf: ["KyPIZd6mjMzD7135voeC", "Woman, 61, golf club chair. Cool, superior voice with drawn-out vowels, upper-class Lidingö Swedish. Haughty, and then suddenly curious." + REN],
+  slott: ["qsDZJaN6BgW1CUXGaqhH", "Man, 78, owner of a leaking castle. Cracked, delighted, lonely voice, old aristocratic Swedish with rolling r. Charmingly distracted." + REN],
 };
 const telefon = (n) => { const b = n.replace(/^evert\d$/, "evert"), t = KUND_ROSTER[n]; return t && [(BIBLIOTEK[b] || NYA_KUNDER[b] || [""])[0], t[1].split(",").slice(0, 2).join(",")]; };
 const roll = (k) => MANUS[k][0] === "kund" ? KUNDER[k.split("/")[1].split("-")[0]] || (k.startsWith("v6/kund") ? ["2vqI6XshA64qHgbayttL", "friendly, on the phone"] : telefon(k.split("/")[1].split("-")[0])) : ROLLER[MANUS[k][0]] || NYA[MANUS[k][0]];
