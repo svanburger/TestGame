@@ -1,6 +1,6 @@
 // Läser in alla repliker (manus.js och innehall/, även mejl och fikasamtal) som ljudfiler i konto/ljud/. Kräver ffmpeg.
 //   node konto/verktyg/roster.mjs            visar vad som saknas och vad det kostar
-//   node konto/verktyg/roster.mjs kor [del]  läser in det som saknas (bara nycklar som börjar på del)
+//   node konto/verktyg/roster.mjs kor [del] [tak]  läser in det som saknas (bara nycklar som börjar på del, eller roll=namn), högst tak krediter
 //   node konto/verktyg/roster.mjs prompter   skriver ut exakt vad som skulle skickas, utan att skicka något
 //   node konto/verktyg/roster.mjs kolla      lyssnar igenom filerna och jämför med texten
 // Har en replik ändrats: ta bort dess mp3 och kör igen. Du (spelaren) är tyst och läses aldrig in.
@@ -93,13 +93,13 @@ const BIBLIOTEK = {
   enkat: ["zA8eaG1JhG82rhuCip6v", "Andreas"], forr: ["2z4pujvcLHrr5ilDhLnD", "Karin"], demo: ["njwuv7Q1d4N9viz5Km60", "Erik"], press: ["9fK0keAumlIiFbAVbyo9", "Stella"],
   chock: ["5HcCNGCkBaCskqPXwg0A", "Jonas"], skola: ["cO6h9P4dtHr7hXjE8ofa", "Maria"], headh: ["oPbMxng4aMCRuLNmbBtV", "Anton"], konkur: ["ydcjeBaRUalXzqZuTB3b", "Angela"],
   avsl: ["CpPiT1LUZxBP5fFkxF9r", "Christer"], revis: ["zyfJspwEDo0sxPeFmtsn", "Malin"], tyst: ["SrEXuatZsaPiMUKtNYnc", "Henrik"],
+  forskola: ["dJzZcvlDgItQyHtAWC1J", "Elin"],
 };
 export const NYA_KUNDER = {
   hult: ["", "Woman, 72, runs a plant nursery. Soft, slightly hoarse, very slow voice, broad Småland accent. Dry and warm, talks while watering her plants." + REN],
   taxi: ["", "Woman, 63, taxi dispatcher. Smoky, solid, motherly voice, Gothenburg accent. Quick and unshakeable. Has heard everything twice." + REN],
   ur: ["", "Man, 81, watchmaker. Thin, dry, almost whispering voice, Norrland accent. Extremely slow and precise, with long pauses. Quietly tender." + REN],
   kennel: ["", "Woman, 45, runs a dog kennel. Strong, loud, laughing voice, broad Scanian accent. Shouts happily as if over twelve barking dogs." + REN],
-  forskola: ["", "Adult voice actor playing a small cartoon child of about five. Clear, light, solemn voice, very careful with every word, as if on important duty." + REN],
   advokat: ["", "Man, 66, attorney. Low, dry, nasal voice, old-fashioned upper-class Stockholm Swedish. Icy and precise, amused only at the edges." + REN],
   golf: ["", "Woman, 61, golf club chair. Cool, superior voice with drawn-out vowels, upper-class Lidingö Swedish. Haughty, and then suddenly curious." + REN],
   slott: ["", "Man, 78, owner of a leaking castle. Cracked, delighted, lonely voice, old aristocratic Swedish with rolling r. Charmingly distracted." + REN],
@@ -117,12 +117,13 @@ export function putsa(in_, k) {
   const klipp = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04", vand = "areverse";
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", in_, "-af", `${klipp},${vand},${klipp},${vand},${tel}loudnorm=I=-17:TP=-2:LRA=11`, "-ar", "44100", "-ac", "1", "-b:a", "64k", fil(k)]);
 }
-async function las(k) {
+async function las(k, forsok = 0) {
   const [id, ton] = roll(k) || []; if (!id) { console.log("saknar röst:", k); return 0; }
   const s = await fetch(API + "text-to-speech/" + id + "?output_format=mp3_44100_128", {
     method: "POST", headers: { "content-type": "application/json", "xi-api-key": nyckel },
     body: JSON.stringify({ model_id: "eleven_v4", language_code: "sv", text: `[${REGI[k] || ton}] ${UTTAL[k] || MANUS[k][1]}` }),
   });
+  if ([409, 429].includes(s.status) && forsok < 5) { await new Promise((r) => setTimeout(r, 2000 * (forsok + 1))); return las(k, forsok + 1); }   // Nekat för att det är trångt, kostar inget
   if (!s.ok) { console.log("FEL", k, s.status, (await s.text()).slice(0, 200)); return 0; }
   const tmp = path.join(os.tmpdir(), "rost-" + process.pid + "-" + k.replaceAll("/", "-") + ".mp3");
   fs.writeFileSync(tmp, Buffer.from(await s.arrayBuffer())); putsa(tmp, k); fs.unlinkSync(tmp);
@@ -135,15 +136,17 @@ async function kolla(k) {
   const hort = (await s.json()).text; if (ord(hort) !== ord(MANUS[k][1])) console.log(`${k}\n   text: ${MANUS[k][1]}\n   hört: ${hort}`);
 }
 
-const [vad, del = ""] = process.argv.slice(2);
-if (vad === "kolla") { await flera(alla.filter((k) => k.startsWith(del) && fs.existsSync(fil(k))), 4, kolla); }
+// del kan också vara roll=chef,pernilla. tak är högsta antal krediter för körningen.
+const [vad, del = "", tak = "3000"] = process.argv.slice(2), bara = del.startsWith("roll=") && del.slice(5).split(",");
+const valda = (k) => bara ? bara.includes(MANUS[k][0]) : k.startsWith(del);
+if (vad === "kolla") { await flera(alla.filter((k) => valda(k) && fs.existsSync(fil(k))), 4, kolla); }
 else {
-  const saknas = alla.filter((k) => k.startsWith(del) && !fs.existsSync(fil(k)));
+  const saknas = alla.filter((k) => valda(k) && !fs.existsSync(fil(k)));
   if (vad === "underlag") {
     const vems = (k) => MANUS[k][0] !== "kund" ? MANUS[k][0] : k.startsWith("v6/kund") ? "ovrig" : k.split("/")[1].split("-")[0].replace(/^evert\d$/, "evert");
     console.log(JSON.stringify({ nya: NYA, nyaKunder: NYA_KUNDER, bibliotek: BIBLIOTEK, kunder: KUND_ROSTER, rader: saknas.map((k) => [k, vems(k), REGI[k] || roll(k)?.[1] || "", UTTAL[k] || MANUS[k][1], REGI[k] ? 1 : 0]) })); process.exit();
   }
   if (vad === "prompter") { for (const k of saknas) console.log(JSON.stringify([k, MANUS[k][0], roll(k)?.[0] ? "" : "ny röst", `[${REGI[k] || roll(k)?.[1] || "?"}] ${UTTAL[k] || MANUS[k][1]}`])); process.exit(); }
   console.log(`${saknas.length} av ${alla.length} saknas, ${saknas.reduce((s, k) => s + MANUS[k][1].length, 0)} tecken`);
-  if (vad === "kor") { let kr = 0; fs.mkdirSync(ut, { recursive: true }); await flera(saknas, 3, async (k) => { const pris = await las(k); kr += pris; }); console.log("Kostade", kr, "krediter"); }
+  if (vad === "kor") { let kr = 0; fs.mkdirSync(ut, { recursive: true }); await flera(saknas, 3, async (k) => { if (kr >= +tak) return; kr += await las(k); }); if (kr >= +tak) console.log("Stannade vid taket"); console.log("Kostade", kr, "krediter"); }
 }

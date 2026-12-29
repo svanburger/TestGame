@@ -707,17 +707,17 @@ const CRM_FLER = [
       ] }],
     ] }],
   ] } },
-  // Någon annan svarar. Den går inte att lura.
-  { fran: 11, rad: ["Lillängens Förskola", "Oklart vem som svarar"], samtal: { svar: "forskola-1", val: [
-    ["Kan du hämta en vuxen?", { svar: "forskola-vuxen", val: [
-      ["Väck Kjell.", { svar: "forskola-kjell", efter: "Kjell sover fortfarande", ger: { F: -1, E: 3 } }],
-      ["Vad gör du medan han sover?", { svar: "forskola-vakt", val: [
+  // En vikarie viskar, för barnen sover. Det är barnen som bestämmer.
+  { fran: 11, rad: ["Lillängens Förskola", "Det är vila"], samtal: { svar: "forskola-1", val: [
+    ["Får jag prata med den som bestämmer?", { svar: "forskola-vuxen", val: [
+      ["Väck Noor.", { svar: "forskola-kjell", efter: "Noor sover fortfarande", ger: { F: -1, E: 3 } }],
+      ["Vad gör du medan hon sover?", { svar: "forskola-vakt", val: [
         ["Är det ett bra jobb?", { svar: "forskola-jobb", efter: "Har ett bättre jobb än du", ger: { E: 10 } }],
-        ["Vem är din chef?", { svar: "forskola-chef", efter: "Har ingen chef", ger: { E: 6 } }],
+        ["Vem är din chef?", { svar: "forskola-chef", efter: "Har en rättvis chef på fem år", ger: { E: 6 } }],
       ] }],
     ] }],
-    ["Vem är det jag pratar med?", { svar: "forskola-2", val: [
-      ["En kompis till fröken.", { svar: "forskola-kompis", efter: "Genomskådade dig direkt", ger: { F: -3 } }],
+    ["Hur länge har du varit där?", { svar: "forskola-2", val: [
+      ["Ja, precis så.", { svar: "forskola-kompis", efter: "Undrar vad ni gör. Du kom inte på något.", ger: { F: -3 } }],
       ["Jag är säljare.", { svar: "forskola-3", val: [
         ["Det bästa som finns!", { svar: "forskola-bast", efter: "Har hört det förut", ger: { F: -1 } }],
         ["Det är helt okej.", { svar: "forskola-okej", val: [
@@ -991,18 +991,18 @@ Object.assign(MANUS, {
   "ring/kennel-pastej": ["kund", "Leverpastej! Lägg en burk i kartongen, så tar vi fyra! Fyra licenser, inte fyra burkar! Eller, båda!"],
 
   // Fem år. Allvarlig. Tar uppdraget på största allvar.
-  "ring/forskola-1": ["kund", "Hej. Fröken är på toaletten."],
-  "ring/forskola-vuxen": ["kund", "Det finns bara Kjell. Och han sover. Det är vila."],
-  "ring/forskola-kjell": ["kund", "Nej. Då börjar han sjunga."],
-  "ring/forskola-vakt": ["kund", "Jag är vakt."],
+  "ring/forskola-1": ["kund", "Lillängens Förskola. Jag viskar, för de sover. Jag är bara vikarie."],
+  "ring/forskola-vuxen": ["kund", "I dag är det Noor som bestämmer. Hon är fem år. Hon sover."],
+  "ring/forskola-kjell": ["kund", "Nej. Då börjar Kjell sjunga."],
+  "ring/forskola-vakt": ["kund", "Jag sitter här. Det är hela uppgiften."],
   "ring/forskola-jobb": ["kund", "Ja. Man får en väst. Har du en väst?"],
-  "ring/forskola-chef": ["kund", "Ingen. Vi turas om att bestämma. I dag är det Noor."],
-  "ring/forskola-2": ["kund", "Det får jag inte säga. Vem är du?"],
-  "ring/forskola-kompis": ["kund", "Vad heter hon då?"],
+  "ring/forskola-chef": ["kund", "De turas om. I morgon är det Kjell. Han är rättvis."],
+  "ring/forskola-2": ["kund", "Sedan i morse. Jag förstår redan hur allt fungerar. Är det så hos er också?"],
+  "ring/forskola-kompis": ["kund", "Åh, vad fint. Vad är det ni gör?"],
   "ring/forskola-3": ["kund", "Är det du säljer bra?"],
   "ring/forskola-bast": ["kund", "Det säger Ludvig om sin macka också. Det var bara ost."],
-  "ring/forskola-okej": ["kund", "Okej. Då säger jag det till fröken."],
-  "ring/forskola-igen": ["kund", "Så säger alla. Jag har en lista. Den är med kritor."],
+  "ring/forskola-okej": ["kund", "Okej. Då säger jag det till Noor när hon vaknar."],
+  "ring/forskola-igen": ["kund", "Så säger alla. Vi har en lista. Den är med kritor."],
   "ring/forskola-sager": ["kund", "Att det var en som lät trött och att det är helt okej. Vill du komma hit? Det är soppa."],
 
   // Lastbilschaufför. Djup röst, motorbrum, inga onödiga ord.
@@ -1154,7 +1154,7 @@ const KUND_ROSTER = {
   bowl: ["48 år, man, ljus och ivrig, pratar för fort, stockholmska. Klot, käglor och en hustru bredvid.", "playing tough, badly; eager, slightly panicked, loud"],
   ur: ["81 år, man, tunn och torr viskröst, mycket långa pauser, norrländska. Hundratals klockor som tickar.", "extremely slow, precise, long pauses, quietly tender"],
   kennel: ["45 år, kvinna, stark och skrattande, ropar nästan allt, bred skånska. Tolv hundar.", "shouting happily over barking, turning away mid-sentence"],
-  forskola: ["5 år, barn, klar röst, noga med varje ord, ingen särskild dialekt. Tyst rum, någon snarkar.", "solemn child, on duty, very matter-of-fact"],
+  forskola: ["30 år, vikarie som viskar för att barnen sover. Tyst rum, någon snarkar.", "whispering, gentle"],
   akeri: ["57 år, man, mycket djup och grusig, västgötska. Dieselmotor, blinkers och vindbrus.", "laconic, eyes on the road, minimal words"],
   forsakring: ["29 år, kvinna, ljus och glittrande, perfekt artikulation, rikssvenska. Kontorssorl och tangenter.", "relentlessly delighted, audible smile, never slows down"],
   advokat: ["66 år, man, låg, torr och nasal, gammaldags fin östermalmssvenska. Ett golvur och en reservoarpenna.", "icy, precise, amused only at the edges"],

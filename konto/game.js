@@ -35,6 +35,7 @@ const INSTALLNINGAR = {
   hrKollar: .45,       // Hur ofta HR kommer och ser efter om man lever (första gången alltid)
   start: { F: 55, L: 0, E: 75 },   // Förtroende, Luft, Energi
   natt: 34,            // Energi man får tillbaka varje natt
+  rentLuft: 15, sovGott: 3,   // Den som nästan inte har någon luft sover bättre
   // Så mycket förtroende försvinner varje natt, vecka för vecka. Ingen minns gårdagen.
   glom: [0, 2, 4, 5, 6, 6, 6],
   provision: 240,      // För varje licens man säljer genom att ringa i Tratten. Räcker en bit på hyran.
@@ -184,6 +185,8 @@ async function skriv(el, text, fart, vantaPa = true, r = null) {
   el.textContent = text; gaVidare = null;
   if (vantaPa) await lastKlart(text, 1.35, r);
 }
+// Ljud som ska höras mitt i en replik: [ljud, millisekunder in i repliken]
+const LJUD_I_REPLIK = { "sparken/p-kort": ["kort-nekat", 2100] };
 async function sag(nyckel, vantaPa = true) {
   if (hopp) { hoppad = nyckel; return; }
   const [vem, text] = MANUS[nyckel];
@@ -194,6 +197,7 @@ async function sag(nyckel, vantaPa = true) {
   $("prat").classList.toggle("jag", vem === "du"); $("prat").classList.remove("klar"); $("prat").hidden = false;
   $("replik").textContent = "";
   const r = await startaRost(nyckel), tystna = () => { for (const s in iBild) $(s).classList.remove("pratar"); $("mote").classList.remove("pratar"); };
+  if (LJUD_I_REPLIK[nyckel]) vanta(LJUD_I_REPLIK[nyckel][1]).then(() => fx(LJUD_I_REPLIK[nyckel][0]));
   r?.slut.then(tystna); await skriv($("replik"), text, I.lasfart, false, r); if (!r) tystna();
   if (vantaPa) await lastKlart(text, 1, r);
 }
@@ -721,8 +725,8 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   if (kvar.length + missade) andra({ F: -Math.min(14, 2 * (kvar.filter((m) => !m.hagel).length + missade) + kvar.filter((m) => m.hagel).length) });
   if (rapport) { rapport = null; andra({ F: -4 }); }
   visaIkoner();
-  // Den som slår i botten tre dagar i rad orkar inte tillbaka
-  S.nollor = S.E <= 0 ? (S.nollor || 0) + 1 : 0; if (S.nollor > 2) S.slut ||= "utbrand";
+  // Den som slår i botten tre dagar i rad orkar inte tillbaka. Utan luft klarar man en dag till.
+  S.nollor = S.E <= 0 ? (S.nollor || 0) + 1 : 0; if (S.nollor > (S.L < I.rentLuft ? 3 : 2)) S.slut ||= "utbrand";
   if (S.gjort.erbjudande === "ja") S.slut ||= "nyttjobb";
   for (const n of moteSen ? [] : plan.kvall || []) if (S.F > 0 && !S.slut) { await tona(false); await spelaScen(n); }
   if (S.F > 0 && !S.slut && !moteSen) await kvall(kvar.length + missade); else await tona(false);
@@ -740,7 +744,7 @@ function kvall(obesvarade) {
   const antal = [["Besvarade mejl", (d.gor || 0) + (d.val || 0)], ["Mejl du inte hann svara på", d.tyst], ["Beslut i affärer", d.affar], ["Koppar kaffe", d.fika], ["Saker du lärde dig", d.lart], ["Hjälpte kollegor", d.hjalp], ["Tjänster du fick tillbaka", d.tjanst], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
   const sort = d.natt ? "natt" : obesvarade ? "obesvarat" : d.hjalp ? "hjalp" : d.delegera ? "jonas" : d.latsas ? "latsas" : d.skjut ? "skjut" : "tomt";
   const nr = S.sagt["kvall-" + sort] || 0, ordl = [...KVALL[sort], ...(typeof KVALL_FLER === "undefined" ? [] : KVALL_FLER[sort] || [])], ord = ordl[nr % ordl.length]; S.sagt["kvall-" + sort] = nr + 1;
-  $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}${S.konto !== d.K ? rad("Konto", plus(S.konto - d.K), S.konto < d.K) : ""}</dl>${S.nollor ? `<p class="dov rodtext">${S.nollor > 1 ? "Du hittade inte sovrummet. Kroppen har bokat ett möte i morgon. Du är inte valfri." : "Du somnade med skorna på."}</p>` : ""}<div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
+  $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}${S.konto !== d.K ? rad("Konto", plus(S.konto - d.K), S.konto < d.K) : ""}</dl>${S.nollor ? `<p class="dov rodtext">${S.nollor > 1 ? "Du hittade inte sovrummet. Kroppen har bokat ett möte i morgon. Du är inte valfri." : "Du somnade med skorna på."}</p>` : S.L < I.rentLuft && S.dag > 1 ? `<p class="dov">Du har nästan inget att dölja. Du sover gott i natt.</p>` : ""}<div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
   if (hopp) { $("skarm").hidden = true; return Promise.resolve(); }   // Nästa morgon tar vid
   $("skarm").hidden = false; tona(false);
   return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; klar(); }; });
@@ -994,7 +998,7 @@ new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kväll
   if (om) await loggaInIgen(fran);
   visaMatare();
   for (S.dag = fran; S.dag <= SISTA; S.dag++) {
-    if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt); S.F = Math.max(S.F > 12 ? 12 : S.F, S.F - I.glom[vecka()]); S.L = Math.max(0, S.L - 2); visaMatare(); }
+    if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt + (S.L < I.rentLuft ? I.sovGott : 0)); S.F = Math.max(S.F > 12 ? 12 : S.F, S.F - I.glom[vecka()]); S.L = Math.max(0, S.L - 2); visaMatare(); }
     sparaSpelet();
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
     S.tid = 0; visaTid(); visaIkoner();
