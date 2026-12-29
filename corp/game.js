@@ -18,6 +18,8 @@ const INSTALLNINGAR = {
   hemEfter: 2.5,       // Sekunder från att man blir klar med något efter klockan 17 tills man går hem
   toning: 1100,        // Millisekunder för skärmen att mörkna mellan dag, kväll och morgon
   hemSenast: 20,       // Så länge får man sitta kvar mitt i ett mejl, en affär eller Rapporten utan att röra det
+  hemTank: 45,         // Längre när man måste tänka: en lektion, en affär eller Rapporten
+  tanketakt: .2,       // Så fort går klockan då. En femtedel av vanlig fart.
   hemTitta: 10,        // Och så länge med något framme som man bara tittar på. Knappen räknar ner.
   overtid: 4,          // Energi som varje sak kostar efter klockan 17
   // Andrum: minst och mest antal sekunder mellan två saker som händer (vecka 1 och 2).
@@ -334,7 +336,7 @@ function mejlVal(i, hur) {
 let hjalp = null;
 const vannen = (m) => m.hjalp ? null : [...S.vanner].reverse().find((n) => n !== m.fran);
 function oppnaHjalp(m) {
-  if (hjalp?.m !== m) { const h = HJALP[m.hjalp]; hjalp = { m, h, nr: 0, fel: 0, svar: null, ifyllt: h.steg[0].falt?.map((f) => f[3]) }; nyssKlar = true; if (m !== paborjat) kostaOvertid(); }
+  if (hjalp?.m !== m) { const h = HJALP[m.hjalp]; hjalp = { m, h, nr: 0, fel: 0, svar: null, ifyllt: h.steg[0].falt?.map((f) => f[3]) }; if (m !== paborjat) kostaOvertid(); }
   oppna("hjalp");
 }
 function ritaHjalp() {
@@ -342,7 +344,7 @@ function ritaHjalp() {
   const { h, nr, svar, m } = hjalp, s = h.steg[nr];
   if (!s) return `<div class="brev robotsvar"><h3>${m ? m.fran : h.titel}</h3><p>${m ? "”" : ""}${hjalp.fel ? h.daligt : h.bra}${m ? "”" : ""}</p><p class="utfall">${!m ? (hjalp.fel ? "Inte riktigt. Du kan försöka igen i morgon." : `Du kan mer om ${KUNSKAP[h.kan]} än i går. Ingen märkte det.`) : hjalp.fel ? "Det blev inte helt rätt. Men du försökte." : `<b>${m.fran} är skyldig dig en tjänst.</b><br>Be om hjälp när du har ett jobbigt mejl.`}</p></div><button class="knapp stark bred" data-hjalp="klar">${m ? "Tillbaka till mejlen" : "Klar"}</button>`;
   const ut = svar ? `<p class="utfall ${svar.ratt ? "" : "fel"}">${svar.text}</p><button class="knapp stark bred" data-hjalp="vidare">Vidare</button>` : "";
-  const lapp = `<p class="hjalpfraga"><b>${s.fraga}</b></p>${s.bild ? `<div class="slide">${s.bild}</div>` : ""}`;
+  const lapp = `<p class="hjalpfraga"><b>${s.fraga}</b></p>${s.bild ? `<div class="slide${/<\/b>[ .,]|: <b>/.test(s.bild) ? " text" : ""}${/§/.test(s.bild) ? " avtal" : ""}">${s.bild}</div>` : ""}`;
   if (s.falt) return lapp + s.falt.map(([namn, alt, ratt], i) => `<p class="dov">${namn}</p><div class="rad tre">${alt.map((a, j) => `<button data-falt="${i}" data-v="${j}" aria-pressed="${hjalp.ifyllt[i] === j}" ${svar ? "disabled" : ""}>${a}</button>`).join("")}</div>`).join("") + (ut || '<button class="knapp stark bred" data-hjalp="spara">${hjalp.lektion ? "Spara" : "Spara affären"}</button>');
   if (s.ark) return lapp + `<table class="blad ark"><tr><th></th><th>Kund</th><th>Antal × pris</th><th>Summa</th></tr>${s.val.map((v, i) => `<tr><th>${i + 1}</th><td>${v[0]}</td><td>${v[1]}</td><td><button data-hjalp="${i}" class="${svar?.i === i ? "vald" : ""}" ${svar ? "disabled" : ""}>${v[4]}</button></td></tr>`).join("")}</table>` + ut;
   return lapp + `<div class="alternativ">${s.val.map((v, i) => `<button class="knapp ${svar?.i === i ? "vald" : ""}" data-hjalp="${i}" ${svar ? "disabled" : ""}>${v[0]}${v[1] ? `<small>${v[1]}</small>` : ""}</button>`).join("")}</div>` + ut;
@@ -581,10 +583,10 @@ function tick(dt) {
     return;
   }
   if (S.natt) return natten(dt);
-  S.tid += dt; orord += dt; ogonblick(dt);
+  S.tid += dt * takten(); orord += dt * takten(); ogonblick(dt);
   visaTid();
   // En sak i taget, och aldrig direkt efter något annat
-  lugn -= dt; if (laser) lugn = Math.max(lugn, .8);   // Ingen avbryter den som pratar
+  lugn -= dt; if (tanker()) lugn = Math.max(lugn, .8);   // Ingen avbryter den som pratar eller tänker
   // Håller man på med något kommer högst en ny sak under tiden
   const sak = mittI() ? (oppet === "mejl" ? valt : oppet) : null;
   if (sak !== pagaende || !sak) { pagaende = sak; underTiden = 0; }
@@ -610,13 +612,15 @@ function natten(dt) {
   else if (lugn <= 0 && schema.length) { lugn = 9; schema.shift().gor(); }
   const nu = !gjort || rapport || mittI() || ogjorda().some((m) => !m.bara), kvar = nu || n.ko.length || schema.length;
   if (!nu) lugn = Math.min(lugn, 1.5);   // Ingen ska behöva vänta på mer arbete
-  n.t += dt * (kvar ? 1 : 9); visaTid();
+  n.t += dt * (kvar ? takten() : 9); visaTid();
   if (n.t >= I.natten && !skrivs() && !laser) dagSlut?.();
 }
 let hemOm = 0, nyssKlar = false, paborjat = null;   // Mejlet man hade framme klockan 17 är gratis att göra klart
 const skrivs = () => oppet === "mejl" && valt && valt.utkast < svaret(valt).length;
+// Det här kräver att man läser och tänker. Då går klockan långsamt, och ingen kliver in.
+const tanker = () => !!(oppet === "hjalp" && hjalp || oppet === "affarer" && oppenAffar || oppet === "fika" && fikar || laser), takten = () => tanker() || oppet === "rapporten" && rapport ? I.tanketakt : 1;
 const mittI = () => oppet === "mejl" ? !!valt && !valt.klar : oppet === "rapporten" ? !!rapport : oppet === "poker" ? !!giv && !pokerut : !!oppet;
-const hemTid = () => !mittI() ? I.hemEfter : ["mejl", "affarer", "rapporten", "poker", "hjalp"].includes(oppet) || oppet === "fika" && fikar && !fikar.svar ? I.hemSenast : I.hemTitta;
+const hemTid = () => !mittI() ? I.hemEfter : ["hjalp", "rapporten"].includes(oppet) || oppet === "affarer" && oppenAffar ? I.hemTank : ["mejl", "poker", "affarer"].includes(oppet) || oppet === "fika" && fikar && !fikar.svar ? I.hemSenast : I.hemTitta;
 document.addEventListener("click", () => { if (S.overtid) hemOm = nyssKlar ? I.hemEfter : hemTid(); nyssKlar = false; });
 // Står man still tar kontoret över: först det som ändå skulle komma, sedan nya saker
 let pagaende = null, underTiden = 0, gulTid = 0, nastaHagel = 0, hrPaVag = false, haglat = 0, hagelKo = [];
