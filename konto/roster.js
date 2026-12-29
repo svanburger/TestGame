@@ -15,8 +15,28 @@ let forhamtat = false;
 function forhamtaRoster() {
   if (forhamtat || !ljudPa || location.protocol === "file:") return; forhamtat = true;
   // Bara de närmaste dagarna. Resten hämtas när man kommer dit.
+  hamtaFx();
   const nu = "v" + Math.max(1, Math.ceil(S.dag / 5)) + "/", ko = Object.keys(MANUS).filter((k) => !/^(v[3-6]|slut|ratt)\//.test(k) || k.startsWith(nu));
   for (let i = 0; i < 3; i++) (async () => { while (ko.length && ljudPa) await hamtaRost(ko.shift()); if (ko.length) forhamtat = false; })();
+}
+// ---------- ljudeffekter: riktiga inspelningar när de finns, annars det enkla ljudet ----------
+// Prompterna står i verktyg/effekter.mjs. fxLangd används när ett steg ska hinna fram till dörren.
+const FX = {}, FXNAMN = ["klackar", "klackar-2", "klackar-forbi", "steg", "steg-2", "steg-forbi", "gympa", "tva", "dorr", "ring-in", "ring-ut", "lagt-pa", "mejl", "kassa", "kaffe", "mote", "kort-nekat", "skratt", "hjarta", "kontor", "kontor-tomt"];
+let fxHamtat = false, bakgrund = null;
+async function hamtaFx() {
+  if (fxHamtat || !ac || location.protocol === "file:") return; fxHamtat = true;
+  for (const n of FXNAMN) { try { const r = await fetch(`ljud/fx-${n}.mp3`); if (r.ok) FX[n] = await ac.decodeAudioData(await r.arrayBuffer()); else if (n === "klackar") return; } catch { /* det enkla ljudet duger */ } }
+}
+function fx(namn, annars, styrka = 1) {
+  if (!ljudPa || !ac || hopp) return 0;
+  if (!FX[namn]) { annars?.(); return 0; }
+  const k = ac.createBufferSource(), g = ac.createGain(); k.buffer = FX[namn]; g.gain.value = styrka; k.connect(g).connect(ac.destination); k.start(); return FX[namn].duration * 1000;
+}
+// Kontorets brus ligger under allt medan man jobbar
+function kontoret(pa) {
+  if (bakgrund) { const b = bakgrund; bakgrund = null; b.g.gain.setTargetAtTime(0, ac.currentTime, .4); b.k.stop(ac.currentTime + 2); }
+  const buf = S.dag > 25 && FX["kontor-tomt"] || FX.kontor; if (!pa || !buf || !ljudPa) return;
+  const k = ac.createBufferSource(), g = ac.createGain(); k.buffer = buf; k.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(.5, ac.currentTime, 1.2); k.connect(g).connect(ac.destination); k.start(); bakgrund = { k, g };
 }
 async function startaRost(nyckel) {
   tystRost();

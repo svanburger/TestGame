@@ -8,14 +8,14 @@
 const V = {
   svarstid: 10,          // Sekunder man har på sig när svaren syns i ett beslutsmejl …
   trottid: 6.5,          // … och när energin är låg
-  fika: 3, lektioner: 2, // Så många gånger om dagen
+  fika: 3, lektioner: 1, // Så många gånger om dagen
   ogonblick: [13, 26],   // Sekunder mellan de små sakerna i kanten
   titlar: ["Account Executive", "Senior Account Executive", "Teamledare", "Head of Corporate Accounts", "Divisionschef", "Vd"],
   lon: [6000, 14000, 21000, 34000, 58000, 90000],
-  provision: [1, 3, 4, 6, 8, 10],   // Så många gånger bättre provision per titel
+  provision: [1, 2, 3, 4, 5, 6],   // Så många gånger bättre provision per titel
   // De fyra vägarna uppåt, och hur stark man måste vara för titel 1–5. Man behöver flera på en gång.
-  salj: [.25, .9, 2.2, 4, 6.5], folk: [2, 3, 5, 6, 8], kan: [3, 5, 8, 10, 12], luft: [30, 45, 60, 70, 75], krav: [1, 2, 2, 3, 3], minF: [50, 55, 60, 62, 65],
-  rik: 400000, pension: 1500000,
+  salj: [.3, 1.4, 4, 8, 13], folk: [2, 3, 5, 6, 8], kan: [3, 6, 9, 11, 13], luft: [30, 45, 60, 70, 75], krav: [1, 2, 2, 3, 3], minF: [50, 55, 60, 62, 65],
+  rik: 400000, pension: 1000000,
   kurs: { 12: 100, 13: 104, 14: 101, 15: 112, 16: 119, 17: 117, 18: 128, 19: 134, 20: 146, 21: 171, 22: 196, 23: 214, 24: 239, 25: 268, 26: 257, 27: 221, 28: 148, 29: 163, 30: 159 },
 };
 const PERSONER = ["pernilla", "chef", "stjarnan", "bastisen", "vidar", "dimman", "jonas", "elsa", "birgitta", "vd", "ekonomi", "juridik", "it", "marknad", "konsult", "mamma"];
@@ -164,19 +164,21 @@ function ritaFika() {
 function fikaKlick(p) {
   if (p === "klar") { tystRost(); fikar = null; return ritaFonster(); }
   const i = fikaSamtal(p); if (i < 0 || !S.fikaKvar) return;
-  S.fikaKvar--; S.fikat[p + i] = 1; S.fikat["d" + p] = S.dag; fikar = { p, i }; nyssKlar = true; kostaOvertid(); S.tid += 1.5; andra({ E: 2 }); LJUD.pling(); ritaFonster(); lasUpp(`fika/${p}-${i}`);
+  S.fikaKvar--; S.fikat[p + i] = 1; S.fikat["d" + p] = S.dag; fikar = { p, i }; nyssKlar = true; kostaOvertid(); S.tid += 1.5; andra({ E: 2 }); fx("kaffe", LJUD.pling, .6); ritaFonster(); lasUpp(`fika/${p}-${i}`);
 }
 function fikaVal(i) { lasUpp(`fika/${fikar.p}-${fikar.i}-${i}`); const v = FIKA[fikar.p].samtal[fikar.i].val[i]; fikar.svar = (v.gor ? `<small>${v.gor}</small>` : "") + v.text; dagens.fika = (dagens.fika || 0) + 1; utfall(v); LJUD.pling(); ritaFonster(); }
 
 // ---------- lära sig saker ----------
 const makrotFinns = () => S.dag >= 12 || S.gjort.makrot || S.kan.makro > 0;
+// Nivå 2 öppnas vecka 2 och nivå 3 vecka 3. Man hinner inte bli bäst på allt.
+const forTidigt = (k) => S.kan[k] + 1 > vecka();
 const nastaLektion = (k) => LEKTIONER.find((l) => l.kan === k && l.niva === S.kan[k] + 1);
 function ritaKurser() {
   return `<p class="dov">${S.lektKvar ? "Det står inte i din tjänstebeskrivning. Ingen har bett dig." : "Du har lärt dig nog för i dag. Det gick inte att rapportera som tid."}</p>` + Object.entries(KUNSKAP).filter(([k]) => k !== "makro" || makrotFinns()).map(([k, n]) => {
-    const l = nastaLektion(k); return `<div class="kunskap"><span><b>${n}</b><i>${[1, 2, 3].map((x) => `<u class="${S.kan[k] >= x ? "kan" : ""}"></u>`).join("")}</i><small>${l ? l.titel : "Du är den man frågar."}</small></span><button class="knapp" data-lektion="${k}" ${!l || !S.lektKvar || S.E < 8 || S.last[k] === S.dag ? "disabled" : ""}>${!l ? "Klar" : S.last[k] === S.dag ? "I morgon" : "Lär dig"}</button></div>`;
+    const l = nastaLektion(k); return `<div class="kunskap"><span><b>${n}</b><i>${[1, 2, 3].map((x) => `<u class="${S.kan[k] >= x ? "kan" : ""}"></u>`).join("")}</i><small>${!l ? "Du är den man frågar." : forTidigt(k) ? "Du har inte varit här länge nog för att få fråga." : l.titel}</small></span><button class="knapp" data-lektion="${k}" ${!l || !S.lektKvar || S.E < 8 || forTidigt(k) || S.last[k] === S.dag ? "disabled" : ""}>${!l ? "Klar" : S.last[k] === S.dag ? "I morgon" : "Lär dig"}</button></div>`;
   }).join("");
 }
-function startaLektion(k) { const l = nastaLektion(k); if (!l || !S.lektKvar || S.E < 8) return; S.lektKvar--; S.last[k] = S.dag; kostaOvertid(); nyssKlar = true; hjalp = { lektion: l, h: l, nr: 0, fel: 0, svar: null, ifyllt: l.steg[0].falt?.map((f) => f[3]) }; oppna("hjalp"); }
+function startaLektion(k) { const l = nastaLektion(k); if (!l || !S.lektKvar || S.E < 8 || forTidigt(k)) return; S.lektKvar--; S.last[k] = S.dag; kostaOvertid(); nyssKlar = true; hjalp = { lektion: l, h: l, nr: 0, fel: 0, svar: null, ifyllt: l.steg[0].falt?.map((f) => f[3]) }; oppna("hjalp"); }
 function lektionKlar() { const l = hjalp.lektion, fel = hjalp.fel; hjalp = null; andra({ E: -6 }); dagens.lart = (dagens.lart || 0) + 1; if (!fel) { S.kan[l.kan] = l.niva; if (l.niva === 3) notis(`<b>${KUNSKAP[l.kan]}</b>Du är nu den enda som kan det här.`, "bra", 6000); } oppna("kurser"); }
 
 // ---------- teamet (från Teamledare) ----------
@@ -266,7 +268,7 @@ function ogonblick(dt) {
 // Hjärtat hörs när förtroendet eller orken håller på att ta slut
 function pulsen(dt) {
   const illa = S.F < 25 || S.E < 18; $("dator").classList.toggle("pressad", illa); if (!illa) return;
-  if ((puls -= dt) <= 0) { puls = S.F < 12 || S.E < 8 ? .85 : 1.25; ton(62, .13, "sine", .16, 0, 42); ton(55, .16, "sine", .11, .2, 38); }
+  if ((puls -= dt) <= 0) { puls = S.F < 12 || S.E < 8 ? .85 : 1.25; if (fx("hjarta")) return; ton(62, .13, "sine", .16, 0, 42); ton(55, .16, "sine", .11, .2, 38); }
 }
 
 // ---------- helgen ----------

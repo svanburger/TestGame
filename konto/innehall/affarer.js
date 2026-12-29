@@ -495,7 +495,7 @@ AFFARER.push(
   { id: "nordvik", namn: "Nordvik Industri", typ: "Gammal bekant", fran: 28, varde: 2.5,
     hur: "Nordvik Industri har fått en ny vd. Hon har läst att de är en av era viktigaste kunder. Hon vill gärna träffa dig.",
     steg: [
-      { text: "Hon har hittat allt: grattiskortet, siffran, orden om er fina dialog. ”Miljoner”, säger hon. ”Själva hittar vi ett produktblad.”", val: [
+      { text: "Hon har hittat allt: grattiskortet, siffran, orden om er fina dialog. ”Miljoner”, säger hon. ”Själva hittar vi nästan ingenting.”", val: [
         { k: "Berätta hur det gick till", text: "Det tog elva minuter. Hon avbröt dig en gång, för att fråga vad det var för slags tårta.", till: 1, vanta: 0, e: { F: -1, L: -8 } },
         { k: "Säg att det var en prognos", text: "”Över något vi hade tackat nej till”, sa hon. Hon skrev upp det, som ett recept.", till: 2, vanta: 0, e: { L: 3 } },
         { k: "Säg att det var din förra chef", text: "”Han hälsade”, sa hon. ”Han sa att det var du.”", till: 2, vanta: 0, e: { F: -2 }, r: { chef: -1 } } ] },
@@ -556,7 +556,7 @@ Object.assign(SENARE, {
     { k: "Ja, det är ett nytt segment", s: "Ja. Säljare är en underskattad målgrupp.", e: { F: 3, L: 4 }, r: { konsult: 1 }, efter: "Adrian har gjort rutan större. Den har fått en egen färg." },
     { k: "Nej, ta bort dem", s: "Nej. Det fanns inga köpare där. Ta bort dem.", e: { F: -2, L: -7 }, r: { marknad: -1 }, efter: "Rutan blev tom. Adrian fakturerade en halvtimme för att tömma den." } ] },
   "aff-lennart": { fran: "Mamma", amne: "Lennart", text: "Lennart undrar om man kan lämna tillbaka hälften. Han vill inte säga det till dig. Du har inte hört det av mig. Har du ätit?", val: [
-    { k: "Ta tillbaka hälften", s: "Säg till Lennart att det ordnar sig. Jag har ätit.", e: { K: -2500, F: -1 }, r: { mamma: 2, ekonomi: -1 }, efter: "Lennart skickade ett foto på en fisk. Det är så han tackar." },
+    { k: "Ta tillbaka hälften", s: "Säg till Lennart att det ordnar sig. Jag har ätit.", e: { K: -2500, F: -1 }, r: { mamma: 2, ekonomi: -1 }, efter: "Lennart skickade ett foto på en fisk. Så tackar han." },
     { k: "Avtalet gäller tyvärr", s: "Det går tyvärr inte, han har skrivit på. Jag äter sen.", e: { F: 1, E: -3 }, r: { mamma: -2 }, efter: "Mamma svarade ”Okej”, med punkt." },
     { k: "Åk dit och visa hur allt fungerar", s: "Jag åker dit på lördag och visar honom.", e: { E: -7 }, r: { mamma: 1 }, efter: "Han behövde hälften. Den andra hälften tyckte han var rolig." } ] },
   "aff-borje": { fran: "Börje", amne: "Fråga om timpris", text: "Hej. Jag fick gå från Halleby. Nu ringer de varje dag och undrar saker och vill hyra in mig. Vad tar man för sådant?", val: [
@@ -605,3 +605,564 @@ Object.assign(SENARE, {
     { k: "Åk dit och börja om", s: "Jag är hos dig i morgon klockan åtta och börjar från början.", e: { E: -7, F: 3, L: -4 }, efter: "Det tog två timmar. ”Du hade kunnat fråga”, sa vd:n. ”Jag hade sagt ja.”" },
     { k: "Hänvisa till koncernchefen", s: "Välkommen! Beslutet är fattat centralt. Se bifogad pdf.", e: { F: 1, L: 3 }, r: { birgitta: -1 }, efter: "Vd:n skickade pdf:en vidare till Birgitta, med frågan: ”En av era?”" } ] },
 });
+
+// ---------- Tratten: nya kunder att ringa ----------
+// Fyra åt gången. Samma format som CRM_SAMTAL i manus.js. Ledtråden finns i statusen eller i hur kunden svarar.
+const CRM_FLER = [
+  // Tålamod: den som väntar får svar
+  { fran: 6, rad: ["Hultets Plantskola", "Har alltid händerna fulla"], samtal: { svar: "hult-1", val: [
+    ["Då ringer jag senare.", { svar: "hult-senare", efter: "Tror inte att du ringer senare" }],
+    ["Jag väntar.", { svar: "hult-2", val: [
+      ["Har du tid att prata affärer?", { svar: "hult-tid", val: [
+        ["Vad heter din bror?", { svar: "hult-bror", efter: "Hänvisar till sin bror" }],
+        ["Vem är det som bestämmer?", { svar: "hult-regn", efter: "Väntar på regn", ger: { E: 6 } }],
+      ] }],
+      ["Vad är det du odlar?", { svar: "hult-3", val: [
+        ["Vi är snabba. Klart på en dag!", { svar: "hult-snabb", efter: "Tycker att det går för fort", ger: { F: -2 } }],
+        ["Vad gör du med det som dör?", { svar: "hult-dor", val: [
+          ["Vi lägger det i pipeline.", { svar: "hult-kompost", efter: "Köper två. Tror att ni har en kompost.", ger: { F: 2 }, kop: [2, "två licenser"] }],
+          ["Hos oss dör ingenting.", { svar: "hult-plast", efter: "Tror att ni säljer plastblommor", ger: { F: -2 } }],
+        ] }],
+        ["Det är likadant hos oss.", { svar: "hult-kop", efter: "Köper fyra, när de är mogna", ger: { F: 3 }, kop: [4, "fyra licenser"] }],
+      ] }],
+    ] }],
+  ] } },
+  // Går inte att sälja till. Men växeln vet vart folk har åkt.
+  { fran: 6, rad: ["Svanå Taxi", "Svarar alltid direkt"], samtal: { svar: "taxi-1", val: [
+    ["Jag ringer från Corporate Accounts.", { svar: "taxi-bil", efter: "Har skickat en bil", ger: { F: -1 } }],
+    ["Hem.", { svar: "taxi-hem", val: [
+      ["Vart åkte min företrädare?", { svar: "taxi-fore", val: [
+        ["Vad var det som skulle hämtas?", { svar: "taxi-hamta", efter: "Minns din företrädare", ger: { F: 2, E: 3 } }],
+        ["Och sedan?", { svar: "taxi-vart", efter: "Säger inte vart det bar av", ger: { E: 7 } }],
+      ] }],
+      ["Nej, en annan adress.", { svar: "taxi-nej", efter: "Har din adress nu", ger: { E: 6 } }],
+    ] }],
+    ["Till någon som vill köpa licenser.", { svar: "taxi-kund", val: [
+      ["Kan ni köra mig härifrån?", { svar: "taxi-tag", efter: "Kan köra dig till tåget", ger: { E: 5 } }],
+      ["Vill ni ha några själva?", { svar: "taxi-gor", val: [
+        ["Den effektiviserar era flöden.", { svar: "taxi-flode", efter: "Har inga flöden, bara bilar", ger: { F: -2 } }],
+        ["Jag är inte helt säker.", { svar: "taxi-saker", efter: "Tycker att du är ärlig", ger: { F: 3 } }],
+      ] }],
+    ] }],
+  ] } },
+  // Ärlighet om priset. Hustrun står bredvid och lyssnar.
+  { fran: 6, rad: ["Rydals Bowling", "Vill veta lägsta pris"], samtal: { svar: "bowl-1", val: [
+    ["900. Det är också det högsta.", { svar: "bowl-kop", efter: "Köper sex licenser utan att pruta", ger: { F: 4 }, kop: [6, "sex licenser"] }],
+    ["Vad hade ni tänkt er?", { svar: "bowl-noll", val: [
+      ["Då möts vi på halva.", { svar: "bowl-halva", val: [
+        ["900.", { svar: "bowl-upp", val: [
+          ["Nej, förlåt. Halva.", { svar: "bowl-fjardedel", efter: "Väntar på en fjärdedel", ger: { F: -3 } }],
+          ["Nu gör man det.", { svar: "bowl-slar", efter: "Köper fyra innan det blir dyrare", ger: { F: 3 }, kop: [4, "fyra licenser"] }],
+        ] }],
+        ["Halva är det lägsta.", { svar: "bowl-kallare", efter: "Letar efter ett lägre pris", ger: { F: -2 } }],
+      ] }],
+      ["900. Jag kan bara ett pris.", { svar: "bowl-kop", efter: "Köper sex licenser utan att pruta", ger: { F: 3 }, kop: [6, "sex licenser"] }],
+    ] }],
+    ["Varför frågar alla det först?", { svar: "bowl-varfor", val: [
+      ["Låt mig prata med henne.", { svar: "bowl-fru", efter: "Hustrun är inte där, säger hon", ger: { E: 4 } }],
+      ["Säg att du fick ner mig.", { svar: "bowl-ner", val: [
+        ["Från 900.", { svar: "bowl-samma", efter: "Hustrun kan räkna", ger: { F: -1, E: 4 } }],
+        ["Från 1 000.", { svar: "bowl-tusen", efter: "Köper sex licenser och känner sig hård", ger: { F: 3, L: 2 }, kop: [6, "sex licenser"] }],
+      ] }],
+    ] }],
+  ] } },
+  // Tystnad. Han säljer inte sin tid, men han delar med sig.
+  { fran: 6, rad: ["Holmens Ur", "Svarar efter en stund"], samtal: { svar: "ur-1", val: [
+    ["(Vänta.)", { svar: "ur-vanta", val: [
+      ["Har du en kvart över?", { svar: "ur-kvart", val: [
+        ["Vilken av dem går rätt?", { svar: "ur-ratt", efter: "Räknar ut ett genomsnitt", ger: { E: 6 } }],
+        ["Då säljer jag nog inget i dag.", { svar: "ur-salj", efter: "Tycker att du väntar fint", ger: { E: 5, F: 1 } }],
+      ] }],
+      ["Vad räknade du?", { svar: "ur-kugg", val: [
+        ["Gärna.", { svar: "ur-tick", val: [
+          ["Vad kostar den?", { svar: "ur-stannar", efter: "Har börjat om", ger: { F: -2 } }],
+          ["(Var tyst.)", { svar: "ur-tyst", efter: "Ni lyssnade på en klocka tillsammans", ger: { E: 15 } }],
+        ] }],
+        ["Jag har lite bråttom.", { svar: "ur-brattom", efter: "Lever på folk som har bråttom", ger: { F: -1 } }],
+      ] }],
+    ] }],
+    ["Hallå?", { svar: "ur-halla", val: [
+      ["Förlåt. Börja om, jag väntar.", { svar: "ur-om", efter: "Räknar. Du kan ringa i morgon.", ger: { E: 5 } }],
+      ["Jag har ett erbjudande.", { svar: "ur-ett", efter: "Får börja om från ett", ger: { F: -2 } }],
+    ] }],
+  ] } },
+
+  // Hunden bestämmer
+  { fran: 11, rad: ["Kärrdala Kennel", "Svårt att höra vad de säger"], samtal: { svar: "kennel-1", val: [
+    ["Vad säger Doris?", { svar: "kennel-doris", val: [
+      ["Nej, jag är ingen säljare.", { svar: "kennel-fel", val: [
+        ["Okej. Jag är säljare.", { svar: "kennel-erkann", efter: "Doris har lugnat sig", ger: { F: 1, E: 3 } }],
+        ["Hon kan inte veta det.", { svar: "kennel-vet", efter: "Doris litar inte på dig", ger: { F: -3 } }],
+      ] }],
+      ["Hon har rätt. Får jag prata med henne?", { svar: "kennel-lur", val: [
+        ["Det stannar mellan oss.", { svar: "kennel-mellan", efter: "Doris vill att du ringer igen", ger: { F: 2, E: 6 } }],
+        ["Priset.", { svar: "kennel-kop", efter: "Köper åtta licenser. Doris godkände.", ger: { F: 4 }, kop: [8, "åtta licenser"] }],
+      ] }],
+    ] }],
+    ["Jag ringer när det är lugnare.", { svar: "kennel-lugnt", val: [
+      ["Vad heter de?", { svar: "kennel-namn", efter: "Springer efter Revisorn", ger: { E: 6 } }],
+      ["Då behöver ni ordning.", { svar: "kennel-ordning", val: [
+        ["900 kronor.", { svar: "kennel-nej", efter: "Doris sa nej", ger: { F: -1 } }],
+        ["Vad brukar Doris säga ja till?", { svar: "kennel-pastej", efter: "Köper fyra, mot leverpastej", ger: { F: 3 }, kop: [4, "fyra licenser"] }],
+      ] }],
+    ] }],
+  ] } },
+  // Någon annan svarar. Den går inte att lura.
+  { fran: 11, rad: ["Lillängens Förskola", "Oklart vem som svarar"], samtal: { svar: "forskola-1", val: [
+    ["Kan du hämta en vuxen?", { svar: "forskola-vuxen", val: [
+      ["Väck Kjell.", { svar: "forskola-kjell", efter: "Kjell sover fortfarande", ger: { F: -1, E: 3 } }],
+      ["Vad gör du medan han sover?", { svar: "forskola-vakt", val: [
+        ["Är det ett bra jobb?", { svar: "forskola-jobb", efter: "Har ett bättre jobb än du", ger: { E: 10 } }],
+        ["Vem är din chef?", { svar: "forskola-chef", efter: "Har ingen chef", ger: { E: 6 } }],
+      ] }],
+    ] }],
+    ["Vem är det jag pratar med?", { svar: "forskola-2", val: [
+      ["En kompis till fröken.", { svar: "forskola-kompis", efter: "Genomskådade dig direkt", ger: { F: -3 } }],
+      ["Jag är säljare.", { svar: "forskola-3", val: [
+        ["Det bästa som finns!", { svar: "forskola-bast", efter: "Har hört det förut", ger: { F: -1 } }],
+        ["Det är helt okej.", { svar: "forskola-okej", val: [
+          ["Säg att jag ringer igen.", { svar: "forskola-igen", efter: "Har satt upp dig på en lista", ger: { E: -2 } }],
+          ["Vad ska du säga till henne?", { svar: "forskola-sager", efter: "Har bjudit dig på soppa", ger: { F: 3, E: 9 } }],
+        ] }],
+      ] }],
+    ] }],
+  ] } },
+  // Korthet
+  { fran: 11, rad: ["Torps Åkeri", "Kör just nu"], samtal: { svar: "akeri-1", val: [
+    ["Då berättar jag lite om oss.", { svar: "akeri-om", val: [
+      ["Vad är krångligast i bilen?", { svar: "akeri-krangel", val: [
+        ["Vi bokar ett möte om det.", { svar: "akeri-mote", efter: "Sitter bakom en traktor", ger: { F: -2 } }],
+        ["Ja.", { svar: "akeri-kort", efter: "Köper tolv licenser. Gillade ditt svar.", ger: { F: 5 }, kop: [12, "tolv licenser"] }],
+      ] }],
+      ["Vi grundades 1998 och …", { svar: "akeri-tunnel", efter: "Försvann i en tunnel", ger: { F: -2 } }],
+    ] }],
+    ["Tolv licenser, 750 styck.", { svar: "akeri-vad", val: [
+      ["Ni slipper fraktsedlarna.", { svar: "akeri-kop", efter: "Köper tolv licenser. Kör vidare.", ger: { F: 4 }, kop: [12, "tolv licenser"] }],
+      ["Det är en helhetslösning som …", { svar: "akeri-tuta", efter: "Fick en tuta efter sig", ger: { F: -2 } }],
+    ] }],
+    ["Kör försiktigt. Jag ringer i kväll.", { svar: "akeri-kvall", val: [
+      ["Vad är det du lyssnar på?", { svar: "akeri-radio", efter: "Lyssnar på samma bok för tredje gången", ger: { E: 8 } }],
+      ["Då säger vi klockan åtta.", { svar: "akeri-atta", efter: "Lastar klockan åtta", ger: { E: 4 } }],
+    ] }],
+  ] } },
+  // Någon som är bättre på det här än du
+  { fran: 11, rad: ["Norrby Försäkring", "Samtalet spelas in"], samtal: { svar: "forsakring-1", val: [
+    ["Jag vill sälja licenser.", { svar: "forsakring-2", val: [
+      ["Går det ofta dåligt?", { svar: "forsakring-arende", val: [
+        ["Ja, läs.", { svar: "forsakring-las", efter: "Har läst upp ärendet", ger: { E: -4, F: 3 } }],
+        ["Nej tack.", { svar: "forsakring-nej", efter: "Tycker att du är klok", ger: { E: 3 } }],
+      ] }],
+      ["Nej.", { svar: "forsakring-kopt", val: [
+        ["Jag ångrar mig.", { svar: "forsakring-angra", efter: "Har sålt två försäkringar till dig", ger: { F: -2 } }],
+        ["Vad täcker den?", { svar: "forsakring-tacker", efter: "Har sålt en försäkring till dig", ger: { E: 4, F: -1 } }],
+      ] }],
+    ] }],
+    ["Varför skulle ni ringa mig?", { svar: "forsakring-villkor", val: [
+      ["Ta bort mig från den.", { svar: "forsakring-bort", efter: "Tar bort dig så småningom", ger: { E: -3 } }],
+      ["Hur bra är du på att sälja?", { svar: "forsakring-salja", efter: "Sålde mer i går än du har gjort", ger: { F: 2, E: 3 } }],
+    ] }],
+  ] } },
+
+  // Ta betalt du också
+  { fran: 16, rad: ["Ekholms Advokater", "Tar betalt per minut"], samtal: { svar: "advokat-1", val: [
+    ["Ett bra erbjudande.", { svar: "advokat-faktura", val: [
+      ["Hur mycket är den på?", { svar: "advokat-belopp", efter: "Har skickat två fakturor", ger: { F: -2 } }],
+      ["Jag bestrider den.", { svar: "advokat-bestrid", val: [
+        ["Då vill jag förlikas.", { svar: "advokat-forlik", efter: "Köper tre licenser. Målet är avslutat.", ger: { F: 3 }, kop: [3, "tre licenser"] }],
+        ["Vi ses i rätten.", { svar: "advokat-ratten", efter: "Ser fram emot rätten", ger: { F: -3, E: -3 } }],
+      ] }],
+    ] }],
+    ["Vem betalar för det här samtalet?", { svar: "advokat-2", val: [
+      ["Jag tar också betalt. 750 i minuten.", { svar: "advokat-3", val: [
+        ["Det står i vårt avtal.", { svar: "advokat-avtal", val: [
+          ["Förlåt, jag chansade.", { svar: "advokat-chans", efter: "Kallar det för ett yrkande", ger: { F: 1 } }],
+          ["Det vi ingick nyss, muntligt.", { svar: "advokat-vittne", efter: "Köper fem licenser. Det fanns ett vittne.", ger: { F: 4 }, kop: [5, "fem licenser"] }],
+        ] }],
+        ["Du ställde en fråga till mig.", { svar: "advokat-kop", efter: "Köper tio licenser. Minuterna kvittades.", ger: { F: 5 }, kop: [10, "tio licenser"] }],
+      ] }],
+      ["Då lägger jag på.", { svar: "advokat-klok", efter: "Kallade dig en bra klient", ger: { F: 2 } }],
+    ] }],
+  ] } },
+  // Omvänd psykologi hela vägen: ger man efter är det förstört
+  { fran: 16, rad: ["Gårdsby Golf", "Endast för medlemmar"], samtal: { svar: "golf-1", val: [
+    ["Då är det nog inget för er heller.", { svar: "golf-2", val: [
+      ["Jag kan sätta upp er på vår lista.", { svar: "golf-3", val: [
+        ["Det får jag inte säga.", { svar: "golf-kop", efter: "Köper femton licenser. Det ska inte spridas.", ger: { F: 5 }, kop: [15, "femton licenser"] }],
+        ["Ni är först!", { svar: "golf-forst", efter: "Vill inte stå på en tom lista", ger: { F: -2 } }],
+      ] }],
+      ["Jag kan göra ett undantag.", { svar: "golf-undantag", val: [
+        ["Och ni får rabatt.", { svar: "golf-rabatt", efter: "Behövde gå och tvätta händerna", ger: { F: -3 } }],
+        ["Jag tänkte fel. Det går inte.", { svar: "golf-gar", val: [
+          ["Jo, kanske.", { svar: "golf-kanske", efter: "Tycker att du vacklar", ger: { F: -2 } }],
+          ["Jag måste fråga uppåt.", { svar: "golf-fem", efter: "Köper fem licenser, utan att verka ivriga", ger: { F: 3 }, kop: [5, "fem licenser"] }],
+        ] }],
+      ] }],
+    ] }],
+    ["Jag vill inte spela. Jag säljer.", { svar: "golf-ko", val: [
+      ["Vem står först i den?", { svar: "golf-forsta", efter: "Har din företrädare överst på listan", ger: { F: 1, E: -2 } }],
+      ["Sätt upp mig.", { svar: "golf-uppsatt", efter: "Du står på kölistan för säljare", ger: { E: 3 } }],
+    ] }],
+  ] } },
+  // Behöver ingenting. Det gör du.
+  { fran: 16, rad: ["Lindöns Värdshus", "Fullbokat till maj"], samtal: { svar: "vardshus-1", val: [
+    ["Vi kan hjälpa er med bokningarna.", { svar: "vardshus-bok", val: [
+      ["Hur blev det så fullt?", { svar: "vardshus-hur", val: [
+        ["Det låg i en låda här.", { svar: "vardshus-lada", efter: "Har ett bord vid fönstret åt dig", ger: { E: 13, F: 1 } }],
+        ["Vi har ett register.", { svar: "vardshus-register", efter: "Vill bort ur registret", ger: { F: -1 } }],
+      ] }],
+      ["Vad roligt för er. På riktigt.", { svar: "vardshus-tack", efter: "Blev glada att du blev glad", ger: { E: 7, F: 1 } }],
+    ] }],
+    ["Ett bord för en, i kväll.", { svar: "vardshus-en", val: [
+      ["Jag tar med en kund.", { svar: "vardshus-kund", efter: "Blev plötsligt fullt" }],
+      ["Ja. Det kan bli sent.", { svar: "vardshus-soppa", val: [
+        ["Kan jag få kvitto på den?", { svar: "vardshus-kvitto", efter: "Har skrivit ett kvitto på soppan", ger: { E: 9, F: 1 } }],
+        ["Tack. Varför är du så snäll?", { svar: "vardshus-snall", efter: "Har ställt undan soppa åt dig", ger: { E: 15 } }],
+      ] }],
+    ] }],
+  ] } },
+  // Ren tur: sista dagen med penna
+  { fran: 16, rad: ["Tegelbrukets Data", "Slutar klockan fyra i dag"], samtal: { svar: "tegel-1", val: [
+    ["Då ringer jag din efterträdare.", { svar: "tegel-ingen", val: [
+      ["Vem ska jag prata med då?", { svar: "tegel-skrivare", efter: "Hänvisar till skrivaren", ger: { E: 4 } }],
+      ["Grattis.", { svar: "tegel-grattis", val: [
+        ["Skriv på något sista, då.", { svar: "tegel-sista", efter: "Köpte fem licenser, på skoj", ger: { F: 3 }, kop: [5, "fem licenser"] }],
+        ["Är du inte rädd?", { svar: "tegel-radd", efter: "Går hem klockan fyra", ger: { E: 9 } }],
+      ] }],
+    ] }],
+    ["Vad ska du göra sedan?", { svar: "tegel-bat", val: [
+      ["Hur vågade du?", { svar: "tegel-vaga", efter: "Bygger en båt", ger: { E: 10 } }],
+      ["Behöver båten licenser?", { tur: .5, svar: "tegel-kop", efter: "Köpte tjugo licenser och gick hem", ger: { F: 5 }, kop: [20, "tjugo licenser"], miss: { svar: "tegel-miss", efter: "Slutade tio minuter tidigare", ger: { F: -2 } } }],
+    ] }],
+    ["Toppen! Skriv under här.", { svar: "tegel-nej", val: [
+      ["Det är bara en formalitet.", { svar: "tegel-form", efter: "Undrar om du är släkt med ledningen", ger: { F: -3 } }],
+      ["Vad var det du skrev på?", { svar: "tegel-skrev", efter: "Läste aldrig sidan två", ger: { E: -3, F: 2 } }],
+    ] }],
+  ] } },
+
+  // Samma vecka hos dem
+  { fran: 21, rad: ["Storåsens Flygplats", "Väntar på besked"], samtal: { svar: "flyg-1", val: [
+    ["Passar det bättre i morgon?", { svar: "flyg-morgon", val: [
+      ["För dig.", { svar: "flyg-dig", val: [
+        ["Kan du skriva på före tre?", { svar: "flyg-tre", efter: "Skrev inte på. Bad om ursäkt för det.", ger: { F: -3, E: -3 } }],
+        ["Vad vill du prata om?", { svar: "flyg-vader", efter: "Ni pratade om vädret", ger: { E: 8, F: 1 } }],
+      ] }],
+      ["För den som svarar då.", { svar: "flyg-andra", efter: "Har samma nummer i morgon", ger: { E: -4 } }],
+    ] }],
+    ["Vi ska också ha samtal.", { svar: "flyg-2", val: [
+      ["Det gäller nog inte mig.", { svar: "flyg-inte", efter: "Sa likadant själv", ger: { E: -5 } }],
+      ["Jag vet inte. Hur är det hos er?", { svar: "flyg-hos", val: [
+        ["Vad gör du om det blir du?", { svar: "flyg-plan", efter: "Vill se ett plan lyfta", ger: { E: 7, F: 1 } }],
+        ["Jag är kvar i luren.", { svar: "flyg-kvar", efter: "Höll dig kvar en stund till", ger: { E: 10, F: 3 } }],
+      ] }],
+    ] }],
+  ] } },
+  // Tre nivåer av ärlighet mot proffs
+  { fran: 21, rad: ["Mellersta Banken", "Har avvisat tolv säljare"], samtal: { svar: "bank-1", val: [
+    ["Det får ni avgöra.", { svar: "bank-2", val: [
+      ["Hjälptexten. Den är obegriplig.", { svar: "bank-3", val: [
+        ["Vi har en process för det.", { svar: "bank-process", efter: "Har också en process", ger: { F: -2 } }],
+        ["Då ringer ni mig.", { svar: "bank-kop", efter: "Köper fyrtio licenser och ditt nummer", ger: { F: 7, E: -6 }, kop: [40, "fyrtio licenser"] }],
+      ] }],
+      ["Den har inga svagheter.", { svar: "bank-svag", val: [
+        ["Jo. Den låser sig ibland.", { svar: "bank-laser", val: [
+          ["Nästan aldrig.", { svar: "bank-nastan", efter: "Har skrivit upp ordet nästan", ger: { F: -2 } }],
+          ["När man har bråttom.", { svar: "bank-femton", efter: "Köper femton licenser. Kände igen felet.", ger: { F: 5 }, kop: [15, "femton licenser"] }],
+        ] }],
+        ["Den är väldigt omtyckt.", { svar: "bank-omtyckt", efter: "Vill ha namn och telefonnummer", ger: { F: -3 } }],
+      ] }],
+    ] }],
+    ["Den är snabb, säker och enkel.", { svar: "bank-tolv", val: [
+      ["Vad borde jag ha sagt?", { svar: "bank-borde", efter: "Får inte ge ledtrådar", ger: { F: 1 } }],
+      ["Den är dessutom billig.", { svar: "bank-billig", efter: "Blev oroliga av ordet billig", ger: { F: -2 } }],
+    ] }],
+  ] } },
+  // Gemensamt intresse: tak som läcker
+  { fran: 21, rad: ["Kungsfors Slott", "Greven svarar själv"], samtal: { svar: "slott-1", val: [
+    ["Ja, precis.", { svar: "slott-hink", val: [
+      ["Jag är tyvärr bara säljare.", { svar: "slott-saljare", val: [
+        ["Bara i telefon.", { svar: "slott-telefon", efter: "Köper fem licenser, som sällskap", ger: { F: 3 }, kop: [5, "fem licenser"] }],
+        ["Ja.", { svar: "slott-stege", efter: "Väntar på dig på torsdag", ger: { E: 4, F: 1 } }],
+      ] }],
+      ["Jag kommer i morgon.", { svar: "slott-morgon", efter: "Väntar på dig i norra flygeln", ger: { F: -3, L: 2 } }],
+    ] }],
+    ["Nej. Men hur är det med taket?", { svar: "slott-2", val: [
+      ["Ja, fast det är av luft.", { svar: "slott-luft", val: [
+        ["Det är ganska högt upp.", { svar: "slott-hogt", efter: "Förstår precis hur du har det", ger: { E: 4, F: 3 } }],
+        ["Tack, gärna.", { svar: "slott-te", efter: "Har dukat för te under paraply", ger: { E: 10 } }],
+      ] }],
+      ["Nej, jag hyr en tvåa.", { svar: "slott-3", val: [
+        ["Nej, den är helt torr.", { svar: "slott-torr", efter: "Är glad för din skull", ger: { E: 6 } }],
+        ["Bara på fredagar, när hyran dras.", { svar: "slott-kop", efter: "Köper tjugofem licenser, en per hink", ger: { F: 6 }, kop: [25, "tjugofem licenser"] }],
+      ] }],
+    ] }],
+  ] } },
+  // Du ringer dig själv
+  { fran: 21, rad: ["Corporate Accounts", "Okänt vem som la in dem"], samtal: { svar: "egen-1", val: [
+    ["Chefen, tack.", { svar: "egen-chef", val: [
+      ["Den som har tid.", { svar: "egen-tid", efter: "Kopplade dig till pausmusiken", ger: { E: 5 } }],
+      ["Den som är min.", { svar: "egen-min", efter: "Hittar dig inte i listan", ger: { E: -4, F: 1 } }],
+    ] }],
+    ["Mig själv.", { svar: "egen-2", val: [
+      ["Jag sitter på den stolen.", { svar: "egen-sitter", val: [
+        ["Kan du titta en gång till?", { svar: "egen-titta", efter: "Hittade dig under Övrigt", ger: { F: 1, E: 3 } }],
+        ["Var sitter du själv?", { svar: "egen-var", efter: "Ser dig härifrån", ger: { E: -5 } }],
+      ] }],
+      ["Ja, gärna.", { svar: "egen-sok", val: [
+        ["Vem är den andra?", { svar: "egen-andra", efter: "Tror att du skulle tycka om den andra", ger: { E: -4, F: 1 } }],
+        ["När är intervjun?", { svar: "egen-intervju", efter: "Hör av sig till dig, eller till dig", ger: { F: 4, E: -3 } }],
+      ] }],
+    ] }],
+  ] } },
+];
+
+// Tal skrivs med bokstäver här, så att rösterna läser rätt.
+Object.assign(MANUS, {
+  // Vattnar medan hon pratar. Har aldrig bråttom.
+  "ring/hult-1": ["kund", "Plantskolan. Ja, du får vänta lite, jag står här med slangen."],
+  "ring/hult-senare": ["kund", "Ja ja. Så säger de. Det är bara tomaterna som kommer tillbaka."],
+  "ring/hult-2": ["kund", "Så ja. Nu har alla fått. Är du kvar? Det brukar de inte vara."],
+  "ring/hult-tid": ["kund", "Tid har jag. Affärerna sköter min bror. Han har ingen tid."],
+  "ring/hult-bror": ["kund", "Göte. Han sitter här bredvid. Han skakar på huvudet."],
+  "ring/hult-regn": ["kund", "Regnet. Och regnet ringer aldrig tillbaka."],
+  "ring/hult-3": ["kund", "Äppelträd, mest. De tar tio år på sig. Folk vill ha dem till på lördag."],
+  "ring/hult-snabb": ["kund", "På en dag? Nej du. Då har det inga rötter."],
+  "ring/hult-dor": ["kund", "Det? Det lägger vi i en hög bakom växthuset, och så låtsas vi som om det var meningen. Hur gör ni?"],
+  "ring/hult-kompost": ["kund", "Jaha, ni har också en hög. Vad skönt att höra. Då tar jag två."],
+  "ring/hult-plast": ["kund", "Dör ingenting? Då är det plast, det du har."],
+  "ring/hult-kop": ["kund", "Då förstår vi varandra. Jag tar fyra. Skicka dem när de är mogna."],
+
+  // Växeltelefonist sedan urminnes tider. Radion sprakar.
+  "ring/taxi-1": ["kund", "Svanå Taxi, vart ska du?"],
+  "ring/taxi-bil": ["kund", "Corporate Accounts, dit hittar vi. Bilen kommer om fem minuter. Den brukar få vänta runt hörnet."],
+  "ring/taxi-hem": ["kund", "Hem, ja. Du låter som om det var dags. Är det samma adress som din företrädare?"],
+  "ring/taxi-fore": ["kund", "Först till kontoret, mitt i natten, för att hämta något. Motorn fick vara i gång."],
+  "ring/taxi-hamta": ["kund", "En krukväxt. Den fick åka fram, med bälte. Vi tog inget extra för det."],
+  "ring/taxi-vart": ["kund", "Det säger vi inte. Men det låg vid vatten. Och det blev ingen returresa."],
+  "ring/taxi-nej": ["kund", "Bra, vännen. Då skriver jag upp den. Det är billigare före sex, om du skulle råka komma loss."],
+  "ring/taxi-kund": ["kund", "Jaså, dit. Dit har vi kört många från er. De blev kvar i bilen. Vill du ändå?"],
+  "ring/taxi-tag": ["kund", "Jag kan köra dig till tåget. Sedan är det du som bestämmer, och det är där de flesta börjar krångla."],
+  "ring/taxi-gor": ["kund", "Vi? Vad gör en sådan?"],
+  "ring/taxi-flode": ["kund", "Flöden? Bil fyra, vet du om vi har några flöden? Nej. Han säger att vi har elva bilar."],
+  "ring/taxi-saker": ["kund", "Nej, det visste inte den förra heller. Fast det kom fram först vid rondellen. Ha det så gott."],
+
+  // Klot och käglor i bakgrunden. Spelar hård, för hustrun lyssnar.
+  "ring/bowl-1": ["kund", "Rydals Bowling! Vad är ert lägsta pris?"],
+  "ring/bowl-kop": ["kund", "Åh, tack. Jag avskyr att pruta. Det är min fru som säger att man måste. Sex stycken!"],
+  "ring/bowl-noll": ["kund", "Noll! Så. Nu är det din tur."],
+  "ring/bowl-halva": ["kund", "Halva! Bra! Då är halva ert pris. Och vad är ert lägsta?"],
+  "ring/bowl-upp": ["kund", "Va? Nu gick det ju uppåt. Så gör man väl inte? Gör man så?"],
+  "ring/bowl-fjardedel": ["kund", "Aha! Du viker dig! Då väntar jag på en fjärdedel. Hej!"],
+  "ring/bowl-slar": ["kund", "Jädrar. Då slår jag till innan det blir tusen. Fyra! Snabbt!"],
+  "ring/bowl-kallare": ["kund", "Du sa det med en liten paus. Det finns en källare under halva. Jag hör det på dig."],
+  "ring/bowl-varfor": ["kund", "Jo, min fru står här bredvid. Vi har kommit överens om att jag ska vara hård. Hur låter jag?"],
+  "ring/bowl-fru": ["kund", "Hon säger att hon inte är här."],
+  "ring/bowl-ner": ["kund", "Hör du, Gunilla? Jag fick ner priset! Hon undrar från vad."],
+  "ring/bowl-samma": ["kund", "Från niohundra till niohundra. Hon räknar. Nu går hon härifrån. Vi får höras."],
+  "ring/bowl-tusen": ["kund", "Från tusen, Gunilla! Hon nickar! Hon har inte nickat sedan vi köpte banan. Sex stycken!"],
+
+  // Urmakare. Långa pauser. Hundratals klockor tickar.
+  "ring/ur-1": ["kund", "Holmens Ur."],
+  "ring/ur-halla": ["kund", "Jag hör dig. Jag var på trehundratolv."],
+  "ring/ur-om": ["kund", "Tack. Ett. Två. Tre. Du kan lägga på så länge. Fyra."],
+  "ring/ur-ett": ["kund", "Så. Där försvann det igen. Ett."],
+  "ring/ur-vanta": ["kund", "Trehundratretton. Trehundrafjorton. Så. Tack för att du väntade."],
+  "ring/ur-kvart": ["kund", "Jag har fyrahundra klockor på väggen. Ingen av dem är överens med någon annan."],
+  "ring/ur-ratt": ["kund", "Ingen. Man får lyssna på allihop och ta något mittemellan. Det blir oftast lunch."],
+  "ring/ur-salj": ["kund", "Nej. Men du väntar fint. Det är inte så många som kan det."],
+  "ring/ur-kugg": ["kund", "Kuggar. Den här har stått stilla sedan i maj. Vill du höra när jag släpper den?"],
+  "ring/ur-brattom": ["kund", "Det har alla. Det är därför jag har något att laga."],
+  "ring/ur-tick": ["kund", "Då släpper jag. Där. Hör du?"],
+  "ring/ur-stannar": ["kund", "Nu stannade den."],
+  "ring/ur-tyst": ["kund", "Fyra minuter. Vet du hur länge sedan det var någon hann lyssna så länge? Tack ska du ha."],
+
+  // Skriker över tolv hundar. Glad hela tiden.
+  "ring/kennel-1": ["kund", "Kärrdala! Vänta, det är bara Doris som skäller! Doris! Det är telefon!"],
+  "ring/kennel-doris": ["kund", "Att det är en säljare! Hon har aldrig fel!"],
+  "ring/kennel-fel": ["kund", "Hör du? Nu morrar hon! Det gör hon bara när någon ljuger, eller när det åskar!"],
+  "ring/kennel-erkann": ["kund", "Så, nu slutade hon. Hon är inte arg. Hon vill bara höra det."],
+  "ring/kennel-vet": ["kund", "Hon hörde det där också! Nu har du alla tolv emot dig!"],
+  "ring/kennel-lur": ["kund", "Varsågod! Här är luren, Doris! Men vad nu? Hon la sig ner. Vad sa du till henne?"],
+  "ring/kennel-mellan": ["kund", "Ja, hon berättar det för mig i kväll. Men ring gärna igen! Hon viftar!"],
+  "ring/kennel-kop": ["kund", "Och ändå la hon sig? Då är det rimligt! Vi tar åtta!"],
+  "ring/kennel-lugnt": ["kund", "Lugnare? Det här är lugnt! Du skulle höra dem när brevbäraren kommer!"],
+  "ring/kennel-namn": ["kund", "Doris, Bosse, Lilla Bosse, Revisorn. Nej! Vem öppnade för Revisorn? Revisorn, stanna!"],
+  "ring/kennel-ordning": ["kund", "Ordning har vi! Det är bara ljudet vi inte har ordning på! Vad kostar det?"],
+  "ring/kennel-nej": ["kund", "Niohundra, Doris! Hör du? Det var ett nej. Det var till och med ett långt nej."],
+  "ring/kennel-pastej": ["kund", "Leverpastej! Lägg en burk i kartongen, så tar vi fyra! Fyra licenser, inte fyra burkar! Eller, båda!"],
+
+  // Fem år. Allvarlig. Tar uppdraget på största allvar.
+  "ring/forskola-1": ["kund", "Hej. Fröken är på toaletten."],
+  "ring/forskola-vuxen": ["kund", "Det finns bara Kjell. Och han sover. Det är vila."],
+  "ring/forskola-kjell": ["kund", "Nej. Då börjar han sjunga."],
+  "ring/forskola-vakt": ["kund", "Jag är vakt."],
+  "ring/forskola-jobb": ["kund", "Ja. Man får en väst. Har du en väst?"],
+  "ring/forskola-chef": ["kund", "Ingen. Vi turas om att bestämma. I dag är det Noor."],
+  "ring/forskola-2": ["kund", "Det får jag inte säga. Vem är du?"],
+  "ring/forskola-kompis": ["kund", "Vad heter hon då?"],
+  "ring/forskola-3": ["kund", "Är det du säljer bra?"],
+  "ring/forskola-bast": ["kund", "Det säger Ludvig om sin macka också. Det var bara ost."],
+  "ring/forskola-okej": ["kund", "Okej. Då säger jag det till fröken."],
+  "ring/forskola-igen": ["kund", "Så säger alla. Jag har en lista. Den är med kritor."],
+  "ring/forskola-sager": ["kund", "Att det var en som lät trött och att det är helt okej. Vill du komma hit? Det är soppa."],
+
+  // Lastbilschaufför. Djup röst, motorbrum, inga onödiga ord.
+  "ring/akeri-1": ["kund", "Torps Åkeri. Jag kör. Du har fram till rondellen."],
+  "ring/akeri-om": ["kund", "Där var rondellen. Fyra kilometer till nästa."],
+  "ring/akeri-krangel": ["kund", "Papper. Jag har fraktsedlar på instrumentbrädan sedan i höstas. Kan du få bort dem?"],
+  "ring/akeri-mote": ["kund", "Jag sitter redan i möte. Med en traktor."],
+  "ring/akeri-kort": ["kund", "Där. Så ska det låta. Tolv."],
+  "ring/akeri-tunnel": ["kund", "Du bryts. Jag kör in i en tunnel. Den är ganska ny."],
+  "ring/akeri-vad": ["kund", "Vad gör de?"],
+  "ring/akeri-kop": ["kund", "Då tar jag dem. Hej."],
+  "ring/akeri-tuta": ["kund", "Nu blev det grönt, och så tutade de. Det var din mening som gjorde det."],
+  "ring/akeri-kvall": ["kund", "Det var hyggligt sagt. Det är annars bara hustrun som säger så."],
+  "ring/akeri-radio": ["kund", "En ljudbok. Den är slut vid Gävle. Då börjar jag om den. Man missar mycket första gången."],
+  "ring/akeri-atta": ["kund", "Då lastar jag. Ring nio. Och säg ingenting om licenser."],
+
+  // Älskar sitt jobb. Hörs att hon ler. Kontorssorl.
+  "ring/forsakring-1": ["kund", "Norrby Försäkring, du pratar med Mikaela! Vad roligt att du ringer. Jag skulle precis ringa dig!"],
+  "ring/forsakring-2": ["kund", "Åh, vad modigt! Är du försäkrad ifall det går dåligt?"],
+  "ring/forsakring-kopt": ["kund", "Då ordnar vi det! Sådär, klart! Du sa nej på frågan om du ville vara utan."],
+  "ring/forsakring-angra": ["kund", "Ingen fara! Det finns en försäkring för det också. Sådär!"],
+  "ring/forsakring-tacker": ["kund", "Nästan allt! Eld, vatten och meteoriter. Inte arbete, förstås. Arbete vill ingen ta i."],
+  "ring/forsakring-arende": ["kund", "Det kan jag inte svara på. Men din företrädare ställde samma fråga! Ska jag läsa upp hur det gick?"],
+  "ring/forsakring-las": ["kund", "Orsak: okänd. Ersättning: ingen. Och så en liten notering: Trevlig att prata med!"],
+  "ring/forsakring-nej": ["kund", "Klokt! De flesta sover bättre så. Ha en underbar dag!"],
+  "ring/forsakring-villkor": ["kund", "Du har nyligen bytt jobb! Vi har en särskild lista för det. Den är så spännande att följa."],
+  "ring/forsakring-bort": ["kund", "Absolut! Det sker automatiskt. Vi vet bara inte vilken dag."],
+  "ring/forsakring-salja": ["kund", "Jag? Åh, jag säljer inte. Jag bara frågar hur folk har det. Elva stycken i går!"],
+
+  // Torr äldre advokat. Varje ord kostar. En klocka tickar.
+  "ring/advokat-1": ["kund", "Ekholms. Klockan går. Vad gäller saken?"],
+  "ring/advokat-faktura": ["kund", "Tack, det räcker så. En påbörjad minut. Fakturan är på väg."],
+  "ring/advokat-belopp": ["kund", "Det var en fråga. Den kommer på en egen faktura."],
+  "ring/advokat-bestrid": ["kund", "Se där. Då är vi motparter. Det är en betydligt högre taxa."],
+  "ring/advokat-forlik": ["kund", "Redan? Så synd. Vi säger tre licenser, och så talar ingen av oss om det här igen."],
+  "ring/advokat-ratten": ["kund", "Så trevligt. Jag har en ledig tid om fjorton månader. Klä er varmt, de eldar inte."],
+  "ring/advokat-2": ["kund", "Du. Det brukar göra folk mer kortfattade."],
+  "ring/advokat-klok": ["kund", "En utmärkt klient. Jag skriver av minuten."],
+  "ring/advokat-3": ["kund", "Intressant. På vilken grund?"],
+  "ring/advokat-avtal": ["kund", "Vilket avtal? Jag hade minnits om jag hade skrivit ett så dåligt."],
+  "ring/advokat-chans": ["kund", "Det gör vi också, ständigt. Vi kallar det yrkande."],
+  "ring/advokat-vittne": ["kund", "Muntligt, säger du. Min assistent sitter här. Hon nickar. Så förargligt. Fem licenser."],
+  "ring/advokat-kop": ["kund", "Ja. Det gjorde jag faktiskt. Då kvittar vi minuterna. Skicka tio licenser."],
+
+  // Fin klubb. Talar som genom en springa i dörren. Fåglar och en gräsklippare.
+  "ring/golf-1": ["kund", "Gårdsby Golf. Kölistan är arton år. Var det något annat?"],
+  "ring/golf-ko": ["kund", "Jaså, en säljare. Ni har en egen kölista. Den är längre."],
+  "ring/golf-forsta": ["kund", "Din företrädare, ser jag. Vi hade just kommit fram till det numret. Så typiskt."],
+  "ring/golf-uppsatt": ["kund", "Tack. Då har du nummer fyrahundratolv. Ring inte oss."],
+  "ring/golf-2": ["kund", "Förlåt? Vad är det som inte skulle vara något för oss?"],
+  "ring/golf-undantag": ["kund", "Så enkelt? Jaha. Nej, då vet jag inte."],
+  "ring/golf-rabatt": ["kund", "Rabatt. Oj. Nu måste jag gå och tvätta händerna."],
+  "ring/golf-gar": ["kund", "Går det inte? För oss? Vänta, jag stänger dörren. Hur menar du nu?"],
+  "ring/golf-kanske": ["kund", "Nu vacklar du. Det gör man inte på Gårdsby."],
+  "ring/golf-fem": ["kund", "Gör det. Och säg att vi nöjer oss med fem. Det får inte verka som om vi vill ha dem."],
+  "ring/golf-3": ["kund", "Har ni också en lista? Hur lång är den?"],
+  "ring/golf-forst": ["kund", "Först? På en lista utan andra? Nej tack."],
+  "ring/golf-kop": ["kund", "Jag förstår precis. Vi tar femton. Och inte ett ord till dem på bowlingen."],
+
+  // Varm, dämpad, står i köket. Porslin och en kastrull.
+  "ring/vardshus-1": ["kund", "Lindöns Värdshus. Det är tyvärr fullt till maj. Vad kan jag göra för dig?"],
+  "ring/vardshus-bok": ["kund", "Så snällt. Men de är slut, bokningarna. Du anar inte hur skönt det är."],
+  "ring/vardshus-hur": ["kund", "Vi tog bort telefonnumret. Då ville alla hit. Hur fick du tag på det?"],
+  "ring/vardshus-lada": ["kund", "Jaså, därifrån. Då är det bordet vid fönstret. Det har stått tomt ett tag. Kom klockan nio."],
+  "ring/vardshus-register": ["kund", "Jaha. Då får du gärna glömma oss. Jag menar det vänligt."],
+  "ring/vardshus-tack": ["kund", "Tack ska du ha. De flesta blir lite besvikna på mig när jag säger det."],
+  "ring/vardshus-en": ["kund", "För en? Då hittar vi en plats. Kommer du direkt från jobbet?"],
+  "ring/vardshus-kund": ["kund", "Jaha. Nej, då var det fullt."],
+  "ring/vardshus-soppa": ["kund", "Då ställer vi undan soppa. Du behöver inte prata med någon."],
+  "ring/vardshus-kvitto": ["kund", "På soppan? Den kostar tolv kronor. Du får kvitto, men lova mig att du sparar det."],
+  "ring/vardshus-snall": ["kund", "Du bad om bord för en. De andra säger att de är fyra, och sedan kommer de ensamma ändå."],
+
+  // Sista dagen. Packar kartonger i ett tomt rum som ekar. Lätt om hjärtat.
+  "ring/tegel-1": ["kund", "Hej hej! Vilken tur du har. Jag slutar klockan fyra, och till dess får jag skriva under saker."],
+  "ring/tegel-ingen": ["kund", "Det blir ingen. De som är kvar ska dela på det. Det är två personer och en krukväxt."],
+  "ring/tegel-skrivare": ["kund", "Pröva skrivaren. Den har varit här längst och den säger åtminstone ifrån."],
+  "ring/tegel-grattis": ["kund", "Tack! Du är den första som säger det. Alla andra frågar vem som ska ta mina möten."],
+  "ring/tegel-sista": ["kund", "Ja, varför inte! Fem. Jag har aldrig skrivit under något på skoj förut."],
+  "ring/tegel-radd": ["kund", "Jo. Men jag var det när jag jobbade här också. Nu blir det i alla fall utomhus."],
+  "ring/tegel-bat": ["kund", "Att ingen här har frågat det! Jag ska bygga en båt."],
+  "ring/tegel-vaga": ["kund", "Jag räknade fel på mina besparingar. När jag märkte det hade jag redan sagt upp mig. Räkna inte så noga."],
+  "ring/tegel-kop": ["kund", "Nej. Men de som blir kvar här gör det. Tjugo stycken! Det blir min sista underskrift. Titta, så fin den blev."],
+  "ring/tegel-miss": ["kund", "Vet du, precis där kom jag ihåg varför jag slutar. Hej då!"],
+  "ring/tegel-nej": ["kund", "Nej du. Så sa de när jag började här också, och då skrev jag på."],
+  "ring/tegel-form": ["kund", "Ja! Exakt så! Med samma röst! Är ni släkt?"],
+  "ring/tegel-skrev": ["kund", "Tolv år. Det stod på sidan två. Där stod det ”tills vidare”."],
+
+  // Tom terminal, utrop i högtalarna. Talar lågt för att inte höras.
+  "ring/flyg-1": ["kund", "Storåsens Flygplats. Vi har samtal här i dag. En i taget."],
+  "ring/flyg-morgon": ["kund", "För mig? Eller för den som svarar då?"],
+  "ring/flyg-dig": ["kund", "Snällt sagt. Då är det bäst nu. Jag ska in klockan tre."],
+  "ring/flyg-tre": ["kund", "Ja, det är klart. Nej. Förlåt. Jag vet inte ens om min underskrift gäller än."],
+  "ring/flyg-vader": ["kund", "Vädret. Klar sikt i dag, hela vägen till fjällen. Det känns nästan oartigt."],
+  "ring/flyg-andra": ["kund", "Det är samma nummer. De har redan bett mig skriva ner hur man svarar."],
+  "ring/flyg-2": ["kund", "Jaså, ni med. Har ni också fått smörgåsar?"],
+  "ring/flyg-inte": ["kund", "Nej. Så sa vi också, vid smörgåsarna. Allihop."],
+  "ring/flyg-hos": ["kund", "Tyst. Jag är näst sist. Vi som sitter kvar har börjat vara väldigt artiga mot varandra."],
+  "ring/flyg-plan": ["kund", "Går ut och ser ett plan lyfta. Jag har varit här i nitton år och bara sett dem på skärmen."],
+  "ring/flyg-kvar": ["kund", "Tack. Nu ropar de upp någon. Vänta. Nej. Det var inte jag. Stanna lite till, om du kan."],
+
+  // Inköpare. Helt jämn röst, ett tangentbord som aldrig vilar.
+  "ring/bank-1": ["kund", "Mellersta Banken, inköp. Du är nummer tretton. Vad är det bästa med er produkt?"],
+  "ring/bank-tolv": ["kund", "Tack. Det har jag redan ifyllt. Det var ifyllt innan du ringde."],
+  "ring/bank-borde": ["kund", "Det får jag inte säga. Men ingen av er har provat med något som är sant."],
+  "ring/bank-billig": ["kund", "Billig. Det är ett ord som gör en bank orolig. Tack för samtalet."],
+  "ring/bank-2": ["kund", "Det gör vi. Vad är det sämsta med den?"],
+  "ring/bank-svag": ["kund", "Då har du inte använt den. Det har vi."],
+  "ring/bank-omtyckt": ["kund", "Av vilka? Namn och telefonnummer, tack. Jag väntar. Nej? Då så."],
+  "ring/bank-laser": ["kund", "När?"],
+  "ring/bank-nastan": ["kund", "Nästan. Tack. Jag skriver upp ordet nästan. Med citattecken."],
+  "ring/bank-femton": ["kund", "Det stämmer med våra tester. Du är den första som inte har blivit förvånad. Femton licenser."],
+  "ring/bank-3": ["kund", "Det vet vi. Vi har läst den högt för varandra. Vad gör vi när den inte hjälper?"],
+  "ring/bank-process": ["kund", "Det har vi också. Vi vet båda vad det betyder."],
+  "ring/bank-kop": ["kund", "Vi provade i går kväll, klockan tio. Du svarade. Du lät inte glad, men du svarade. Fyrtio licenser."],
+
+  // Gammal greve, ensam i stort hus. Droppar i hinkar.
+  "ring/slott-1": ["kund", "Slottet. Är det om taket?"],
+  "ring/slott-hink": ["kund", "Äntligen! Börja i norra flygeln. Ta med en egen hink, våra är upptagna."],
+  "ring/slott-saljare": ["kund", "Jaså. Nåja, det var den förra takläggaren också. Kan du hålla i en stege?"],
+  "ring/slott-telefon": ["kund", "Det får duga. Det är mest sällskapet jag är ute efter. Vad säljer du? Jag tar fem."],
+  "ring/slott-stege": ["kund", "Utmärkt. Då säger vi torsdag. Du får bo i den torra delen. Det är en garderob."],
+  "ring/slott-morgon": ["kund", "I morgon! Det sa de till farfar också. Jag sätter på te."],
+  "ring/slott-2": ["kund", "Det har läckt sedan sjuttonhundratalet. Så snällt att du frågar. Har du själv slott?"],
+  "ring/slott-luft": ["kund", "Av luft! Men så praktiskt. Då har du inget tak. Kom hit på te någon gång!"],
+  "ring/slott-hogt": ["kund", "Ja, det är det dumma med slott. Man ser så bra därifrån hur långt det är ner."],
+  "ring/slott-te": ["kund", "Så roligt! Klockan fyra, i stora salongen. Ta med paraply. Inte för vägen hit."],
+  "ring/slott-3": ["kund", "En tvåa. Så förståndigt. Läcker den?"],
+  "ring/slott-torr": ["kund", "Helt torr! Tänk om farfars far hade haft din känsla för fastigheter."],
+  "ring/slott-kop": ["kund", "Ja, då vet du hur det är. Jag tar tjugofem. En för varje hink. Man måste tro på något."],
+
+  // Er egen reception. Solig röst. Samma kontorsljud som runt spelaren.
+  "ring/egen-1": ["kund", "Corporate Accounts, välkommen! Vem söker du?"],
+  "ring/egen-chef": ["kund", "Så klart! Vilken av dem? Vi har fyra på den tjänsten just nu."],
+  "ring/egen-tid": ["kund", "Åh, vad du är rolig! Då kopplar jag dig till pausmusiken."],
+  "ring/egen-min": ["kund", "Och du är? Mm. Mm. Hur stavas det? Nej, jag har stavat rätt."],
+  "ring/egen-2": ["kund", "Ett ögonblick! Den tjänsten är ledig, ser jag. Vill du söka den?"],
+  "ring/egen-sitter": ["kund", "Det står det inget om här. Men vad roligt att du trivs!"],
+  "ring/egen-titta": ["kund", "Jo, här är du ju! Du låg under Övrigt."],
+  "ring/egen-var": ["kund", "Mitt emot dig. Nej, vinka inte, jag sitter i telefon."],
+  "ring/egen-sok": ["kund", "Vad kul! Det finns en sökande till. Den personen sitter visst kvar där, än så länge."],
+  "ring/egen-andra": ["kund", "Det får jag inte säga. Men ni är väldigt lika. Jag tror att ni skulle tycka om varandra."],
+  "ring/egen-intervju": ["kund", "Det var den här! Det gick jättebra. Vi hör av oss, åt ena eller andra hållet."],
+});
+
+// Hur de låter. Nyckeln är ordet före bindestrecket i ring/<kort>-…
+const KUND_ROSTER = {
+  hult: ["72 år, kvinna, mjuk och lite hes, långsam, bred småländska. Rinnande vatten och fåglar.", "unhurried, dry, warm, talking while watering plants"],
+  taxi: ["63 år, kvinna, rökig och trygg växelröst, göteborgska. Radiosprak och svaga utrop.", "brisk dispatcher, motherly, has heard everything"],
+  bowl: ["48 år, man, ljus och ivrig, pratar för fort, stockholmska. Klot, käglor och en hustru bredvid.", "playing tough, badly; eager, slightly panicked, loud"],
+  ur: ["81 år, man, tunn och torr viskröst, mycket långa pauser, norrländska. Hundratals klockor som tickar.", "extremely slow, precise, long pauses, quietly tender"],
+  kennel: ["45 år, kvinna, stark och skrattande, ropar nästan allt, bred skånska. Tolv hundar.", "shouting happily over barking, turning away mid-sentence"],
+  forskola: ["5 år, barn, klar röst, noga med varje ord, ingen särskild dialekt. Tyst rum, någon snarkar.", "solemn child, on duty, very matter-of-fact"],
+  akeri: ["57 år, man, mycket djup och grusig, västgötska. Dieselmotor, blinkers och vindbrus.", "laconic, eyes on the road, minimal words"],
+  forsakring: ["29 år, kvinna, ljus och glittrande, perfekt artikulation, rikssvenska. Kontorssorl och tangenter.", "relentlessly delighted, audible smile, never slows down"],
+  advokat: ["66 år, man, låg, torr och nasal, gammaldags fin östermalmssvenska. Ett golvur och en reservoarpenna.", "icy, precise, amused only at the edges"],
+  golf: ["61 år, kvinna, sval och överlägsen, utdragna vokaler, fin lidingösvenska. Fåglar och en avlägsen gräsklippare.", "haughty, then suddenly curious and hushed"],
+  vardshus: ["54 år, kvinna, låg och varm, sjungande gotländska. Porslin, en kastrull som puttrar.", "soft, close to the phone, quietly caring"],
+  tegel: ["42 år, man, lätt och nästan fnissig, uppsluppen, östgötska. Tomt rum som ekar, packtejp.", "giddy with relief, last-day freedom, unguarded"],
+  flyg: ["50 år, kvinna, dämpad och samlad, dalmål. Tom terminal, utrop långt borta.", "hushed, composed, holding something back"],
+  bank: ["38 år, man, helt jämn och tonlös, vårdad rikssvenska utan dialekt. Ett tangentbord som aldrig vilar.", "flat, monotone, polite, unreadable, evenly paced"],
+  slott: ["78 år, man, sprucken och förtjust, gammal adlig svenska med rullande r. Droppar som faller i hinkar, eko.", "frail, delighted, lonely, charmingly distracted"],
+  egen: ["33 år, kvinna, solig receptionströst, rikssvenska, lite för nära luren. Samma kontorsljud som runt spelaren.", "sunny receptionist, uncannily cheerful, half a beat late"],
+};
