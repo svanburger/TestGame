@@ -2,95 +2,23 @@
 <html lang="sv">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Corporate Accounts">
-  <meta name="theme-color" content="#1d2733">
-  <!-- Prototyp: ska inte hittas av sökmotorer än -->
-  <meta name="robots" content="noindex">
-  <!-- Bilden och texten som visas när man delar länken -->
+  <!-- Spelet har flyttat till corp/. Sidan finns kvar för länkar som redan är delade. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Corporate Accounts">
   <meta property="og:locale" content="sv_SE">
-  <meta property="og:url" content="https://svanburger.github.io/TestGame/konto/">
+  <meta property="og:url" content="https://svanburger.github.io/TestGame/corp/">
   <meta property="og:title" content="Corporate Accounts">
   <meta property="og:description" content="Ett spel för vuxna om att sälja luft.">
-  <meta property="og:image" content="https://svanburger.github.io/TestGame/dela/konto.jpg">
+  <meta property="og:image" content="https://svanburger.github.io/TestGame/dela/corp.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Corporate Accounts">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="Ett spel för vuxna om att sälja luft.">
+  <meta name="robots" content="noindex">
   <title>Corporate Accounts</title>
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../spel.css">
-  <link rel="stylesheet" href="konto.css">
+  <script>location.replace("../corp/" + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0; url=../corp/"></noscript>
 </head>
-<body>
-  <div id="dator">
-    <header id="list">
-      <a class="listknapp" href="../" aria-label="Till menyn">🏠</a>
-      <button id="paus" class="listknapp" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
-      <button id="lampa" type="button" aria-label="Status: tillgänglig"><i></i><span>Tillgänglig</span></button>
-      <div id="matare"></div>
-      <time id="klocka"></time>
-    </header>
-    <div id="dagen" hidden aria-hidden="true"><i></i></div>
-    <main id="yta">
-      <div id="ikoner"></div>
-      <section id="fonster" hidden></section>
-      <div id="notiser" aria-live="polite"></div>
-      <button id="hem-knapp" type="button" hidden>Gå hem för dagen</button>
-    </main>
-    <section id="mote" hidden aria-label="Videomöte"></section>
-    <div id="vanster" class="person"></div>
-    <div id="hoger" class="person"></div>
-    <div id="samtal" hidden></div>
-    <section id="prat" hidden aria-live="polite">
-      <b id="vem"></b>
-      <p id="replik"></p>
-      <div id="val"></div>
-      <span id="vidare" aria-hidden="true">▾</span>
-    </section>
-  </div>
-  <div id="berattare" hidden><p aria-live="polite"></p></div>
-  <p id="turtext" hidden></p>
-  <div id="skarm" hidden></div>
-  <div id="pausmeny" hidden>
-    <div class="pausfonster" role="dialog" aria-modal="true" aria-labelledby="paustitel">
-      <div class="titel" id="paustitel">Fikarast</div>
-      <div class="inne" id="kodmeny" hidden></div>
-      <div class="inne" id="pausval">
-        <p><i></i>Din status är gul så länge du är här.</p>
-        <button id="fortsatt" class="knapp stark" type="button">Tillbaka till jobbet</button>
-        <button id="ljudKnapp" class="brytare" type="button" role="switch">Ljud och röster<i></i></button>
-        <button id="autoKnapp" class="brytare" type="button" role="switch">Texten går vidare själv<i></i></button>
-        <button id="enhet" class="knapp" type="button" hidden>Spela på en annan enhet</button>
-        <label id="dagval" hidden>Hoppa till <select aria-label="Hoppa till dag"></select></label>
-        <div class="rad"><button id="borjaOm" type="button">Börja om</button><a class="knapp" href="../">Till menyn</a></div>
-      </div>
-    </div>
-  </div>
-  <script src="../offline.js"></script>
-  <script src="manus.js"></script>
-  <script src="figurer.js"></script>
-  <script src="poker.js"></script>
-  <script src="roster.js"></script>
-  <script src="innehall/grund.js"></script>
-  <script src="innehall/ovrigt.js"></script>
-  <script src="innehall/samtal.js"></script>
-  <script src="innehall/folket.js"></script>
-  <script src="innehall/affarer.js"></script>
-  <script src="innehall/vecka12.js"></script>
-  <script src="innehall/vecka34.js"></script>
-  <script src="innehall/vecka56.js"></script>
-  <script src="varld.js"></script>
-  <script>window.SPRAK = 'sv'; window.t = (sv) => sv; // topplistan är tvåspråkig, spelet finns bara på svenska</script>
-  <script src="../topplista.js"></script>
-  <script src="moln.js"></script>
-  <script src="game.js"></script>
-</body>
+<body><a href="../corp/">Corporate Accounts</a></body>
 </html>

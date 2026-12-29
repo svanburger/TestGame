@@ -11,7 +11,7 @@ samma sak om, en nivå upp.
 > tolv slut. Innehållet ligger i `innehall/`, motorn i `varld.js` och `game.js`,
 > och tonen, personerna och formaten beskrivs i `VARLDEN.md`. Vecka 1 och 2 har
 > delvis röster. Resten väntar på att Andreas godkänner prompterna. Kör
-> `node konto/verktyg/innehall.mjs` efter ändringar i texten.
+> `node corp/verktyg/innehall.mjs` efter ändringar i texten.
 > `verktyg/roster.mjs` och `verktyg/effekter.mjs` visar och läser in röster och
 > ljud, `verktyg/bakgrund.py` ritar skrivbordsbilden (abstrakta vågor **[A]**).
 >
@@ -87,7 +87,7 @@ samma sak om, en nivå upp.
   tag." **[A]**
 - **Slutet [A]:** berättaren visar sig vara åklagaren, och hela spelet har
   varit förundersökningen. Man slungas in i en rättssal där rösten säger "Och
-  det var så det gick till, när den tilltalade …". Öppna `konto/?ratten` för
+  det var så det gick till, när den tilltalade …". Öppna `corp/?ratten` för
   att se ett utkast. Den bygger på vad man gjorde i sin senaste omgång. **[F]**
 - Säger "vår hjälte" i stället för han eller hon, så att det passar alla
   spelare och bara behöver läsas in en gång. **[F]**
@@ -360,12 +360,12 @@ Det är dyrare att läsa in om dem.
 Andreas har sagt ja till att testa de två första veckorna innan resten
 skrivs. **[A]**
 
-1. **Skissa vecka 1 och 2.** Skissen finns i `konto/VECKA-1-2.md`. *Klart.*
+1. **Skissa vecka 1 och 2.** Skissen finns i `corp/VECKA-1-2.md`. *Klart.*
 2. **Bygg en prototyp** av bara de två veckorna. *Första versionen är klar.*
 3. **Låt fem personer prova,** varav minst två inte är säljare. Skrattar de,
    och börjar de om utan att man ber dem? Annars ändrar vi innan vi bygger
    mer.
-4. **Skriv resten av replikerna** i `konto/MANUS.md`: kollegorna, mejl och
+4. **Skriv resten av replikerna** i `corp/MANUS.md`: kollegorna, mejl och
    chattar, floskellistan, befordringarna och slutscenerna.
 5. **Bygg resten,** och läs in de riktiga rösterna sist.
 
@@ -380,7 +380,7 @@ skrivs. **[A]**
 - Spelaren är tyst och har bara text. Alla andra har röst, 168 repliker i `ljud/`.
 - Berättaren har en egen, nyskapad röst: gammalt nyhetsankare, kraftig, skrovlig, saklig. Han låter aldrig om att han vet att det är roligt.
 - Texten följer rösten och går vidare när den har talat klart. Utan ljud gäller vanlig läsfart.
-- Ändras en replik i `manus.js`: ta bort dess ljudfil och kör `node konto/verktyg/roster.mjs kor`, sedan `kolla`. Roller, röster och regi står överst i skriptet.
+- Ändras en replik i `manus.js`: ta bort dess ljudfil och kör `node corp/verktyg/roster.mjs kor`, sedan `kolla`. Roller, röster och regi står överst i skriptet.
 - Första morgonen visar berättaren skrivbordet, bara med röst. Han behåller sin ton och vänder sig till spelaren först på slutet. Öppnar man något avbryts han. Utan ljud syns texten.
 
 ## För den som testar
@@ -412,4 +412,4 @@ skrivs. **[A]**
 ## Bakgrunden
 - Ett luftslott över ett hav av moln: karriären på luftslott, som skrivbordsbild. Dag på skrivbordet och vid inloggningen, kväll när dagen är slut. **[F]**
 - Företagets märke (`marke.svg`) är tre staplar men fyra skuggor, med sloganen ”Välkommen vidare.” På skrivbordet blir staplarna färre med veckorna, men skuggorna står kvar. När man är utloggad (inloggningen, dagens namn och kvällen) är bilden tom. Företaget syns först när man är inne. **[F]**
-- Bilderna målas av `konto/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**
+- Bilderna målas av `corp/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**

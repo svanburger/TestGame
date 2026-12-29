@@ -1,6 +1,6 @@
-// Ljudeffekterna i konto/ljud/fx-*.mp3, gjorda med ElevenLabs. Kräver ffmpeg.
-//   node konto/verktyg/effekter.mjs             visar alla prompter och vilka som saknas. Skickar inget.
-//   node konto/verktyg/effekter.mjs kor [del]   skapar de som saknas (kostar krediter)
+// Ljudeffekterna i corp/ljud/fx-*.mp3, gjorda med ElevenLabs. Kräver ffmpeg.
+//   node corp/verktyg/effekter.mjs             visar alla prompter och vilka som saknas. Skickar inget.
+//   node corp/verktyg/effekter.mjs kor [del]   skapar de som saknas (kostar krediter)
 // Saknas en fil använder spelet det gamla, enkla ljudet.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process";
 const ut = path.join(path.dirname(path.dirname(new URL(import.meta.url).pathname)), "ljud"), nyckel = process.env.ELEVENLABS_API_KEY || "satts-av-proxyn";

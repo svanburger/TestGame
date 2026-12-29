@@ -1,5 +1,5 @@
 // Kontrollerar allt innehåll: format, längder, att nycklar och id finns och att inget är dubbelt.
-//   node konto/verktyg/innehall.mjs
+//   node corp/verktyg/innehall.mjs
 import fs from "node:fs"; import path from "node:path";
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), dir = path.join(rot, "innehall");
 const filer = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b));

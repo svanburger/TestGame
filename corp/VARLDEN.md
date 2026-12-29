@@ -118,7 +118,7 @@ Nya, alla måste använda samma namn:
 Egna flaggor: börja med veckan, till exempel `v4_kaffe`.
 
 ## Kontroll
-Kör `node konto/verktyg/innehall.mjs` ofta. Den ska vara utan fel.
+Kör `node corp/verktyg/innehall.mjs` ofta. Den ska vara utan fel.
 
 ### Affärer (innehall/affarer.js)
 ```js

@@ -1,5 +1,5 @@
 // Lägger ihop rösterna i färre filer, så att telefonen slipper hämta tusen små.
-//   node konto/verktyg/paket.mjs <mapp>   skriver paket.js och paket-<grupp>-<nr>.mp3 dit. Spelet använder dem om paket.js laddas före roster.js.
+//   node corp/verktyg/paket.mjs <mapp>   skriver paket.js och paket-<grupp>-<nr>.mp3 dit. Spelet använder dem om paket.js laddas före roster.js.
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process";
 const ut = process.argv[2], har = path.join(path.dirname(new URL(import.meta.url).pathname), ".."), MAX = 1.5e6;
 // Mejl och fika hämtas först när de behövs och får därför mindre paket

@@ -1,8 +1,8 @@
-// Läser in alla repliker (manus.js och innehall/, även mejl och fikasamtal) som ljudfiler i konto/ljud/. Kräver ffmpeg.
-//   node konto/verktyg/roster.mjs            visar vad som saknas och vad det kostar
-//   node konto/verktyg/roster.mjs kor [del] [tak]  läser in det som saknas (bara nycklar som börjar på del, eller roll=namn), högst tak krediter
-//   node konto/verktyg/roster.mjs prompter   skriver ut exakt vad som skulle skickas, utan att skicka något
-//   node konto/verktyg/roster.mjs kolla      lyssnar igenom filerna och jämför med texten
+// Läser in alla repliker (manus.js och innehall/, även mejl och fikasamtal) som ljudfiler i corp/ljud/. Kräver ffmpeg.
+//   node corp/verktyg/roster.mjs            visar vad som saknas och vad det kostar
+//   node corp/verktyg/roster.mjs kor [del] [tak]  läser in det som saknas (bara nycklar som börjar på del, eller roll=namn), högst tak krediter
+//   node corp/verktyg/roster.mjs prompter   skriver ut exakt vad som skulle skickas, utan att skicka något
+//   node corp/verktyg/roster.mjs kolla      lyssnar igenom filerna och jämför med texten
 // Har en replik ändrats: ta bort dess mp3 och kör igen. Du (spelaren) är tyst och läses aldrig in.
 import fs from "node:fs";
 import os from "node:os";

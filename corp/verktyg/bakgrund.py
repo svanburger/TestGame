@@ -2,7 +2,7 @@
 #  bakgrund-dag.webp    företagets märke: tre staplar, men fyra skuggor. Den längsta skuggan har ingen stapel.
 #  bakgrund-dag-2/1/0   samma bild med färre staplar. Skuggorna står kvar. Spelet byter bild medan veckorna går.
 #  bakgrund-tom.webp    utan märke, bakom inloggningen och dagens namn
-#  ../dela/kort/konto.jpg  utsnitt till startsidan, ../dela/konto.jpg till delade länkar
+#  ../dela/kort/corp.jpg  utsnitt till startsidan, ../dela/corp.jpg till delade länkar
 #  bakgrund-kvall.webp  samma tomma bild när det är mörkt ute
 import os
 import numpy as np
@@ -75,8 +75,8 @@ def dag(namn,staplar,marke=True,delning=False):
   im+=(np.random.default_rng(1).random((H,W,1))-.5)*.008
   if namn: spara(im,namn)
   return im
-im=dag('bakgrund-dag.webp',3); beskar(im,'../dela/kort/konto.jpg',800,450,.42)
-beskar(dag(None,3,delning=True),'../dela/konto.jpg',1200,630,.475,.662)
+im=dag('bakgrund-dag.webp',3); beskar(im,'../dela/kort/corp.jpg',800,450,.42)
+beskar(dag(None,3,delning=True),'../dela/corp.jpg',1200,630,.475,.662)
 for n in (2,1,0): dag(f'bakgrund-dag-{n}.webp',n)
 im=dag('bakgrund-tom.webp',0,False)
 spara(im*np.array([.34,.38,.45]),'bakgrund-kvall.webp')
