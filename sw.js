@@ -52,6 +52,10 @@ const FILER = [
   ...["borje", "gerd", "idris", "alva", "noor", "elton", "tuva", "radio", "vaxeln"].map((f) => "sopbil/fig/" + f + ".png"),
   ...[500, 600, 700].map((vikt) => "sopbil/lib/fredoka-latin-" + vikt + "-normal.woff2"),
   ...["borje", "idris", "gerd", "viveka", "bo", "fax", "rosa", "lila", "gron", "brun", "alva", "noor", "elton", "tuva", "yngve", "gunbritt", "jury1", "jury2"].flatMap((f) => ["sopbil/fig/" + f + ".bin", "sopbil/fig/" + f + ".json"]),
+  // Corporate Accounts: rösterna är stora och sparas först när de spelas
+  "konto/",
+  "dela/kort/konto.jpg",
+  ...["konto.css", "manus.js", "figurer.js", "poker.js", "roster.js", "innehall/grund.js", "innehall/ovrigt.js", "innehall/samtal.js", "innehall/folket.js", "innehall/affarer.js", "innehall/vecka12.js", "innehall/vecka34.js", "innehall/vecka56.js", "varld.js", "moln.js", "game.js", "bakgrund-dag-0.webp", "bakgrund-dag-1.webp", "bakgrund-dag-2.webp", "bakgrund-dag.webp", "bakgrund-kvall.webp", "bakgrund-tom.webp"].map((fil) => "konto/" + fil),
   // 3D-testsidan (finns inte i menyn)
   "test3d/",
   "test3d/test3d.js",

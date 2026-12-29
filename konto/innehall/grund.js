@@ -11,7 +11,7 @@ const FRAN = {
 };
 Object.assign(NAMN, { elsa: "Elsa", birgitta: "Birgitta", vd: "Madeleine, vd", ekonomi: "Gunnar, Ekonomi", juridik: "Leila, Juridik", it: "Tommy, IT", marknad: "Fanny, Marknad", konsult: "Adrian, konsult", mamma: "Mamma" });
 Object.assign(SIGNATUR, {
-  "Elsa": ["Tack på förhand!", "Praktikant"], "Birgitta": ["B.", "Divisionschef"], "Madeleine, vd": ["Varmt", "Vd"], "Gunnar, Ekonomi": ["Vänligen", "Ekonomi · Spara miljön, skriv inte ut kvittot"],
+  "Elsa": ["Tack på förhand!", "Praktikant"], "Birgitta": ["B.", "Divisionschef"], "Madeleine, vd": ["Varmt", "Vd · Välkommen vidare."], "Gunnar, Ekonomi": ["Vänligen", "Ekonomi · Spara miljön, skriv inte ut kvittot"],
   "Leila, Juridik": ["Med reservation", "Det här mejlet innebär inget åtagande."], "Tommy, IT": ["Mvh", "IT · Jag är hela avdelningen"], "Fanny, Marknad": ["Kram", "Marknad · Vi berättar din historia"],
   "Adrian, konsult": ["Bästa hälsningar", "Associate · Faktureras per påbörjat mejl"], "Mamma": ["Kram", ""],
 });

@@ -396,7 +396,7 @@ skrivs. **[A]**
 - Installeras under första dagen, eller direkt när man har ringt alla kunder. Tre utskick om dagen, nio totalt. Säljer den något går provisionen till roboten, så pokern behövs fortfarande till hyran. **[F]**
 
 ## Dagväljaren
-- ”Hoppa till” i pausmenyn, för den som testar. **[A]** Stäng av den med `dagval: false` i game.js innan spelet släpps.
+- ”Hoppa till” i pausmenyn, för den som testar. **[A]** Syns bara när spelet öppnas med `?prov` i adressen.
 
 ## Hjälpa kollegor
 - Kollegor ber om konkret hjälp i mejlen: hitta och visa rätt presentation, lägga in en affär, räkna ut priset till kund, komma in i systemet. Man får gå in i filen, arket eller formuläret och lösa det. Den som har jobbat längst kan minst. Det bygger cred i teamet. **[A]**
@@ -411,4 +411,5 @@ skrivs. **[A]**
 
 ## Bakgrunden
 - Ett luftslott över ett hav av moln: karriären på luftslott, som skrivbordsbild. Dag på skrivbordet och vid inloggningen, kväll när dagen är slut. **[F]**
+- Företagets märke (`marke.svg`) är tre staplar men fyra skuggor, med sloganen ”Välkommen vidare.” På skrivbordet blir staplarna färre med veckorna, men skuggorna står kvar. När man är utloggad (inloggningen, dagens namn och kvällen) är bilden tom. Företaget syns först när man är inne. **[F]**
 - Bilderna målas av `konto/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**
