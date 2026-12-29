@@ -8,6 +8,6 @@ for (const k of nycklar) { const f = path.join(har, "ljud", k.replaceAll("/", "-
 fs.mkdirSync(ut, { recursive: true }); let filer = 0;
 for (const g in grupper) { let nr = 0, bitar = [], langd = 0;
   const skriv = () => { if (bitar.length) { fs.writeFileSync(path.join(ut, `paket-${g}-${nr++}.mp3`), Buffer.concat(bitar)); filer++; bitar = []; langd = 0; } };
-  for (const [k, b] of grupper[g]) { if (langd + b.length > (/^(mejl|fika|hjalp)$/.test(g) ? 4e5 : MAX)) skriv(); PAKET[k] = [`paket-${g}-${nr}`, langd, b.length]; bitar.push(b); langd += b.length; } skriv(); }
+  for (const [k, b] of grupper[g]) { if (langd + b.length > (/^(mejl|fika|hjalp)$/.test(g) ? 8e5 : MAX)) skriv(); PAKET[k] = [`paket-${g}-${nr}`, langd, b.length]; bitar.push(b); langd += b.length; } skriv(); }
 for (const f of fs.readdirSync(path.join(har, "ljud"))) if (f.startsWith("fx-")) fs.copyFileSync(path.join(har, "ljud", f), path.join(ut, f));   // Kontorsljuden är få och behöver inte packas
 fs.writeFileSync(path.join(ut, "paket.js"), "const PAKET = " + JSON.stringify(PAKET) + ";\n"); console.log(Object.keys(PAKET).length, "repliker i", filer, "paket");
