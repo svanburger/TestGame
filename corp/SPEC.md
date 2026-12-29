@@ -70,7 +70,7 @@ samma sak om, en nivå upp.
 - **Dagen** fylls från vänster till höger fram till klockan 17. Sedan går man
   hem av sig själv, ett par sekunder efter att man är klar med det man håller
   på med. Man blir aldrig avbruten mitt i ett mejl. **[A]** Börjar man på något
-  nytt efter klockan 17 kostar det energi. **[F]**
+  nytt efter klockan 17 kostar det energi. Knappen ”Gå hem” räknar ner. **[F]**
 - **Tempot:** ju mer som händer, desto längre är dagen. Första veckan hinner
   man tänka, andra veckan är tätare. Lusten att spela om ska komma av valen,
   inte av att man inte hann. **[F]**

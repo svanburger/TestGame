@@ -17,7 +17,8 @@ const INSTALLNINGAR = {
   dag: 80,             // Räknas ut varje morgon med raden ovanför
   hemEfter: 2.5,       // Sekunder från att man blir klar med något efter klockan 17 tills man går hem
   toning: 1100,        // Millisekunder för skärmen att mörkna mellan dag, kväll och morgon
-  hemSenast: 20,       // Så länge får man sitta kvar med något öppet utan att röra det
+  hemSenast: 20,       // Så länge får man sitta kvar mitt i ett mejl, en affär eller Rapporten utan att röra det
+  hemTitta: 10,        // Och så länge med något framme som man bara tittar på. Knappen räknar ner.
   overtid: 4,          // Energi som varje sak kostar efter klockan 17
   // Andrum: minst och mest antal sekunder mellan två saker som händer (vecka 1 och 2).
   // Slumpen väljer, så att man inte vet när nästa sak kommer men alltid hinner reagera.
@@ -575,7 +576,7 @@ function tick(dt) {
   if (S.overtid) {
     // Man går hem av sig själv, men aldrig mitt i något
     if (skrivs()) return;
-    hemOm -= dt; if (hemOm <= 0) dagSlut?.();
+    hemOm -= dt; $("hem-knapp").textContent = `Gå hem (${Math.max(1, Math.ceil(hemOm))})`; if (hemOm <= 0) dagSlut?.();
     return;
   }
   if (S.natt) return natten(dt);
@@ -614,7 +615,8 @@ function natten(dt) {
 let hemOm = 0, nyssKlar = false, paborjat = null;   // Mejlet man hade framme klockan 17 är gratis att göra klart
 const skrivs = () => oppet === "mejl" && valt && valt.utkast < svaret(valt).length;
 const mittI = () => oppet === "mejl" ? !!valt && !valt.klar : oppet === "rapporten" ? !!rapport : oppet === "poker" ? !!giv && !pokerut : !!oppet;
-document.addEventListener("click", () => { if (S.overtid) hemOm = mittI() && !nyssKlar ? I.hemSenast : I.hemEfter; nyssKlar = false; });
+const hemTid = () => !mittI() ? I.hemEfter : ["mejl", "affarer", "rapporten", "poker"].includes(oppet) ? I.hemSenast : I.hemTitta;
+document.addEventListener("click", () => { if (S.overtid) hemOm = nyssKlar ? I.hemEfter : hemTid(); nyssKlar = false; });
 // Står man still tar kontoret över: först det som ändå skulle komma, sedan nya saker
 let pagaende = null, underTiden = 0, gulTid = 0, nastaHagel = 0, hrPaVag = false, haglat = 0, hagelKo = [];
 function hagla(dt) {
@@ -641,7 +643,7 @@ function visaTid() {
 // Klockan 17 stannar tiden. Man får läsa klart, men allt man gör då kostar extra energi.
 function arbetsdagenSlut() {
   const sc = schema.findIndex((x) => x.scen); if (sc >= 0) return void schema.splice(sc, 1)[0].gor();   // Det viktiga hinner alltid hända
-  S.overtid = true; paborjat = oppet === "mejl" ? valt : null; hemOm = mittI() ? I.hemSenast : I.hemEfter; schema = []; lampan(false); LJUD.start();
+  S.overtid = true; paborjat = oppet === "mejl" ? valt : null; hemOm = hemTid(); schema = []; lampan(false); LJUD.start();
   $("hem-knapp").classList.add("nu"); $("hem-knapp").textContent = "Gå hem";
   notis("<b>Arbetsdagen är slut</b>Gör klart det du håller på med. Börjar du på något nytt kostar det energi.", "varning", 6000);
 }
