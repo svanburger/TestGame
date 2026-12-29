@@ -27,19 +27,30 @@ function tavlaDag() {
   tavlaSkriv();
 }
 async function tavlaSlut(id) {
-  tavlaRakna("slut-" + id); const svar = await tavlaSkriv(id), el = $("tavlaplats");
-  if (svar?.plats && el) { el.textContent = `Superstjärnor: plats ${svar.plats} av ${svar.antal}. Listan hänger vid ingången.`; el.hidden = false; }
+  tavlaRakna("slut-" + id); if (!await tavlaSkriv(id)) return;
+  try {
+    const d = medKollegor(await tavlaAnropa("corp_tavlan", { p_egna: [tavlaId()] })), jag = d.rader.find((r) => r.jag), el = $("tavlaplats");
+    if (jag && el) { el.textContent = `Superstjärnor: plats ${jag.plats} av ${d.antal}. Listan hänger vid ingången.`; el.hidden = false; }
+  } catch { /* då får man titta själv vid ingången */ }
+}
+
+// Kollegorna fyller ut tavlan tills det finns sju riktiga spelare. Den som står sist här försvinner först.
+const KOLLEGOR = [["Sassa", 24.8, "För viktig för att befordras"], ["Dima N.", 0, "Har inte blivit tillfrågad"], ["Niklas", 12.1, "Spelar padel med chefen"], ["Jonas", 1.9, "Gör precis som man säger"], ["Vidar", 6.4, "Har hört något"]];
+function medKollegor(d) {
+  const antal = d.antal || 0, extra = KOLLEGOR.slice(0, Math.max(0, TAVLA.rader - antal)).map(([namn, salt, om]) => ({ namn, salt, om })); if (!extra.length) return d;
+  const rader = [...d.rader, ...extra].sort((a, b) => b.salt - a.salt).map((r, i) => ({ ...r, plats: i + 1 }));   // Så här få spelare får alltid plats i det som hämtas
+  return { antal: antal + extra.length, rader };
 }
 
 // ---------- tavlan på väggen ----------
 const mkr = (n) => (+n).toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " mkr";
 function tavlaRad(r, antal) {
-  const lage = r.slut ? `${SLUT_PA_TAVLAN[r.slut] || "Slutade"}${["sparken", "varslad", "utbrand"].includes(r.slut) ? ", vecka " + Math.ceil(r.dag / 5) : ""}` : r.tyst ? "Svarar inte" : "Vecka " + Math.ceil(r.dag / 5);
+  const lage = r.om || (r.slut ? `${SLUT_PA_TAVLAN[r.slut] || "Slutade"}${["sparken", "varslad", "utbrand"].includes(r.slut) ? ", vecka " + Math.ceil(r.dag / 5) : ""}` : r.tyst ? "Svarar inte" : "Vecka " + Math.ceil(r.dag / 5));
   return `<li class="${r.plats === 1 ? "etta" : ""}${antal > 1 && r.plats === antal ? " sist" : ""}${r.jag ? " jag" : ""}"><i>${+r.plats}</i><b>${esc(r.namn)}<small>${lage}</small></b><em>${mkr(r.salt)}</em></li>`;
 }
 function ritaTavla(d, alla) {
   const el = $("tavla"); if (!el || !Array.isArray(d?.rader)) return;
-  const visa = alla ? d.rader : d.rader.filter((r) => r.plats <= TAVLA.rader || r.jag || r.plats === d.antal); let forra = 0;
+  d = medKollegor(d); const visa = alla ? d.rader : d.rader.filter((r) => r.plats <= TAVLA.rader || r.jag || r.plats === d.antal); let forra = 0;
   el.innerHTML = `<h2>Superstjärnor</h2><ol>${visa.map((r) => { const glapp = r.plats > forra + 1 ? '<li class="glapp">⋯</li>' : ""; forra = r.plats; return glapp + tavlaRad(r, d.antal); }).join("")}<li class="struken"><i></i><b>Föregångaren<small>Har gått vidare</small></b><em></em></li></ol>${!alla && d.rader.length > visa.length ? '<button type="button" class="lank">Visa fler</button>' : ""}`;
   el.hidden = false; const fler = el.querySelector("button"); if (fler) fler.onclick = () => ritaTavla(d, true);
 }
