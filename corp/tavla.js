@@ -21,13 +21,18 @@ function tavlaId() {
 const tavlaRakna = (handelse) => { if (tavlaFinns() && !S.hoppat) tavlaAnropa("corp_rakna", { p_handelse: handelse }).catch(() => { /* räknas inte */ }); };
 const tavlaSkriv = (slut = null) => !tavlaFinns() || S.hoppat || !S.namn || S.namn === "Du" ? Promise.resolve(null) : tavlaAnropa("corp_skriv", { p_spelare: tavlaId(), p_namn: S.namn, p_salt: Math.min(500, Math.max(0, +S.salt.toFixed(2))), p_dag: Math.min(SISTA, Math.max(1, S.dag)), p_slut: slut }).catch(() => null);
 
+// Varje namn finns bara en gång. Den som redan finns på den här enheten känns igen, även med andra stora och små bokstäver.
+const tavlaKand = (n) => [...las("konto-spelare", []), ...Object.keys(las("konto-tavla", {}))].find((x) => x.toLowerCase() === n.toLowerCase());
+const tavlaLedigt = (n) => tavlaFinns() ? tavlaAnropa("corp_ledigt", { p_namn: n }).then((x) => x !== false).catch(() => true) : Promise.resolve(true);
+
 // Varje morgon. Samma dag räknas bara en gång, även om man laddar om.
 function tavlaDag() {
   const ny = S.dag > (S.raknad || 0); if (ny && S.dag === 1) tavlaRakna("start"); if (ny) { S.raknad = S.dag; tavlaRakna("dag-" + S.dag); }
   tavlaSkriv();
 }
 async function tavlaSlut(id) {
-  tavlaRakna("slut-" + id); if (!await tavlaSkriv(id)) return;
+  tavlaRakna("slut-" + id); const svar = await tavlaSkriv(id); if (!svar) return;
+  if (svar.svar === "upptaget" && $("tavlaplats")) { $("tavlaplats").textContent = `Det finns redan en ${S.namn} bland superstjärnorna, så du syns inte där.`; $("tavlaplats").hidden = false; return; }
   try {
     const d = medKollegor(await tavlaAnropa("corp_tavlan", { p_egna: [tavlaId()] })), jag = d.rader.find((r) => r.jag), el = $("tavlaplats");
     if (jag && el) { el.textContent = `Superstjärnor: plats ${jag.plats} av ${d.antal}. Listan hänger vid ingången.`; el.hidden = false; }

@@ -7,6 +7,8 @@
 --  Säljtavlan: namn, sålt på riktigt och hur det går. En rad per spelare.
 --  Den är gemensam: alla som öppnar spelet ser den.
 --  Vill du ta bort ett namn: Table Editor → corp_tavla → kryssa i "dold".
+--  Varje namn kan bara finnas en gång. Den som var först har det, även när
+--  raden är dold. Ta bort hela raden om namnet ska bli ledigt igen.
 --
 --  Statistiken: hur många som började, kom till varje dag och fick varje slut.
 --  Bara antal per datum. Inga namn, inga id och inget som går att följa.
@@ -58,6 +60,17 @@ begin
 end;
 $$;
 
+-- Så jämförs namn: stora och små bokstäver och extra mellanslag spelar ingen roll
+create or replace function public.corp_likt(p_namn text) returns text
+language sql immutable set search_path = ''
+as $$ select lower(btrim(regexp_replace(regexp_replace(p_namn, '[[:cntrl:]]', '', 'g'), '\s+', ' ', 'g'))) $$;
+create index if not exists corp_tavla_namn on public.corp_tavla (public.corp_likt(namn));
+
+-- Är namnet ledigt? Frågas innan en ny spelare släpps in.
+create or replace function public.corp_ledigt(p_namn text) returns boolean
+language sql stable security definer set search_path = ''
+as $$ select not exists (select 1 from public.corp_tavla t where public.corp_likt(t.namn) = public.corp_likt(p_namn)) $$;
+
 -- Skriver upp en spelare. Det bästa försöket står kvar. Svarar med platsen: {"plats": 4, "antal": 31}
 create or replace function public.corp_skriv(p_spelare text, p_namn text, p_salt numeric, p_dag integer, p_slut text default null) returns jsonb
 language plpgsql security definer set search_path = ''
@@ -65,6 +78,10 @@ as $$
 declare
   r public.corp_tavla;
 begin
+  -- Den som var först har namnet. Låset gör att två inte kan ta det samtidigt.
+  perform pg_advisory_xact_lock(hashtext('corp-namn:' || public.corp_likt(p_namn)));
+  if exists (select 1 from public.corp_tavla t where public.corp_likt(t.namn) = public.corp_likt(p_namn) and t.spelare <> p_spelare)
+    and not exists (select 1 from public.corp_tavla t where t.spelare = p_spelare and public.corp_likt(t.namn) = public.corp_likt(p_namn)) then return '{"svar": "upptaget"}'; end if;
   if not exists (select 1 from public.corp_tavla t where t.spelare = p_spelare) then
     -- 40 nya i timmen räcker för ett helt kontor på samma nät
     if not public.corp_ok('ny', 40) or (select count(*) from public.corp_tavla) >= 20000 then return '{"svar": "stopp"}'; end if;
@@ -119,9 +136,12 @@ create or replace view public.corp_oversikt with (security_invoker = true) as
 revoke all on table public.corp_oversikt from anon, authenticated;
 
 revoke all on function public.corp_ok(text, integer) from public, anon, authenticated;
+revoke all on function public.corp_likt(text) from public, anon, authenticated;
+revoke all on function public.corp_ledigt(text) from public;
 revoke all on function public.corp_skriv(text, text, numeric, integer, text) from public;
 revoke all on function public.corp_tavlan(text[]) from public;
 revoke all on function public.corp_rakna(text) from public;
+grant execute on function public.corp_ledigt(text) to anon, authenticated;
 grant execute on function public.corp_skriv(text, text, numeric, integer, text) to anon, authenticated;
 grant execute on function public.corp_tavlan(text[]) to anon, authenticated;
 grant execute on function public.corp_rakna(text) to anon, authenticated;
