@@ -164,7 +164,7 @@ function ritaFika() {
 function fikaKlick(p) {
   if (p === "klar") { tystRost(); fikar = null; return ritaFonster(); }
   const i = fikaSamtal(p); if (i < 0 || !S.fikaKvar) return;
-  S.fikaKvar--; S.fikat[p + i] = 1; S.fikat["d" + p] = S.dag; fikar = { p, i }; nyssKlar = true; kostaOvertid(); S.tid += 1.5; andra({ E: 2 }); fx("kaffe", LJUD.pling, .6); ritaFonster(); lasUpp(`fika/${p}-${i}`);
+  S.fikaKvar--; S.fikat[p + i] = 1; S.fikat["d" + p] = S.dag; fikar = { p, i }; kostaOvertid(); S.tid += 1.5; andra({ E: 2 }); fx("kaffe", LJUD.pling, .6); ritaFonster(); lasUpp(`fika/${p}-${i}`);
 }
 function fikaVal(i) { lasUpp(`fika/${fikar.p}-${fikar.i}-${i}`); const v = FIKA[fikar.p].samtal[fikar.i].val[i]; fikar.svar = (v.gor ? `<small>${v.gor}</small>` : "") + v.text; dagens.fika = (dagens.fika || 0) + 1; utfall(v); LJUD.pling(); ritaFonster(); }
 
@@ -179,7 +179,7 @@ function ritaKurser() {
     const l = nastaLektion(k); return `<div class="kunskap"><span><b>${n}</b><i>${[1, 2, 3].map((x) => `<u class="${S.kan[k] >= x ? "kan" : ""}"></u>`).join("")}</i><small>${!l ? "Du är den man frågar." : forMycket(k) ? "Du är redan bäst på två saker. Fler vore misstänkt." : forTidigt(k) ? "Du har inte varit här länge nog för att få fråga." : l.titel}</small></span><button class="knapp" data-lektion="${k}" ${!l || !S.lektKvar || S.E < 8 || forTidigt(k) || S.last[k] === S.dag ? "disabled" : ""}>${!l ? "Klar" : S.last[k] === S.dag ? "I morgon" : "Lär dig"}</button></div>`;
   }).join("");
 }
-function startaLektion(k) { const l = nastaLektion(k); if (!l || !S.lektKvar || S.E < 8 || forTidigt(k)) return; S.lektKvar--; S.last[k] = S.dag; kostaOvertid(); nyssKlar = true; hjalp = { lektion: l, h: l, nr: 0, fel: 0, svar: null, ifyllt: l.steg[0].falt?.map((f) => f[3]) }; oppna("hjalp"); }
+function startaLektion(k) { const l = nastaLektion(k); if (!l || !S.lektKvar || S.E < 8 || forTidigt(k)) return; S.lektKvar--; S.last[k] = S.dag; kostaOvertid(); hjalp = { lektion: l, h: l, nr: 0, fel: 0, svar: null, ifyllt: l.steg[0].falt?.map((f) => f[3]) }; oppna("hjalp"); }
 function lektionKlar() { const l = hjalp.lektion, fel = hjalp.fel; hjalp = null; andra({ E: -6 }); dagens.lart = (dagens.lart || 0) + 1; if (!fel) { S.kan[l.kan] = l.niva; if (l.niva === 3) notis(`<b>${KUNSKAP[l.kan]}</b>Du är nu den enda som kan det här.`, "bra", 6000); } oppna("kurser"); }
 
 // ---------- teamet (från Teamledare) ----------

@@ -576,7 +576,7 @@ function tick(dt) {
   pulsen(dt);
   if (S.overtid) {
     // Man går hem av sig själv, men aldrig mitt i något
-    if (skrivs() || laser?.startsWith("efter/")) return;   // Berättaren får tala till punkt
+    if (skrivs() || laser) return;   // Den som pratar får tala till punkt
     hemOm -= dt; $("hem-knapp").textContent = `Gå hem (${Math.max(1, Math.ceil(hemOm))})`; if (hemOm <= 0) dagSlut?.();
     return;
   }
@@ -584,7 +584,7 @@ function tick(dt) {
   S.tid += dt; orord += dt; ogonblick(dt);
   visaTid();
   // En sak i taget, och aldrig direkt efter något annat
-  lugn -= dt; if (laser?.startsWith("efter/")) lugn = Math.max(lugn, .8);   // Ingen avbryter berättaren
+  lugn -= dt; if (laser) lugn = Math.max(lugn, .8);   // Ingen avbryter den som pratar
   // Håller man på med något kommer högst en ny sak under tiden
   const sak = mittI() ? (oppet === "mejl" ? valt : oppet) : null;
   if (sak !== pagaende || !sak) { pagaende = sak; underTiden = 0; }
@@ -611,12 +611,12 @@ function natten(dt) {
   const nu = !gjort || rapport || mittI() || ogjorda().some((m) => !m.bara), kvar = nu || n.ko.length || schema.length;
   if (!nu) lugn = Math.min(lugn, 1.5);   // Ingen ska behöva vänta på mer arbete
   n.t += dt * (kvar ? 1 : 9); visaTid();
-  if (n.t >= I.natten && !skrivs()) dagSlut?.();
+  if (n.t >= I.natten && !skrivs() && !laser) dagSlut?.();
 }
 let hemOm = 0, nyssKlar = false, paborjat = null;   // Mejlet man hade framme klockan 17 är gratis att göra klart
 const skrivs = () => oppet === "mejl" && valt && valt.utkast < svaret(valt).length;
 const mittI = () => oppet === "mejl" ? !!valt && !valt.klar : oppet === "rapporten" ? !!rapport : oppet === "poker" ? !!giv && !pokerut : !!oppet;
-const hemTid = () => !mittI() ? I.hemEfter : ["mejl", "affarer", "rapporten", "poker"].includes(oppet) ? I.hemSenast : I.hemTitta;
+const hemTid = () => !mittI() ? I.hemEfter : ["mejl", "affarer", "rapporten", "poker", "hjalp"].includes(oppet) || oppet === "fika" && fikar && !fikar.svar ? I.hemSenast : I.hemTitta;
 document.addEventListener("click", () => { if (S.overtid) hemOm = nyssKlar ? I.hemEfter : hemTid(); nyssKlar = false; });
 // Står man still tar kontoret över: först det som ändå skulle komma, sedan nya saker
 let pagaende = null, underTiden = 0, gulTid = 0, nastaHagel = 0, hrPaVag = false, haglat = 0, hagelKo = [];
@@ -743,11 +743,11 @@ async function tona(morkt) {
   el.classList.toggle("mork", morkt); await vanta(morkt ? I.toning : I.toning * .6);
 }
 function kvall(obesvarade) {
-  const d = dagens, dag = DAGAR[(S.dag - 1) % 5], rad = (n, v, dalig) => `<dt>${n}</dt><dd class="${dalig ? "rodtext" : ""}">${v}</dd>`, diff = (k) => { const x = S[k] - d[k]; return x > 0 ? "+" + x : x < 0 ? "−" + -x : "±0"; };
+  const d = dagens, dag = DAGAR[(S.dag - 1) % 5], rad = (n, v, dalig) => `<dt>${n}</dt><dd class="${dalig ? "rodtext" : ""}">${v}</dd>`, diff = (k) => { const x = Math.round(S[k]) - Math.round(d[k]); return x > 0 ? "+" + x : x < 0 ? "−" + -x : "±0"; };
   const antal = [["Besvarade mejl", (d.gor || 0) + (d.val || 0)], ["Mejl du inte hann svara på", d.tyst], ["Beslut i affärer", d.affar], ["Koppar kaffe", d.fika], ["Saker du lärde dig", d.lart], ["Hjälpte kollegor", d.hjalp], ["Tjänster du fick tillbaka", d.tjanst], ["Skickade till Jonas", d.delegera], ["Uppskjutna", d.skjut], ["Markerade som klara", d.latsas]].filter(([, n]) => n);
   const sort = d.natt ? "natt" : obesvarade ? "obesvarat" : d.hjalp ? "hjalp" : d.delegera ? "jonas" : d.latsas ? "latsas" : d.skjut ? "skjut" : "tomt";
   const nr = S.sagt["kvall-" + sort] || 0, ordl = [...KVALL[sort], ...(typeof KVALL_FLER === "undefined" ? [] : KVALL_FLER[sort] || [])], ord = ordl[nr % ordl.length]; S.sagt["kvall-" + sort] = nr + 1;
-  $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), S.F < d.F)}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), S.E < d.E)}${S.konto !== d.K ? rad("Konto", plus(S.konto - d.K), S.konto < d.K) : ""}</dl>${S.nollor ? `<p class="dov rodtext">${S.nollor > 1 ? "Du hittade inte sovrummet. Kroppen har bokat ett möte i morgon. Du är inte valfri." : "Du somnade med skorna på."}</p>` : S.L < I.rentLuft && S.dag > 1 ? `<p class="dov">Du har nästan inget att dölja. Du sover gott i natt.</p>` : ""}<div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
+  $("skarm").className = "kvall"; $("skarm").innerHTML = `<div class="slut"><h2>${dag[0].toUpperCase() + dag.slice(1)}en är slut</h2><p>${ord}</p><dl class="siffror">${antal.map(([n, v]) => rad(n, v)).join("")}${obesvarade ? rad("Utan svar", obesvarade, true) : ""}${rad("Förtroende", diff("F"), Math.round(S.F) < Math.round(d.F))}${rad("Luft", diff("L"))}${rad("Energi", diff("E"), Math.round(S.E) < Math.round(d.E))}${S.konto !== d.K ? rad("Konto", plus(S.konto - d.K), S.konto < d.K) : ""}</dl>${S.nollor ? `<p class="dov rodtext">${S.nollor > 1 ? "Du hittade inte sovrummet. Kroppen har bokat ett möte i morgon. Du är inte valfri." : "Du somnade med skorna på."}</p>` : S.L < I.rentLuft && S.dag > 1 ? `<p class="dov">Du har nästan inget att dölja. Du sover gott i natt.</p>` : ""}<div class="knapprad"><button type="button">Till ${DAGAR[S.dag % 5]}</button></div></div>`;
   if (hopp) { $("skarm").hidden = true; return Promise.resolve(); }   // Nästa morgon tar vid
   $("skarm").hidden = false; tona(false);
   return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; klar(); }; });
