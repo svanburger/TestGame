@@ -68,7 +68,8 @@ const REGI = {
   "fre/hogst": "thrilled, booming, confident", "v2/lysande-chef": "delighted", "v2/folja": "delighted, self-satisfied",
 };
 // Så sägs repliken, när det som står i rutan läses konstigt
-const UTTAL = { "v2/jonas-med": "Hej, jag är också med på mötet.", "fre/b-hogst": "Det … skulle vår hjälte inte ha sagt." };
+const UTTAL = {  "sparken/k-c1": "Super-stjärna! Du vågar tänka större. Du vågar tänka utanför huset. Det är precis det vi letar efter.",
+ "v2/jonas-med": "Hej, jag är också med på mötet.", "fre/b-hogst": "Det … skulle vår hjälte inte ha sagt." };
 // Nya roller. Får sitt id när rösten är godkänd och skapad. Beskrivningen är prompten till röstverktyget.
 Object.assign(KUND_ROSTER, IN_ROSTER); for (const n of [2, 3, 4]) KUND_ROSTER["evert" + n] = IN_ROSTER.evert;
 // [id, ton, prompt till röstverktyget, provreplik]
@@ -139,6 +140,7 @@ async function kolla(k) {
 // del kan också vara roll=chef,pernilla. tak är högsta antal krediter för körningen.
 const [vad, del = "", tak = "3000"] = process.argv.slice(2), bara = del.startsWith("roll=") && del.slice(5).split(",");
 const valda = (k) => bara ? bara.includes(MANUS[k][0]) : k.startsWith(del);
+if (vad === "nycklar") { fs.writeSync(1, JSON.stringify(alla.filter((k) => fs.existsSync(fil(k))))); process.exit(); }
 if (vad === "kolla") { await flera(alla.filter((k) => valda(k) && fs.existsSync(fil(k))), 4, kolla); }
 else {
   const saknas = alla.filter((k) => valda(k) && !fs.existsSync(fil(k)));

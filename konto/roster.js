@@ -6,8 +6,12 @@
 const rostfiler = {};
 let rost = null;   // Den som pratar just nu: { ms, klocka, slut, kalla }
 
+// Rösterna kan ligga hopslagna i paket, se verktyg/paket.mjs
+const paket = {};
+const hamtaPaket = (n) => paket[n] ??= fetch("ljud/" + n + ".mp3").then((r) => r.ok ? r.arrayBuffer() : null).catch(() => null).then((b) => { if (!b) delete paket[n]; return b; });
 function hamtaRost(nyckel) {
   if (MANUS[nyckel]?.[0] === "du" || typeof ROSTFILER !== "undefined" && !ROSTFILER.has(nyckel)) return Promise.resolve(null);   // Spelaren är tyst
+  if (typeof PAKET !== "undefined") { const p = PAKET[nyckel]; return p ? hamtaPaket(p[0]).then((b) => b && b.slice(p[1], p[1] + p[2])) : Promise.resolve(null); }
   return rostfiler[nyckel] ??= fetch("ljud/" + nyckel.replaceAll("/", "-") + ".mp3").then((r) => r.ok ? r.arrayBuffer() : null).catch(() => { delete rostfiler[nyckel]; return null; });
 }
 // Hämtar allt i bakgrunden, i den ordning det kommer i spelet, tre åt gången
@@ -17,7 +21,9 @@ function forhamtaRoster() {
   // Bara de närmaste dagarna. Resten hämtas när man kommer dit.
   hamtaFx();
   const nu = "v" + Math.max(1, Math.ceil(S.dag / 5)) + "/", ko = Object.keys(MANUS).filter((k) => !/^(v[3-6]|slut|ratt)\//.test(k) || k.startsWith(nu));
-  for (let i = 0; i < 3; i++) (async () => { while (ko.length && ljudPa) await hamtaRost(ko.shift()); if (ko.length) forhamtat = false; })();
+  const hamta = typeof PAKET === "undefined" ? hamtaRost : hamtaPaket;
+  if (hamta === hamtaPaket) ko.splice(0, ko.length, ...new Set(ko.filter((k) => PAKET[k]).map((k) => PAKET[k][0])));
+  for (let i = 0; i < 3; i++) (async () => { while (ko.length && ljudPa) await hamta(ko.shift()); if (ko.length) forhamtat = false; })();
 }
 // ---------- ljudeffekter: riktiga inspelningar när de finns, annars det enkla ljudet ----------
 // Prompterna står i verktyg/effekter.mjs. fxLangd används när ett steg ska hinna fram till dörren.
