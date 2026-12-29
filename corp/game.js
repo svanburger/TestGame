@@ -578,7 +578,7 @@ function tick(dt) {
   pulsen(dt);
   if (S.overtid) {
     // Man går hem av sig själv, men aldrig mitt i något
-    if (skrivs() || laser) return;   // Den som pratar får tala till punkt
+    if (skrivs() || laser || paVag) return;   // Den som pratar får tala till punkt
     hemOm -= dt; $("hem-knapp").textContent = `${hemOrd()} (${Math.max(1, Math.ceil(hemOm))})`; if (hemOm <= 0) dagSlut?.();
     return;
   }
@@ -590,13 +590,13 @@ function tick(dt) {
   // Håller man på med något kommer högst en ny sak under tiden
   const sak = mittI() ? (oppet === "mejl" ? valt : oppet) : null;
   if (sak !== pagaende || !sak) { pagaende = sak; underTiden = 0; }
-  if (lugn <= 0 && schema.length && S.tid >= schema[0].vid && !underTiden) { lugn = andrum(); underTiden++; schema.shift().gor(); }
+  if (lugn <= 0 && schema.length && S.tid >= schema[0].vid && !underTiden) { lugn = andrum(); underTiden++; const x = schema.shift(); if (!(x.besok && S.tid > I.dag * .95)) x.gor(); }   // Ingen börjar gå precis före 17
   if ($("lampa").classList.contains("borta")) hagla(dt);
   else if (orord > (oppet ? I.gulLaser : I.gulEfter)) {
     lampan(true); LJUD.dalig(); gulTid = 0; nastaHagel = 1; if (ogjorda().length || rapport) andra({ F: -2 });
     hrPaVag = !S.sagt.borta || Math.random() < I.hrKollar;
   }
-  if (S.tid >= I.dag) arbetsdagenSlut();
+  if (S.tid >= I.dag) { S.tid = I.dag; if (!paVag) arbetsdagenSlut(); }
 }
 // Ibland får man inte gå hem. Berättaren säger nej, det kommer en jobbig uppgift och klockan går till 24.
 const vagras = () => avbrott(async () => {
@@ -658,12 +658,14 @@ const BESOK = {
   pernilla: { varning: "👠 Klackar i korridoren …", ljud: LJUD.klackar, repliker: [["ovr/hr-ertappad"], ["ovr/hr-ertappad-2"]], kostar: { F: -4, E: -6 } },
   bastisen: { varning: "👟 Mjuka steg i korridoren …", ljud: LJUD.gympa, repliker: [["ovr/niklas-ertappad"], ["ovr/niklas-ertappad-2"]], kostar: { F: -5 } },
 };
+let paVag = false;   // Någon går i korridoren. Då väntar klockan 17 tills de har kommit fram.
 async function tittarIn(vem, forbi = S.sagt.steg && Math.random() < I.forbi, kollar = false) {
   S.sagt.steg = 1;
   if (vem === "chef" && S.dag > 15) vem = "bastisen";   // Ny chef, samma korridor
   const b = BESOK[vem];
-  notis(b.varning, "varning", I.steg); if (!(forbi && fx(vem === "pernilla" ? "klackar-forbi" : "steg-forbi"))) b.ljud(); await vanta(I.steg); while (iFokus() && !hopp) await vanta(150);
-  if (!S.arbetar || upptagen) return;
+  paVag = true; notis(b.varning, "varning", I.steg); if (!(forbi && fx(vem === "pernilla" ? "klackar-forbi" : "steg-forbi"))) b.ljud(); await vanta(I.steg); while (iFokus() && !hopp) await vanta(150);
+  paVag = false; if (!S.arbetar) return;
+  if (upptagen) return notis("Stegen gick förbi.");
   if (forbi) return notis("Stegen gick förbi.");
   await avbrott(async () => {
     const tagen = oppet && !PROGRAM[oppet].jobb;
@@ -689,8 +691,8 @@ function dagensPost() {
   const t = teamResultat(); if (t) nya.push(t);
   return nya.filter((m) => m && (!m.om || m.om(S)) && !borta(m)).map((m) => ({ ...m }));
 }
-// Fredagsmötet är klockan 17, när arbetsdagen är slut. Man får veta det på morgonen.
-const MOTEN = { 5: ["Forecastmöte i dag 17.00", "Ha en siffra med dig. Någon."], 10: ["Forecastmöte i dag 17.00", "Ta med samma siffra som sist, fast större."], 15: ["Månadsmöte i dag 17.00", "Kameran ska vara på. Du också."], 20: ["Forecastmöte i dag 17.00", "Niklas leder. Han har övat."], 30: ["Styrelsen i dag 17.00", "Du behöver inte förbereda dig. Det har de gjort."] };
+// Forecasten är klockan 9 på fredagen, innan man har hunnit förbereda sig. Bara de här två stora mötena är efter arbetsdagen.
+const MOTEN = { 15: ["Månadsmöte i dag 17.00", "Kameran ska vara på. Du också."], 30: ["Styrelsen i dag 17.00", "Du behöver inte förbereda dig. Det har de gjort."] };
 const hemOrd = () => MOTEN[S.dag] ? "Till mötet" : "Gå hem";
 async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   const plan = DAGPLAN[S.dag] || {}; chef ||= !!plan.chef; hr ||= !!plan.hr;
@@ -807,9 +809,11 @@ async function lova(namn, minst = 0) {
   // Chefens senaste replik står kvar medan man drar i reglaget
   landa(); if ($("prat").hidden) await sag(hoppad, false);
   const l = await reglage(minst); if (l.zon === "noll") l.v = 4;
+  // Luften stiger i samma stund som man lovar. Förtroendet rör sig först när chefen har reagerat.
+  const { L, ...resten } = FOLJD[l.zon]; if (l.zon !== "noll") andra({ L });
   await sag(l.zon === "noll" ? "fre/inget" : "fre/bra");
   await sag(l.zon === "noll" && S.gjort.v1 === "noll" && S.dag === 10 ? "fre/noll-igen" : "fre/" + l.zon);
-  andra(FOLJD[l.zon]);
+  andra(l.zon === "noll" ? FOLJD.noll : resten);
   if (!(l.zon === "noll" && S.dag === 10)) S.affarer.push({ namn, v: l.v });
   return l;
 }
@@ -838,13 +842,13 @@ const DAG = {
   },
   async 4() { await sag("v1/vidar-hej"); await sag("v1/vidar-1"); await sag("v1/vidar-2"); await sag("v1/vidar-3"); await sag("v1/sassa-hej"); await sag("v1/sassa"); await jobba({ chef: true, hr: true }); },
   async 5() {
-    await jobba({ moteSen: true }); if (S.F <= 0) return;
     await startaMote();
     for (const r of ["tack", "mal", "sparat", "utskrift", "runt", "stjarnan", "stjarnan-svar", "bastisen", "bastisen-svar", "dimman", "dimman-svar"]) await sag("fre/1-" + r);
     await sag("fre/hur"); const l = await lova("Nordvik Industri"); S.gjort.v1 = l.zon;
     await sag(l.zon === "hogst" ? "fre/b-hogst" : l.zon === "noll" ? "fre/b-noll" : "fre/b-liten");
     await sag(avslutning()); await lamnaMote();
-    await berattaren("v1/b-slut", true);
+    if (S.F <= 0) return; await jobba(); if (S.F <= 0 || S.slut) return;
+    await tona(false); await berattaren("v1/b-slut", true);
   },
   async 6() {
     if (S.gjort.v1 === "lagst") await sag("v2/lag");
@@ -877,7 +881,6 @@ const DAG = {
     S.affarer.forEach((a) => a.dod = true); await jobba({ chef: true });
   },
   async 10() {
-    await jobba({ moteSen: true }); if (S.F <= 0) return;
     const alt = [["bra", "Det ser bra ut"], ["storre", "Vi har en större"]];
     if (S.gjort.anteckningar === "jonas") alt.splice(1, 0, ["jonas", "Det var Jonas"]);
     if (S.gjort.behov) alt.push(["sann", "Tre licenser"]);
@@ -890,14 +893,15 @@ const DAG = {
     await sag("fre/2-" + vem); andra({ vaxeln: { F: -3, L: -6 }, slutat: { L: 5 }, flera: { F: 2, L: 7 } }[vem]);
     await sag("fre/2-niklas-tack"); await sag("fre/2-b-niklas");
     const v = await fraga("fre/hur", alt), forra = S.affarer[0]; S.gjort.v2 = v;
-    if (v === "bra") { await sag("fre/bra"); await sag("v2/folja"); forra.dod = false; andra({ F: 5, L: 14 }); }
+    if (v === "bra") { andra({ L: 14 }); await sag("fre/bra"); await sag("v2/folja"); forra.dod = false; andra({ F: 5 }); }
     if (v === "jonas") { await sag("v2/var-jonas"); await sag("v2/jonas-med"); await sag("v2/var-jonas-chef"); andra({ L: -10 }); S.gjort.skyllde = true; await lova("Halleby Logistik"); }
     if (v === "storre") { await sag("v2/storre"); await sag("v2/storre-chef"); await lova("Halleby Logistik", forra.v + .5); }
     if (v === "sann") { await sag("v2/sann"); await sag("v2/sann-chef"); andra({ F: -8, L: -20 }); S.affarer.push({ namn: "Nordvik, tre licenser", v: .1, riktig: true }); await lamnaMote(); await sag("v2/b-sann"); }
     else { await sag(avslutning()); await lamnaMote(); if (S.F > 0) await sag("v2/exempel"); await sag("v2/b-holl"); }
+    if (S.F > 0) await jobba();
   },
 };
-for (let d = 11; d <= SISTA; d++) DAG[d] ||= () => jobba({ moteSen: d % 5 === 0 && d !== 25 });   // Resten av veckorna ligger helt i innehall/
+for (let d = 11; d <= SISTA; d++) DAG[d] ||= () => jobba({ moteSen: !!MOTEN[d] });   // Resten av veckorna ligger helt i innehall/
 // Företagets märke på skrivbordet: staplarna blir färre med veckorna, men skuggorna står kvar. Ingen säger något om det.
 const STAPLAR = [3, 3, 3, 2, 2, 1, 0], dagbild = (v) => STAPLAR[v] < 3 ? `bakgrund-dag-${STAPLAR[v]}.webp` : "bakgrund-dag.webp";
 async function visaDag() {
@@ -1029,7 +1033,8 @@ new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kväll
     if (S.F <= 0) { S.mote = false; $("mote").hidden = true; await gar(); fx("tva", LJUD.klackar); await vanta(FX.tva ? 4800 : 3500); await spelaScen(S.sparkas || "sparken"); fx("skratt"); await sag("ovr/brev"); await gar(); const brev = await avskedsbrev(); await sag("ovr/b-sparken"); return slut("sparken", brev); }
     if (S.slut) return slutet(S.slut);
     if (S.dag % 5) continue;
-    if (S.dag !== 25) for (const n of DAGPLAN[S.dag]?.kvall || []) await spelaScen(n);   // Fredagskvällen, efter mötet
+    if ($("slojan")?.classList.contains("mork")) await tona(false);
+    if (MOTEN[S.dag]) for (const n of DAGPLAN[S.dag]?.kvall || []) await spelaScen(n);   // Fredagskvällen, efter mötet
     if (S.dag % 10 === 0) await hyran();
     if (S.dag >= 10 && S.dag < SISTA) await befordran();
     visaIkoner(); await helgen();

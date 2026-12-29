@@ -475,7 +475,7 @@ Object.assign(MANUS, {
   "v4/n-snall": ["bastisen", "Det hade jag tänkt ta själv. Men vi kan dela på det."],
 
   // Dag 20: morgonen
-  "v4/n-ovat": ["bastisen", "Det är forecast i eftermiddag. Jag har övat hemma. Min sambo lovade fyra miljoner."],
+  "v4/n-ovat": ["bastisen", "Det är forecast nu. Jag har övat hemma. Min sambo lovade fyra miljoner."],
   "v4/n-sambo": ["bastisen", "Hon jobbar på ett bibliotek. Men det kändes äkta."],
   "v4/a-marks": ["konsult", "Och jag ska bara lyssna! Ni kommer inte att märka mig."],
   "v4/n-marks": ["bastisen", "Vi märkte dig nu."],
@@ -868,8 +868,8 @@ Object.assign(SCENER, {
     { gor: "lova" },
     { om: (S) => S.gjort.v4lova === "noll", da: ["v4/f-noll"], annars: [{ om: (S) => S.gjort.v4lova === "hogst", da: ["v4/f-hogst", "v4/f-hogst-s", "v4/f-hogst-n"], annars: ["v4/f-lagom"] }] },
     "v4/f-slut",
-    { om: (S) => S.gjort.v4lova === "hogst", da: ["v4/b-hogst"], annars: ["v4/b-slut"] },
   ] },
+  "fjarde-veckan": { steg: [{ om: (S) => S.gjort.v4lova === "hogst", da: ["v4/b-hogst"], annars: ["v4/b-slut"] }] },
 });
 
 Object.assign(DAGPLAN, {
@@ -882,7 +882,7 @@ Object.assign(DAGPLAN, {
   17: { morgon: ["adrian-rutor"], mitt: ["dima-stolar", "jonas-alla-rutor"], hr: true },
   18: { morgon: ["vidar-vander"], mitt: ["leila-korridoren"], hr: true },
   19: { morgon: ["chefens-tjanst"], mitt: ["elsa-skrivaren", "ett-ord"] },
-  20: { morgon: ["niklas-har-ovat"], kvall: ["forecast-niklas"] },
+  20: { morgon: ["niklas-har-ovat", "forecast-niklas"], kvall: ["fjarde-veckan"] },
 });
 
 // ---------- mejlen (läses också upp av avsändaren, så skriv för örat) ----------
@@ -1307,6 +1307,11 @@ Object.assign(POST, {
       ] },
   ],
   19: [
+    { id: "v4-tror-pa-dig", fran: "Sassa", amne: "En sak före mötet", text: "Han kommer att tro på det du säger i morgon. Det gjorde aldrig den förra. Det var det enda skyddet vi hade.",
+      val: [
+        { k: "Jag har tänkt på det", s: "Jag vet. Jag har tänkt på det.", e: { E: -3 }, r: { stjarnan: 1 }, efter: "Hon svarade: ”Tänkt är bra.”" },
+        { k: "Då får han lära sig", s: "Han är chef nu. Då får han lära sig.", e: { F: 1, E: 1 }, r: { stjarnan: -1 }, efter: "Hon svarade: ”Det gör han. Frågan är av vem.”" },
+      ] },
     { id: "v4-tva-prickar", fran: "Adrian, konsult", amne: "Du hamnade på två ställen", text: "Du fick två prickar i min modell. En där du är och en där du själv säger att du är. Vilken ska jag ta bort?",
       val: [
         { k: "Den där jag säger att jag är", s: "Ta bort den där jag säger att jag är.", e: { L: -6, F: -3 }, r: { konsult: 1 }, f: { v4_prick: "sann" }, efter: "Han tog bort den. Den var större." },
@@ -1355,11 +1360,6 @@ Object.assign(POST, {
         { k: "Den lägsta. Den stämmer", s: "Den lägsta. Det är den som stämmer.", e: { F: -3, L: -5 }, r: { bastisen: 1, birgitta: 1 }, efter: "Han strök de andra två. Han strök dem noga." },
         { k: "Den högsta", s: "Den högsta. Säg den lugnt.", e: { F: 2, L: 6 }, r: { bastisen: -1 }, f: { v4_lurade_niklas: 1 }, efter: "Han övade på att säga den lugnt. Det tog hela förmiddagen." },
         { k: "Säg att du ringer upp", s: "Säg att du ringer upp. Sedan ringer du mig.", e: { E: -4 }, r: { bastisen: 1 }, efter: "Han skrev ditt nummer på handen, ovanpå något annat." },
-      ] },
-    { id: "v4-tror-pa-dig", fran: "Sassa", amne: "En sak före mötet", text: "Han kommer att tro på det du säger i eftermiddag. Det gjorde aldrig den förra. Det var det enda skyddet vi hade.",
-      val: [
-        { k: "Jag har tänkt på det", s: "Jag vet. Jag har tänkt på det.", e: { E: -3 }, r: { stjarnan: 1 }, efter: "Hon svarade: ”Tänkt är bra.”" },
-        { k: "Då får han lära sig", s: "Han är chef nu. Då får han lära sig.", e: { F: 1, E: 1 }, r: { stjarnan: -1 }, efter: "Hon svarade: ”Det gör han. Frågan är av vem.”" },
       ] },
     { id: "v4-lista-utkast", fran: "Adrian, konsult", amne: "Fel mapp", text: "En fil som heter Lista låg i den delade mappen i nio minuter. Inget dramatiskt! Du råkade inte öppna den?",
       val: [
