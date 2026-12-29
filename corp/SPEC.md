@@ -415,3 +415,4 @@ skrivs. **[A]**
 - Bilderna målas av `corp/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**
 - **Säljtavlan** (rubriken är ”Superstjärnor”) hänger vid inloggningen: namn, sålt på riktigt och hur det gick, gemensam för alla. Föregångaren står överstruken längst ner. Den som inte har spelat på en vecka ”Svarar inte”. Ett hopp med dagväljaren räknas inte. **[F]**
 - **Statistiken** räknar bara antal: start, varje dag och varje slut. Läs den i Supabase med `select * from corp_oversikt;`. **[F]**
+- **Ditt cv** visas i slutet: alla försök med titel, tid, hur det gick och summa. Bara den som spelar ser det. Den som börjar om från pausmenyn ”Kom inte tillbaka”. Det följer med till andra enheter med koden. **[F]**

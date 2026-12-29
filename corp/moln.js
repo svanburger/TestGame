@@ -12,7 +12,7 @@ const molnet = (n) => { const a = las("konto-moln", {}); return Object.hasOwn(a,
 const sattMoln = (n, m) => { const a = las("konto-moln", {}); if (m) a[n] = m; else delete a[n]; spara("konto-moln", a); };
 // Riktig tid, inte spelets klocka: den står stilla när menyn är öppen
 const molnAnropa = (funktion, data, ms = MOLN.vanta) => Promise.race([Topplista.anropa(funktion, data), new Promise((_, nej) => setTimeout(() => nej(new Error("för långsamt")), ms))]);
-const molnPaket = (n, tid) => ({ spar: las(sparnyckel(n), null), sluten: las("konto-sluten", []), tid });
+const molnPaket = (n, tid) => ({ spar: las(sparnyckel(n), null), sluten: las("konto-sluten", []), cv: cvt(n), tavla: las("konto-tavla", {})[n] || null, tid });
 
 // Något har ändrats på den här enheten
 let molnKo = Promise.resolve();
@@ -41,7 +41,7 @@ async function molnTitta(n) {
 // Det som hämtas ritas upp i spelet och får därför inte innehålla någon html
 const molnRen = (x) => typeof x === "string" ? x.replaceAll("<", "‹").replaceAll('"', "”") : Array.isArray(x) ? x.map(molnRen) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !/[<"]|^__proto__$/.test(k)).map(([k, v]) => [k, molnRen(v)])) : x;
 function molnPackaUpp(n, data) {
-  const { spar, sluten } = molnRen(data || {});
+  const { spar, sluten, cv, tavla } = molnRen(data || {}); cvSlaIhop(n, cv); if (/^[a-z0-9]{16,32}$/.test(tavla || "")) spara("konto-tavla", { ...las("konto-tavla", {}), [n]: tavla });
   if (spar?.v === 1 && spar.S?.dag >= 1 && spar.S.dag <= SISTA && Array.isArray(spar.crm)) spara(sparnyckel(n), { ...spar, S: { ...spar.S, namn: n } });
   else if (!spar) { try { localStorage.removeItem(sparnyckel(n)); } catch { /* privat läge */ } }
   if (Array.isArray(sluten)) spara("konto-sluten", [...new Set([...las("konto-sluten", []), ...sluten.filter((x) => typeof x === "string")])]);

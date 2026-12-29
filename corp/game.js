@@ -950,16 +950,16 @@ async function slutet(id) {
   slut(id);
 }
 function slut(id, brev) {
-  landa(); glomSpelet(S.namn);
+  landa(); cvSkriv(id); glomSpelet(S.namn);
   const g = S.gjort, x = SLUTEN[id], funna = [...new Set([...las("konto-sluten", []), id])], p = formogenhet(); spara("konto-sluten", funna); spara("konto-senast", { ...g, namn: S.namn }); molnSkicka(S.namn);
   const inlagg = brev || x.text, folk = PERSONER.filter((k) => k !== "mamma").sort((a, b) => S.rel[b] - S.rel[a]), van = S.rel[folk[0]] > 1 ? folk[0] : null, fi = S.rel[folk.at(-1)] < -1 ? folk.at(-1) : null, n = (k) => NAMN[k].split(",")[0];
   const mal = Object.entries(S.kan).filter(([, v]) => v === 3).map(([k]) => KUNSKAP[k]), rad = (a, b, rod) => `<dt>${a}</dt><dd class="${rod ? "rodtext" : ""}">${b}</dd>`;
-  $("skarm").className = id === "sparken" || ["varslad", "utbrand", "ratten"].includes(id) ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${x ? x.titel : "Ditt konto är spärrat"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror">${rad("Titel", V.titlar[id.startsWith("vd") ? 5 : S.titel])}${rad("Dagar", S.dag)}${rad("Sålt på riktigt", milj(+S.salt.toFixed(2)))}${rad("Sålt på låtsas", milj(+luftIAllt().toFixed(1)), luftIAllt() > 0)}${rad("Tillgångar", kr(p), p < 0)}${rad("Räcker", RACKER())}${rad("Bara du kan", mal.join(", ") || "Inget än")}${van ? rad("Litade på dig", n(van)) : ""}${fi ? rad("Glömmer inte", n(fi), true) : ""}${rad("Skickat till Jonas", g.delegerat || 0)}</dl><p class="dov" id="tavlaplats" hidden></p><p class="dov">Slut ${funna.length} av ${Object.keys(SLUTEN).length + 1}. ${funna.length > Object.keys(SLUTEN).length ? "Du har sett allt. Gå hem." : "De andra finns kvar."}</p><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
-  $("skarm").hidden = false; $("skarm").scrollTop = 0; $("igen").onclick = borjaOm; tavlaSlut(id);
+  $("skarm").className = id === "sparken" || ["varslad", "utbrand", "ratten"].includes(id) ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${x ? x.titel : "Ditt konto är spärrat"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror">${rad("Titel", V.titlar[id.startsWith("vd") ? 5 : S.titel])}${rad("Dagar", S.dag)}${rad("Sålt på riktigt", milj(+S.salt.toFixed(2)))}${rad("Sålt på låtsas", milj(+luftIAllt().toFixed(1)), luftIAllt() > 0)}${rad("Tillgångar", kr(p), p < 0)}${rad("Räcker", RACKER())}${rad("Bara du kan", mal.join(", ") || "Inget än")}${van ? rad("Litade på dig", n(van)) : ""}${fi ? rad("Glömmer inte", n(fi), true) : ""}${rad("Skickat till Jonas", g.delegerat || 0)}</dl>${cvRuta()}<p class="dov" id="tavlaplats" hidden></p><p class="dov">Slut ${funna.length} av ${Object.keys(SLUTEN).length + 1}. ${funna.length > Object.keys(SLUTEN).length ? "Du har sett allt. Gå hem." : "De andra finns kvar."}</p><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
+  $("skarm").hidden = false; $("skarm").scrollTop = 0; $("igen").onclick = borjaOm; tavlaSlut(id); $("skarm").querySelector(".cvfler")?.addEventListener("click", (e) => { $("skarm").querySelectorAll(".cv li").forEach((r) => { r.hidden = false; }); e.target.remove(); });
   $("kopiera").onclick = async (e) => { try { await navigator.clipboard.writeText(inlagg); e.target.textContent = "Kopierat"; } catch { e.target.textContent = "Markera texten i stället"; } };
 }
 function ratten() { S.ratten = true; $("skarm").className = "ratten"; $("skarm").innerHTML = `<div class="person">${ritaFigur("aklagare")}</div><div class="bank"></div>`; $("skarm").hidden = false; $("dator").classList.add("i-ratten"); LJUD.dorr(); }
-async function rattssalen() { const g = las("konto-senast", { v1: "hogst", anteckningar: "jonas", v2: "storre", namn: "Du" }); S.namn = g.namn || "Du"; Object.assign(S.gjort, g); S.dag = 30; await slutet("ratten"); }
+async function rattssalen() { const g = las("konto-senast", { v1: "hogst", anteckningar: "jonas", v2: "storre", namn: "Du" }); S.namn = g.namn || "Du"; Object.assign(S.gjort, g); S.dag = 30; S.hoppat = true; await slutet("ratten"); }
 
 // ---------- paus ----------
 let lampaFore = false;   // Rasten syns på lampan
@@ -968,7 +968,7 @@ function fortsatt() { paus = false; molnVisa(false); lampan(lampaFore); ac?.resu
 const ljudText = () => $("ljudKnapp").setAttribute("aria-checked", ljudPa); ljudText();
 let hall = 0; $("klocka").addEventListener("pointerdown", () => { hall = setTimeout(spola, 900); }); for (const h of ["pointerup", "pointerleave", "pointercancel"]) $("klocka").addEventListener(h, () => clearTimeout(hall));
 $("klocka").addEventListener("contextmenu", (e) => e.preventDefault());
-$("enhet").hidden = !molnFinns(); $("enhet").onclick = () => molnVisa(true); $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
+$("enhet").hidden = !molnFinns(); $("enhet").onclick = () => molnVisa(true); $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = () => { if (S.dag > 1) cvSkriv("borjadeom"); borjaOm(); };
 // Hoppa till en dag, för den som testar. Det man redan har gjort följer med, resten fylls i som om man hade spelat.
 if (I.dagval || new URLSearchParams(location.search).has("prov")) {
   $("dagval").hidden = false; $("dagval").querySelector("select").innerHTML = '<option value="">Välj dag</option>' + Object.keys(DAGNAMN()).map((d) => `<option value="${d}">${DAGNAMN()[d]}</option>`).join("");

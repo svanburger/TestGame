@@ -42,6 +42,18 @@ function medKollegor(d) {
   return { antal: antal + extra.length, rader };
 }
 
+// ---------- ditt cv ----------
+// Alla försök, bara för den som spelar. Det visas i slutet och följer med till andra enheter med koden.
+const cvn = () => las("konto-cv", {}), cvt = (n) => { const a = cvn(); return Object.hasOwn(a, n) && Array.isArray(a[n]) ? a[n] : []; };
+const cvSpara = (n, rader) => spara("konto-cv", { ...cvn(), [n]: rader.slice(-40) });
+function cvSkriv(slut) { if (S.hoppat || !S.namn || !(S.dag >= 1)) return; cvSpara(S.namn, [...cvt(S.namn), { slut, dag: S.dag, salt: +S.salt.toFixed(2), titel: slut.startsWith("vd") ? 5 : S.titel, tid: Date.now() }]); }
+const cvSlaIhop = (n, nya) => { if (Array.isArray(nya)) cvSpara(n, [...new Map([...cvt(n), ...nya.filter((r) => r && r.tid > 0 && r.dag >= 1)].map((r) => [r.tid, r])).values()].sort((a, b) => a.tid - b.tid)); };
+function cvRuta() {
+  const alla = cvt(S.namn).slice().reverse(), hur = { ...SLUT_PA_TAVLAN, vd: "Sitter kvar", "vd-luft": "På papperet", vardagen: "Klarade sig", borjadeom: "Kom inte tillbaka" }; if (!alla.length) return "";
+  const tid = (d) => d < 5 ? (d === 1 ? "1 dag" : `${+d} dagar`) : Math.ceil(d / 5) === 1 ? "1 vecka" : `${Math.ceil(d / 5)} veckor`;
+  return `<section class="cv"><h3>Ditt cv</h3><ol>${alla.map((r, i) => `<li${i > 4 ? " hidden" : ""}><b>${V.titlar[r.titel] || V.titlar[0]}<small>Corporate Accounts, ${tid(r.dag)}. ${Object.hasOwn(hur, r.slut) ? hur[r.slut] : "Slutade"}.</small></b><em>${mkr(r.salt)}</em></li>`).join("")}</ol>${alla.length > 5 ? `<button type="button" class="cvfler">Visa ${alla.length - 5} till</button>` : ""}</section>`;
+}
+
 // ---------- tavlan på väggen ----------
 const mkr = (n) => (+n).toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " mkr";
 function tavlaRad(r, antal) {
