@@ -87,7 +87,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 .person svg { display: block; width: 100%; }
 #vanster { left: 3%; transform: translateX(-125%); } #hoger { right: 3%; transform: translateX(125%); }
 #vanster.inne-i-bild, #hoger.inne-i-bild { transform: none; }
-.person.tyst { filter: brightness(.72); }
 .pratar .mun { transform-box: fill-box; transform-origin: center; animation: prata .17s infinite alternate; } .pratar .huvud { animation: nicka .7s infinite alternate ease-in-out; }
 @keyframes prata { from { transform: scaleY(.55); } to { transform: scaleY(1.25); } } @keyframes nicka { to { transform: translateY(3px); } }
 #samtal { position: absolute; z-index: 5; left: 50%; top: 24%; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; width: 230px; padding: 24px; border-radius: 22px; background: #1d2733; color: #fff; box-shadow: 0 14px 40px #0007; }

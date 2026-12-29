@@ -56,7 +56,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const kr = (n) => Math.round(n).toLocaleString("sv-SE") + " kr";
 const milj = (n) => n === 0 ? "Ingenting" : n === 1 ? "1 miljon" : String(n).replace(".", ",") + " miljoner";
 
-const S = { ...I.start, konto: I.konto, dag: 0, namn: "Gäst", gjort: {}, affarer: [], sma: [], vanner: [], mejl: [], tillbaka: [], arbetar: false, sagt: {}, ...nyVarld() };
+const S = { ...I.start, konto: I.konto, dag: 0, namn: "", gjort: {}, affarer: [], sma: [], vanner: [], mejl: [], tillbaka: [], arbetar: false, sagt: {}, ...nyVarld() };
 const SISTA = 30, VECKONAMN = ["", "Välkommen", "Luftslottet", "Nätverket", "Omorganisationen", "Framtidsresan", "Toppen"];
 const DAGAR = ["måndag", "tisdag", "onsdag", "torsdag", "fredag"];
 
@@ -144,7 +144,7 @@ async function kliverIn(vem) {
 }
 async function gar(...sidor) {
   $("prat").hidden = true;
-  for (const s of sidor.length ? sidor : ["vanster", "hoger"]) { iBild[s] = null; $(s).classList.remove("inne-i-bild", "pratar", "tyst"); }
+  for (const s of sidor.length ? sidor : ["vanster", "hoger"]) { iBild[s] = null; $(s).classList.remove("inne-i-bild", "pratar"); }
   await vanta(330);
 }
 let gaVidare = null;
@@ -192,7 +192,7 @@ async function sag(nyckel, vantaPa = true) {
   const [vem, text] = MANUS[nyckel];
   if (vem === "berattare" && !S.ratten) return berattaren(nyckel);
   if (S.mote) talare(vem); else if (SIDA[vem] && $("samtal").hidden) await kliverIn(vem);
-  for (const s in iBild) { const el = $(s); el.classList.toggle("pratar", iBild[s] === vem); el.classList.toggle("tyst", !!iBild[s] && iBild[s] !== vem); }
+  for (const s in iBild) { const el = $(s); el.classList.toggle("pratar", iBild[s] === vem); }
   $("val").innerHTML = ""; $("vem").textContent = vem === "du" ? S.namn : S.ratten && vem === "berattare" ? "Åklagaren" : NAMN[vem];
   $("prat").classList.toggle("jag", vem === "du"); $("prat").classList.remove("klar"); $("prat").hidden = false;
   $("replik").textContent = "";
@@ -909,15 +909,17 @@ const loggaInIgen = (dag) => new Promise((klar) => {
   $("skarm").hidden = false; $("loggaIn").focus();
   $("loggaIn").onclick = () => { $("skarm").hidden = true; klar(); };
 });
+// Förr kunde man spela som gäst. Det sparade följer med till det första namn man skriver.
+function franGast(n) { const gast = las(sparnyckel("Du"), null); if (!gast?.S || n === "Du") return; if (!las(sparnyckel(n), null)) spara(sparnyckel(n), { ...gast, S: { ...gast.S, namn: n } }); try { localStorage.removeItem(sparnyckel("Du")); } catch { /* privat läge */ } }
 function loggaIn() {
   const alla = las("konto-spelare", []), funna = las("konto-sluten", []), sparat = (n) => { const d = las(sparnyckel(n), null)?.S?.dag; return d > 1 ? `<small>Vecka ${Math.ceil(d / 5)}, ${DAGAR[(d - 1) % 5]}</small>` : ""; };
   return new Promise((klar) => {
-    $("skarm").innerHTML = `<div class="mitten"><h1>Vem loggar in?</h1><div class="konton"><button class="konto" disabled><span>🔒</span>Företrädaren<small>Spärrad</small></button>${alla.map((n, i) => `<button class="konto" data-i="${i}"><span>${esc([...n][0].toUpperCase())}</span>${esc(n)}${sparat(n)}</button>`).join("")}<button class="konto" data-i="-1"><span>👤</span>Gäst${sparat("Du")}</button></div><form><input type="text" maxlength="12" placeholder="Skriv ditt namn" aria-label="Ditt namn" autocomplete="off"><button>Logga in</button></form>${molnFinns() ? `<button type="button" class="lank" id="harKod">Jag har en kod</button>` : ""}${funna.length ? `<p class="funna">Du har sett ${funna.length} av ${Object.keys(SLUTEN).length + 1} sätt som det kan sluta på.</p>` : ""}</div>`;
+    $("skarm").innerHTML = `<div class="mitten"><h1>Vem loggar in?</h1><div class="konton"><button class="konto" disabled><span>🔒</span>Företrädaren<small>Spärrad</small></button>${alla.map((n, i) => `<button class="konto" data-i="${i}"><span>${esc([...n][0].toUpperCase())}</span>${esc(n)}${sparat(n)}</button>`).join("")}</div><form><input type="text" maxlength="12" placeholder="Skriv ditt namn" aria-label="Ditt namn" autocomplete="off"><button>Logga in</button></form>${molnFinns() ? `<button type="button" class="lank" id="harKod">Jag har en kod</button>` : ""}${funna.length ? `<p class="funna">Du har sett ${funna.length} av ${Object.keys(SLUTEN).length + 1} sätt som det kan sluta på.</p>` : ""}</div>`;
     $("skarm").hidden = false;
-    const in_ = async (n) => { S.namn = n; $("skarm").onclick = null; if (molnet(n) && molnFinns()) { const p = $("skarm").querySelector("p"); p.textContent = "Loggar in …"; $("skarm").querySelectorAll("button, input").forEach((x) => { x.disabled = true; }); await molnTitta(n).catch(() => { /* utan nät gäller det som finns här */ }); } $("skarm").hidden = true; klar(); };
+    const in_ = async (n) => { S.namn = n; $("skarm").onclick = null; if (molnet(n) && molnFinns()) { $("skarm").querySelector("h1").textContent = "Loggar in …"; $("skarm").querySelectorAll("button, input").forEach((x) => { x.disabled = true; }); await molnTitta(n).catch(() => { /* utan nät gäller det som finns här */ }); } $("skarm").hidden = true; klar(); };
     const spelarna = (n) => spara("konto-spelare", [n, ...las("konto-spelare", []).filter((x) => x !== n)].slice(0, 4));
-    $("skarm").onclick = (e) => { if (e.target.id === "harKod") return molnHamta((n) => { if (!n) return loggaIn().then(klar); spelarna(n); S.namn = n; $("skarm").hidden = true; klar(); }); const b = e.target.closest(".konto"); if (b) in_(+b.dataset.i < 0 ? "Du" : alla[+b.dataset.i]); };
-    $("skarm").querySelector("form").onsubmit = (e) => { e.preventDefault(); const n = $("skarm").querySelector("input").value.trim(); if (!n) return; document.activeElement?.blur(); spelarna(n); in_(n); };
+    $("skarm").onclick = (e) => { if (e.target.id === "harKod") return molnHamta((n) => { if (!n) return loggaIn().then(klar); spelarna(n); S.namn = n; $("skarm").hidden = true; klar(); }); const b = e.target.closest(".konto"); if (b) in_(alla[+b.dataset.i]); };
+    $("skarm").querySelector("form").onsubmit = (e) => { e.preventDefault(); const n = $("skarm").querySelector("input").value.trim(); if (!n) return $("skarm").querySelector("input").focus(); document.activeElement?.blur(); franGast(n); spelarna(n); in_(n); };
   });
 }
 const borjaOm = () => { glomSpelet(S.namn); try { sessionStorage.setItem("konto-om", S.namn); } catch { /* går till inloggningen */ } location.reload(); };
