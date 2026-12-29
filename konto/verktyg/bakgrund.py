@@ -2,7 +2,7 @@
 #  bakgrund-dag.webp    företagets märke: tre staplar, men fyra skuggor. Den längsta skuggan har ingen stapel.
 #  bakgrund-dag-2/1/0   samma bild med färre staplar. Skuggorna står kvar. Spelet byter bild medan veckorna går.
 #  bakgrund-tom.webp    utan märke, bakom inloggningen och dagens namn
-#  ../dela/kort/konto.jpg  utsnitt till startsidan
+#  ../dela/kort/konto.jpg  utsnitt till startsidan, ../dela/konto.jpg till delade länkar
 #  bakgrund-kvall.webp  samma tomma bild när det är mörkt ute
 import os
 import numpy as np
@@ -27,10 +27,10 @@ LAG=[[(0,'#8e9aa3'),(.5,'#72808b'),(1,'#5b6975')],
      [(0,'#929496'),(.35,'#6d7278'),(1,'#4b545d')],
      [(0,'#7b838b'),(.4,'#59636d'),(1,'#3c4650')],
      [(0,'#525e69'),(.5,'#39444f'),(1,'#252e37')]]
-def beskar(im,namn,w,h,bredd):   # utsnitt runt märket, till startsidans kort
-  b=round(bredd*W); hh=round(b*h/w); x0=round(CX*W-b/2); y0=round(.645*H-hh/2)
+def beskar(im,namn,w,h,bredd,mitt=.645):   # utsnitt runt märket, till startsidans kort
+  b=round(bredd*W); hh=round(b*h/w); x0=round(CX*W-b/2); y0=round(mitt*H-hh/2)
   Image.fromarray((np.clip(im,0,1)*255).astype('uint8')).crop((x0,y0,x0+b,y0+hh)).resize((w,h),Image.LANCZOS).save(namn,quality=88,optimize=True,progressive=True)
-def dag(namn,staplar,marke=True):
+def dag(namn,staplar,marke=True,delning=False):
   im=grad(v*.75+u*.25,[(0,'#939da5'),(.6,'#a7afb4'),(1,'#b5b9b8')])
   px=x+.5; n=len(LAG)
   for i,st in enumerate(LAG):
@@ -67,13 +67,16 @@ def dag(namn,staplar,marke=True):
   def text(t,yy,st,fet,styrka,sp):
       F=ImageFont.truetype(I+fet,round(st*W/1920)); sp*=F.size; b=sum(F.getlength(c)+sp for c in t)-sp; xx=CX*W-b/2
       for c in t: D.text((xx,yy*W/1920),c,font=F,fill=styrka,anchor='ls'); xx+=F.getlength(c)+sp
-  if marke: text('Corporate Accounts',904,40,'InterDisplay-SemiBold.otf',215,-.008)
-  if marke: text(SLOGAN,946,26,'Inter-Medium.otf',205,.008)
-  a=np.asarray(lager).astype(np.float32)[...,None]/255; im=im*(1-a)+np.array([.86,.885,.90])*a
+  if marke: text('Corporate Accounts',904,44 if delning else 40,'InterDisplay-SemiBold.otf',255 if delning else 215,-.008)
+  if delning:
+    for i,rad in enumerate(('Din företrädare har gått vidare.','Välkommen in, superstjärna.')): text(rad,948+i*39,30,'Inter-Medium.otf',255,.004)
+  elif marke: text(SLOGAN,946,26,'Inter-Medium.otf',205,.008)
+  a=np.asarray(lager).astype(np.float32)[...,None]/255; im=im*(1-a)+np.array([.97,.98,.99] if delning else [.86,.885,.90])*a
   im+=(np.random.default_rng(1).random((H,W,1))-.5)*.008
-  spara(im,namn)
+  if namn: spara(im,namn)
   return im
 im=dag('bakgrund-dag.webp',3); beskar(im,'../dela/kort/konto.jpg',800,450,.42)
+beskar(dag(None,3,delning=True),'../dela/konto.jpg',1200,630,.475,.662)
 for n in (2,1,0): dag(f'bakgrund-dag-{n}.webp',n)
 im=dag('bakgrund-tom.webp',0,False)
 spara(im*np.array([.34,.38,.45]),'bakgrund-kvall.webp')
