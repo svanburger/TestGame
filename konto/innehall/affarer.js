@@ -453,21 +453,21 @@ AFFARER.push(
         { k: "Visa vad årets tre haverier kostade", kraver: { kan: { rapport: 2 } }, text: "Allt fanns i deras egen årsredovisning, på sidan 48. Mats bad om arket. Så långt har ingen säljare kommit förut.", till: "salt", varde: 1.6, prov: 16000, e: { F: 4, L: -4 } } ] } ] },
 
   // Samma dag som samtalen
-  { id: "listan", namn: "Connys kundlista", typ: "Under bordet", fran: 25, varde: 1.3,
-    hur: "En säljare hos konkurrenten har fått gå. Conny har en lista med 200 kunder i innerfickan, med priser. Conny bjuder på kaffe.",
+  { id: "listan", namn: "Kristers kundlista", typ: "Under bordet", fran: 25, varde: 1.3,
+    hur: "En säljare hos konkurrenten har fått gå. Krister har en lista med 200 kunder i innerfickan, med priser. Krister bjuder på kaffe.",
     steg: [
-      { text: "Conny är duktig. Du har förlorat mot honom två gånger. Nu sitter han där i sin finaste kavaj. ”Hos er är det väl lugnt?” säger han.", val: [
+      { text: "Krister är duktig. Du har förlorat mot honom två gånger. Nu sitter han där i sin finaste kavaj. ”Hos er är det väl lugnt?” säger han.", val: [
         { k: "Titta på listan", text: "Den var i färg. Du hann läsa sju namn innan du tittade bort. Du tittade bort ganska sakta.", till: 1, vanta: 1, e: { L: 4 }, f: { v5_lista: 1 } },
         { k: "Fråga Leila hur farligt det är", text: "”Är den på papper?” Ja. ”Har du tagit i den?” Nej. ”Fortsätt med det”, sa Leila.", till: 2, vanta: 0, e: { E: -1 }, r: { juridik: 1 } },
-        { k: "Ja till kaffet, nej till listan", text: "Conny stoppade tillbaka den. ”Du är den tredje i dag”, sa han. ”De andra två tog kort på den.”", till: 2, vanta: 0, e: { F: 1 } } ] },
+        { k: "Ja till kaffet, nej till listan", text: "Krister stoppade tillbaka den. ”Du är den tredje i dag”, sa han. ”De andra två tog kort på den.”", till: 2, vanta: 0, e: { F: 1 } } ] },
       { text: "Fyra av de sju namnen har avtal som går ut nästa månad. Du har inte listan. Du har bara läst den.", val: [
         { k: "Ring de fyra", chans: .6, text: "Två köpte. Alla fyra undrade hur du kunde ringa just nu. Du sa att det var en känsla.", till: "salt", varde: 1.3, prov: 13000, e: { F: 3, L: 4 }, sen: [1, "aff-lista"], miss: { text: "Den första frågade var du hade fått numret. När du ringde den andra hade den första redan ringt.", till: "dod", e: { F: -4, L: 2 } } },
-        { k: "Ring Conny i stället", text: "Han svarade innan det ringde. Han hade suttit med telefonen i handen.", till: 2, vanta: 0, e: { E: -1 } },
+        { k: "Ring Krister i stället", text: "Han svarade innan det ringde. Han hade suttit med telefonen i handen.", till: 2, vanta: 0, e: { E: -1 } },
         { k: "Sök på de sju i ert eget system", kraver: { kan: { system: 2 } }, text: "Fem av dem hade ni själva pratat med för tre år sedan. Dem får man ju ringa. Du skrev upp var du hade hittat dem.", till: "salt", varde: 1, prov: 10000, e: { F: 3, L: 1 } } ] },
-      { text: "Conny har sålt samma sak som du i elva år, fast mot er. Kunderna tycker om honom. Han undrar om ni anställer. Nu, av alla veckor.", val: [
+      { text: "Krister har sålt samma sak som du i elva år, fast mot er. Kunderna tycker om honom. Han undrar om ni anställer. Nu, av alla veckor.", val: [
         { k: "Önska honom lycka till", text: "Han tog i hand. ”Vi ses på andra sidan”, sa han. Du funderade länge på vilken sida han menade.", till: "dod", e: { E: 3 } },
         { k: "Be honom presentera dig för en kund", text: "Han ringde på en gång. ”Det är en gammal vän”, sa han om dig. Ni hade känt varandra i fyrtio minuter.", till: "salt", varde: 0.7, prov: 7000, e: { F: 2, L: -2 } },
-        { k: "Tipsa Pernilla om honom", chans: .4, text: "Pernilla blev överlycklig. Hon hade precis fått en massa lediga stolar. Två av Connys kunder följde med honom.", till: "salt", varde: 1.2, prov: 6000, e: { F: 2 }, r: { pernilla: 1, vidar: -1 }, miss: { text: "Pernilla sa att det tyvärr är anställningsstopp. Hon sa det i dörren, mellan två samtal, med en ask näsdukar under armen.", till: "dod", e: { E: -3 } } },
+        { k: "Tipsa Pernilla om honom", chans: .4, text: "Pernilla blev överlycklig. Hon hade precis fått en massa lediga stolar. Två av Kristers kunder följde med honom.", till: "salt", varde: 1.2, prov: 6000, e: { F: 2 }, r: { pernilla: 1, vidar: -1 }, miss: { text: "Pernilla sa att det tyvärr är anställningsstopp. Hon sa det i dörren, mellan två samtal, med en ask näsdukar under armen.", till: "dod", e: { E: -3 } } },
         { k: "Anställ honom själv", kraver: { titel: 2 }, text: "Din titel räckte, precis. Han började direkt, på en stol som fortfarande var varm. Fyra kunder följde med.", till: "salt", varde: 1.8, prov: 9000, e: { F: 3, L: -3 }, r: { vidar: -1, birgitta: 1 } } ] } ] },
 );
 

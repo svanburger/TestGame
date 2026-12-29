@@ -673,6 +673,7 @@ function dagensPost() {
   if (d === 7) nya.push(POKER_MEJL[pokerGick() || "inget"]);
   if (d === 6 && S.gjort.v1 === "hogst") nya.push(EXTRA_KONTROLL);
   if (d === 11 && S.gjort.hyra === false || d === 21 && S.gjort.hyra20 === false) nya.push(HYRES_MEJL[d]);
+  if (S.L >= 85 && d - (S.sagt.luftdag || -9) > 2 && LUFT_MEJL[S.sagt.luftnr || 0]) { nya.push(LUFT_MEJL[S.sagt.luftnr || 0]); S.sagt.luftnr = (S.sagt.luftnr || 0) + 1; S.sagt.luftdag = d; }
   const t = teamResultat(); if (t) nya.push(t);
   return nya.filter((m) => m && (!m.om || m.om(S)) && !borta(m)).map((m) => ({ ...m }));
 }

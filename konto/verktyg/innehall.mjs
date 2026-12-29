@@ -4,7 +4,7 @@ import fs from "node:fs"; import path from "node:path";
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), dir = path.join(rot, "innehall");
 const filer = fs.readdirSync(dir).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b));
 const kod = [fs.readFileSync(path.join(rot, "manus.js"), "utf8"), ...filer.map((f) => fs.readFileSync(path.join(dir, f), "utf8"))].join("\n;\n");
-const { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT, EXTRA_POST } = new Function(kod + ";return { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT, EXTRA_POST };")();
+const { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT, EXTRA_POST, LUFT_MEJL } = new Function(kod + ";return { MANUS, NAMN, POST, SENARE, SCENER, DAGPLAN, AFFARER, FIKA, LEKTIONER, OGONBLICK, HJALP, SIGNATUR, FRAN, INRINGT, EXTRA_POST, LUFT_MEJL };")();
 let fel = 0; const F = (...a) => { fel++; console.log("FEL", ...a); };
 const REL = new Set(Object.values(FRAN)), KAN = new Set(["rapport", "pres", "system", "avtal", "makro"]);
 const VARDEN = { kvitto: ["betalt", "bluff", "arligt"], skip: ["sann", "lojal", "slug"], vdfraga: ["sann", "floskel", "lovade"], elsa: ["larde", "utnyttjade"], niklas: ["stottade", "undergravde"], chefen: ["hjalpte", "svek"], pekade: ["vidar", "jonas", "stjarnan", "bastisen", "dimman", "elsa", "sjalv", "ingen"], granskning: ["sann", "putsade", "skyllde"], litade_vidar: [1], litade_sassa: [1], skriftligt: [1] };
@@ -31,6 +31,7 @@ function mejl(m, v) {
   if (m.tyst) utfall(m.tyst, v + ".tyst");
 }
 for (const d in POST) { if (!(d >= 1 && d <= 30)) F("POST dag", d); POST[d].forEach((m, i) => { if (!m.id) F(`POST ${d}:${i} saknar id`); mejl(m, `POST ${d} ${m.id || i}`); }); if (POST[d].filter((m) => m.bara).length > 2) F("POST", d, "för många som bara läses"); }
+LUFT_MEJL.forEach((m) => mejl(m, "LUFT " + m.id));
 for (const d in EXTRA_POST) EXTRA_POST[d].forEach((m) => mejl(m, `EXTRA_POST ${d} ${m.id}`));
 for (const k in SENARE) mejl(SENARE[k], "SENARE " + k);
 const anvand = new Set();

@@ -58,7 +58,7 @@ async function korSteg(l) {
     else if (s.om) await korSteg((s.om(S) ? s.da : s.annars) || []);
     else if (s.gor === "lova") {
       landa(); if ($("prat").hidden && hoppad) await sag(hoppad, false);
-      const r = await reglage(); S.gjort.v4lova = r.zon; await sag(r.zon === "noll" ? "fre/inget" : "fre/bra"); andra(FOLJD[r.zon]); if (r.zon !== "noll") S.affarer.push({ namn: "Halleby Logistik", v: r.v });
+      const r = await reglage(); S.gjort.v4lova = r.zon; andra(FOLJD[r.zon]); if (r.zon !== "noll") S.affarer.push({ namn: "Halleby Logistik", v: r.v });
     }
   }
 }

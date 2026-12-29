@@ -39,6 +39,8 @@ Object.assign(MANUS, {
   "v3/elsa-mall": ["elsa", "Okej. Ska man fylla i allt utom förlåt, då?"],
   "v3/du-last": ["du", "Jag vet. Jag har läst den."],
   "v3/elsa-last": ["elsa", "Vad gjorde du sen?"],
+  "v3/elsa-brev": ["elsa", "Tack för välkomstbrevet! Det var jättebra. Jag förstod bara inte varför det stod att du har slutat."],
+  "v3/elsa-brevkort": ["elsa", "Tack för välkomstbrevet. Slutet var lite sorgligt. Vad var det som hände med dig?"],
 
   "v3/s-nya": ["stjarnan", "Är det du som är ny?"],
   "v3/elsa-bast": ["elsa", "Ja. Är det du som är bäst?"],
@@ -56,6 +58,7 @@ Object.assign(MANUS, {
   "v3/c-pernilla": ["chef", "Tack, Pernilla."],
   "v3/p-arlig": ["pernilla", "Och kom ihåg: det är helt frivilligt att vara ärlig. Hej då!"],
   "v3/c-forra": ["chef", "Hon träffade din företrädare också. Ett jättefint samtal. Det var på en onsdag. På torsdagen la vi ut annonsen."],
+  "v3/p-annons": ["pernilla", "Den annonsen har vi kvar! Man behöver bara byta datum."],
   "v3/c-omdu": ["chef", "Så. Jag är bara nyfiken. Vad tänker du säga om mig?"],
   "v3/du-gott": ["du", "Bara gott."],
   "v3/c-gott": ["chef", "Underbart. Jag har skrivit ner vad det är, så att du slipper leta."],
@@ -75,11 +78,16 @@ Object.assign(MANUS, {
   "v3/j-fortroende": ["jonas", "Hej! Pratar ni i förtroende? Då väntar jag utanför. Jag hör bra därifrån också."],
   "v3/vi-jonas": ["vidar", "Kom in, Jonas. Vi pratade bara om vädret."],
   "v3/j-vader": ["jonas", "Jaha! Vem är det som är orolig för vädret?"],
+  "v3/j-blomman": ["jonas", "Var det det där hemma? Det var jag som köpte blomman! Alla skrev på kortet, även de som inte visste!"],
+  "v3/vi-blomman": ["vidar", "Vi pratar inte om det, Jonas. Vi bara finns."],
 
   // Dag 13: skip level. Långa pauser. Birgitta hjälper inte till.
   "v3/b-mod": ["berattare", "Mötesrummen hade namn efter bolagets värderingar. De fick Mod. Det var alltid ledigt."],
+  "v3/b-modvald": ["berattare", "Vår hjälte hade själv valt det ordet, sin andra måndag. Det väntade fortfarande på att bli godkänt."],
   "v3/bi-satt": ["birgitta", "Sätt dig. Jag har en halvtimme. De flesta blir klara på fyra minuter."],
   "v3/bi-lange": ["birgitta", "Snart tre veckor. Då har du inte hunnit lära dig vad man ska svara."],
+  "v3/bi-ringen": ["birgitta", "Det var du som ritade ringen. Den hänger hos mig nu. Folk frågar om det är konst."],
+  "v3/bi-pilarna": ["birgitta", "Det var du som ritade pilarna uppåt. Jag sitter där de slutar. Det kommer aldrig fram något."],
   "v3/bi-gor": ["birgitta", "Vad gör du här?"],
   "v3/du-saljer": ["du", "Jag säljer."],
   "v3/bi-salt": ["birgitta", "Jag vet. Jag har sett affärerna. De är små. Men de går att ringa."],
@@ -161,6 +169,7 @@ Object.assign(MANUS, {
   "v3/t-kamera": ["it", "Jag skulle koppla in kameran. Den är inkopplad."],
   "v3/f-tommy": ["marknad", "Tack, Tommy! Stå kvar, men var inte med."],
   "v3/t-vanan": ["it", "Det är så jag jobbar."],
+  "v3/f-allvar": ["marknad", "Den allvarliga från din första vecka har vi kvar! Den ligger framme. Bara ifall."],
   "v3/f-tankte": ["marknad", "Åh, den blev så äkta! Vad tänkte du på?"],
   "v3/du-lunch": ["du", "Lunch."],
   "v3/f-lunch": ["marknad", "Underbart. Vi skriver ”framtiden”."],
@@ -189,6 +198,13 @@ Object.assign(MANUS, {
   "v3/m-padel": ["bastisen", "Padel. Men jag kan byta."],
   "v3/m-ihop": ["chef", "Vi spelar ihop, Madeleine! Varje torsdag!"],
   "v3/m-vet": ["vd", "Ja. Det vet jag."],
+  "v3/m-affisch": ["vd", "Jag såg en affisch i trapphuset. ”Så vann vi Nordvik.” Jag läste den två gånger, men det stod aldrig hur."],
+  "v3/m-affisch-f": ["marknad", "Det är det som är så öppet med den!"],
+  "v3/m-sista": ["vd", "Någon la en affisch i mitt fack. Den sista, stod det på lappen. Jag har inte vågat fråga vad som hände med de andra."],
+  "v3/m-film": ["vd", "Jag grät åt er kundfilm. Han var så lättad. Jag har sett honom i något annat, men jag kommer inte på …"],
+  "v3/m-ror": ["vd", "På middagen sa ni att det rör på sig. Med händerna. Jag har undrat sedan dess vad det var."],
+  "v3/m-ror-chef": ["chef", "Det rör sig fortfarande, Madeleine!"],
+  "v3/m-namn": ["vd", "På middagen sa ni att ni inte fick nämna Nordvik. Sedan dess har alla nämnt det för mig."],
   "v3/m-kvartal": ["vd", "Det har varit ett starkt kvartal. På sitt sätt. Det finns ju andra sätt, men dem …"],
   "v3/m-chef": ["chef", "Tack, Madeleine. Den här analysen satt jag med i natt. Helt ensam. Jag är särskilt stolt över rad sju."],
   "v3/du-radsju": ["du", "Kan du berätta mer om rad sju?"],
@@ -300,6 +316,8 @@ Object.assign(MANUS, {
   "v4/n-gott": ["bastisen", "Jag sa till dem att du var snäll mot mig när det inte lönade sig. De skrev upp det. Jag vet inte varför."],
   "v4/n-neutralt": ["bastisen", "Vi har nog aldrig pratat på riktigt, du och jag. Jag har undrat varför. Vi tar det på tisdagar."],
   "v4/n-daligt": ["bastisen", "Jag minns det mesta du har sagt till mig. Jag är inte sur. Jag förstod det bara lite senare."],
+  "v4/n-berom": ["bastisen", "Du sa att jag skulle bli jättebra som chef. Det berättade jag för Birgitta. Hon undrade hur du kunde veta det."],
+  "v4/n-fragade": ["bastisen", "Du frågade om jag ville bli chef. Det har ingen annan gjort. Inte i dag heller."],
   "v4/n-forsta": ["bastisen", "Får jag fråga en sak? Vad är det första man gör när man är chef?"],
   "v4/du-behover": ["du", "Fråga folk vad de behöver."],
   "v4/n-behover": ["bastisen", "Det var bra. Då börjar jag med dig. Vad behöver du? Du måste inte svara nu. Jag frågar i morgon också."],
@@ -360,6 +378,7 @@ Object.assign(MANUS, {
   "v4/d-vems": ["dimman", "Han räknar om i morgon."],
   "v4/du-seddig": ["du", "Har han pratat med dig?"],
   "v4/d-seddig": ["dimman", "Han frågade vem jag väntade på."],
+  "v4/d-lappen": ["dimman", "Du läste lappen i lådan. Det märks. Du går tystare förbi."],
 
   "v4/j-passar": ["jonas", "Hej, Adrian! Vad gör du om någon inte passar i någon ruta?"],
   "v4/a-passar": ["konsult", "Då är det oftast personen det är fel på."],
@@ -374,6 +393,8 @@ Object.assign(MANUS, {
 
   // Dag 18: Vidar
   "v4/v-hant": ["vidar", "Du. Det har hänt något tråkigt. Niklas har fått höra det du berättade för mig."],
+  "v4/v-affaren": ["vidar", "Det där om att affären aldrig har funnits. Han tog det fint. Han fick sätta sig."],
+  "v4/v-tjallade": ["vidar", "Hej. Pernilla hälsade att du hade nämnt mig. Jag blev inte ledsen. Jag blev påmind."],
   "v4/v-chockad": ["vidar", "Jag är lika chockad som du. Och jag var ju ändå där när han fick höra det."],
   "v4/du-avvem": ["du", "Av vem?"],
   "v4/v-van": ["vidar", "Jag tänkte att det var bättre att det kom från en vän. Är vi okej, du och jag?"],
@@ -407,6 +428,7 @@ Object.assign(MANUS, {
   "v4/g-skriftligt": ["ekonomi", "Ursäkta. Var det någon som sa kvitto?"],
   "v4/l-gunnar": ["juridik", "Nej, Gunnar. Det har ingen sagt på hela dagen."],
   "v4/g-vantar": ["ekonomi", "Då väntar jag här utanför. Det är ingen brådska. Det blir bara dyrare."],
+  "v4/l-later": ["juridik", "Hör du? Så lugn blir man när man har allt på papper."],
 
   // Dag 19: den gamla chefen vill ha en tjänst
   "v4/c-knackar": ["chef", "Stör jag? Jag knackade. Man lär sig det på fjärde våningen."],
@@ -414,6 +436,8 @@ Object.assign(MANUS, {
   "v4/c-jobbade": ["chef", "Pernilla. Jag satt ju här i …"],
   "v4/p-femminuter": ["pernilla", "Jag vet! Så fint var det! Fem minuter, då. Jag ställer mig här."],
   "v4/c-trodde": ["chef", "Du minns väl att det var jag som trodde på dig? Före alla andra. Jag sa det till och med högt."],
+  "v4/c-forlorade": ["chef", "Och vi har ju spelat padel ihop. Du förlorade så fint. Det är inte alla som kan det."],
+  "v4/c-vann": ["chef", "Du slog mig i padel en gång. Det har jag aldrig nämnt för någon. Bara för Birgitta, som ett exempel."],
   "v4/c-siffror": ["chef", "Birgitta går igenom mina gamla siffror. Och jag minns det som att det var du som tog fram dem."],
   "v4/c-tjanst": ["chef", "Kan du skriva under på det? Det är bara en rad. Jag har redan skrivit den."],
   "v4/du-skriver": ["du", "Okej. Jag skriver under."],
@@ -456,6 +480,7 @@ Object.assign(MANUS, {
   "v4/a-marks": ["konsult", "Och jag ska bara lyssna! Ni kommer inte att märka mig."],
   "v4/n-marks": ["bastisen", "Vi märkte dig nu."],
   "v4/a-markssvar": ["konsult", "Super. Det antecknar jag."],
+  "v4/n-vann": ["bastisen", "Jag tänker på när du slog chefen i padel. Det blev tyst, men ingen dog. Så kan det väl gå i dag också."],
   "v4/n-tyst": ["bastisen", "Du? Vad gör jag om det blir tyst?"],
   "v4/du-tystbra": ["du", "Låt det vara tyst."],
   "v4/n-tystbra": ["bastisen", "Okej. Får man räkna i huvudet under tiden, eller syns det?"],
@@ -502,7 +527,7 @@ Object.assign(MANUS, {
   "v4/f-hogst-s": ["stjarnan", "Skriv den med blyerts, Niklas."],
   "v4/f-hogst-n": ["bastisen", "Varför då?"],
   "v4/f-slut": ["bastisen", "Jag har ingen sån där klok mening att sluta med. Jag letade. Så hej då."],
-  "v4/b-hogst": ["berattare", "Den gamla chefen hade aldrig trott på siffrorna. Den nya gjorde det. Det var mycket värre."],
+  "v4/b-hogst": ["berattare", "Niklas skrev siffran med blyerts, som Sassa hade sagt. Hemma vid köksbordet fyllde han i den med bläck."],
   "v4/b-slut": ["berattare", "Fjärde veckan. Adrian sparade sin bild och gick hem. Den hade fyra rutor. Nu stod det namn i alla."],
 });
 
@@ -524,6 +549,7 @@ Object.assign(SCENER, {
     "v3/b-elsa",
   ] },
   "elsa-filen": { steg: [
+    { om: (S) => S.gjort.v2_eftertradare === "anvandbart", da: ["v3/elsa-brev"] }, { om: (S) => S.gjort.v2_eftertradare === "kort", da: ["v3/elsa-brevkort"] },
     "v3/elsa-fil",
     { val: [
       ["Stäng den", { sag: ["v3/du-stang", "v3/elsa-stang"], e: { E: -2 }, sen: [5, "v3-utskriften"] }],
@@ -540,7 +566,7 @@ Object.assign(SCENER, {
   ] },
 
   "infor-birgitta": { steg: [
-    "v3/c-birgitta", "v3/p-naturligt", "v3/c-pernilla", "v3/p-arlig", "v3/c-forra", "v3/c-omdu",
+    "v3/c-birgitta", "v3/p-naturligt", "v3/c-pernilla", "v3/p-arlig", "v3/c-forra", "v3/p-annons", "v3/c-omdu",
     { val: [
       ["Bara gott", { sag: ["v3/du-gott", "v3/c-gott"], e: { F: 2, L: 2 }, r: { chef: 1 }, f: { v3_lovade_chef: 1 } }],
       ["Vad vill du att jag säger?", { sag: ["v3/du-vadvill", "v3/c-vadvill"], e: { F: 1, E: -2 }, f: { v3_instruerad: 1 } }],
@@ -556,10 +582,13 @@ Object.assign(SCENER, {
       ["Inte för någon", { sag: ["v3/du-ingen", "v3/vi-ingen"], e: { E: -3 }, r: { vidar: -1 } }],
     ] },
     "v3/j-fortroende", "v3/vi-jonas", "v3/j-vader",
+    { om: (S) => S.gjort.v2_hemma, da: ["v3/j-blomman", "v3/vi-blomman"] },
   ] },
 
   "skip-level": { steg: [
-    "v3/b-mod", "v3/bi-satt", "v3/bi-lange", "v3/bi-gor",
+    "v3/b-mod", { om: (S) => S.gjort.v2_vardering === "mod", da: ["v3/b-modvald"] }, "v3/bi-satt", "v3/bi-lange",
+    { om: (S) => S.gjort.v2_schema === "sant", da: ["v3/bi-ringen"] }, { om: (S) => S.gjort.v2_schema === "uppat", da: ["v3/bi-pilarna"] },
+    "v3/bi-gor",
     { val: [
       ["Jag säljer", { sag: ["v3/du-saljer", { om: (S) => S.salt > 0, da: ["v3/bi-salt"], annars: ["v3/bi-osalt"] }], e: { E: -2 } }],
       ["Jag försöker förstå det", { sag: ["v3/du-forstar", "v3/bi-forstar"], e: { F: -1, L: -2 }, r: { birgitta: 1 } }],
@@ -612,7 +641,7 @@ Object.assign(SCENER, {
     ] },
   ] },
   "fannys-bild": { steg: [
-    "v3/f-bild", "v3/t-kamera", "v3/f-tommy", "v3/t-vanan", "v3/f-tankte",
+    "v3/f-bild", "v3/t-kamera", "v3/f-tommy", "v3/t-vanan", { om: (S) => S.gjort.v1_bild === "allvar", da: ["v3/f-allvar"] }, "v3/f-tankte",
     { val: [
       ["Lunch", { sag: ["v3/du-lunch", "v3/f-lunch"], e: { E: 2, L: 1 }, r: { marknad: 1 } }],
       ["Att gå hem", { sag: ["v3/du-hem", "v3/f-hem"], e: { E: 4, F: -1 }, r: { it: 1 } }],
@@ -630,7 +659,12 @@ Object.assign(SCENER, {
     "v3/b-skjorta",
   ] },
   "manadsmote": { plats: "mote", steg: [
-    "v3/m-start", "v3/m-kort", "v3/m-fel", "v3/m-niklas", "v3/m-padel", "v3/m-ihop", "v3/m-vet", "v3/m-kvartal", "v3/m-chef",
+    "v3/m-start", "v3/m-kort", "v3/m-fel", "v3/m-niklas", "v3/m-padel", "v3/m-ihop", "v3/m-vet",
+    // Det man lät passera i vecka 2 har nått ända upp hit
+    { om: (S) => S.gjort.v2_affisch === "tryckt" || S.gjort.v2_affisch === "annat", da: ["v3/m-affisch", "v3/m-affisch-f"], annars: [
+      { om: (S) => S.gjort.v2_affisch === "nere", da: ["v3/m-sista"], annars: [{ om: (S) => S.gjort.v2_film === "spelades", da: ["v3/m-film"] }] } ] },
+    { om: (S) => S.gjort.v2_middag === "ror", da: ["v3/m-ror", "v3/m-ror-chef"] }, { om: (S) => S.gjort.v2_middag === "namn_inte", da: ["v3/m-namn"] },
+    "v3/m-kvartal", "v3/m-chef",
     { om: (S) => S.gjort.v3_radsju === "lovade" || S.gjort.v3_radsju === "vet", da: [
       "v3/du-tyst",
       { val: [
@@ -693,6 +727,7 @@ Object.assign(SCENER, {
     "v4/n-satt", "v4/c-lart", "v4/n-eftermiddag", "v4/c-lamnar", "v4/p-lamnar",
     { om: (S) => S.titel >= 2, da: ["v4/n-bredvid"], annars: ["v4/n-chef"] },
     { om: (S) => S.rel.bastisen >= 2, da: ["v4/n-gott"], annars: [{ om: (S) => S.rel.bastisen < 0, da: ["v4/n-daligt"], annars: ["v4/n-neutralt"] }] },
+    { om: (S) => S.gjort.v2_niklas === "berom", da: ["v4/n-berom"] }, { om: (S) => S.gjort.v2_niklas === "fragade", da: ["v4/n-fragade"] },
     "v4/n-forsta",
     { val: [
       ["Fråga folk vad de behöver", { sag: ["v4/du-behover", "v4/n-behover"], e: { F: 1, E: -3 }, r: { bastisen: 1 }, f: { niklas: "stottade" } }],
@@ -735,6 +770,7 @@ Object.assign(SCENER, {
     "v4/b-adrian",
   ] },
   "dima-stolar": { steg: [
+    { om: (S) => S.gjort.v2_lappen === "last", da: ["v4/d-lappen"] },
     "v4/d-stolar",
     { val: [
       ["Vems?", { sag: ["v4/du-vems", "v4/d-vems"], e: { E: -4 } }],
@@ -751,8 +787,9 @@ Object.assign(SCENER, {
   ] },
 
   "vidar-vander": { steg: [
+    { om: (S) => S.gjort.v3_tjallade, da: ["v4/v-tjallade"] },
     { om: (S) => S.gjort.litade_vidar, da: [
-      "v4/v-hant", "v4/v-chockad", "v4/du-avvem", "v4/v-van",
+      "v4/v-hant", { om: (S) => S.gjort.v2_vidar_vet, da: ["v4/v-affaren"] }, "v4/v-chockad", "v4/du-avvem", "v4/v-van",
       { val: [
         ["Det är lugnt", { sag: ["v4/du-okej", "v4/v-okej"], e: { F: -3, E: -5 }, r: { vidar: 1, bastisen: -1 }, f: { v4_vidar: "forlat" } }],
         ["Vad sa du, exakt?", { sag: ["v4/du-exakt", "v4/v-exakt"], e: { F: -2, E: -3 }, r: { bastisen: -1 }, f: { v4_vidar: "fragade" } }],
@@ -775,11 +812,13 @@ Object.assign(SCENER, {
       ["Litar på det", { sag: ["v4/du-litar", "v4/l-litar"], e: { E: 2, F: 1 } }],
       ["Vilken chef?", { sag: ["v4/du-vilkenchef", "v4/l-vilkenchef"], e: { E: -2 }, f: { v4_varnad: 1 } }],
     ] },
-    "v4/g-skriftligt", "v4/l-gunnar", "v4/g-vantar",
+    "v4/g-skriftligt", "v4/l-gunnar", "v4/g-vantar", "v4/l-later",
   ] },
 
   "chefens-tjanst": { steg: [
-    "v4/c-knackar", "v4/p-hittat", "v4/c-jobbade", "v4/p-femminuter", "v4/c-trodde", "v4/c-siffror", "v4/c-tjanst",
+    "v4/c-knackar", "v4/p-hittat", "v4/c-jobbade", "v4/p-femminuter", "v4/c-trodde",
+    { om: (S) => S.gjort.v2_padel === "forlorade", da: ["v4/c-forlorade"] }, { om: (S) => S.gjort.v2_padel === "vann", da: ["v4/c-vann"] },
+    "v4/c-siffror", "v4/c-tjanst",
     { val: [
       ["Skriv under", { sag: ["v4/du-skriver", "v4/c-skriver"], e: { F: 1, L: 8 }, r: { chef: 3 }, f: { chefen: "hjalpte" }, sen: [1, "v4-chefen-tackar"] }],
       ["Säg nej", { sag: ["v4/du-nej", "v4/c-nej"], e: { E: -6 }, r: { chef: -3 }, f: { chefen: "svek" }, sen: [3, "v4-chefen-inte-arg"] }],
@@ -806,7 +845,7 @@ Object.assign(SCENER, {
   ] },
 
   "niklas-har-ovat": { steg: [
-    "v4/n-ovat", "v4/n-sambo", "v4/a-marks", "v4/n-marks", "v4/a-markssvar", "v4/n-tyst",
+    "v4/n-ovat", "v4/n-sambo", "v4/a-marks", "v4/n-marks", "v4/a-markssvar", { om: (S) => S.gjort.v2_padel === "vann", da: ["v4/n-vann"] }, "v4/n-tyst",
     { val: [
       ["Låt det vara tyst", { sag: ["v4/du-tystbra", "v4/n-tystbra"], e: { E: 1 }, r: { bastisen: 1 } }],
       ["Titta på mig", { sag: ["v4/du-tittapa", "v4/n-tittapa"], e: { F: 2, E: -5 }, r: { bastisen: 1 }, f: { v4_niklas_litar: 1 } }],
@@ -894,10 +933,10 @@ Object.assign(POST, {
         { k: "Lägg henne på chefen", s: "Hon borde ligga hos chefen.", e: { F: -1 }, r: { chef: -1 }, efter: "Gunnar hade redan frågat honom. Det var därför han skrev till dig." },
         { k: "Skriv att det var ditt förslag", s: "Ja, om du skriver att det var ert förslag.", e: { E: -2 }, r: { ekonomi: 1, juridik: 1 }, efter: "Det tog Gunnar fyra timmar att formulera. Han verkade nöjd." },
       ] },
-    { id: "v3-mamma-praktikant", fran: "Mamma", amne: "Gun-Britt hälsar", text: "Jag har berättat för Gun-Britt på trean att du har en egen praktikant. Då är du väl chef nu?",
+    { id: "v3-mamma-praktikant", fran: "Mamma", amne: "Berit hälsar", text: "Jag har berättat för Berit att du har en egen praktikant. Då är du väl chef nu?",
       val: [
         { k: "Nästan", s: "Nästan!", e: { E: 3, L: 2 }, r: { mamma: 1 }, sen: [3, "v3-mamma-nio"], efter: "Hon skickade elva utropstecken. Du hörde dem genom telefonen." },
-        { k: "Nej, vi är båda nya", s: "Nej. Hon är ny och jag är nästan ny.", e: { E: 4 }, efter: "Hon skrev att det säkert ordnar sig. Hon skrev inget till Gun-Britt." },
+        { k: "Nej, vi är båda nya", s: "Nej. Hon är ny och jag är nästan ny.", e: { E: 4 }, efter: "Hon skrev att det säkert ordnar sig. Hon skrev inget till Berit." },
         { k: "Jag ringer i kväll", s: "Kan inte prata nu. Jag ringer i kväll!", e: { E: 1 }, sen: [2, "v3-mamma-vantade"], efter: "Hon satte sig vid telefonen. Det skrev hon inte." },
       ] },
     { id: "v3-tio-ar", fran: "Kvarnby Hiss", amne: "Det vi kom överens om", text: "Er förra säljare lovade oss gratis support i tio år. Det var muntligt, men vi skakade hand. Det gäller väl fortfarande?",
@@ -938,7 +977,7 @@ Object.assign(POST, {
         { k: "Du har inte sett det", s: "Du har inte sett det. Tack för att du inte berättade.", e: { L: 5, E: -2 }, efter: "Hon skrev att hon inte har skrivit det här mejlet heller." },
         { k: "Skriv ner det åt mig", s: "Kan jag få det på papper, med datum?", e: { E: -3 }, r: { juridik: 1 }, f: { skriftligt: 1 }, efter: "Det kom i ett brunt kuvert. Hon hade ritat en liten sol på det." },
       ] },
-    { id: "v3-kafet", fran: "Gunnar, Ekonomi", amne: "Kvittot på tolv kronor", om: (S) => S.gjort.kvitto === "bluff", text: "Tack för kvittot. Det är från ett kafé som stängde för tio år sedan. Har du möjlighet att berätta mer?",
+    { id: "v3-kafet", fran: "Gunnar, Ekonomi", amne: "Kvittot på tolv kronor", om: (S) => S.gjort.kvitto === "bluff", text: "Jag har haft ditt kvitto under lampan. Typsnittet är samma som i våra presentationer. Har du möjlighet att berätta mer?",
       val: [
         { k: "Jag hittade på det", s: "Det finns inget kvitto. Jag gjorde ett. Förlåt.", e: { F: -4, L: -4 }, r: { ekonomi: 1 }, f: { kvitto: "arligt" }, sen: [10, "v3-kostat"], efter: "Gunnar tackade och öppnade ett ärende. Han lät nästan glad." },
         { k: "Jag skickade fel kvitto", s: "Oj, då har jag blandat ihop två. Jag letar.", e: { L: 5, E: -2 }, r: { ekonomi: -1 }, sen: [10, "v3-kostat"], efter: "Han skrev att han väntar. Han har väntat på folk förut." },
@@ -954,7 +993,7 @@ Object.assign(POST, {
         { k: "Skriv att jag anmälde det själv", s: "Kan det stå att det var jag som anmälde det?", e: { E: -3 }, r: { ekonomi: 1 }, sen: [10, "v3-kostat"], efter: "Det står nu längst ner, i mindre stil." },
         { k: "Kan den heta något annat?", s: "Kan rutinen heta något annat?", e: { F: -1 }, sen: [10, "v3-kostat"], efter: "Den heter nu ditt efternamn. Med kolon och s." },
       ] },
-    { id: "v3-nojd-kund", fran: "Fanny, Marknad", amne: "Nöjd kund till i morgon!!", text: "Hej fina du! Jag behöver en nöjd kund till i morgon. De behöver inte veta om det. Har du någon som ser glad ut?",
+    { id: "v3-nojd-kund", fran: "Fanny, Marknad", amne: "Nöjd kund till i morgon!!", text: "Hej fina du! Jag behöver en nöjd kund till i morgon. En som finns, den här gången. De behöver inte veta om det. Har du någon som ser glad ut?",
       val: [
         { k: "Ta Sjöviks Gummi", s: "Ta Sjöviks Gummi! De är jättenöjda.", e: { F: 3, L: 5 }, r: { marknad: 1 }, sen: [3, "v3-nojd-med-vad"], efter: "Det blev en hel sida. Citatet var längre än något de har sagt till dig." },
         { k: "Jag frågar en på riktigt", s: "Ge mig till i morgon, så frågar jag en riktig.", e: { E: -5 }, sen: [2, "v3-det-fungerar-nu"], efter: "Fanny blev tyst. Hon hade aldrig testat det." },
@@ -998,21 +1037,21 @@ Object.assign(POST, {
         { k: "Boka in ”Chefens framtid”", s: "Lägg in ett möte på fredag: ”Chefens framtid”.", e: { E: 5, F: -2, L: 2 }, r: { it: 2, chef: -1 }, efter: "Tommy skrattade så att det hördes i ventilationen. Mötet är nu fullt." },
         { k: "Låt det vara", s: "Låt det vara. Han är nog bara nyfiken.", e: { F: 1, E: -3 }, efter: "Tommy svarade med en siffra. 41." },
       ] },
-    { id: "v3-parmen", fran: "Jonas", amne: "En pärm!", om: (S) => S.gjort.delegerat > 0 || S.gjort.rapport === "jonas", text: "Jag har börjat spara allt du skickar till mig i en pärm, så att inget försvinner. Med datum! Vill du ha ditt namn på ryggen?",
+    { id: "v3-parmen", fran: "Jonas", amne: "Pärmen är full!", om: (S) => S.gjort.delegerat > 0 || S.gjort.rapport === "jonas", text: "Den har två flikar. En för det du har gjort, och en för det du har bett mig göra. Den ena är lite tunn. Vill du titta innan någon annan gör det?",
       val: [
-        { k: "Ja, gör den fin", s: "Vad bra. Gör den gärna fin.", e: { E: 1 }, r: { jonas: 1 }, f: { v3_parm: "fin" }, efter: "Den är gul. Han har köpt flikar för egna pengar." },
+        { k: "Den är säkert bra", s: "Den är säkert jättebra. Tack, Jonas.", e: { E: 1 }, r: { jonas: 1 }, f: { v3_parm: "fin" }, efter: "Han ställde den med ryggen utåt. Ditt namn syns från hissen." },
         { k: "Släng den", s: "Det behövs inte. Du kan slänga den.", e: { E: -2 }, r: { jonas: -1 }, f: { v3_parm: "slang" }, efter: "Han slängde den. Han sparade innehållet, eftersom du bara hade sagt pärmen." },
-        { k: "Ta med det jag gjorde själv", s: "Lägg i det jag gjorde själv också, så blir det rättvist.", e: { E: -5, L: -2 }, r: { jonas: 1 }, f: { v3_parm: "rattvis" }, efter: "Ni satt i en timme. Din flik blev tunnare än du hade tänkt dig." },
+        { k: "Vi går igenom den ihop", s: "Jag kommer över. Vi går igenom den ihop.", e: { E: -5, L: -2 }, r: { jonas: 1 }, f: { v3_parm: "rattvis" }, efter: "Ni satt i en timme. Tre papper bytte flik. Alla åt samma håll." },
       ] },
     { id: "v3-aldrig-fragat", fran: "Jonas", amne: "Har jag gjort något?", om: (S) => !(S.gjort.delegerat > 0 || S.gjort.rapport === "jonas"), text: "Alla andra skickar saker till mig. Du har aldrig gjort det. Har jag gjort något fel?",
       val: [
         { k: "Nej, du har nog att göra", s: "Nej! Jag tyckte bara att du hade nog.", e: { F: -1 }, r: { jonas: 2 }, efter: "Han skrev ut mejlet. Det sitter på hans skärm." },
-        { k: "Då får du en sak nu", s: "Inte alls. Du kan få min lägesrapport!", e: { E: 5 }, r: { jonas: 1 }, f: { v3_parm: "fin" }, efter: "Han tackade och köpte en pärm." },
+        { k: "Då får du en sak nu", s: "Inte alls. Du kan få min lägesrapport!", e: { E: 5 }, r: { jonas: 1 }, f: { v3_parm: "fin" }, efter: "Han tackade. Den fick en egen flik." },
       ] },
-    { id: "v3-mamma-saljer", fran: "Mamma", amne: "En fråga bara", text: "Vad är det du säljer, egentligen? Jag sa datorer. Gun-Britt hade hört försäkringar.",
+    { id: "v3-mamma-saljer", fran: "Mamma", amne: "En fråga bara", text: "Vad är det du säljer, egentligen? Jag sa datorer. Berit hade hört försäkringar.",
       val: [
-        { k: "Säg datorer", s: "Säg datorer.", e: { L: 1, E: 1 }, efter: "Gun-Britt undrar om du kan titta på hennes." },
-        { k: "Jag vet inte riktigt", s: "Ska jag vara ärlig så vet jag inte riktigt.", e: { E: 5 }, r: { mamma: 1 }, efter: "Hon skrev att pappa aldrig heller förstod sitt jobb. Han var där i 34 år." },
+        { k: "Säg datorer", s: "Säg datorer.", e: { L: 1, E: 1 }, efter: "Berit undrar om du kan titta på hennes." },
+        { k: "Jag vet inte riktigt", s: "Ska jag vara ärlig så vet jag inte riktigt.", e: { E: 5 }, r: { mamma: 1 }, efter: "Hon skrev att hon säger datorer så länge. Hon la till ett hjärta." },
       ] },
   ],
   14: [
@@ -1200,10 +1239,10 @@ Object.assign(POST, {
     { id: "v4-klarar-han", fran: "Birgitta", amne: "Niklas", text: "Klarar han det? En rad räcker. Och han behöver inte veta att jag har frågat.",
       val: [
         { k: "Ja, om han får hjälp", s: "Ja, om någon hjälper honom. Det kan jag göra.", e: { F: 1, E: -6 }, r: { birgitta: 1 }, f: { niklas: "stottade", v4_gick_i_god: 1 }, efter: "Hon svarade: ”Då är det ert gemensamma problem.”" },
-        { k: "Inte än", s: "Nej. Inte än.", e: { F: 3 }, r: { bastisen: -1 }, f: { niklas: "undergravde" }, sen: [2, "v4-nagon-tycker"], efter: "Hon tackade. Det stod inget mer. Det var det som var obehagligt." },
+        { k: "Inte än", s: "Nej. Inte än.", e: { F: 3 }, r: { bastisen: -1 }, f: { niklas: "undergravde" }, sen: [2, "v4-nagon-tycker"], efter: "Hon tackade. Svaret kom så fort att hon måste ha haft det färdigt." },
         { k: "Fråga honom", s: "Det tycker jag att du ska fråga honom om.", e: { F: -3, E: 2 }, r: { birgitta: -1, bastisen: 1 }, efter: "Det dröjde en timme. Sedan skrev hon: ”Rimligt.”" },
       ] },
-    { id: "v4-mamma-rygg", fran: "Mamma", amne: "Äter du?", text: "Du lät trött i söndags. Gun-Britts son blev chef efter två år. Han har så ont i ryggen nu. Äter du frukost?",
+    { id: "v4-mamma-rygg", fran: "Mamma", amne: "Äter du?", text: "Du lät trött i söndags. Berits son har blivit chef. Han har så ont i ryggen nu. Äter du frukost?",
       val: [
         { k: "Ja", s: "Ja, varje dag!", e: { E: 1, L: 1 }, efter: "Hon frågade vad. Du skrev ”gröt”. Hon svarade: ”Mm.”" },
         { k: "Inte så ofta", s: "Inte så ofta, faktiskt.", e: { E: 5, F: -1 }, r: { mamma: 1 }, efter: "Det kom ett paket med havregryn. Till kontoret. Pernilla tog emot det." },
@@ -1552,7 +1591,7 @@ Object.assign(SENARE, {
       { k: "Tre räcker", s: "Ni är tre. Då räcker det med tre.", e: { F: 3, K: 450, L: -3 }, f: { v4_mejeriet: "trogna" }, efter: "De köpte tre. De har satt upp ditt kort bredvid telefonen, där bankens satt." },
       { k: "Fyra blir bra", s: "Fyra blir bra. Tack för att ni kom tillbaka!", e: { F: 3, K: 600 }, efter: "De köpte fyra. Den fjärde heter Reserv och har loggat in en gång." },
     ] },
-  "v4-efter-sondag": { fran: "Mamma", amne: "Tack för i söndags", text: "Tack för i söndags. Du somnade vid soppan. Gun-Britt sa att det var fint att se dig i verkligheten. Är du lycklig där?",
+  "v4-efter-sondag": { fran: "Mamma", amne: "Tack för i söndags", text: "Tack för i söndags. Du somnade vid soppan. Berit sa att det var fint att se dig i verkligheten. Är du lycklig där?",
     val: [
       { k: "Ja", s: "Ja! Det är bara mycket nu.", e: { E: -3, L: 2 }, efter: "Hon svarade: ”Så sa du om simskolan också.”" },
       { k: "Ibland", s: "Ibland. På fredagar efter fyra.", e: { E: 5 }, r: { mamma: 1 }, efter: "Hon ska börja ringa på fredagar efter fyra." },

@@ -83,3 +83,20 @@ Object.assign(MANUS, {
     { val: [["Får jag sparken?", { sag: ["sparken/du-sparken", vem("sparken")] }], ["Vad gjorde jag för fel?", { sag: ["sparken/du-fel", vem("fel")] }], ["Ni sa att ni ställer upp", { sag: ["sparken/du-sista", "sparken/p-sista"] }]] },
     "sparken/p-stolta", vem("lunch"), "sparken/b-slut"] };
 }
+
+// När Luften går över 85 börjar någon undra. Högst var tredje dag, i den här ordningen.
+const LUFT_MEJL = [
+  { id: "luft-1", fran: "Gunnar, Ekonomi", amne: "En siffra som svävar", text: "God dag. Jag har lagt ihop det du har rapporterat och det som har kommit in på kontot. Den ena siffran är mycket större. Den andra är riktig. Vilken ska jag använda?", val: [
+    { k: "Den riktiga. Skriv ner resten.", s: "Använd den riktiga. Resten var hoppfullt.", e: { F: -7, L: -24 }, r: { ekonomi: 1, chef: -1 }, efter: "Gunnar tackade. Chefen har bokat ett möte som heter ”Hopp”." },
+    { k: "Den större. Det är timing.", s: "Den större. Det är bara en fråga om timing.", e: { F: 3, L: 5 }, r: { ekonomi: -1 }, sen: [4, "luft-igen"], efter: "Gunnar skrev upp ordet timing. Han satte ett frågetecken efter." } ] },
+  { id: "luft-2", fran: "Birgitta", amne: "Dina kunder", text: "Jag ringde tre av dem. En fanns inte. En var ett gym. Den tredje sa att du verkade trevlig. Vad vill du att jag ska göra med det?", val: [
+    { k: "Ta bort dem, det blev fel", s: "Ta bort alla tre. Det är jag som har gjort fel.", e: { F: -6, L: -25 }, r: { birgitta: 1 }, efter: "Hon svarade: ”Bra.” Det var det längsta någon har fått." },
+    { k: "Gymmet är en lång process", s: "Gymmet är en lång process.", e: { F: 2, L: 6, E: -6 }, r: { birgitta: -1 }, sen: [3, "luft-igen"], efter: "Birgitta svarade inte. Hon har skrivit in sig på gymmet." } ] },
+  { id: "luft-3", fran: "Tommy, IT", amne: "Systemet säger ifrån", text: "Din pipeline är nu större än landets samlade marknad. Systemet har en spärr för det. Jag kan ta bort den. Eller så tar jag bort din pipeline. Båda tar en minut.", val: [
+    { k: "Ta bort pipelinen", s: "Ta bort det som inte finns.", e: { F: -8, L: -25 }, r: { it: 1 }, efter: "Tommy sa att systemet blev märkbart snabbare." },
+    { k: "Ta bort spärren", s: "Ta bort spärren. Vi tänker större än landet.", e: { F: 4, L: 6 }, f: { sparren: 1 }, sen: [3, "luft-igen"], efter: "Spärren är borta. Det var den sista." } ] },
+];
+Object.assign(SENARE, { "luft-igen": { fran: "Gunnar, Ekonomi", amne: "Jag har räknat en gång till", text: "Det blev samma sak. Jag är ledsen. Jag har bett internkontrollen att titta på det. Det är också jag. Jag är väldigt noggrann då.", val: [
+  { k: "Lägg korten på bordet", s: "Du har rätt. Jag går igenom det med dig i dag.", e: { F: -8, L: -25, E: -4 }, r: { ekonomi: 2 }, efter: "Ni satt i två timmar. Han bjöd på en skorpa. Den bokfördes." },
+  { k: "Be om mer tid", s: "Ge mig till kvartalsslutet.", e: { F: -6, L: 3 }, r: { ekonomi: -1 }, efter: "Han gav dig till kvartalsslutet. Han vet exakt när det är." },
+  { k: "Peka på Sassas siffror", s: "Har du tittat på Sassas siffror?", e: { F: -2 }, r: { stjarnan: -2, ekonomi: -1 }, efter: "Sassas siffror stämde. De har alltid stämt. Hon vet att du frågade." } ] } });

@@ -11,9 +11,9 @@ import { execFileSync } from "node:child_process";
 
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), ut = path.join(rot, "ljud");
 const filer = fs.readdirSync(path.join(rot, "innehall")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b)).map((f) => fs.readFileSync(path.join(rot, "innehall", f), "utf8"));
-const { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER, IN_ROSTER, EXTRA_POST, HJALP, HJALP_POST } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER, IN_ROSTER, EXTRA_POST, HJALP, HJALP_POST: typeof HJALP_POST === 'undefined' ? {} : HJALP_POST };")();
+const { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER, IN_ROSTER, EXTRA_POST, LUFT_MEJL, HJALP, HJALP_POST } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER, IN_ROSTER, EXTRA_POST, LUFT_MEJL, HJALP, HJALP_POST: typeof HJALP_POST === 'undefined' ? {} : HJALP_POST };")();
 // Mejlen och fikasamtalen läses upp av den som har skrivit eller säger dem
-for (const m of [...Object.values(POST), ...Object.values(EXTRA_POST)].flat()) if (FRAN[m.fran] && m.id) MANUS["mejl/" + m.id] = [FRAN[m.fran], m.text];
+for (const m of [...Object.values(POST), ...Object.values(EXTRA_POST), LUFT_MEJL].flat()) if (FRAN[m.fran] && m.id) MANUS["mejl/" + m.id] = [FRAN[m.fran], m.text];
 for (const k in SENARE) if (FRAN[SENARE[k].fran]) MANUS["mejl/" + (SENARE[k].id || "sen-" + k)] = [FRAN[SENARE[k].fran], SENARE[k].text];
 for (const m of [...Object.values(POST), ...Object.values(HJALP_POST)].flat()) if (m.hjalp && FRAN[m.fran]) { const id = m.id || m.hjalp, h = HJALP[m.hjalp]; MANUS["mejl/" + id] = [FRAN[m.fran], m.text]; MANUS[`hjalp/${m.hjalp}-bra`] = [FRAN[m.fran], h.bra]; MANUS[`hjalp/${m.hjalp}-daligt`] = [FRAN[m.fran], h.daligt]; }
 for (const p in FIKA) FIKA[p].samtal.forEach((x, i) => { MANUS[`fika/${p}-${i}`] = [p, x.text]; x.val.forEach((v, j) => { MANUS[`fika/${p}-${i}-${j}`] = [p, v.text]; }); });
