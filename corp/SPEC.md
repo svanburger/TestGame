@@ -417,3 +417,5 @@ skrivs. **[A]**
 - **Statistiken** räknar bara antal: start, varje dag och varje slut. Läs den i Supabase med `select * from corp_oversikt;`. **[F]**
 - **Ditt cv** visas i slutet: alla försök med titel, tid, hur det gick och summa. Bara den som spelar ser det. Den som börjar om från pausmenyn ”Kom inte tillbaka”. Det följer med till andra enheter med koden. **[F]**
 - **Namnen är unika** bland superstjärnorna. Den som var först har namnet, och en ny spelare får välja ett annat eller hämta sitt spel med koden. Svarar inte databasen släpps man in ändå. **[F]**
+- **Raden under ett besvarat mejl** (vad som hände sedan) läses upp av berättaren. Inget nytt kommer medan den läses, och man går inte hem förrän den är klar. Nyckeln räknas ut ur texten, se `efterNyckel` i `innehall/grund.js`. **[F]**
+- **Under ett besök** går det att stänga fönstret man har öppet, men inget annat. **[F]**

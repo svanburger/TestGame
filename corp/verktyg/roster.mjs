@@ -11,12 +11,19 @@ import { execFileSync } from "node:child_process";
 
 const rot = path.dirname(path.dirname(new URL(import.meta.url).pathname)), ut = path.join(rot, "ljud");
 const filer = fs.readdirSync(path.join(rot, "innehall")).sort((a, b) => (b === "grund.js") - (a === "grund.js") || a.localeCompare(b)).map((f) => fs.readFileSync(path.join(rot, "innehall", f), "utf8"));
-const { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER, IN_ROSTER, EXTRA_POST, LUFT_MEJL, HJALP, HJALP_POST } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER, IN_ROSTER, EXTRA_POST, LUFT_MEJL, HJALP, HJALP_POST: typeof HJALP_POST === 'undefined' ? {} : HJALP_POST };")();
+const { TJANST, HANNINTE, efterNyckel, MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER, IN_ROSTER, EXTRA_POST, LUFT_MEJL, HJALP, HJALP_POST } = new Function(fs.readFileSync(path.join(rot, "manus.js"), "utf8") + ";" + filer.join("\n;") + ";return { MANUS, POST, SENARE, FIKA, FRAN, KUND_ROSTER: typeof KUND_ROSTER === 'undefined' ? {} : KUND_ROSTER, IN_ROSTER, EXTRA_POST, LUFT_MEJL, HJALP, TJANST, HANNINTE, efterNyckel, HJALP_POST: typeof HJALP_POST === 'undefined' ? {} : HJALP_POST };")();
 // Mejlen och fikasamtalen läses upp av den som har skrivit eller säger dem
 for (const m of [...Object.values(POST), ...Object.values(EXTRA_POST), LUFT_MEJL].flat()) if (FRAN[m.fran] && m.id) MANUS["mejl/" + m.id] = [FRAN[m.fran], m.text];
 for (const k in SENARE) if (FRAN[SENARE[k].fran]) MANUS["mejl/" + (SENARE[k].id || "sen-" + k)] = [FRAN[SENARE[k].fran], SENARE[k].text];
 for (const m of [...Object.values(POST), ...Object.values(HJALP_POST)].flat()) if (m.hjalp && FRAN[m.fran]) { const id = m.id || m.hjalp, h = HJALP[m.hjalp]; MANUS["mejl/" + id] = [FRAN[m.fran], m.text]; MANUS[`hjalp/${m.hjalp}-bra`] = [FRAN[m.fran], h.bra]; MANUS[`hjalp/${m.hjalp}-daligt`] = [FRAN[m.fran], h.daligt]; }
 for (const p in FIKA) FIKA[p].samtal.forEach((x, i) => { MANUS[`fika/${p}-${i}`] = [p, x.text]; x.val.forEach((v, j) => { MANUS[`fika/${p}-${i}-${j}`] = [p, v.text]; }); });
+// Det som hände efter svaret, i berättarens röst. EFTER säger vilken vecka raden hör till: efter=1,2 väljer de veckorna.
+const EFTER = {}, efter = (text, v) => { const k = efterNyckel(text); MANUS[k] = ["berattare", text.replace(/<[^>]*>/g, "")]; EFTER[k] = Math.min(EFTER[k] || 9, v); };
+const efterI = (m, v) => { for (const x of [...(m.val || []), m.tyst || {}]) if (x.efter) efter(x.efter, v); };
+efter(HANNINTE, 1); for (const n in TJANST) efter(TJANST[n][0], 1);
+for (const lista of [POST, EXTRA_POST]) for (const d in lista) for (const m of lista[d]) efterI(m, Math.ceil(d / 5));
+for (const k in SENARE) { const f = filer.findIndex((t) => t.includes(`"${k}": {`) && /Object\.assign\(SENARE/.test(t)), v = k.match(/^v(\d)/)?.[1]; efterI(SENARE[k], +v || (f < 0 ? 1 : 3)); }
+for (const m of [LUFT_MEJL].flat()) efterI(m, 3);
 const API = "https://api.elevenlabs.io/v1/", nyckel = process.env.ELEVENLABS_API_KEY || "satts-av-proxyn";
 
 // Röst och regi för varje roll
@@ -138,9 +145,9 @@ async function kolla(k) {
   const hort = (await s.json()).text; if (ord(hort) !== ord(MANUS[k][1])) console.log(`${k}\n   text: ${MANUS[k][1]}\n   hört: ${hort}`);
 }
 
-// del kan också vara roll=chef,pernilla. tak är högsta antal krediter för körningen.
-const [vad, del = "", tak = "3000"] = process.argv.slice(2), bara = del.startsWith("roll=") && del.slice(5).split(",");
-const valda = (k) => bara ? bara.includes(MANUS[k][0]) : k.startsWith(del);
+// del kan också vara roll=chef,pernilla eller efter=1,2 (raderna under mejlen, per vecka). tak är högsta antal krediter för körningen.
+const [vad, del = "", tak = "3000"] = process.argv.slice(2), veckor = del.startsWith("efter=") && del.slice(6).split(",").map(Number), bara = del.startsWith("roll=") && del.slice(5).split(",");
+const valda = (k) => veckor ? veckor.includes(EFTER[k]) : bara ? bara.includes(MANUS[k][0]) : k.startsWith(del);
 if (vad === "nycklar") { fs.writeSync(1, JSON.stringify(alla.filter((k) => fs.existsSync(fil(k))))); process.exit(); }
 if (vad === "kolla") { await flera(alla.filter((k) => valda(k) && fs.existsSync(fil(k))), 4, kolla); }
 else {

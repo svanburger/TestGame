@@ -15,3 +15,6 @@ Object.assign(SIGNATUR, {
   "Leila, Juridik": ["Med reservation", "Det här mejlet innebär inget åtagande."], "Tommy, IT": ["Mvh", "IT · Jag är hela avdelningen"], "Fanny, Marknad": ["Kram", "Marknad · Vi berättar din historia"],
   "Adrian, konsult": ["Bästa hälsningar", "Associate · Faktureras per påbörjat mejl"], "Mamma": ["Kram", ""],
 });
+// Det som hände efter ett svar läses upp av berättaren. Nyckeln räknas fram ur texten, så en ändrad text får aldrig den gamla rösten.
+const HANNINTE = "Du hann inte svara. Det syns att du har läst.";
+const efterNyckel = (text) => { let h = 5381; for (const b of text) h = (h * 33 ^ b.codePointAt(0)) >>> 0; return "efter/" + h.toString(36); };

@@ -96,11 +96,11 @@ function fokusTick(dt) {
 }
 function svaraVal(m, i) {
   if (m.klar) return;
-  const v = i < 0 ? { e: { F: -2 }, efter: "Du hann inte svara. Det syns att du har läst.", ...m.tyst } : m.val[i];
+  const v = i < 0 ? { e: { F: -2 }, efter: HANNINTE, ...m.tyst } : m.val[i];
   tystRost(); m.klar = i < 0 ? "tyst" : "val"; m.svar = v.s || ""; m.efter = v.efter || ""; nyssKlar = true; if (m !== paborjat) kostaOvertid();
   dagens[m.klar] = (dagens[m.klar] || 0) + 1; S.tid += .6; document.body.classList.remove("fokus");
   if (i >= 0 && v.e?.E === undefined) andra({ E: -1 });
-  i < 0 ? LJUD.dalig() : LJUD.pling(); utfall(v); ritaFonster(); visaIkoner();
+  i < 0 ? LJUD.dalig() : LJUD.pling(); utfall(v); ritaFonster(); visaIkoner(); if (m.efter) lasUpp(efterNyckel(m.efter));
 }
 const ritaBeslut = (m, i) => m.las > 0 || m.las === undefined ? '<div class="beslut vantar">…</div>'
   : `<div class="beslut"><div class="tid"><i style="width:${m.kvar / m.tot * 100}%"></i></div>${m.val.map((v, j) => `<button type="button" data-svar="${j}" data-m="${i}">${v.k}</button>`).join("")}</div>`;

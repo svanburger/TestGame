@@ -327,7 +327,7 @@ function mejlVal(i, hur) {
     else andra({ F: -3 });
   }
   document.body.classList.remove("fokus"); hur === "latsas" ? LJUD.bra() : LJUD.pling();
-  ritaFonster(); visaIkoner();
+  ritaFonster(); visaIkoner(); if (hur === "tjanst") lasUpp(efterNyckel(m.efter));
 }
 // ---------- hjälpa kollegor ----------
 // Den man har hjälpt är skyldig en tjänst och kan ta ett mejl åt en, en gång per hjälp.
@@ -507,7 +507,8 @@ function pokerVal(v) {
   ritaFonster();
 }
 $("fonster").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b || upptagen || paus) return; const d = b.dataset;
+  const b = e.target.closest("button"); if (!b || paus) return; const d = b.dataset;
+  if (upptagen) { if ("stang" in d && !last_()) { LJUD.pling(); stang(); } return; }   // Mitt i ett besök går det bara att stänga
   if (d.svar) return svaraVal(S.mejl[d.m], +d.svar);
   if (last_() && !d.hur) { const x = $("fonster").querySelector(".beslut"); x?.classList.remove("skaka"); x?.offsetWidth; x?.classList.add("skaka"); return; }   // Man måste svara
   if ("affar" in d) { oppenAffar = d.affar || null; affarSvar = null; LJUD.pling(); $("fonster").querySelector(".inne").scrollTop = 0; return ritaFonster(); }
@@ -575,7 +576,7 @@ function tick(dt) {
   pulsen(dt);
   if (S.overtid) {
     // Man går hem av sig själv, men aldrig mitt i något
-    if (skrivs()) return;
+    if (skrivs() || laser?.startsWith("efter/")) return;   // Berättaren får tala till punkt
     hemOm -= dt; $("hem-knapp").textContent = `Gå hem (${Math.max(1, Math.ceil(hemOm))})`; if (hemOm <= 0) dagSlut?.();
     return;
   }
@@ -583,7 +584,7 @@ function tick(dt) {
   S.tid += dt; orord += dt; ogonblick(dt);
   visaTid();
   // En sak i taget, och aldrig direkt efter något annat
-  lugn -= dt;
+  lugn -= dt; if (laser?.startsWith("efter/")) lugn = Math.max(lugn, .8);   // Ingen avbryter berättaren
   // Håller man på med något kommer högst en ny sak under tiden
   const sak = mittI() ? (oppet === "mejl" ? valt : oppet) : null;
   if (sak !== pagaende || !sak) { pagaende = sak; underTiden = 0; }
