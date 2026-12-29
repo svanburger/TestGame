@@ -69,7 +69,7 @@ def dag(namn,staplar,marke=True,delning=False):
       for c in t: D.text((xx,yy*W/1920),c,font=F,fill=styrka,anchor='ls'); xx+=F.getlength(c)+sp
   if marke: text('Corporate Accounts',904,44 if delning else 40,'InterDisplay-SemiBold.otf',255 if delning else 215,-.008)
   if delning:
-    for i,rad in enumerate(('Din företrädare har gått vidare.','Välkommen in, superstjärna.')): text(rad,944+i*31,23,'Inter-Medium.otf',235,.004)
+    for i,rad in enumerate(('Din föregångare har gått vidare.','Välkommen in, superstjärna.')): text(rad,944+i*31,23,'Inter-Medium.otf',235,.004)
   elif marke: text(SLOGAN,946,26,'Inter-Medium.otf',205,.008)
   a=np.asarray(lager).astype(np.float32)[...,None]/255; im=im*(1-a)+np.array([.97,.98,.99] if delning else [.86,.885,.90])*a
   im+=(np.random.default_rng(1).random((H,W,1))-.5)*.008
