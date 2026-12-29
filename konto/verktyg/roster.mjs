@@ -68,7 +68,8 @@ const REGI = {
   "fre/hogst": "thrilled, booming, confident", "v2/lysande-chef": "delighted", "v2/folja": "delighted, self-satisfied",
 };
 // Så sägs repliken, när det som står i rutan läses konstigt
-const UTTAL = {  "sparken/k-c1": "Super-stjärna! Du vågar tänka större. Du vågar tänka utanför huset. Det är precis det vi letar efter.",
+const UTTAL = {
+  "mejl/v5-skrivaren": "Någon skrev ut en lista som heter Slutlig två, klockan tolv över sju, och hämtade den aldrig. Den ligger här hos mig. Jag har inte läst den. Vill du ha den?",  "sparken/k-c1": "Super-stjärna! Du vågar tänka större. Du vågar tänka utanför huset. Det är precis det vi letar efter.",
  "v2/jonas-med": "Hej, jag är också med på mötet.", "fre/b-hogst": "Det … skulle vår hjälte inte ha sagt." };
 // Nya roller. Får sitt id när rösten är godkänd och skapad. Beskrivningen är prompten till röstverktyget.
 Object.assign(KUND_ROSTER, IN_ROSTER); for (const n of [2, 3, 4]) KUND_ROSTER["evert" + n] = IN_ROSTER.evert;
