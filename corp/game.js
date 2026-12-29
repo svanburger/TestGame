@@ -579,7 +579,7 @@ function tick(dt) {
   if (S.overtid) {
     // Man går hem av sig själv, men aldrig mitt i något
     if (skrivs() || laser) return;   // Den som pratar får tala till punkt
-    hemOm -= dt; $("hem-knapp").textContent = `Gå hem (${Math.max(1, Math.ceil(hemOm))})`; if (hemOm <= 0) dagSlut?.();
+    hemOm -= dt; $("hem-knapp").textContent = `${hemOrd()} (${Math.max(1, Math.ceil(hemOm))})`; if (hemOm <= 0) dagSlut?.();
     return;
   }
   if (S.natt) return natten(dt);
@@ -649,8 +649,8 @@ function visaTid() {
 function arbetsdagenSlut() {
   const sc = schema.findIndex((x) => x.scen); if (sc >= 0) return void schema.splice(sc, 1)[0].gor();   // Det viktiga hinner alltid hända
   S.overtid = true; paborjat = oppet === "mejl" ? valt : null; hemOm = hemTid(); schema = []; lampan(false); LJUD.start();
-  $("hem-knapp").classList.add("nu"); $("hem-knapp").textContent = "Gå hem";
-  notis("<b>Arbetsdagen är slut</b>Gör klart det du håller på med. Börjar du på något nytt kostar det energi.", "varning", 6000);
+  $("hem-knapp").classList.add("nu"); $("hem-knapp").textContent = hemOrd();
+  notis((MOTEN[S.dag] ? "<b>Mötet börjar</b>" : "<b>Arbetsdagen är slut</b>") + "Gör klart det du håller på med. Börjar du på något nytt kostar det energi.", "varning", 6000);
 }
 // Chefen har tunga steg och kommer från vänster. Pernilla har klackar och kommer från höger.
 const BESOK = {
@@ -689,6 +689,9 @@ function dagensPost() {
   const t = teamResultat(); if (t) nya.push(t);
   return nya.filter((m) => m && (!m.om || m.om(S)) && !borta(m)).map((m) => ({ ...m }));
 }
+// Fredagsmötet är klockan 17, när arbetsdagen är slut. Man får veta det på morgonen.
+const MOTEN = { 5: ["Forecastmöte i dag 17.00", "Ha en siffra med dig. Någon."], 10: ["Forecastmöte i dag 17.00", "Ta med samma siffra som sist, fast större."], 15: ["Månadsmöte i dag 17.00", "Kameran ska vara på. Du också."], 20: ["Forecastmöte i dag 17.00", "Niklas leder. Han har övat."], 30: ["Styrelsen i dag 17.00", "Du behöver inte förbereda dig. Det har de gjort."] };
+const hemOrd = () => MOTEN[S.dag] ? "Till mötet" : "Gå hem";
 async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   const plan = DAGPLAN[S.dag] || {}; chef ||= !!plan.chef; hr ||= !!plan.hr;
   const sen = (n) => moteSen && SCENER[n]?.plats === "mote";
@@ -701,7 +704,7 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   I.dag = Math.min(I.langst, grund + perSak * (nya.length + affarer.length + vantar + scener.length + !!rapportDag(S.dag) + (S.dag === 2) + chef + hr));
   await gar(); S.arbetar = true; S.tid = 0; orord = 0; S.overtid = false; lugn = 0; haglat = 0; underTiden = 0; dagens = { F: S.F, L: S.L, E: S.E, K: S.konto, S: S.salt }; S.natt = null;
   S.fikaKvar = V.fika; S.lektKvar = V.lektioner; fikar = null; affarSvar = null; oppenAffar = null; introOppen = -1; nastaOgon = slump(6, 14);
-  $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
+  $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = MOTEN[S.dag] ? "Till mötet" : "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
   crmTryckt = false; nyRapport(); hjalp = null; robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
   // Dialogerna svalnar av sig själva, så knappen går att trycka på igen
   if (S.dag % 2) crm.forEach((r, i) => { if (r[1] === "Dialog pågår") r[1] = ringda[i] || CRM[i][1]; });
@@ -720,6 +723,7 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   if (hr) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn("pernilla") });
   // Dagar utan besök kan det ändå gå någon i korridoren
   if (S.dag > 2 && !chef && !hr && Math.random() < .5) schema.push({ vid: I.dag * slump(.2, .8), besok: true, gor: () => tittarIn(Math.random() < .5 ? "chef" : "pernilla", true) });
+  if (MOTEN[S.dag]) schema.push({ vid: 0, rapport: true, gor: () => { LJUD.pling(); notis(`<b>📅 ${MOTEN[S.dag][0]}</b>${MOTEN[S.dag][1]}`, "", 7000); } });
   schema.sort((a, b) => a.vid - b.vid);
   visaIkoner(); $("hem-knapp").hidden = false; landa(); if (S.dag === 1) visaRunt();
   kontoret(true); await new Promise((klar) => dagSlut = klar); kontoret(false); dagSlut = null;
@@ -756,7 +760,7 @@ function kvall(obesvarade) {
   $("skarm").hidden = false; tona(false);
   return new Promise((klar) => { const k = $("skarm").querySelector("button"); k.focus({ preventScroll: true }); k.onclick = async () => { k.disabled = true; await tona(true); $("skarm").hidden = true; klar(); }; });
 }
-$("hem-knapp").addEventListener("click", () => { if (upptagen || S.natt) return; if (!S.overtid && S.dag > 1 && Math.random() < I.nej) vagras(); else dagSlut?.(); });
+$("hem-knapp").addEventListener("click", () => { if (upptagen || S.natt) return; if (!S.overtid && S.dag > 1 && !MOTEN[S.dag] && Math.random() < I.nej) vagras(); else dagSlut?.(); });
 
 // ---------- fredagsmötet: videosamtal med hela teamet ----------
 // Den som pratar syns stort, alla syns i raden. Dima N. har aldrig kameran på.
@@ -765,6 +769,7 @@ const ruta = (v) => UTSEENDE[v] ? ritaFigur(v) : `<i class="kamera-av">${esc((v 
 const deltagare = (v) => v === "du" ? S.namn : NAMN[v];
 async function startaMote(titel = "Fredagsforecast", vilka = DELTAR) {
   if (!vilka.includes("du")) vilka = [...vilka, "du"];
+  if (MOTEN[S.dag] && !S.arbetar) $("klocka").textContent = "fre 17.00";
   await gar(); $("mote").style.setProperty("--mote-topp", $("list").offsetHeight + "px"); $("mote").innerHTML = `<div class="ansluter">Ansluter till ${titel} …</div>`; $("mote").hidden = false; fx("mote", LJUD.ring); await vanta(1100);
   $("mote").innerHTML = `<div class="raden" style="--n:${vilka.length}">${vilka.map((v) => `<figure data-vem="${v}">${ruta(v)}<figcaption>${esc(deltagare(v))}</figcaption></figure>`).join("")}</div><figure class="scen"></figure><span class="inspelning">Spelas in</span>`;
   S.mote = true; $("mote").dataset.scen = ""; talare(vilka[0]); $("mote").classList.remove("pratar"); LJUD.bra();

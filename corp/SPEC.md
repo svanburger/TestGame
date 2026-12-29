@@ -420,3 +420,4 @@ skrivs. **[A]**
 - **Raden under ett besvarat mejl** (vad som hände sedan) läses upp av berättaren. Inget nytt kommer medan den läses, och man går inte hem förrän den är klar. Nyckeln räknas ut ur texten, se `efterNyckel` i `innehall/grund.js`. **[F]**
 - **Under ett besök** går det att stänga fönstret man har öppet, men inget annat. **[F]**
 - **När man måste tänka** (lektioner, hjälp till kollegor, en öppen affär, Rapporten, en fika) går klockan i en femtedels fart, och ingen kliver in i lektioner, affärer och fikor. Efter klockan 17 får man 45 sekunder i stället för 20. **[F]**
+- **Fredagsmötet är klockan 17**, efter arbetsdagen. Det står i en notis på morgonen, och knappen heter då ”Till mötet” i stället för ”Gå hem”. **[F]**
