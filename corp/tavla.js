@@ -41,7 +41,7 @@ function ritaTavla(d, alla) {
   const el = $("tavla"); if (!el || !Array.isArray(d?.rader)) return;
   const visa = alla ? d.rader : d.rader.filter((r) => r.plats <= TAVLA.rader || r.jag || r.plats === d.antal); let forra = 0;
   el.innerHTML = `<h2>Superstjärnor</h2><ol>${visa.map((r) => { const glapp = r.plats > forra + 1 ? '<li class="glapp">⋯</li>' : ""; forra = r.plats; return glapp + tavlaRad(r, d.antal); }).join("")}<li class="struken"><i></i><b>Föregångaren<small>Har gått vidare</small></b><em></em></li></ol>${!alla && d.rader.length > visa.length ? '<button type="button" class="lank">Visa fler</button>' : ""}`;
-  el.hidden = false; $("tavlatext").hidden = false; const fler = el.querySelector("button"); if (fler) fler.onclick = () => ritaTavla(d, true);
+  el.hidden = false; const fler = el.querySelector("button"); if (fler) fler.onclick = () => ritaTavla(d, true);
 }
 // Det senaste som hämtades visas direkt, och byts ut när det nya har kommit
 async function hangUppTavlan() {
