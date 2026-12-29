@@ -148,7 +148,7 @@ function sald(namn, varde, prov, antal) {
 
 // ---------- fikarummet ----------
 let fikar = null;
-const FIKAROLL = { pernilla: "HR", chef: "Chefen", stjarnan: "Account Executive, 11 år", bastisen: "Account Executive, 4 år", vidar: "Account Executive, 7 år", dimman: "Senior Something, 14 år", jonas: "Account Executive", elsa: "Praktikant", birgitta: "Divisionschef", vd: "Vd", ekonomi: "Ekonomi", juridik: "Juridik", it: "IT", marknad: "Marknad", konsult: "Konsult" };
+const FIKAROLL = { pernilla: "HR", chef: "Chefen", stjarnan: "Account Executive i 11 år", bastisen: "Account Executive i 4 år", vidar: "Account Executive i 7 år", dimman: "Senior Something i 14 år", jonas: "Account Executive", elsa: "Praktikant", birgitta: "Divisionschef", vd: "Vd", ekonomi: "Ekonomi", juridik: "Juridik", it: "IT", marknad: "Marknad", konsult: "Konsult" };
 const FIKAFRAN = { ekonomi: 2, juridik: 3, it: 2, marknad: 2, elsa: 11, birgitta: 13, konsult: 17, vd: 26, vidar: 2, jonas: 2, stjarnan: 2, bastisen: 2 };
 const niva = (p) => { const r = S.rel[p]; return r <= -3 ? 0 : r < 0 ? 1 : r < 2 ? 2 : r < 4 ? 3 : 4; };
 const fikaSamtal = (p) => FIKA[p]?.samtal.findIndex((s, i) => !S.fikat[p + i] && S.dag >= s.fran && S.dag <= s.till && (!s.om || s.om(S)));
