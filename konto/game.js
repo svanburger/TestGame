@@ -34,9 +34,9 @@ const INSTALLNINGAR = {
   hagelMest: 4,        // Så många extra saker kan inaktiviteten ge per dag
   hrKollar: .45,       // Hur ofta HR kommer och ser efter om man lever (första gången alltid)
   start: { F: 55, L: 0, E: 75 },   // Förtroende, Luft, Energi
-  natt: 30,            // Energi man får tillbaka varje natt
+  natt: 34,            // Energi man får tillbaka varje natt
   // Så mycket förtroende försvinner varje natt, vecka för vecka. Ingen minns gårdagen.
-  glom: [0, 1, 4, 5, 6, 7, 7],
+  glom: [0, 2, 4, 5, 6, 6, 6],
   provision: 240,      // För varje licens man säljer genom att ringa i Tratten. Räcker en bit på hyran.
   konto: 4200, lon: 6000, tarta: 340, hyra: 12500,
   lasfart: 26,         // Millisekunder per bokstav i pratrutan
@@ -121,11 +121,11 @@ function visaMatare() { for (const k in MATARE) { $("m" + k).querySelector("i").
 function andra(o) {
   for (const k in o) {
     // Ju högre förtroende man har, desto mindre imponerar man
-    const plus = k === "F" && o[k] > 0 ? Math.ceil(o[k] * (S.F > 85 ? .25 : S.F > 70 ? .5 : 1)) : o[k];
+    const plus = k === "F" && o[k] > 0 ? o[k] * (S.F > 85 ? .08 : S.F > 72 ? .2 : S.F > 58 ? .45 : 1) : o[k];
     const nytt = Math.max(0, Math.min(100, S[k] + plus)), d = nytt - S[k]; S[k] = nytt;
     if (!d) continue;
     $("m" + k).querySelector("em")?.remove();
-    $("m" + k).insertAdjacentHTML("beforeend", `<em>${d > 0 ? "+" : "−"}${Math.abs(d)}</em>`);
+    if (Math.abs(d) >= .5) $("m" + k).insertAdjacentHTML("beforeend", `<em>${d > 0 ? "+" : "−"}${Math.round(Math.abs(d))}</em>`);
   }
   visaMatare();
 }
@@ -252,6 +252,7 @@ const PROGRAM = {
   jobb: { namn: "Lediga jobb", kort: "Jobb", ikon: "🔎", fran: 2, rita: () => jobben().map(([n, t, slut], i) => `<div class="brev"><h3>${n}</h3><p>${t}</p><button class="knapp" data-sok="${i}" ${i === 2 || slut || S.sagt.jobbsajt ? "disabled" : ""}>${i === 2 || slut ? "Tillsatt" : "Ansök"}</button></div>`).join("") },
   poker: { namn: "Kort & Klöver", kort: "Poker", ikon: "🃏", fran: 3, rita: ritaPoker },
 };
+const rapportDag = (d) => RAPPORTER[d] || (typeof RAPPORTER_FLER === "undefined" ? undefined : RAPPORTER_FLER[d]);
 const jobben = () => [...JOBBEN, ...(typeof JOBBEN_FLER === "undefined" ? [] : JOBBEN_FLER.filter((x) => x.fran <= S.dag).map((x) => [x.namn, x.text, x.tillsatt || /^(Chef|Fyrvaktare)/.test(x.namn)]))];
 const marke = (k) => k === "mejl" ? ogjorda().length : k === "rapporten" ? rapport && "!" : k === "affarer" ? antalAffarer() : k === "intro" ? INTRO().filter((x, i) => x.dag <= S.dag && !S.intro[i]).length : 0;
 function visaIkoner() {
@@ -444,7 +445,7 @@ async function crmVal(v) {
 // Summan ska bli det chefen redan har sagt. Man väljer vems siffra man höjer.
 let rapport = null;
 function nyRapport() {
-  const r = RAPPORTER[S.dag]; if (!r) { rapport = null; return; }
+  const r = rapportDag(S.dag); if (!r) { rapport = null; return; }
   const rader = [["Sassa", 4], ["Niklas", 3], ["Jonas", 1], [S.namn === "Du" ? "Du" : S.namn, S.affarer[0]?.v || 0, true], ["Övrigt", 0]].map(([n, v, jag]) => ({ n, v, fran: v, jag }));
   rapport = { ...r, rader, mal: rader.reduce((s, x) => s + x.v, 0) + r.saknas };
 }
@@ -686,7 +687,7 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   flerKunder(); const nya = dagensPost(), scener = [...(plan.mitt || []), ...(S.dag === 28 && (S.salt > 1 || S.titel > 1 || S.F > 65) ? ["erbjudandet"] : []), ...(S.dag === 27 && Math.max(S.rel.elsa, S.rel.stjarnan) >= 2 ? ["eget"] : [])].filter((n) => SCENER[n] && (!SCENER[n].om || SCENER[n].om(S)));
   const affarer = AFFARER.filter((a) => a.fran <= S.dag && !S.aff[a.id] && (!a.om || a.om(S))).slice(0, 3), vantar = Object.keys(S.aff).filter((k) => affaren(k) && affarKlar(k)).length;
   const [grund, perSak] = I.dagslangd;
-  I.dag = Math.min(I.langst, grund + perSak * (nya.length + affarer.length + vantar + scener.length + !!RAPPORTER[S.dag] + (S.dag === 2) + chef + hr));
+  I.dag = Math.min(I.langst, grund + perSak * (nya.length + affarer.length + vantar + scener.length + !!rapportDag(S.dag) + (S.dag === 2) + chef + hr));
   await gar(); S.arbetar = true; S.tid = 0; orord = 0; S.overtid = false; lugn = 0; haglat = 0; underTiden = 0; dagens = { F: S.F, L: S.L, E: S.E, K: S.konto, S: S.salt }; S.natt = null;
   S.fikaKvar = V.fika; S.lektKvar = V.lektioner; fikar = null; affarSvar = null; oppenAffar = null; introOppen = -1; nastaOgon = slump(6, 14);
   $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();

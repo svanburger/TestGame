@@ -31,7 +31,7 @@ export const EFFEKTER = {
 };
 const fil = (k) => path.join(ut, "fx-" + k + ".mp3"), [vad, del = ""] = process.argv.slice(2);
 const saknas = Object.keys(EFFEKTER).filter((k) => k.startsWith(del) && !fs.existsSync(fil(k)));
-if (vad !== "kor") { for (const k of saknas) console.log(`${k} (${EFFEKTER[k][1]} s): ${EFFEKTER[k][0]}\n   ${EFFEKTER[k][2]}`); console.log(`${saknas.length} saknas, ${saknas.reduce((a, k) => a + EFFEKTER[k][1], 0)} sekunder`); }
+if (vad === "underlag") console.log(JSON.stringify(EFFEKTER)); else if (vad !== "kor") { for (const k of saknas) console.log(`${k} (${EFFEKTER[k][1]} s): ${EFFEKTER[k][0]}\n   ${EFFEKTER[k][2]}`); console.log(`${saknas.length} saknas, ${saknas.reduce((a, k) => a + EFFEKTER[k][1], 0)} sekunder`); }
 else for (const k of saknas) {
   const [, s, text, loop] = EFFEKTER[k];
   const r = await fetch("https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128", { method: "POST", headers: { "content-type": "application/json", "xi-api-key": nyckel }, body: JSON.stringify({ text, duration_seconds: s, prompt_influence: .6, model_id: "eleven_text_to_sound_v2", ...(loop ? { loop: true } : {}) }) });

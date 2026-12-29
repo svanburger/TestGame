@@ -7,8 +7,13 @@ affärer, delegerar allt som går att delegera och rör musen för att inte bli
 gul. Målet är att bli befordrad innan bubblan spricker. Lyckas man börjar
 samma sak om, en nivå upp.
 
-> **Status:** Idé. **En prototyp av vecka 1 och 2 finns** i `konto/`, med
-> textrutor men utan röster. Den ska testas innan resten byggs (se avsnitt 11).
+> **Status (29 december 2026):** Spelet är byggt för sex veckor, 30 dagar, med
+> tolv slut. Innehållet ligger i `innehall/`, motorn i `varld.js` och `game.js`,
+> och tonen, personerna och formaten beskrivs i `VARLDEN.md`. Vecka 1 och 2 har
+> delvis röster. Resten väntar på att Andreas godkänner prompterna. Kör
+> `node konto/verktyg/innehall.mjs` efter ändringar i texten.
+> `verktyg/roster.mjs` och `verktyg/effekter.mjs` visar och läser in röster och
+> ljud, `verktyg/bakgrund.py` ritar skrivbordsbilden (abstrakta vågor **[A]**).
 >
 > Så här är texten märkt:
 > - **[A]** = Andreas idé eller uttalade önskan.

@@ -899,7 +899,7 @@ const MAPPEN_FLER = [
   { fran: 21, namn: "fredagsmöte_mina_anteckningar", text: "Jag sa som det var. Att det är fyra miljoner som inte finns. Chefen tackade för min transparens och frågade vem mer som visste. Jag sa ingen. Det var första gången jag såg honom anteckna." },
   { fran: 23, namn: "hur_mår_du", text: "Pernilla kom förbi och frågade hur jag mår. Jag hann se papperet. Hon hade redan kryssat i bra, och under stod ett datum. Det var nästa fredag. ”Det blir tårta”, sa hon." },
   { fran: 24, namn: "avskedstal_utkast_9", text: "Tack för den här tiden. Jag går vidare mot nya<br><br>Tack för den här tiden. Jag har lärt mig att<br><br>Tack för lunchen, Dima. Varje dag. Resten av er vet jag inte vad jag ska säga till." },
-  { fran: 26, namn: "till_dig_som_sitter_här_nu", text: "Stolen går att sänka. Spaken sitter till höger, längst bak, och går trögt. Det var jag som höjde den. Jag var visst här på nätterna också.<br><br>Raden heter JUSTERING. Läs den innan du gör något. Den som kan läsa den blir de rädda om. Jag kom på det en vecka för sent." },
+  { fran: 26, namn: "till_dig_som_sitter_här_nu", text: "Stolen går att sänka. Spaken sitter längst bak, och går trögt. Det var jag som höjde den. Jag var visst här på nätterna också.<br><br>Raden heter JUSTERING. Läs den innan du gör något. Den som kan läsa den blir de rädda om. Jag kom på det en vecka för sent." },
   { fran: 28, namn: "ny_fil", text: "Den här skrev jag i natt. Lösenordet fungerar fortfarande. Jag vikarierar på en fyr. Han som har jobbet hade inte tagit semester sedan 1987. Det blinkar klockan 02.14 också, men här är det meningen. Jag sover gott. Jag klippte mig i torsdags.<br><br>Kan du logga ut mig från pokern?" },
 ];
 const JOBBEN_FLER = [

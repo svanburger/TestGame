@@ -1,14 +1,11 @@
 /* Corporate Accounts: den påhittade jobbdatorn */
 :root { --blad: #fbfaf7; --text: #20262e; --dov: #66707c; --linje: #dcdfe3; --petrol: #1f6f78; --rod: #b6403a; --gul: #e5ac2e; --gron: #3f9d62;
-  --slottet: 87% 40%; /* så att luftslottet syns även på en smal skärm */ }
+  --bilden: 62% 50%; }
 body { background: #11161d; color: var(--text); font: 16px/1.4 "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
 #dator { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden;
-  background: #b9b7ad url(bakgrund-dag.webp) var(--slottet) / cover; }
-
-/* På en stående mobil sänks slottet, så att ikonerna får himlen för sig själva */
-@media (orientation: portrait) and (max-width: 600px) { #dator { background-color: #5a86a1; background-repeat: no-repeat; background-size: auto calc(100% - 140px); background-position: 87% 100%; } }
+  background: #8fc0e6 url(bakgrund-dag.webp) var(--bilden) / cover; }
 
 /* ---------- listen högst upp ---------- */
 #list { position: relative; z-index: 8; display: flex; align-items: center; gap: 10px; padding: calc(var(--sakert-topp) + 5px) calc(var(--sakert-hoger) + 12px) 5px calc(var(--sakert-vanster) + 8px); background: #1d2733; color: #eef2f5; font-size: 14px; }
@@ -46,7 +43,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .knapp { padding: 6px 18px; } .knapp.stark { background: var(--petrol); border-color: var(--petrol); color: #fff; }
 button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offset: 2px; }
-.siffror { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; } .siffror dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.siffror { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; } .siffror dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .siffror .summa { padding-top: 8px; border-top: 1px solid var(--linje); } .rodtext { color: var(--rod); }
 #notiser { position: absolute; z-index: 4; right: 14px; top: 14px; display: grid; gap: 8px; width: min(290px, 74%); }
 .notis { padding: 10px 14px; border: 0; border-radius: 11px; background: #fbfaf7f2; box-shadow: 0 5px 18px #0005; text-align: left; font-size: 14px; animation: in .25s; }
@@ -58,7 +55,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 #hem-knapp.nu { background: var(--gul); color: #20262e; box-shadow: 0 4px 18px #0006; }
 #skarm.bort { opacity: 0; transition: opacity .6s ease-in-out; }
 #slojan { position: fixed; inset: 0; z-index: 19; background: #0d141c; opacity: 0; pointer-events: none; transition: opacity 1.05s ease-in-out; } #slojan.mork { opacity: 1; pointer-events: auto; }
-#skarm.kvall { background: #2b2f4b url(bakgrund-kvall.webp) var(--slottet) / cover; } .kvall .slut p { margin: 0 0 16px; font-size: 18px; }
+#skarm.kvall { background: #2b2f4b url(bakgrund-kvall.webp) var(--bilden) / cover; } .kvall .slut p { margin: 0 0 16px; font-size: 18px; }
 
 .kvall .brevskriv p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; } .brevskriv .dov { font-size: 14px !important; } #skarm .brevskriv .ord { display: inline; min-height: 0; padding: 3px 7px; border-radius: 6px; background: #fff0c2; color: var(--text); font-weight: 600; text-align: left; border-bottom: 2px solid var(--gul); }
 .brevskriv label { display: flex; align-items: center; gap: 8px; font-weight: 700; } #skarm .brevskriv input { border: 1px solid #bcc3ca; height: 46px; font-size: 16px; } .slut blockquote.langt { white-space: pre-line; font-size: 16px; }
@@ -125,7 +122,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 @keyframes ton { from { opacity: 0; } }
 
 /* ---------- hela skärmen: inloggning, slut, rätten ---------- */
-#skarm { position: fixed; inset: 0; z-index: 11; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px; overflow: auto; touch-action: pan-y; background: linear-gradient(#16273a59, #16273a8c), #b9b7ad url(bakgrund-dag.webp) var(--slottet) / cover; }
+#skarm { position: fixed; inset: 0; z-index: 11; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px; overflow: auto; touch-action: pan-y; background: linear-gradient(#16273a26, #16273a40), #8fc0e6 url(bakgrund-dag.webp) var(--bilden) / cover; }
 .mitten { width: min(480px, 100%); text-align: center; color: #fff; }
 .mitten h1 { margin: 0; font-size: clamp(32px, 8vw, 50px); line-height: 1.05; letter-spacing: -.02em; text-shadow: 0 2px 14px #0006; } .mitten > p { margin: 8px 0 26px; font-size: 18px; text-shadow: 0 1px 6px #0009; }
 .konton { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .konto { width: 118px; padding: 12px 6px; border: 0; border-radius: 14px; background: #1d2733cc; color: #fff; font-weight: 700; overflow-wrap: anywhere; } .konto span { display: grid; place-items: center; width: 62px; height: 62px; margin: 0 auto 8px; border-radius: 50%; background: #e8b98d; color: #1d2733; font-size: 27px; } .konto small { display: block; font-weight: 400; }

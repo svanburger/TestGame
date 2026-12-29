@@ -1131,7 +1131,7 @@ Object.assign(POST, {
         { k: "Den är chefens", s: "Nej. Den är chefens.", e: { F: -3, L: -4 }, r: { chef: -2, ekonomi: 1 }, f: { v3_siffran: "chefens" }, sen: [3, "v3-inte-min-storlek"], efter: "Gunnar antecknade klockslaget. 09.42." },
         { k: "Skriv oss båda", s: "Skriv oss båda. Med mig sist.", e: { F: 1, L: 2, E: -2 }, r: { ekonomi: -1 }, f: { v3_siffran: "bada" }, efter: "Systemet tar bara ett namn. Det tog det sista." },
       ], tyst: { e: { L: 4 }, f: { v3_siffran: "min" }, efter: "Klockan blev fyra. Systemet valde den som inte hade svarat." } },
-    { id: "v3-spaken", fran: "Dima N.", amne: "Stolen", text: "Den går att sänka. Spaken sitter till vänster. Du har suttit på tå i tre veckor.",
+    { id: "v3-spaken", fran: "Dima N.", amne: "Stolen", text: "Den går att sänka. Spaken sitter längst bak och går trögt. Du har suttit på tå i tre veckor.",
       val: [
         { k: "Tack", s: "Tack. Jag trodde att den skulle vara så.", e: { E: 6 }, r: { dimman: 1 }, efter: "Den sjönk elva centimeter. Skrivbordet såg helt annorlunda ut." },
         { k: "Jag låter den vara", s: "Jag låter den vara. Man vänjer sig.", e: { E: -2, F: 1 }, efter: "Svaret kom efter en timme: ”Det är det som är felet.”" },

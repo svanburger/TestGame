@@ -14,7 +14,7 @@ const V = {
   lon: [6000, 14000, 21000, 34000, 58000, 90000],
   provision: [1, 2, 3, 4, 5, 6],   // Så många gånger bättre provision per titel
   // De fyra vägarna uppåt, och hur stark man måste vara för titel 1–5. Man behöver flera på en gång.
-  salj: [.3, 1.4, 4, 8, 13], folk: [2, 3, 5, 6, 8], kan: [3, 6, 9, 11, 13], luft: [30, 45, 60, 70, 75], krav: [1, 2, 2, 3, 3], minF: [50, 55, 60, 62, 65],
+  salj: [.3, 1.4, 4, 8, 13], folk: [2, 3, 5, 6, 8], kan: [3, 6, 8, 10, 12], luft: [30, 45, 60, 70, 75], krav: [1, 2, 2, 3, 3], minF: [50, 55, 60, 62, 65],
   rik: 400000, pension: 1000000,
   kurs: { 12: 100, 13: 104, 14: 101, 15: 112, 16: 119, 17: 117, 18: 128, 19: 134, 20: 146, 21: 171, 22: 196, 23: 214, 24: 239, 25: 268, 26: 257, 27: 221, 28: 148, 29: 163, 30: 159 },
 };
@@ -33,7 +33,7 @@ function utfall(u) {
   for (const k in u.r || {}) { S.rel[k] = klamma(S.rel[k] + u.r[k], -5, 5); if (k !== "mamma" && (!minns || Math.abs(u.r[k]) > Math.abs(u.r[minns]))) minns = k; }
   if (minns) minnet(minns);
   Object.assign(S.gjort, u.f);
-  for (const k in u.kan || {}) S.kan[k] = klamma(S.kan[k] + u.kan[k], 0, 3);
+  for (const k in u.kan || {}) S.kan[k] = Math.max(S.kan[k], klamma(S.kan[k] + u.kan[k], 0, 2));
   if (u.sparken) { S.sparkas = u.sparken; upptagen = true; vanta(3200).then(() => { upptagen = false; S.F = 0; visaMatare(); dagSlut?.(); }); }
   if (u.salt) sald(u.salt[0], u.salt[1], u.salt[2] * V.provision[S.titel]);
   if (u.sen) S.senare.push({ dag: S.dag + u.sen[0], id: u.sen[1] });
@@ -171,11 +171,12 @@ function fikaVal(i) { lasUpp(`fika/${fikar.p}-${fikar.i}-${i}`); const v = FIKA[
 // ---------- lära sig saker ----------
 const makrotFinns = () => S.dag >= 12 || S.gjort.makrot || S.kan.makro > 0;
 // Nivå 2 öppnas vecka 2 och nivå 3 vecka 3. Man hinner inte bli bäst på allt.
-const forTidigt = (k) => S.kan[k] + 1 > vecka();
+const bastPa = () => Object.values(S.kan).filter((v) => v === 3).length, forMycket = (k) => S.kan[k] === 2 && bastPa() > 1;   // Man blir bäst på högst två saker
+const forTidigt = (k) => S.kan[k] + 1 > vecka() || forMycket(k);
 const nastaLektion = (k) => LEKTIONER.find((l) => l.kan === k && l.niva === S.kan[k] + 1);
 function ritaKurser() {
   return `<p class="dov">${S.lektKvar ? "Det står inte i din tjänstebeskrivning. Ingen har bett dig." : "Du har lärt dig nog för i dag. Det gick inte att rapportera som tid."}</p>` + Object.entries(KUNSKAP).filter(([k]) => k !== "makro" || makrotFinns()).map(([k, n]) => {
-    const l = nastaLektion(k); return `<div class="kunskap"><span><b>${n}</b><i>${[1, 2, 3].map((x) => `<u class="${S.kan[k] >= x ? "kan" : ""}"></u>`).join("")}</i><small>${!l ? "Du är den man frågar." : forTidigt(k) ? "Du har inte varit här länge nog för att få fråga." : l.titel}</small></span><button class="knapp" data-lektion="${k}" ${!l || !S.lektKvar || S.E < 8 || forTidigt(k) || S.last[k] === S.dag ? "disabled" : ""}>${!l ? "Klar" : S.last[k] === S.dag ? "I morgon" : "Lär dig"}</button></div>`;
+    const l = nastaLektion(k); return `<div class="kunskap"><span><b>${n}</b><i>${[1, 2, 3].map((x) => `<u class="${S.kan[k] >= x ? "kan" : ""}"></u>`).join("")}</i><small>${!l ? "Du är den man frågar." : forMycket(k) ? "Du är redan bäst på två saker. Fler vore misstänkt." : forTidigt(k) ? "Du har inte varit här länge nog för att få fråga." : l.titel}</small></span><button class="knapp" data-lektion="${k}" ${!l || !S.lektKvar || S.E < 8 || forTidigt(k) || S.last[k] === S.dag ? "disabled" : ""}>${!l ? "Klar" : S.last[k] === S.dag ? "I morgon" : "Lär dig"}</button></div>`;
   }).join("");
 }
 function startaLektion(k) { const l = nastaLektion(k); if (!l || !S.lektKvar || S.E < 8 || forTidigt(k)) return; S.lektKvar--; S.last[k] = S.dag; kostaOvertid(); nyssKlar = true; hjalp = { lektion: l, h: l, nr: 0, fel: 0, svar: null, ifyllt: l.steg[0].falt?.map((f) => f[3]) }; oppna("hjalp"); }
@@ -243,7 +244,7 @@ async function befordran() {
 // Varslet: den som någon behöver får vara kvar
 const behovd = () => Object.values(S.kan).some((v) => v === 3) || S.kan.makro >= 2 || S.titel >= 3 || S.salt >= 2.5 || folkpoang() >= 5 && S.F >= 50;
 async function varslet() {
-  if (S.gjort.pekade && !["sjalv", "ingen"].includes(S.gjort.pekade) && S.gjort.pekade !== "dimman") S.gjort["borta_" + S.gjort.pekade] = 1;
+  if (S.gjort.pekade && !["sjalv", "ingen", "dimman", "bastisen"].includes(S.gjort.pekade)) S.gjort["borta_" + S.gjort.pekade] = 1;
   if (behovd()) return spelaScen("varsel-kvar");
   await spelaScen("varsel-bort"); S.slut = "varslad";
 }

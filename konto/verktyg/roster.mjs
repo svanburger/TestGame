@@ -21,9 +21,9 @@ const API = "https://api.elevenlabs.io/v1/", nyckel = process.env.ELEVENLABS_API
 
 // Röst och regi för varje roll
 const ROLLER = {
-  berattare: ["7uKWiWd9Yti52U86GTXt", "serious veteran news anchor, clear, factual, deadpan"],
-  chef: ["7gRDYTFXA6VOkqGHQyNC", "warm, charismatic, confident"],
-  pernilla: ["kPdGSxhZAqy4bmPAf9iJ", "overly cheerful, bright, high-pitched, fast, intense forced smile, HR manager"],
+  berattare: ["7uKWiWd9Yti52U86GTXt", "veteran news anchor, deadpan"],
+  chef: ["7gRDYTFXA6VOkqGHQyNC", "warm, charismatic"],
+  pernilla: ["kPdGSxhZAqy4bmPAf9iJ", "overly cheerful, fast, forced smile"],
   stjarnan: ["qR801wfGbt4yozOoeFIY", "dry, tired, matter-of-fact"],
   bastisen: ["09QCNBNMGAQv9kxVeKaK", "cheerful, casual"],
   jonas: ["ISDDl0xPNLMD73L5PQj4", "eager, helpful"],
@@ -46,32 +46,74 @@ const REGI = {
   "ring/hiss-behov": "flat, impatient", "ring/hiss-mote": "tired, curt",
   "v2/mar": "overly cheerful, bright, high-pitched, articulate, intense forced smile",
   "ovr/b-nej": "serious veteran news anchor, short, final, deadpan",
+  // Sparken: samma glädje hela vägen. Ingen får låta ledsen. Det är det som gör ont.
+  "sparken/p-hej": "bursting with joy, as if bringing cake", "sparken/c-hjartat": "proud, warm, almost moved", "sparken/n-hjartat": "cheerful, reading from a note",
+  "sparken/p-lyfter": "glowing with pride", "sparken/c-resa": "solemn, moved, a hand on the heart", "sparken/n-resa": "cheerful, loses his place in the note",
+  "sparken/p-tack": "melting with delight", "sparken/p-vad": "excited, drawing out the surprise, then softly: the last word", "sparken/c-vaxa": "generous, radiant, brief pause before the last sentence",
+  "sparken/n-vaxa": "kind, reading slowly, relieved to be done", "sparken/p-kort": "just as cheerful, faster, already standing up", "sparken/c-sparken": "warm chuckle, correcting a child",
+  "sparken/n-sparken": "whispering, friendly", "sparken/c-fel": "delighted, sincere", "sparken/n-fel": "sincere, completely clueless", "sparken/p-sista": "beaming, not a hint of guilt",
+  "sparken/p-stolta": "proud, brisk, moving on", "sparken/c-lunch": "satisfied sigh, then casually, walking away", "sparken/n-lunch": "relieved, walking away", "sparken/b-slut": "quiet, slow, for once almost human",
+  "sparken/k-hej": "thrilled, impressed", "sparken/k-c1": "impressed, radiant", "sparken/k-p-las": "laughing warmly, without shame", "sparken/k-c2": "generous, then calm and final", "sparken/k-p-slut": "overjoyed, sharing good news",
+  // Varslet och befordran
+  "v5/bort-sitt": "delighted, fussing like a hostess", "v5/bort-omdomen": "impressed, honestly surprised", "v5/bort-ord": "calling out prizes", "v5/bort-utvald": "announcing a lottery winner",
+  "v5/bort-omstallning": "proud of having understood it", "v5/bort-avundsjuka": "glowing, then slightly quieter", "v5/bort-laser": "sweet, then caught off guard", "v5/bort-hor-av": "warm, heartfelt, then quickly practical",
+  "v5/bort-sexton": "tender and sincere, then matter-of-fact", "v5/bort-penna": "shy, polite", "v5/kvar-1": "congratulating, then efficient", "v5/kvar-makro": "dry, factual, no comfort", "v5/kvar-tack": "flat, final",
+  "v3/bef1-dorr": "beaming, conspiratorial", "v3/bef1-forra": "delighted, last word suddenly hollow", "v3/bef2-erbjud": "casual, proud", "v3/bef3-na": "calm, merciless, waiting", "v3/bef4-kort": "very soft, intimate",
+  "v3/bef4-erbjud": "soft, warm, trails off uneasily", "v3/bef4-ja": "soft, pleased, slightly chilling", "v3/bef0-jamnt": "cheerful, consoling", "v3/bef0-chef": "heartfelt, then honest by accident",
+  // Företrädaren och sluten
+  "v6/erb-1": "calm, wind in the background, as if continuing an old conversation", "v6/erb-2": "gentle, knowing", "v6/erb-konto": "quiet, serious, caring", "slut/nytt-for": "calm, gently amused",
+  "slut/vd-6": "slow, quiet, devastating", "slut/vd-pernilla": "ecstatic, exactly like the first day", "slut/nytt-2": "ecstatic, warm, a complete stranger", "slut/pen-4": "quiet, at peace", "slut/var-4": "quiet, warm for the first time",
+  "slut/brand-4": "quiet, slow", "slut/brand-5": "quiet, gentle, hopeful", "slut/brand-3": "caring, then instantly practical", "slut/brand-chef": "warm, missing you for the wrong reason", "slut/bort-4": "slow, quiet, sad",
+  "slut/luft-3": "apologetic, precise", "slut/rik-chef": "over-familiar, delighted", "slut/rik-mamma": "loving, a little worried about the neighbours", "slut/ratt-jonas-2": "eager, happy to help", "slut/ratt-vidar": "whispering, then pleased",
   "fre/hogst": "thrilled, booming, confident", "v2/lysande-chef": "delighted", "v2/folja": "delighted, self-satisfied",
 };
 // Så sägs repliken, när det som står i rutan läses konstigt
 const UTTAL = { "v2/jonas-med": "Hej, jag är också med på mötet.", "fre/b-hogst": "Det … skulle vår hjälte inte ha sagt." };
 // Nya roller. Får sitt id när rösten är godkänd och skapad. Beskrivningen är prompten till röstverktyget.
 Object.assign(KUND_ROSTER, IN_ROSTER); for (const n of [2, 3, 4]) KUND_ROSTER["evert" + n] = IN_ROSTER.evert;
+// [id, ton, prompt till röstverktyget, provreplik]
+const REN = " Native Swedish. Clean studio recording.";
 export const NYA = {
-  elsa: ["", "bright, curious, quick, sincere", "Swedish woman, 23, fresh graduate. Clear, light, quick voice with natural Stockholm Swedish. Genuinely curious, asks simple questions without knowing they are dangerous. Never sarcastic. Clean studio recording."],
-  birgitta: ["", "slow, dry, unimpressed, long pauses", "Swedish woman, 61, senior executive. Low, dry, slightly husky voice, neutral Swedish. Speaks slowly with very few words and lets the silence work. Sees through everything. Not unkind, just finished with nonsense. Clean studio recording."],
-  vd: ["", "soft, warm, almost whispering, unfinished sentences", "Swedish woman, 54, chief executive. Soft, warm, very quiet voice that makes everyone lean in. Polished neutral Swedish. Kind on the surface, completely unreadable underneath. Never raises her voice. Clean studio recording."],
-  ekonomi: ["", "precise, polite, relentless", "Swedish man, 58, accountant. Thin, precise, slightly nasal voice with careful articulation, mild Småland accent. Extremely polite and patient. Every word sounds like it has been checked against a receipt. Clean studio recording."],
-  juridik: ["", "fast, playful, conspiratorial", "Swedish woman, 38, corporate lawyer. Fast, witty, slightly raspy alto voice, neutral Swedish with a smile in it. Sounds like she is always about to add a reservation. Clean studio recording."],
-  it: ["", "exhausted, monotone, deep sigh in the voice", "Swedish man, 46, the only person in the IT department. Deep, slow, exhausted voice with mild Norrland accent. Has answered every question before. Dry, not angry. Clean studio recording."],
-  marknad: ["", "gushing, breathless, thrilled", "Swedish woman, 34, marketing manager. Bubbly, breathless, musical voice with mild Gothenburg accent. Gushes about everything, stretches her vowels, sounds like a hug that lasts too long. Clean studio recording."],
-  konsult: ["", "smooth, over-confident, friendly presentation voice", "Swedish man, 26, management consultant. Smooth, bright, well-rehearsed voice, polished Stockholm Swedish. Friendly and certain about things he learned this morning. Clean studio recording."],
-  mamma: ["", "warm, proud, a little worried", "Swedish woman, 66, someone's mother. Warm, soft, slightly worn voice with mild Dalarna accent. Proud and a little worried, like she is on the phone in her kitchen. Clean studio recording."],
+  elsa: ["", "bright, sincerely curious", "Woman, 23, fresh graduate. Clear, light, quick voice, natural Stockholm Swedish. Genuinely curious, asks simple questions without knowing they are dangerous. Never sarcastic." + REN],
+  birgitta: ["", "slow, dry, unimpressed", "Woman, 61, senior executive. Low, dry, slightly husky voice, neutral Swedish. Speaks slowly with very few words and lets the silence work. Sees through everything. Not unkind, just finished with nonsense." + REN],
+  vd: ["", "soft, warm, trailing off", "Woman, 54, chief executive. Soft, warm, very quiet voice that makes everyone lean in. Polished neutral Swedish. Kind on the surface, completely unreadable underneath. Never raises her voice." + REN],
+  ekonomi: ["", "precise, polite, relentless", "Man, 58, accountant. Thin, precise, slightly nasal voice, careful articulation, mild Småland accent. Extremely polite and patient. Every word sounds as if it has been checked against a receipt." + REN],
+  juridik: ["", "fast, amused, conspiratorial", "Woman, 38, corporate lawyer. Fast, witty, slightly raspy alto, neutral Swedish with a smile in it. Always sounds as if she is about to add a reservation." + REN],
+  it: ["", "exhausted, flat, sighing", "Man, 46, the only person in the IT department. Deep, slow, exhausted voice, mild Norrland accent. Has answered every question before. Dry, not angry." + REN],
+  marknad: ["", "gushing, breathless", "Woman, 34, marketing manager. Bubbly, breathless, musical voice, mild Gothenburg accent. Gushes about everything and stretches her vowels, like a hug that lasts too long." + REN],
+  konsult: ["", "smooth, over-confident", "Man, 26, management consultant. Smooth, bright, well-rehearsed voice, polished Stockholm Swedish. Friendly and completely certain about things he learned this morning." + REN],
+  mamma: ["", "warm, proud, a bit worried", "Woman, 66, someone's mother. Warm, soft, slightly worn voice, mild Dalarna accent. Proud and a little worried, as if on the phone in her kitchen." + REN],
+  foretradare: ["", "calm, rested, kind, wind outside", "Person, 45, androgynous low voice, neutral Swedish. Used to be stressed and no longer is. Very calm and rested, speaks slowly from a lighthouse far away. Kind, with something slightly unsettling left unsaid." + REN],
 };
-const roll = (k) => MANUS[k][0] === "kund" ? KUNDER[k.split("/")[1].split("-")[0]] || (KUND_ROSTER[k.split("/")[1].split("-")[0]] ? ["", KUND_ROSTER[k.split("/")[1].split("-")[0]][1]] : undefined) : ROLLER[MANUS[k][0]] || NYA[MANUS[k][0]];
+// Kunder och de som ringer in. Text = en färdig röst ur det svenska röstbiblioteket (tar ingen röstplats). Annars skapas en ny.
+const BIBLIOTEK = {
+  bowl: ["GQpJntYFtxTvvviYnfFj", "Niklas"], akeri: ["nEJYXtiAMFuP7hh9yoi4", "Brage"], forsakring: ["cLAH1kXlkAivJHxCW601", "Olivia"], vardshus: ["QLfvbukvQvrPOx9HXQ3x", "Louise"],
+  tegel: ["GTaiOJIilTdNU9B8S57K", "Tobias"], flyg: ["a2RZfOPKpyNO38vDv3DD", "Annie"], bank: ["rnQGZ02KW5bdMteXp4DW", "Magnus"], egen: ["ycdKCM2Fj0Us7dTwCGoM", "Lisa"],
+  evert: ["1YQIr4lPAfxMwOCTwqAb", "Bertil"], vaxel: ["ZSHzpa6aUvhjzShiBmYw", "Sanna"], faktura: ["1uZ0SLDbZd88cfCPzFQo", "Mathias"], felring: ["tPrL2xYfkQnwJhHMMdRM", "Saga"],
+  enkat: ["zA8eaG1JhG82rhuCip6v", "Andreas"], forr: ["2z4pujvcLHrr5ilDhLnD", "Karin"], demo: ["njwuv7Q1d4N9viz5Km60", "Erik"], press: ["9fK0keAumlIiFbAVbyo9", "Stella"],
+  chock: ["5HcCNGCkBaCskqPXwg0A", "Jonas"], skola: ["cO6h9P4dtHr7hXjE8ofa", "Maria"], headh: ["oPbMxng4aMCRuLNmbBtV", "Anton"], konkur: ["ydcjeBaRUalXzqZuTB3b", "Angela"],
+  avsl: ["CpPiT1LUZxBP5fFkxF9r", "Christer"], revis: ["zyfJspwEDo0sxPeFmtsn", "Malin"], tyst: ["SrEXuatZsaPiMUKtNYnc", "Henrik"],
+};
+export const NYA_KUNDER = {
+  hult: ["", "Woman, 72, runs a plant nursery. Soft, slightly hoarse, very slow voice, broad Småland accent. Dry and warm, talks while watering her plants." + REN],
+  taxi: ["", "Woman, 63, taxi dispatcher. Smoky, solid, motherly voice, Gothenburg accent. Quick and unshakeable. Has heard everything twice." + REN],
+  ur: ["", "Man, 81, watchmaker. Thin, dry, almost whispering voice, Norrland accent. Extremely slow and precise, with long pauses. Quietly tender." + REN],
+  kennel: ["", "Woman, 45, runs a dog kennel. Strong, loud, laughing voice, broad Scanian accent. Shouts happily as if over twelve barking dogs." + REN],
+  forskola: ["", "Adult voice actor playing a small cartoon child of about five. Clear, light, solemn voice, very careful with every word, as if on important duty." + REN],
+  advokat: ["", "Man, 66, attorney. Low, dry, nasal voice, old-fashioned upper-class Stockholm Swedish. Icy and precise, amused only at the edges." + REN],
+  golf: ["", "Woman, 61, golf club chair. Cool, superior voice with drawn-out vowels, upper-class Lidingö Swedish. Haughty, and then suddenly curious." + REN],
+  slott: ["", "Man, 78, owner of a leaking castle. Cracked, delighted, lonely voice, old aristocratic Swedish with rolling r. Charmingly distracted." + REN],
+};
+const telefon = (n) => { const b = n.replace(/^evert\d$/, "evert"), t = KUND_ROSTER[n]; return t && [(BIBLIOTEK[b] || NYA_KUNDER[b] || [""])[0], t[1].split(",").slice(0, 2).join(",")]; };
+const roll = (k) => MANUS[k][0] === "kund" ? KUNDER[k.split("/")[1].split("-")[0]] || (k.startsWith("v6/kund") ? ["2vqI6XshA64qHgbayttL", "friendly, on the phone"] : telefon(k.split("/")[1].split("-")[0])) : ROLLER[MANUS[k][0]] || NYA[MANUS[k][0]];
 const fil = (k) => path.join(ut, k.replaceAll("/", "-") + ".mp3");
-const alla = Object.keys(MANUS).filter((k) => MANUS[k][0] !== "du");
+const alla = Object.keys(MANUS).filter((k) => MANUS[k][0] !== "du" && /[a-zåäö]/i.test(MANUS[k][1]));
 const ord = (t) => t.toLowerCase().replace(/[^a-zåäöé0-9 ]/g, " ").split(/\s+/).filter(Boolean).join(" ");
 const flera = (lista, n, gor) => Promise.all(Array.from({ length: n }, async () => { while (lista.length) await gor(lista.shift()); }));
 
 // Klipper tystnad i början och slutet, ger alla samma styrka, och låter telefonsamtal låta som telefon
 export function putsa(in_, k) {
-  const tel = ["kund", "nordvik"].includes(MANUS[k][0]) ? "highpass=f=320,lowpass=f=3300," : "";
+  const tel = ["kund", "nordvik", "foretradare"].includes(MANUS[k][0]) ? "highpass=f=320,lowpass=f=3300," : "";
   const klipp = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04", vand = "areverse";
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", in_, "-af", `${klipp},${vand},${klipp},${vand},${tel}loudnorm=I=-17:TP=-2:LRA=11`, "-ar", "44100", "-ac", "1", "-b:a", "64k", fil(k)]);
 }
@@ -97,6 +139,10 @@ const [vad, del = ""] = process.argv.slice(2);
 if (vad === "kolla") { await flera(alla.filter((k) => k.startsWith(del) && fs.existsSync(fil(k))), 4, kolla); }
 else {
   const saknas = alla.filter((k) => k.startsWith(del) && !fs.existsSync(fil(k)));
+  if (vad === "underlag") {
+    const vems = (k) => MANUS[k][0] !== "kund" ? MANUS[k][0] : k.startsWith("v6/kund") ? "ovrig" : k.split("/")[1].split("-")[0].replace(/^evert\d$/, "evert");
+    console.log(JSON.stringify({ nya: NYA, nyaKunder: NYA_KUNDER, bibliotek: BIBLIOTEK, kunder: KUND_ROSTER, rader: saknas.map((k) => [k, vems(k), REGI[k] || roll(k)?.[1] || "", UTTAL[k] || MANUS[k][1], REGI[k] ? 1 : 0]) })); process.exit();
+  }
   if (vad === "prompter") { for (const k of saknas) console.log(JSON.stringify([k, MANUS[k][0], roll(k)?.[0] ? "" : "ny röst", `[${REGI[k] || roll(k)?.[1] || "?"}] ${UTTAL[k] || MANUS[k][1]}`])); process.exit(); }
   console.log(`${saknas.length} av ${alla.length} saknas, ${saknas.reduce((s, k) => s + MANUS[k][1].length, 0)} tecken`);
   if (vad === "kor") { let kr = 0; fs.mkdirSync(ut, { recursive: true }); await flera(saknas, 3, async (k) => { const pris = await las(k); kr += pris; }); console.log("Kostade", kr, "krediter"); }

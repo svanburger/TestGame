@@ -678,7 +678,7 @@ const SLUTEN = {
       ["Riv teckningen", { sag: ["v5/du-riv", "v5/elsa-riv"], e: { L: 2 }, r: { dimman: 1, elsa: -1 }, f: { v5_datorn: "rev" } }],
     ] }, "v5/b-dator"] },
 
-    "v5-parmen": { steg: [{ om: (S) => S.gjort.v2_parm, da: ["v5/jonas-roll-parm"], annars: ["v5/jonas-roll"] }, "v5/niklas-parm", "v5/jonas-padel", "v5/niklas-bra", "v5/jonas-farg", "v5/niklas-gar", "v5/jonas-skriver",
+    "v5-parmen": { steg: [{ om: (S) => S.gjort.v2_parm === "ja", da: ["v5/jonas-roll-parm"], annars: ["v5/jonas-roll"] }, "v5/niklas-parm", "v5/jonas-padel", "v5/niklas-bra", "v5/jonas-farg", "v5/niklas-gar", "v5/jonas-skriver",
       { om: (S) => (S.gjort.delegerat || 0) >= 3, da: ["v5/jonas-mycket"], annars: ["v5/jonas-lite"] },
       om((S) => S.gjort.skyllde, "v5/jonas-skylld"),
       "v5/jonas-las", { val: [
