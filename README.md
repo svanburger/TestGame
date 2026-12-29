@@ -10,7 +10,7 @@ inget att installera. Startsidan är en meny där man väljer spel.
 | `sprak.js`   | Väljer svenska eller engelska och översätter texterna.    |
 | `topplista.js` | Topplistan: de 50 bästa i varje spel, med namn.         |
 | `supabase.sql` | Det som ska in i Supabase för familjens topplista.     |
-| `profiler.sql` | Det som ska in i Supabase för att en spelare i Ett kärl till ska kunna fortsätta på en annan enhet. |
+| `profiler.sql` | Det som ska in i Supabase för att en spelare i Ett kärl till eller Corporate Accounts ska kunna fortsätta på en annan enhet. |
 | `offline.js`, `sw.js` | Sparar spelen på enheten så att de fungerar utan internet. |
 | `manifest.webmanifest` | Gör att menyn kan installeras som en app. `ikon-192.png` och `ikon-512.png` är appens ikon. |
 | `favicon.svg` | Ikonen med bajshögen som syns i webbläsarens flik. `favicon.png` och `apple-touch-icon.png` (hemskärmen på iPad) är samma bild som PNG. |

@@ -909,11 +909,12 @@ const loggaInIgen = (dag) => new Promise((klar) => {
 function loggaIn() {
   const alla = las("konto-spelare", []), funna = las("konto-sluten", []), sparat = (n) => { const d = las(sparnyckel(n), null)?.S?.dag; return d > 1 ? `<small>Vecka ${Math.ceil(d / 5)}, ${DAGAR[(d - 1) % 5]}</small>` : ""; };
   return new Promise((klar) => {
-    $("skarm").innerHTML = `<div class="mitten"><h1>Corporate Accounts</h1><p>Vem loggar in?</p><div class="konton"><button class="konto" disabled><span>🔒</span>Företrädaren<small>Spärrad</small></button>${alla.map((n, i) => `<button class="konto" data-i="${i}"><span>${esc([...n][0].toUpperCase())}</span>${esc(n)}${sparat(n)}</button>`).join("")}<button class="konto" data-i="-1"><span>👤</span>Gäst${sparat("Du")}</button></div><form><input type="text" maxlength="12" placeholder="Skriv ditt namn" aria-label="Ditt namn" autocomplete="off"><button>Logga in</button></form>${funna.length ? `<p class="funna">Du har sett ${funna.length} av ${Object.keys(SLUTEN).length + 1} sätt som det kan sluta på.</p>` : ""}</div>`;
+    $("skarm").innerHTML = `<div class="mitten"><h1>Corporate Accounts</h1><p>Vem loggar in?</p><div class="konton"><button class="konto" disabled><span>🔒</span>Företrädaren<small>Spärrad</small></button>${alla.map((n, i) => `<button class="konto" data-i="${i}"><span>${esc([...n][0].toUpperCase())}</span>${esc(n)}${sparat(n)}</button>`).join("")}<button class="konto" data-i="-1"><span>👤</span>Gäst${sparat("Du")}</button></div><form><input type="text" maxlength="12" placeholder="Skriv ditt namn" aria-label="Ditt namn" autocomplete="off"><button>Logga in</button></form>${molnFinns() ? `<button type="button" class="lank" id="harKod">Jag har en kod</button>` : ""}${funna.length ? `<p class="funna">Du har sett ${funna.length} av ${Object.keys(SLUTEN).length + 1} sätt som det kan sluta på.</p>` : ""}</div>`;
     $("skarm").hidden = false;
-    const in_ = (n) => { S.namn = n; $("skarm").hidden = true; $("skarm").onclick = null; klar(); };
-    $("skarm").onclick = (e) => { const b = e.target.closest(".konto"); if (b) in_(+b.dataset.i < 0 ? "Du" : alla[+b.dataset.i]); };
-    $("skarm").querySelector("form").onsubmit = (e) => { e.preventDefault(); const n = $("skarm").querySelector("input").value.trim(); if (!n) return; document.activeElement?.blur(); spara("konto-spelare", [n, ...alla.filter((x) => x !== n)].slice(0, 4)); in_(n); };
+    const in_ = async (n) => { S.namn = n; $("skarm").onclick = null; if (molnet(n) && molnFinns()) { const p = $("skarm").querySelector("p"); p.textContent = "Loggar in …"; $("skarm").querySelectorAll("button, input").forEach((x) => { x.disabled = true; }); await molnTitta(n).catch(() => { /* utan nät gäller det som finns här */ }); } $("skarm").hidden = true; klar(); };
+    const spelarna = (n) => spara("konto-spelare", [n, ...las("konto-spelare", []).filter((x) => x !== n)].slice(0, 4));
+    $("skarm").onclick = (e) => { if (e.target.id === "harKod") return molnHamta((n) => { if (!n) return loggaIn().then(klar); spelarna(n); S.namn = n; $("skarm").hidden = true; klar(); }); const b = e.target.closest(".konto"); if (b) in_(+b.dataset.i < 0 ? "Du" : alla[+b.dataset.i]); };
+    $("skarm").querySelector("form").onsubmit = (e) => { e.preventDefault(); const n = $("skarm").querySelector("input").value.trim(); if (!n) return; document.activeElement?.blur(); spelarna(n); in_(n); };
   });
 }
 const borjaOm = () => { glomSpelet(S.namn); try { sessionStorage.setItem("konto-om", S.namn); } catch { /* går till inloggningen */ } location.reload(); };
@@ -945,7 +946,7 @@ async function slutet(id) {
 }
 function slut(id, brev) {
   landa(); glomSpelet(S.namn);
-  const g = S.gjort, x = SLUTEN[id], funna = [...new Set([...las("konto-sluten", []), id])], p = formogenhet(); spara("konto-sluten", funna); spara("konto-senast", { ...g, namn: S.namn });
+  const g = S.gjort, x = SLUTEN[id], funna = [...new Set([...las("konto-sluten", []), id])], p = formogenhet(); spara("konto-sluten", funna); spara("konto-senast", { ...g, namn: S.namn }); molnSkicka(S.namn);
   const inlagg = brev || x.text, folk = PERSONER.filter((k) => k !== "mamma").sort((a, b) => S.rel[b] - S.rel[a]), van = S.rel[folk[0]] > 1 ? folk[0] : null, fi = S.rel[folk.at(-1)] < -1 ? folk.at(-1) : null, n = (k) => NAMN[k].split(",")[0];
   const mal = Object.entries(S.kan).filter(([, v]) => v === 3).map(([k]) => KUNSKAP[k]), rad = (a, b, rod) => `<dt>${a}</dt><dd class="${rod ? "rodtext" : ""}">${b}</dd>`;
   $("skarm").className = id === "sparken" || ["varslad", "utbrand", "ratten"].includes(id) ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${x ? x.titel : "Ditt konto är spärrat"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror">${rad("Titel", V.titlar[id.startsWith("vd") ? 5 : S.titel])}${rad("Dagar", S.dag)}${rad("Sålt på riktigt", milj(+S.salt.toFixed(2)))}${rad("Sålt på låtsas", milj(+luftIAllt().toFixed(1)), luftIAllt() > 0)}${rad("Tillgångar", kr(p), p < 0)}${rad("Räcker", RACKER())}${rad("Bara du kan", mal.join(", ") || "Inget än")}${van ? rad("Litade på dig", n(van)) : ""}${fi ? rad("Glömmer inte", n(fi), true) : ""}${rad("Skickat till Jonas", g.delegerat || 0)}</dl><p class="dov">Slut ${funna.length} av ${Object.keys(SLUTEN).length + 1}. ${funna.length > Object.keys(SLUTEN).length ? "Du har sett allt. Gå hem." : "De andra finns kvar."}</p><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
@@ -958,11 +959,11 @@ async function rattssalen() { const g = las("konto-senast", { v1: "hogst", antec
 // ---------- paus ----------
 let lampaFore = false;   // Rasten syns på lampan
 function pausa() { if (paus || !$("skarm").hidden) return; paus = true; ac?.suspend(); lampaFore = $("lampa").classList.contains("borta"); lampan(true); $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
-function fortsatt() { paus = false; lampan(lampaFore); ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
+function fortsatt() { paus = false; molnVisa(false); lampan(lampaFore); ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
 const ljudText = () => $("ljudKnapp").setAttribute("aria-checked", ljudPa); ljudText();
 let hall = 0; $("klocka").addEventListener("pointerdown", () => { hall = setTimeout(spola, 900); }); for (const h of ["pointerup", "pointerleave", "pointercancel"]) $("klocka").addEventListener(h, () => clearTimeout(hall));
 $("klocka").addEventListener("contextmenu", (e) => e.preventDefault());
-$("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
+$("enhet").hidden = !molnFinns(); $("enhet").onclick = () => molnVisa(true); $("paus").onclick = pausa; $("fortsatt").onclick = fortsatt; $("borjaOm").onclick = borjaOm;
 // Hoppa till en dag, för den som testar. Det man redan har gjort följer med, resten fylls i som om man hade spelat.
 if (I.dagval) {
   $("dagval").hidden = false; $("dagval").querySelector("select").innerHTML = '<option value="">Välj dag</option>' + Object.keys(DAGNAMN()).map((d) => `<option value="${d}">${DAGNAMN()[d]}</option>`).join("");

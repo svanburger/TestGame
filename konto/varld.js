@@ -285,12 +285,12 @@ function helgen() {
 
 // ---------- spara ----------
 const sparnyckel = (n) => "konto-spar-" + n;
-function sparaSpelet() { if (S.ratten) return; const { mejl, arbetar, mote, natt, ...r } = S; spara(sparnyckel(S.namn), { v: 1, S: r, crm: crm.map((x) => x[1]), ringda, robot: { sant: robot.sant, ko: robot.ko } }); }
+function sparaSpelet() { if (S.ratten) return; const { mejl, arbetar, mote, natt, ...r } = S; spara(sparnyckel(S.namn), { v: 1, S: r, crm: crm.map((x) => x[1]), ringda, robot: { sant: robot.sant, ko: robot.ko } }); molnSkicka(S.namn); }
 function laddaSpelet(n) {
   const d = las(sparnyckel(n), null); if (!d || d.v !== 1) return 0;
   Object.assign(S, d.S, { mejl: [], arbetar: false, natt: null }); flerKunder(); d.crm.forEach((s, i) => { if (crm[i]) crm[i][1] = s; }); Object.assign(ringda, d.ringda); Object.assign(robot, d.robot); return S.dag;
 }
-const glomSpelet = (n) => { try { localStorage.removeItem(sparnyckel(n)); } catch { /* privat läge */ } };
+const glomSpelet = (n) => { try { localStorage.removeItem(sparnyckel(n)); } catch { /* privat läge */ } molnSkicka(n); };
 function flerKunder() { if (typeof CRM_FLER === "undefined") return; for (const k of CRM_FLER) if (k.fran <= S.dag && !k.inne) { k.inne = true; CRM.push(k.rad); CRM_SAMTAL.push(k.samtal); crm.push([...k.rad]); } }
 
 for (const k in SENARE) SENARE[k].id ||= "sen-" + k;

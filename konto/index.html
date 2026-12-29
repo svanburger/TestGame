@@ -48,11 +48,13 @@
   <div id="pausmeny" hidden>
     <div class="pausfonster" role="dialog" aria-modal="true" aria-labelledby="paustitel">
       <div class="titel" id="paustitel">Fikarast</div>
-      <div class="inne">
+      <div class="inne" id="kodmeny" hidden></div>
+      <div class="inne" id="pausval">
         <p><i></i>Din status är gul så länge du är här.</p>
         <button id="fortsatt" class="knapp stark" type="button">Tillbaka till jobbet</button>
         <button id="ljudKnapp" class="brytare" type="button" role="switch">Ljud och röster<i></i></button>
         <button id="autoKnapp" class="brytare" type="button" role="switch">Texten går vidare själv<i></i></button>
+        <button id="enhet" class="knapp" type="button" hidden>Spela på en annan enhet</button>
         <label id="dagval" hidden>Hoppa till <select aria-label="Hoppa till dag"></select></label>
         <div class="rad"><button id="borjaOm" type="button">Börja om</button><a class="knapp" href="../">Till menyn</a></div>
       </div>
@@ -72,6 +74,9 @@
   <script src="innehall/vecka34.js"></script>
   <script src="innehall/vecka56.js"></script>
   <script src="varld.js"></script>
+  <script>window.SPRAK = 'sv'; window.t = (sv) => sv; // topplistan är tvåspråkig, spelet finns bara på svenska</script>
+  <script src="../topplista.js"></script>
+  <script src="moln.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

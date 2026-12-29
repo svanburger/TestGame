@@ -222,3 +222,10 @@ body.fokus #dagen i { background: #7a8794; } body.fokus #klocka { opacity: .45; 
 body:has(.inringt) .minnet { bottom: calc(var(--sakert-botten) + 112px); } @media (max-width: 700px) { body:has(.inringt) .minnet { bottom: calc(var(--sakert-botten) + 206px); } }
 .utfall small { display: block; margin-bottom: 4px; color: var(--dov); }
 .slide pre, .slide code { display: block; margin: 0; text-align: left; font: 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Spela på en annan enhet */
+.pausfonster .inne[hidden] { display: none; } #kodmeny p { display: block; line-height: 1.5; } #kodmeny .kodsvar { min-height: 22px; color: var(--text); font-weight: 600; }
+.kodform { display: flex; flex-wrap: wrap; gap: 8px; } .kodform input { min-width: 0; } .kodform [name="namn"] { flex: 2 1 130px !important; } .kodform [name="kod"] { flex: 1 1 100px !important; } .kodform button { flex: 1 1 100%; min-height: 50px; }
+#kodmeny input { height: 50px; padding: 0 14px; border: 1px solid #bcc3ca; border-radius: 8px; background: #fff; color: #1d2733; font: inherit; font-size: 17px; -webkit-user-select: text; user-select: text; }
+#skarm .kodsvar { min-height: 24px; margin: 14px 0; } #skarm .lank { min-height: 48px; margin-top: 10px; padding: 0 16px; border: 0; background: none; color: #fff; font: inherit; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-shadow: 0 1px 4px #0008; }
+.kodform[hidden] { display: none !important; }
