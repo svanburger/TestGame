@@ -252,7 +252,7 @@ const PROGRAM = {
   kurser: { namn: "Det du kan", ikon: "📚", jobb: true, fran: 4, rita: ritaKurser },
   teamet: { namn: "Ditt team", kort: "Teamet", ikon: "👥", jobb: true, nar: () => S.titel >= 2, rita: ritaTeamet },
   intro: { namn: "Din introduktion", kort: "Introduktion", ikon: "📋", jobb: true, nar: () => S.dag < 11 && INTRO().length > 0, rita: ritaIntro },
-  mappen: { namn: "Företrädarens mapp", kort: "Mappen", ikon: "🗂️", fran: 2, rita: () => [...MAPPEN, ...(typeof MAPPEN_FLER === "undefined" ? [] : MAPPEN_FLER.filter((x) => x.fran <= S.dag).map((x) => [x.namn, x.text]).reverse())].map(([n, t]) => `<details class="brev"><summary><b>${n}</b></summary><p>${t}</p></details>`).join("") },
+  mappen: { namn: "Föregångarens mapp", kort: "Mappen", ikon: "🗂️", fran: 2, rita: () => [...MAPPEN, ...(typeof MAPPEN_FLER === "undefined" ? [] : MAPPEN_FLER.filter((x) => x.fran <= S.dag).map((x) => [x.namn, x.text]).reverse())].map(([n, t]) => `<details class="brev"><summary><b>${n}</b></summary><p>${t}</p></details>`).join("") },
   jobb: { namn: "Lediga jobb", kort: "Jobb", ikon: "🔎", fran: 2, rita: () => jobben().map(([n, t, slut], i) => `<div class="brev"><h3>${n}</h3><p>${t}</p><button class="knapp" data-sok="${i}" ${i === 2 || slut || S.sagt.jobbsajt ? "disabled" : ""}>${i === 2 || slut ? "Tillsatt" : "Ansök"}</button></div>`).join("") },
   poker: { namn: "Kort & Klöver", kort: "Poker", ikon: "🃏", fran: 3, rita: ritaPoker },
 };
@@ -914,7 +914,7 @@ function franGast(n) { const gast = las(sparnyckel("Du"), null); if (!gast?.S ||
 function loggaIn() {
   const alla = las("konto-spelare", []), funna = las("konto-sluten", []), sparat = (n) => { const d = las(sparnyckel(n), null)?.S?.dag; return d > 1 ? `<small>Vecka ${Math.ceil(d / 5)}, ${DAGAR[(d - 1) % 5]}</small>` : ""; };
   return new Promise((klar) => {
-    $("skarm").innerHTML = `<div class="mitten"><h1>Vem loggar in?</h1><div class="konton"><button class="konto" disabled><span>🔒</span>Företrädaren<small>Spärrad</small></button>${alla.map((n, i) => `<button class="konto" data-i="${i}"><span>${esc([...n][0].toUpperCase())}</span>${esc(n)}${sparat(n)}</button>`).join("")}</div><form><input type="text" maxlength="12" placeholder="Skriv ditt namn" aria-label="Ditt namn" autocomplete="off"><button>Logga in</button></form>${molnFinns() ? `<button type="button" class="lank" id="harKod">Jag har en kod</button>` : ""}${funna.length ? `<p class="funna">Du har sett ${funna.length} av ${Object.keys(SLUTEN).length + 1} sätt som det kan sluta på.</p>` : ""}</div>`;
+    $("skarm").innerHTML = `<div class="ingang"><div class="mitten"><h1>Vem loggar in?</h1><div class="konton">${alla.map((n, i) => `<button class="konto" data-i="${i}"><span>${esc([...n][0].toUpperCase())}</span>${esc(n)}${sparat(n)}</button>`).join("")}</div><form><input type="text" maxlength="12" placeholder="Skriv ditt namn" aria-label="Ditt namn" autocomplete="off"><button>Logga in</button></form><p class="tavlatext" id="tavlatext" hidden>Namnet hamnar bland superstjärnorna. Alla kan se det.</p>${molnFinns() ? `<button type="button" class="lank" id="harKod">Jag har en kod</button>` : ""}${funna.length ? `<p class="funna">Du har sett ${funna.length} av ${Object.keys(SLUTEN).length + 1} sätt som det kan sluta på.</p>` : ""}</div><aside class="tavla" id="tavla" hidden></aside></div>`; hangUppTavlan();
     $("skarm").hidden = false;
     const in_ = async (n) => { S.namn = n; $("skarm").onclick = null; if (molnet(n) && molnFinns()) { $("skarm").querySelector("h1").textContent = "Loggar in …"; $("skarm").querySelectorAll("button, input").forEach((x) => { x.disabled = true; }); await molnTitta(n).catch(() => { /* utan nät gäller det som finns här */ }); } $("skarm").hidden = true; klar(); };
     const spelarna = (n) => spara("konto-spelare", [n, ...las("konto-spelare", []).filter((x) => x !== n)].slice(0, 4));
@@ -954,8 +954,8 @@ function slut(id, brev) {
   const g = S.gjort, x = SLUTEN[id], funna = [...new Set([...las("konto-sluten", []), id])], p = formogenhet(); spara("konto-sluten", funna); spara("konto-senast", { ...g, namn: S.namn }); molnSkicka(S.namn);
   const inlagg = brev || x.text, folk = PERSONER.filter((k) => k !== "mamma").sort((a, b) => S.rel[b] - S.rel[a]), van = S.rel[folk[0]] > 1 ? folk[0] : null, fi = S.rel[folk.at(-1)] < -1 ? folk.at(-1) : null, n = (k) => NAMN[k].split(",")[0];
   const mal = Object.entries(S.kan).filter(([, v]) => v === 3).map(([k]) => KUNSKAP[k]), rad = (a, b, rod) => `<dt>${a}</dt><dd class="${rod ? "rodtext" : ""}">${b}</dd>`;
-  $("skarm").className = id === "sparken" || ["varslad", "utbrand", "ratten"].includes(id) ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${x ? x.titel : "Ditt konto är spärrat"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror">${rad("Titel", V.titlar[id.startsWith("vd") ? 5 : S.titel])}${rad("Dagar", S.dag)}${rad("Sålt på riktigt", milj(+S.salt.toFixed(2)))}${rad("Sålt på låtsas", milj(+luftIAllt().toFixed(1)), luftIAllt() > 0)}${rad("Tillgångar", kr(p), p < 0)}${rad("Räcker", RACKER())}${rad("Bara du kan", mal.join(", ") || "Inget än")}${van ? rad("Litade på dig", n(van)) : ""}${fi ? rad("Glömmer inte", n(fi), true) : ""}${rad("Skickat till Jonas", g.delegerat || 0)}</dl><p class="dov">Slut ${funna.length} av ${Object.keys(SLUTEN).length + 1}. ${funna.length > Object.keys(SLUTEN).length ? "Du har sett allt. Gå hem." : "De andra finns kvar."}</p><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
-  $("skarm").hidden = false; $("skarm").scrollTop = 0; $("igen").onclick = borjaOm;
+  $("skarm").className = id === "sparken" || ["varslad", "utbrand", "ratten"].includes(id) ? "kvall" : ""; $("skarm").innerHTML = `<div class="slut"><h2>${x ? x.titel : "Ditt konto är spärrat"}</h2><blockquote class="${brev ? "langt" : ""}">${esc(inlagg)}</blockquote><dl class="siffror">${rad("Titel", V.titlar[id.startsWith("vd") ? 5 : S.titel])}${rad("Dagar", S.dag)}${rad("Sålt på riktigt", milj(+S.salt.toFixed(2)))}${rad("Sålt på låtsas", milj(+luftIAllt().toFixed(1)), luftIAllt() > 0)}${rad("Tillgångar", kr(p), p < 0)}${rad("Räcker", RACKER())}${rad("Bara du kan", mal.join(", ") || "Inget än")}${van ? rad("Litade på dig", n(van)) : ""}${fi ? rad("Glömmer inte", n(fi), true) : ""}${rad("Skickat till Jonas", g.delegerat || 0)}</dl><p class="dov" id="tavlaplats" hidden></p><p class="dov">Slut ${funna.length} av ${Object.keys(SLUTEN).length + 1}. ${funna.length > Object.keys(SLUTEN).length ? "Du har sett allt. Gå hem." : "De andra finns kvar."}</p><div class="knapprad"><button type="button" id="igen">Börja om</button><button type="button" id="kopiera">${brev ? "Kopiera brevet" : "Kopiera inlägget"}</button></div></div>`;
+  $("skarm").hidden = false; $("skarm").scrollTop = 0; $("igen").onclick = borjaOm; tavlaSlut(id);
   $("kopiera").onclick = async (e) => { try { await navigator.clipboard.writeText(inlagg); e.target.textContent = "Kopierat"; } catch { e.target.textContent = "Markera texten i stället"; } };
 }
 function ratten() { S.ratten = true; $("skarm").className = "ratten"; $("skarm").innerHTML = `<div class="person">${ritaFigur("aklagare")}</div><div class="bank"></div>`; $("skarm").hidden = false; $("dator").classList.add("i-ratten"); LJUD.dorr(); }
@@ -976,6 +976,7 @@ if (I.dagval || new URLSearchParams(location.search).has("prov")) {
 }
 function DAGNAMN() { const d = {}; for (let i = 1; i <= SISTA; i++) d[i] = `Vecka ${Math.ceil(i / 5)}, ${DAGAR[(i - 1) % 5]}`; return d; }
 function hoppaTill({ dag, gjort, affar, sagt, varld }) {
+  S.hoppat = true;   // Räknas inte på säljtavlan
   if (varld) { Object.assign(S, varld, { F: Math.max(50, varld.F), E: Math.max(60, varld.E) }); S.gjort = { ...gjort }; }
   if (dag > 15 && !S.titel) S.titel = 1;
   S.senare = S.senare.filter((x) => x.dag >= dag);
@@ -1005,7 +1006,7 @@ new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kväll
   visaMatare();
   for (S.dag = fran; S.dag <= SISTA; S.dag++) {
     if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt + (S.L < I.rentLuft ? I.sovGott : 0)); S.F = Math.max(S.F > 12 ? 12 : S.F, S.F - I.glom[vecka()]); S.L = Math.max(0, S.L - 2); visaMatare(); }
-    sparaSpelet();
+    tavlaDag(); sparaSpelet();
     // Efter kvällen är det fortfarande mörkt här. Allt dukas fram innan det ljusnar, så att inget hoppar.
     S.tid = 0; visaTid(); visaIkoner();
     await visaDag(); landa(); await DAG[S.dag]();

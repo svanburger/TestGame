@@ -100,7 +100,7 @@ hinna gömma fönstret, vilket fungerar lika bra på mobil. **[F]**
 | Program | Vad det är |
 |---------|------------|
 | **Nätpoker** | Försök få ihop en alternativ lön. **[A]** Bara låtsaspengar. Det ska vara tydligt att det KAN vara sista chansen att betala hyran. **[A]** Vinsten går till fallskärmen, och förlusten också. **[F]** |
-| **Företrädarens mapp** | Filer som avslöjar vad som hände förra gången. **[F]** |
+| **Föregångarens mapp** | Filer som avslöjar vad som hände förra gången. **[F]** |
 | **Utläggen** | Lämna in kvitton och se vad som går igenom. **[F]** |
 | **Jobbsajten** | Sök andra jobb. Pernilla ser att du är inne. **[F]** |
 
@@ -151,7 +151,7 @@ spelet. **[A]**
 | Pernilla | Välkommen till Corporate Accounts! Vi har sett *så* mycket fram emot dig. |
 | Pernilla | Här är vi inte kollegor. Vi är en familj. |
 | Pernilla | Det viktigaste för oss är att du mår bra. Det näst viktigaste kommer i ett separat mejl. |
-| Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
+| Pernilla | Din föregångare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Jag ser att du är borta från datorn. Ingen stress. Det loggas bara. |
 | Det här är du | Första dagen på jobbet. Du ligger redan efter. |
 
@@ -413,3 +413,5 @@ skrivs. **[A]**
 - Ett luftslott över ett hav av moln: karriären på luftslott, som skrivbordsbild. Dag på skrivbordet och vid inloggningen, kväll när dagen är slut. **[F]**
 - Företagets märke (`marke.svg`) är tre staplar men fyra skuggor, med sloganen ”Välkommen vidare.” På skrivbordet blir staplarna färre med veckorna, men skuggorna står kvar. När man är utloggad (inloggningen, dagens namn och kvällen) är bilden tom. Företaget syns först när man är inne. **[F]**
 - Bilderna målas av `corp/verktyg/bakgrund.py`. Ändra färger eller ljus där och kör om. **[F]**
+- **Säljtavlan** (rubriken är ”Superstjärnor”) hänger vid inloggningen: namn, sålt på riktigt och hur det gick, gemensam för alla. Föregångaren står överstruken längst ner. Den som inte har spelat på en vecka ”Svarar inte”. Ett hopp med dagväljaren räknas inte. **[F]**
+- **Statistiken** räknar bara antal: start, varje dag och varje slut. Läs den i Supabase med `select * from corp_oversikt;`. **[F]**

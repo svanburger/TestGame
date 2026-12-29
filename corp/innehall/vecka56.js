@@ -8,8 +8,8 @@ const arBorta = (S, id) => S.dag > 25 && pekadeKollega(S) && S.gjort.pekade === 
 // Vem som vill starta eget: den man står närmast av Sassa och Elsa, aldrig den man skrev på lappen.
 const egetMedSassa = (S) => S.gjort.pekade === "elsa" || (S.gjort.pekade !== "stjarnan" && S.rel.stjarnan > S.rel.elsa);
 
-// Företrädaren ringer till slut. Har inget pronomen och syns aldrig, bara röst.
-Object.assign(NAMN, { foretradare: "Företrädaren" });
+// Föregångaren ringer till slut. Har inget pronomen och syns aldrig, bara röst.
+Object.assign(NAMN, { foretradare: "Föregångaren" });
 Object.assign(SIGNATUR, {
   "Britt, Grindtorps Grus": ["Hej då", "Inköp, växel och grus"],
   "Facket": ["Med kamratlig hälsning", "Vi söker fortfarande en ordförande"],
@@ -306,7 +306,7 @@ Object.assign(MANUS, {
   "v6/gr-luft": ["ekonomi", "Jag hittade några miljoner. Eller, det var just det jag inte gjorde."],
   "v6/gr-ren": ["ekonomi", "Dina miljoner stämmer. På kronan. Det har aldrig hänt förut, så jag har räknat om dem fyra gånger."],
   "v6/gr-justering": ["ekonomi", "Ledningens siffra är däremot fyra miljoner högre än min. En procent till varje kvartal. Du ser inte förvånad ut. Det skriver jag upp."],
-  "v6/gr-ladan": ["ekonomi", "I din nedersta låda låg två fakturor till Nordvik. Den ena är din. Den andra är din företrädares. Det är samma belopp."],
+  "v6/gr-ladan": ["ekonomi", "I din nedersta låda låg två fakturor till Nordvik. Den ena är din. Den andra är din föregångares. Det är samma belopp."],
   "v6/gr-rev": ["ekonomi", "Du bad mig en gång att riva en faktura. Jag rev den inte. Den är det bästa du har."],
   "v6/gr-mapp": ["ekonomi", "Du står som ägare till en mapp från 2016. Fyrtioen prognoser. Hur gammal var du då?"],
   "v6/gr-mapp-leila": ["ekonomi", "Den gamla mappen har du och Leila redan gått igenom. Med datum på varje sida. Jag blev nästan besviken."],
@@ -382,7 +382,7 @@ Object.assign(MANUS, {
   "v6/du-lar-mig": ["du", "Kan du lära mig?"],
   "v6/dima-lar": ["dimman", "Ja. Den som kan det här får sitta kvar. Tänk på vad det betyder. Båda delarna."],
   "v6/du-skriv-ner": ["du", "Du borde skriva ner hur det går till."],
-  "v6/dima-skriv": ["dimman", "Det gjorde din företrädare."],
+  "v6/dima-skriv": ["dimman", "Det gjorde din föregångare."],
 
   // ---------- dag 29: allt på en gång ----------
   "v6/b-ko": ["berattare", "Dagen före styrelsen hade sju personer bokat tid med vår hjälte. Alla hade valt klockan nio."],
@@ -620,7 +620,7 @@ const SLUTEN = {
   utbrand: { titel: "Slut", rader: ["slut/brand-1", "slut/brand-2", "slut/brand-3", { om: (S) => S.gjort.v2_sjuk === "kanske", da: ["slut/brand-sjuk"] }, "slut/brand-chef", "slut/brand-4", "slut/brand-5"],
     text: "Jag är borta från jobbet på obestämd tid. Telefonen ligger i en byrålåda. Vid brådskande ärenden: vänta lite. De flesta har visat sig gå över." },
   nyttjobb: { titel: "Ny på jobbet", rader: ["slut/nytt-1", "slut/nytt-2", "slut/nytt-3", "slut/nytt-4", "slut/nytt-for", "slut/nytt-5"],
-    text: "Jag är glad att få berätta att jag har ett nytt jobb! Kollegorna är varma, chefen räknar med mig och min företrädare gick vidare ganska plötsligt. Det känns helt nytt." },
+    text: "Jag är glad att få berätta att jag har ett nytt jobb! Kollegorna är varma, chefen räknar med mig och min föregångare gick vidare ganska plötsligt. Det känns helt nytt." },
   eget: { titel: "Egen", rader: ["slut/eget-1", { om: (S) => S.gjort.v6_eget === "stjarnan", da: ["slut/eget-sassa"], annars: ["slut/eget-elsa"] }, "slut/eget-2", "slut/eget-3", "slut/eget-4", "slut/eget-nord", "slut/eget-5"],
     text: "Jag har startat eget! Vi är två personer och har redan en kund. Kunden är krävande, betalar sent och har samma adress som jag. Men vi har en väldigt bra dialog, och den här gången är det sant." },
 };

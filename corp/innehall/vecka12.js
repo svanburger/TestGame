@@ -30,7 +30,7 @@ Object.assign(POST, {
     { id: "chefen-vem", fran: "Chefen", amne: "Välkommen ombord!", text: "Jag har hört så mycket gott om dig! Skicka gärna några rader om vem du är. Så att jag vet vem jag har hört det om.", val: [
       { k: "Skriv som en vinnare", s: "Jag är snabb, hungrig och ser möjligheter överallt. Lite som du, har jag förstått.", e: { F: 3, L: 3 }, r: { chef: 1 }, efter: "Han svarade med tre rader om sig själv." },
       { k: "Skriv det som det är", s: "Jag är den nya säljaren. Det var du som anställde mig.", e: { F: -1, L: -2 }, efter: "Han svarade: Just det! Bra beslut av mig." } ] },
-    { id: "vidar-koppen", fran: "Vidar", amne: "Koppen", text: "Din företrädares kaffekopp står kvar i skåpet. Ingen har velat flytta den. Du får ta den om du vill. Jag hade inte gjort det.", val: [
+    { id: "vidar-koppen", fran: "Vidar", amne: "Koppen", text: "Din föregångares kaffekopp står kvar i skåpet. Ingen har velat flytta den. Du får ta den om du vill. Jag hade inte gjort det.", val: [
       { k: "Ta koppen", s: "Då tar jag den. Någon måste ju.", e: { E: 3 }, f: { v1_kopp: "tog" }, sen: [5, "v12-koppen"], efter: "Tre personer tittade på koppen när du gick förbi. Ingen sa något." },
       { k: "Låt den stå", s: "Den får stå. Jag dricker ur en pappmugg så länge.", e: { E: -2 }, r: { vidar: 1 }, f: { v1_kopp: "lat" }, efter: "Klokt, skrev Vidar. Det sa jag till de andra också." } ] },
     { id: "fanny-passion", fran: "Fanny, Marknad", amne: "Vad brinner du för?", text: "Vi ska berätta för världen att du har börjat! Vad brinner du för? Vi har redan skrivit hållbarhet. Men det går att byta till innovation!", val: [
@@ -44,10 +44,10 @@ Object.assign(POST, {
       { k: "Boka banan", s: "Bokat! Hälsa chefen.", e: { K: -180, F: 1 }, r: { bastisen: 1 }, f: { v1_padel: "bokade" }, efter: "Du fick en bekräftelse. Du fick också fakturan." },
       { k: "Säg att du gärna hoppar in", s: "Gärna! Och säg till om någon får förhinder. Jag har en racket hemma.", e: { E: -2, L: 2 }, f: { v1_padel: "racket" }, sen: [5, "v12-inhopp"], efter: "Du har ingen racket hemma." },
       { k: "Säg att du har kunder", s: "Jag hinner tyvärr inte. Jag har kunder.", e: { E: 2 }, r: { bastisen: -1 }, f: { v1_padel: "nej" }, efter: "Niklas svarade: Redan? Han menade det." } ] },
-    { id: "stolen", fran: "Gunnar, Ekonomi", amne: "Din stol", text: "Stolen du sitter på är utskriven på din företrädare. Den ska lämnas tillbaka, eller lösas ut för 260 kronor. Hur vill du göra?", val: [
+    { id: "stolen", fran: "Gunnar, Ekonomi", amne: "Din stol", text: "Stolen du sitter på är utskriven på din föregångare. Den ska lämnas tillbaka, eller lösas ut för 260 kronor. Hur vill du göra?", val: [
       { k: "Lös ut stolen", s: "Jag löser ut den. Jag har precis hittat spaken.", e: { K: -260, E: 4 }, f: { v1_stol: "kopt" }, sen: [12, "v12-stolen"], efter: "Du fick ett kvitto. Det var mycket noga ifyllt." },
       { k: "Lämna tillbaka den", s: "Då lämnar jag tillbaka den. Jag hittar säkert något annat att sitta på.", e: { E: -6 }, r: { ekonomi: 1 }, f: { v1_stol: "lamnad" }, efter: "Gunnar hämtade den efter fyra minuter. Du sitter på en pall från köket." } ] },
-    { id: "rolf-1", fran: "Rolf, Tallbackens Kök", amne: "Åtta licenser", text: "Hej! Vi köpte åtta licenser av din företrädare i mars. De har inte kommit än. Är det du som är den personen nu?", val: [
+    { id: "rolf-1", fran: "Rolf, Tallbackens Kök", amne: "Åtta licenser", text: "Hej! Vi köpte åtta licenser av din föregångare i mars. De har inte kommit än. Är det du som är den personen nu?", val: [
       { k: "Ja, jag ordnar det", s: "Ja, det är jag nu. Jag ordnar det.", e: { E: -7, F: 2 }, f: { v1_rolf: "lovade" }, sen: [4, "v12-rolf-kom"], efter: "Du hittade beställningen i en mapp som heter Klart." },
       { k: "Det var före min tid", s: "Det där var tyvärr före min tid. Jag skickar det vidare till rätt person.", e: { E: 1 }, f: { v1_rolf: "vidare" }, sen: [5, "v12-rolf-vidare"], efter: "Du skickade det vidare. Du är inte helt säker på till vem." } ] },
     { id: "leila-last", fran: "Leila, Juridik", amne: "Ditt anställningsavtal", text: "Du har skrivit under. Fint! Har du läst det också? Jag frågar alla. Alla säger ja. Sedan ställer jag en följdfråga.", val: [
@@ -58,7 +58,7 @@ Object.assign(POST, {
       { k: "Be om någon som är kvar", s: "Finns det någon som jobbar här?", e: { E: -4, F: 1 }, r: { jonas: 1, pernilla: -1 }, efter: "Du fick någon som heter Jonas. Han hade redan gjort ett schema." } ] },
   ],
   3: [
-    { id: "kort-klover-1", fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: true },
+    { id: "kort-klover-1", fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din föregångare glömde logga ut.", bara: true },
     { id: "kvitto", fran: "Gunnar, Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det. Köpet är från före din tid. Men det är ditt skrivbord.", val: [
       { k: "Betala de 12 kronorna själv", s: "Kan jag få betala de 12 kronorna själv?", e: { K: -12, E: 2 }, f: { kvitto: "betalt" }, sen: [5, "v12-kvitto-betalt"], efter: "Gunnar bokade ett fjärde möte om hur det ska bokföras." },
       { k: "Skicka ett kvitto som ser rätt ut", s: "Här är det! Det låg i en jackficka.", e: { F: 3, L: 4 }, f: { kvitto: "bluff" }, sen: [5, "v12-kvitto-bluff"], efter: "Tack, skrev Gunnar. Han skrev inte vad han tackade för." },
@@ -71,7 +71,7 @@ Object.assign(POST, {
     { id: "mamma-datorn", fran: "Mamma", amne: "Berits son", text: "Berits son har fått fel på datorn. Jag sa att du jobbar med sådant. Kan du ringa honom i kväll? Han är 34.", val: [
       { k: "Ring honom i kväll", s: "Jag ringer honom i kväll. Men säg till Berit att det är en engångsgrej.", e: { E: -7 }, r: { mamma: 1 }, f: { v1_berit: "hjalpte" }, sen: [5, "v12-patrik"], efter: "Sladden satt inte i. Ni kom överens om att kalla det ett kabelfel." },
       { k: "Jag jobbar inte med datorer", s: "Mamma, jag jobbar inte med datorer.", e: { E: 2 }, r: { mamma: -1 }, efter: "Mamma svarade: Men du sitter ju vid en." } ] },
-    { id: "tommy-inloggad", fran: "Tommy, IT", amne: "Vem är inne?", text: "Din företrädare är inloggad från din dator. Det har pågått sedan i måndags. Är det du? Jag kan stänga kontot.", val: [
+    { id: "tommy-inloggad", fran: "Tommy, IT", amne: "Vem är inne?", text: "Din föregångare är inloggad från din dator. Det har pågått sedan i måndags. Är det du? Jag kan stänga kontot.", val: [
       { k: "Det är jag. Låt det vara öppet", s: "Det är jag. Låt det vara öppet, är du snäll. Jag hittar saker där.", e: { E: 3, L: 2 }, r: { it: 1 }, f: { v1_konto: "oppet" }, sen: [12, "v12-overtid"], efter: "Tommy skrev: Då har jag inte frågat." },
       { k: "Stäng kontot", s: "Stäng det. Jag vill helst vara mig själv.", e: { E: -3, F: 1 }, f: { v1_konto: "stangt" }, sen: [4, "v12-forradet"], efter: "Kontot stängdes. Någonstans i huset slutade en lampa lysa." } ] },
     { id: "lunchlotteriet", fran: "Pernilla, HR", amne: "Lunchlotteriet", text: "I Lunchlotteriet äter man med någon man inte känner! Du blev lottad till dig själv. Systemet är nytt.", val: [
@@ -101,7 +101,7 @@ Object.assign(POST, {
     { id: "aw", fran: "Pernilla, HR", amne: "Afterwork klockan fem!", text: "Det är helt frivilligt! Vi tar närvaro, så att ingen ska känna sig bortglömd.", val: [
       { k: "Gå dit", s: "Klart att jag kommer! Ska man ta med något?", e: { E: -7, F: 2, K: -140 }, r: { pernilla: 1 }, f: { v1_aw: "gick" }, efter: "Du pratade med Vidar i två timmar. Han fick reda på mer än du." },
       { k: "Gå hem", s: "Jag måste tyvärr hem i dag. Ha så roligt!", e: { E: 8 }, f: { v1_aw: "hem" }, sen: [3, "v12-narvaro"], efter: "Hon svarade: Vad skönt att du lyssnar på dig själv. Jag noterar det." } ] },
-    { id: "mappen-agare", fran: "Tommy, IT", amne: "Mapp utan ägare", text: "Jag rensar i kväll. Din företrädares mapp har ingen ägare. Vill du bli ägare? Det är bara en ruta man kryssar i.", val: [
+    { id: "mappen-agare", fran: "Tommy, IT", amne: "Mapp utan ägare", text: "Jag rensar i kväll. Din föregångares mapp har ingen ägare. Vill du bli ägare? Det är bara en ruta man kryssar i.", val: [
       { k: "Ja, sätt mig som ägare", s: "Sätt mig. Då försvinner den inte.", e: { E: -1, F: 1 }, r: { it: 1 }, f: { v1_mapp: "agare" }, sen: [9, "v12-mappen"], efter: "Mappen är din. Du är nu ansvarig för filer från 2016." },
       { k: "Nej, men låt den ligga", s: "Nej tack. Men låt den gärna ligga kvar.", e: { L: 1 }, f: { v1_mapp: "ingen" }, efter: "Tommy skrev: Så gjorde den förra också." } ] },
     { id: "vidar-chefen", fran: "Vidar", amne: "Mellan oss", text: "En vecka nu. Vad tycker du om chefen? Helt ärligt. Det stannar här.", val: [
@@ -223,7 +223,7 @@ Object.assign(SENARE, {
   "v12-kvitto-bluff": { fran: "Gunnar, Ekonomi", amne: "Ditt kvitto på 12 kronor", text: "Tack för kvittot. Jag har slagit upp butiken. Den lades ner 2017. Minns du om de var trevliga?", val: [
     { k: "Mycket trevliga", s: "Mycket trevliga. Synd att de stängde.", e: { L: 6, F: 1 }, sen: [8, "v12-kvitto-butiken"], efter: "Han skrev: Ja, det är synd. Kvittot ligger i en plastficka nu." },
     { k: "Erkänn att du hittade på det", s: "Jag hittade på kvittot. Jag ville hjälpa till.", e: { F: -5, L: -4 }, r: { ekonomi: 1 }, f: { kvitto: "arligt" }, efter: "Gunnar tackade. Han sparade båda versionerna." } ] },
-  "v12-kvitto-butiken": { fran: "Gunnar, Ekonomi", amne: "Jag gick dit", text: "Jag tog en promenad till adressen på ditt kvitto. Det är en frisör. De hade en gammal tid bokad åt din företrädare. Hade ni samma kvitto?", val: [
+  "v12-kvitto-butiken": { fran: "Gunnar, Ekonomi", amne: "Jag gick dit", text: "Jag tog en promenad till adressen på ditt kvitto. Det är en frisör. De hade en gammal tid bokad åt din föregångare. Hade ni samma kvitto?", val: [
     { k: "Vilket sammanträffande", s: "Vilket sammanträffande! Blev det en klippning?", e: { L: 4, E: -3 }, r: { ekonomi: -1 }, efter: "Han hade klippt sig. Han bad om kvitto." },
     { k: "Jag skrev det själv", s: "Nej. Jag skrev det själv, i vecka ett. Förlåt.", e: { F: -4, L: -5 }, r: { ekonomi: 1 }, f: { kvitto: "arligt" }, efter: "Det tog lång tid innan svaret kom. Det var: Jag vet." } ] },
   "v12-kvitto-arligt": { fran: "Gunnar, Ekonomi", amne: "Ärende 1: Kvittot", text: "Du skrev att kvittot inte finns. Jag har öppnat ett ärende om varför det inte finns. Vill du vara kontaktperson?", val: [
@@ -246,7 +246,7 @@ Object.assign(SENARE, {
   "v12-trappan": { fran: "Mamma", amne: "Skylten", text: "Jag skrev Account Executive på en lapp i trappuppgången. Nu undrar Berit vad en sådan tjänar. Vad ska jag säga?", val: [
     { k: "Att det är rörligt", s: "Säg att det är rörligt.", e: { L: 2 }, r: { mamma: 1 }, efter: "Hon sa att du rör på dig mycket. Berit tyckte att det var nyttigt." },
     { k: "Ta ner lappen, mamma", s: "Mamma, snälla. Ta ner lappen.", e: { E: 1, L: -2 }, r: { mamma: -1 }, efter: "Den sitter kvar. Hon har plastat in den." } ] },
-  "v12-koppen": { fran: "Dima N.", amne: "Koppen", text: "Det var aldrig din företrädares kopp. Det är min.", val: [
+  "v12-koppen": { fran: "Dima N.", amne: "Koppen", text: "Det var aldrig din föregångares kopp. Det är min.", val: [
     { k: "Diska och lämna tillbaka", s: "Den står på ditt skrivbord. Diskad. Förlåt.", e: { E: -2 }, r: { dimman: 1 }, efter: "I morse stod den hos dig igen. Fylld." },
     { k: "Fråga varför ingen sa något", s: "Varför har du inte sagt något?", e: { E: 1 }, efter: "Dima N. svarade: Till vem?" } ] },
   "v12-hallbar": { fran: "Fanny, Marknad", amne: "Hållbarhetsrådet", text: "Du brinner ju för hållbarhet! Så vi har gjort dig till ordförande i Hållbarhetsrådet! Det är bara du än så länge.", val: [
@@ -261,7 +261,7 @@ Object.assign(SENARE, {
   "v12-stolen": { fran: "Gunnar, Ekonomi", amne: "Privat stol på arbetsplatsen", text: "Du äger din stol sedan du löste ut den. Privata möbler får inte stå här. Vill du ge den till oss, eller hyra ut den?", val: [
     { k: "Hyr ut den till bolaget", s: "Jag hyr ut den. Tjugo kronor i veckan.", e: { K: 80, F: -1 }, f: { v2_stolhyra: 1 }, efter: "Du är nu leverantör. Gunnar har skickat en blankett om det." },
     { k: "Skänk den till bolaget", s: "Då får ni den. Jag har ändå vant mig.", e: { F: 1, E: -2 }, r: { ekonomi: 1 }, efter: "Gåvan är registrerad. Du får låna den på vardagar." } ] },
-  "v12-rolf-kom": { fran: "Rolf, Tallbackens Kök", amne: "De kom!", text: "Alla åtta licenserna har kommit! Du är den första där som har gjort det du sa. Fast det står din företrädares namn på dem. Gör det något?", val: [
+  "v12-rolf-kom": { fran: "Rolf, Tallbackens Kök", amne: "De kom!", text: "Alla åtta licenserna har kommit! Du är den första där som har gjort det du sa. Fast det står din föregångares namn på dem. Gör det något?", val: [
     { k: "Rätta namnen", s: "Jag rättar det nu direkt. Det ska stå ert namn på dem.", e: { E: -4, F: 2 }, f: { v2_rolf: "nojd" }, sen: [7, "v12-rolf-tips"], efter: "Det tog två timmar. Ingen kommer att märka det, utom Rolf." },
     { k: "Det gör inget", s: "Det gör inget. De fungerar ändå.", e: { E: 2, L: 2 }, efter: "Rolf har börjat kalla dig vid det namnet." } ] },
   "v12-rolf-tips": { fran: "Rolf, Tallbackens Kök", amne: "Min svåger", text: "Min svåger har en snickerifabrik. Han letar efter någon som svarar när man mejlar. Jag sa att jag visste en. Får han ditt nummer?", val: [
@@ -282,10 +282,10 @@ Object.assign(SENARE, {
   "v12-patrik": { fran: "Patrik, Berits son", amne: "Tack för hjälpen!", text: "Datorn går som en klocka nu när sladden sitter i. Jag sköter inköpen på Norrby Bygghandel. Mamma sa att du säljer något. Vad då?", val: [
     { k: "Fråga vad de saknar", s: "Säg vad som krånglar hos er, så säger jag om vi har något för det.", e: { F: 4, K: 240, E: -4 }, r: { mamma: 1 }, f: { v2_patrik: "kund" }, efter: "Det var offerterna. De köpte sex licenser. Berit har redan berättat det." },
     { k: "Håll jobb och familj isär", s: "Äh, det är inget för er. Hälsa Berit!", e: { E: 4 }, f: { v2_patrik: "privat" }, efter: "Han lät lättad, sa mamma. Hon visste inte varför." } ] },
-  "v12-overtid": { fran: "Pernilla, HR", amne: "En vardagshjälte", text: "Enligt systemet har din företrädare jobbat över varje dag i två veckor! Vi vill ge ett pris! Vet du hur man får tag på vederbörande?", val: [
-    { k: "Ta emot priset åt din företrädare", s: "Jag kan ta emot det. Vi sitter vid samma skrivbord.", e: { K: 150, L: 4 }, f: { v3_pris: 1 }, efter: "Ett presentkort och ett diplom. Du har satt upp diplomet." },
+  "v12-overtid": { fran: "Pernilla, HR", amne: "En vardagshjälte", text: "Enligt systemet har din föregångare jobbat över varje dag i två veckor! Vi vill ge ett pris! Vet du hur man får tag på vederbörande?", val: [
+    { k: "Ta emot priset åt din föregångare", s: "Jag kan ta emot det. Vi sitter vid samma skrivbord.", e: { K: 150, L: 4 }, f: { v3_pris: 1 }, efter: "Ett presentkort och ett diplom. Du har satt upp diplomet." },
     { k: "Säg att det var du", s: "Det var jag. Jag har jobbat i det kontot hela tiden.", e: { F: -2, L: -3 }, r: { pernilla: 1 }, efter: "Hon skrev: Vad synd! Då räknas det inte som övertid." } ] },
-  "v12-forradet": { fran: "Tommy, IT", amne: "Förrådet", text: "Jag stängde din företrädares konto, som du bad om. Det var visst det som låste upp förrådet. Dima är där inne nu.", val: [
+  "v12-forradet": { fran: "Tommy, IT", amne: "Förrådet", text: "Jag stängde din föregångares konto, som du bad om. Det var visst det som låste upp förrådet. Dima är där inne nu.", val: [
     { k: "Gå ner och öppna", s: "Jag går ner med en mejsel.", e: { E: -5 }, r: { dimman: 1, it: 1 }, efter: "Dima N. satt på en låda och läste. Det hade gärna fått ta längre tid." },
     { k: "Öppna kontot igen", s: "Öppna kontot en stund, så löser det sig.", e: { E: 1, L: 1 }, f: { v1_konto: "oppet" }, efter: "Dörren gick upp. Kontot stängdes aldrig igen." } ] },
   "v12-synk": { fran: "Dima N.", amne: "Re: Re: Re: Re: Synk", text: "Du frågade vad vi har kommit överens om. Inget. Tråden började 2016. Du är den första som har frågat.", val: [
@@ -315,7 +315,7 @@ Object.assign(SENARE, {
   "v12-superstjarna": { fran: "Chefen", amne: "Ditt namn", text: "Superstjärna! Jag har hört att du vill att jag använder ditt namn. Jag är så glad att du kunde säga det till Vidar. Vad är det?", val: [
     { k: "Skriv ditt namn", s: "Det står längst ner i mejlet. Och tack.", e: { F: -2, E: 3 }, efter: "Han svarade: Fint namn! Sedan stod det: Superstjärna." },
     { k: "Säg att superstjärna går bra", s: "Äh, superstjärna går utmärkt.", e: { F: 2, E: -3 }, r: { chef: 1, vidar: -1 }, efter: "Han var lättad. Han hade redan beställt namnskylten." } ] },
-  "v12-nykomling": { fran: "Fanny, Marknad", amne: "Affischen i hissen", text: "Nu hänger Veckans nykomling i hissen! Vi hade ingen bra bild på dig, så vi tog en på din företrädare. Ögonen är så varma!", val: [
+  "v12-nykomling": { fran: "Fanny, Marknad", amne: "Affischen i hissen", text: "Nu hänger Veckans nykomling i hissen! Vi hade ingen bra bild på dig, så vi tog en på din föregångare. Ögonen är så varma!", val: [
     { k: "Låt den hänga", s: "Den är fin. Låt den hänga.", e: { L: 2, F: 1 }, r: { marknad: 1 }, f: { v2_hissen: 1 }, efter: "Två personer i hissen har grattat affischen." },
     { k: "Be om din egen bild", s: "Kan det vara jag på bilden?", e: { E: -1 }, efter: "Hon bytte bild. Flera har börjat ta trapporna." } ] },
   "v12-tisdagar": { fran: "Niklas", amne: "Dina tisdagar", text: "Du sa att du har möte på tisdagar. Jag tittade i din kalender och där var det tomt. Så jag la in ett, så att det stämmer. Jag är med på det.", val: [
@@ -528,7 +528,7 @@ Object.assign(MANUS, {
 
   // Dag 9. Stressbollen.
   "v2/n-pernilla-1": ["pernilla", "Hej! Jag kommer med en stressboll! Den är begagnad, så den är redan mjuk."],
-  "v2/n-pernilla-2": ["pernilla", "Din företrädare hade den ända till slutet. Kläm du! Det är bara vi som ser."],
+  "v2/n-pernilla-2": ["pernilla", "Din föregångare hade den ända till slutet. Kläm du! Det är bara vi som ser."],
   // Dag 9. Sassa vet.
   "v2/n-sassa-1": ["stjarnan", "Nordvik. Den är död nu, va?"],
   "v2/n-du-aldrig-levt": ["du", "Den har aldrig levt."],
@@ -625,7 +625,7 @@ Object.assign(DAGPLAN, {
 // Man klickar på en punkt och får text. Har den val visas de efter texten.
 const INTRODUKTION = [
   { dag: 1, namn: "Hämta passerkort", text: "Kortet låg färdigt i receptionen. Bilden föreställer någon annan. ”Den tar vi om sen”, sa de. Det öppnar alla dörrar utom din.", e: { F: 1 } },
-  { dag: 1, namn: "Hitta toaletten", text: "Den har kodlås. Koden är din företrädares födelsedag. Alla kan den. Den är på onsdag.", e: { E: 2 } },
+  { dag: 1, namn: "Hitta toaletten", text: "Den har kodlås. Koden är din föregångares födelsedag. Alla kan den. Den är på onsdag.", e: { E: 2 } },
   { dag: 1, namn: "Läs personalhandboken", text: "Den är på 180 sidor. Längst ner finns en ruta där det står: Jag har läst och förstått.", val: [
     ["Läs den", { text: "Du hann till kapitlet om hur man lämnar tillbaka saker. Det var det längsta.", e: { E: -6, F: 1 }, f: { v1_handbok: "laste" } }],
     ["Kryssa i rutan", { text: "Klart på fyra sekunder. Systemet gratulerade dig till ett nytt rekord.", e: { E: 2, L: 1 }, f: { v1_handbok: "kryssade" } }] ] },
@@ -660,12 +660,12 @@ OGONBLICK.push(
   { fran: 1, till: 1, rubrik: "Du har lagts till i ”Alla”", text: "Gruppen har 212 medlemmar och tre meddelanden." },
   { fran: 1, till: 2, rubrik: "Din stol", text: "Den är inställd för någon längre. Spaken går trögt." },
   { fran: 1, till: 2, rubrik: "Välkommen tillbaka!", text: "Datorn hälsar med ett annat namn." },
-  { fran: 1, till: 4, rubrik: "Post till ditt skrivbord", text: "Kuvertet är ställt till din företrädare. Någon har redan öppnat det." },
+  { fran: 1, till: 4, rubrik: "Post till ditt skrivbord", text: "Kuvertet är ställt till din föregångare. Någon har redan öppnat det." },
   { fran: 2, till: 4, rubrik: "Kalendern", text: "Någon tackade nej till ett möte du inte visste att du hade kallat till." },
   { fran: 2, till: 5, rubrik: "Vidar gillade ditt meddelande", text: "Du har inte skickat något meddelande till Vidar." },
   { fran: 2, till: 5, rubrik: "Delat dokument: ”Nya, del 2”", text: "Du har inte behörighet. Vill du be om åtkomst?" },
   { fran: 3, till: 5, rubrik: "Chefen vinkade", text: "Han vinkade till någon bakom dig." },
-  { fran: 3, till: 3, rubrik: "Födelsedag i dag", text: "Din företrädare fyller år. Elva kollegor har skrivit grattis till din telefon." },
+  { fran: 3, till: 3, rubrik: "Födelsedag i dag", text: "Din föregångare fyller år. Elva kollegor har skrivit grattis till din telefon." },
   { fran: 3, till: 6, rubrik: "Ny gruppchatt: ”Lunch?”", text: "Du lades till klockan 13.05." },
   { fran: 4, till: 5, rubrik: "Möte flyttat", text: "”Avstämning, den nya” har flyttats till ett mindre rum." },
   { fran: 4, till: 7, om: (S) => S.gjort.v1_enkat === "vilsen", rubrik: "Enkätresultat", text: "Trivsel: 99 procent. Någon har ringat in den sista procenten." },
@@ -746,7 +746,7 @@ OGONBLICK.push(
   { fran: 26, till: 26, rubrik: "Gruppen ”Alla”", text: "138 medlemmar. Ingen har skrivit hej då." },
   { fran: 26, till: 27, rubrik: "Autosvar", text: "”Jag har gått vidare. Kontakta i stället:” Sedan står det ditt namn." },
   { fran: 26, till: 28, rubrik: "Kaffemaskinen", text: "Det är ingen kö längre. Det är inte lika gott." },
-  { fran: 26, till: 28, rubrik: "Företrädarens konto är borta", text: "Du är nu det äldsta kontot på den här datorn." },
+  { fran: 26, till: 28, rubrik: "Föregångarens konto är borta", text: "Du är nu det äldsta kontot på den här datorn." },
   { fran: 27, till: 27, rubrik: "Gunnar har hämtat en mapp", text: "Den är tjock för att handla om 12 kronor." },
   { fran: 27, till: 28, om: (S) => S.gjort.v2_parm, rubrik: "En pärm bärs förbi", text: "Ditt namn står på ryggen. Jonas vinkar glatt." },
   { fran: 27, till: 28, om: (S) => S.gjort.skriftligt, rubrik: "Leila har öppnat ett gammalt mejl", text: "Hon skickade en tumme. Hon brukar inte skicka tummar." },

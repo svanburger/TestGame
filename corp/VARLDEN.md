@@ -7,7 +7,7 @@ Du har just fått jobbet. Du är glad. Alla är varma. Och ändå vet du innerst
 **Ingen säger det någonsin.** Det är fel att skriva "du känner ångest". Det ska uppstå av sig själv:
 1. **Värmen är lite fel.** Rätt ton, fel innehåll. Fel namn, fel person på passerkortet, "vi" när de menar "du".
 2. **Alla vet något du inte vet.** Förkortningar ingen förklarar, "som du säkert har hört", ett möte som handlar om dig men som du inte är bjuden till.
-3. **Företrädaren.** Allt var någon annans nyss. Stolen är inställd för någon längre.
+3. **Föregångaren.** Allt var någon annans nyss. Stolen är inställd för någon längre.
 4. **Beröm som är ett hot.** "Vi räknar med dig." "Så roligt att du vågade säga det."
 5. **Du får aldrig veta om det du gjorde var rätt.** Svaret är ett vänligt "Tack!" och sedan tystnad.
 Samtidigt ska man skratta och vilja vidare. Man anar att man kan bli vd, bli rik eller sluta ung. **Ingen säger det rakt ut.**
@@ -55,7 +55,7 @@ En nyexaminerad ska känna igen första jobbet. En senior ska känna igen spelet
 
 ## Spelets siffror
 - **F** förtroende 0–100 (0 = sparken), **L** luft 0–100, **E** energi 0–100, **K** kronor på kontot.
-- **Relationer** −5 till 5, börjar på 0. **Kunskap** 0–3: `rapport` (Rapportmallen), `pres` (Presentationer), `system` (Säljsystemet), `avtal` (Avtal), `makro` (Makrot: företrädarens gamla kod som alla siffror går igenom, det ingen annan kan).
+- **Relationer** −5 till 5, börjar på 0. **Kunskap** 0–3: `rapport` (Rapportmallen), `pres` (Presentationer), `system` (Säljsystemet), `avtal` (Avtal), `makro` (Makrot: föregångarens gamla kod som alla siffror går igenom, det ingen annan kan).
 - Titlar: 0 Account Executive, 1 Senior Account Executive, 2 Teamledare, 3 Head of Corporate Accounts, 4 Divisionschef, 5 Vd. Man klättrar genom att vara stark på flera av fyra vägar: riktig försäljning, relationer, kunskap, luft.
 - Ett enskilt mejlval: F −4 till +4, L −6 till +8, E −8 till +5, relation ±1 (ibland ±2). Stora scener får ta mer (F −12 till +10). De flesta val ska både ge och ta. Bästa valen en hel dag ≈ +6 F, sämsta ≈ −15.
 

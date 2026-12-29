@@ -39,7 +39,7 @@ Skrivbordet är tomt. Dörren till höger öppnas utan knackning.
 | Pernilla | Hej! Jag knackar inte, för här har vi öppna dörrar. |
 | Pernilla | Jag heter Pernilla och jobbar med HR. Vad roligt att du är här! Till mig kan du komma med precis allt. |
 | Pernilla | Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. |
-| Pernilla | Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt. |
+| Pernilla | Din föregångare har gått vidare mot nya utmaningar. Ganska plötsligt. |
 | Pernilla | Och hur mår du? |
 
 | Knapp | Du säger | Pernilla svarar |
@@ -108,7 +108,7 @@ Vidar lutar sig in över skärmen.
 | Vem | Replik |
 |-----|--------|
 | Vidar | Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla. |
-| Vidar | I morgon frågar chefen vad du har. Din företrädare sa sanningen. |
+| Vidar | I morgon frågar chefen vad du har. Din föregångare sa sanningen. |
 
 ### Fredag – Första lögnen
 

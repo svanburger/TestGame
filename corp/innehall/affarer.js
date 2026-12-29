@@ -9,9 +9,9 @@
 
 // ---------- vecka 1 ----------
 AFFARER.push(
-  // Vad lovade företrädaren?
+  // Vad lovade föregångaren?
   { id: "visitkortet", namn: "Bergdala Fönster", typ: "Visitkort", fran: 2, varde: 0.15,
-    hur: "I översta lådan låg ett visitkort. På baksidan stod det, med din företrädares handstil: Ring INTE före tisdag. Det är tisdag.",
+    hur: "I översta lådan låg ett visitkort. På baksidan stod det, med din föregångares handstil: Ring INTE före tisdag. Det är tisdag.",
     steg: [
       { text: "Ann-Louise, platschef på Bergdala Fönster. Kortet är mjukt i hörnen, som om någon har burit runt på det. Numret går fram.", val: [
         { k: "Säg att du tar över", text: "Ann-Louise lät lättad. ”Då vet du ju vad vi kom överens om.” Du sa ja. Det gick snabbast så.", till: 1, vanta: 1, e: { L: 2 } },
@@ -319,7 +319,7 @@ AFFARER.push(
   { id: "minnesstund", namn: "Alsby Tryckeri", typ: "Minnesstund", fran: 18, varde: 0.8,
     hur: "Grundaren av Alsby Tryckeri har gått bort. De var kunder här i trettio år. Någon borde gå. Det blev du, som aldrig träffade honom.",
     steg: [
-      { text: "Smörgåstårta och låga röster. På ditt placeringskort står din företrädares namn. De andra vid bordet tror att du kände honom väl.", val: [
+      { text: "Smörgåstårta och låga röster. På ditt placeringskort står din föregångares namn. De andra vid bordet tror att du kände honom väl.", val: [
         { k: "Säg att ni aldrig träffades", text: "Änkan tog din hand. ”Då ska du få höra”, sa hon. Du fick höra i en timme. Han verkade trevlig.", till: 1, vanta: 0, e: { F: 1, E: -2 } },
         { k: "Berätta ett minne som du har hört", chans: .4, text: "Det var någon annans historia, men den stämde. Bordet skrattade lågt. Du mötte ingens blick.", till: 1, vanta: 0, e: { L: 3 }, miss: { text: "Det var bästa vännens historia. Bästa vännen satt mitt emot och lät dig berätta färdigt.", till: "dod", e: { F: -4, E: -5 } } },
         { k: "Lyssna och skicka grädden", text: "Man behöver inte säga så mycket. Den som sitter bredvid fyller på.", till: 1, vanta: 0, e: { E: -2 } } ] },
@@ -631,8 +631,8 @@ const CRM_FLER = [
   { fran: 6, rad: ["Svanå Taxi", "Svarar alltid direkt"], samtal: { svar: "taxi-1", val: [
     ["Jag ringer från Corporate Accounts.", { svar: "taxi-bil", efter: "Har skickat en bil", ger: { F: -1 } }],
     ["Hem.", { svar: "taxi-hem", val: [
-      ["Vart åkte min företrädare?", { svar: "taxi-fore", val: [
-        ["Vad var det som skulle hämtas?", { svar: "taxi-hamta", efter: "Minns din företrädare", ger: { F: 2, E: 3 } }],
+      ["Vart åkte min föregångare?", { svar: "taxi-fore", val: [
+        ["Vad var det som skulle hämtas?", { svar: "taxi-hamta", efter: "Minns din föregångare", ger: { F: 2, E: 3 } }],
         ["Och sedan?", { svar: "taxi-vart", efter: "Säger inte vart det bar av", ger: { E: 7 } }],
       ] }],
       ["Nej, en annan adress.", { svar: "taxi-nej", efter: "Har din adress nu", ger: { E: 6 } }],
@@ -799,7 +799,7 @@ const CRM_FLER = [
       ] }],
     ] }],
     ["Jag vill inte spela. Jag säljer.", { svar: "golf-ko", val: [
-      ["Vem står först i den?", { svar: "golf-forsta", efter: "Har din företrädare överst på listan", ger: { F: 1, E: -2 } }],
+      ["Vem står först i den?", { svar: "golf-forsta", efter: "Har din föregångare överst på listan", ger: { F: 1, E: -2 } }],
       ["Sätt upp mig.", { svar: "golf-uppsatt", efter: "Du står på kölistan för säljare", ger: { E: 3 } }],
     ] }],
   ] } },
@@ -934,7 +934,7 @@ Object.assign(MANUS, {
   // Växeltelefonist sedan urminnes tider. Radion sprakar.
   "ring/taxi-1": ["kund", "Svanå Taxi, vart ska du?"],
   "ring/taxi-bil": ["kund", "Corporate Accounts, dit hittar vi. Bilen kommer om fem minuter. Den brukar få vänta runt hörnet."],
-  "ring/taxi-hem": ["kund", "Hem, ja. Du låter som om det var dags. Är det samma adress som din företrädare?"],
+  "ring/taxi-hem": ["kund", "Hem, ja. Du låter som om det var dags. Är det samma adress som din föregångare?"],
   "ring/taxi-fore": ["kund", "Först till kontoret, mitt i natten, för att hämta något. Motorn fick vara i gång."],
   "ring/taxi-hamta": ["kund", "En krukväxt. Den fick åka fram, med bälte. Vi tog inget extra för det."],
   "ring/taxi-vart": ["kund", "Det säger vi inte. Men det låg vid vatten. Och det blev ingen returresa."],
@@ -1025,7 +1025,7 @@ Object.assign(MANUS, {
   "ring/forsakring-kopt": ["kund", "Då ordnar vi det! Sådär, klart! Du sa nej på frågan om du ville vara utan."],
   "ring/forsakring-angra": ["kund", "Ingen fara! Det finns en försäkring för det också. Sådär!"],
   "ring/forsakring-tacker": ["kund", "Nästan allt! Eld, vatten och meteoriter. Inte arbete, förstås. Arbete vill ingen ta i."],
-  "ring/forsakring-arende": ["kund", "Det kan jag inte svara på. Men din företrädare ställde samma fråga! Ska jag läsa upp hur det gick?"],
+  "ring/forsakring-arende": ["kund", "Det kan jag inte svara på. Men din föregångare ställde samma fråga! Ska jag läsa upp hur det gick?"],
   "ring/forsakring-las": ["kund", "Orsak: okänd. Ersättning: ingen. Och så en liten notering: Trevlig att prata med!"],
   "ring/forsakring-nej": ["kund", "Klokt! De flesta sover bättre så. Ha en underbar dag!"],
   "ring/forsakring-villkor": ["kund", "Du har nyligen bytt jobb! Vi har en särskild lista för det. Den är så spännande att följa."],
@@ -1050,7 +1050,7 @@ Object.assign(MANUS, {
   // Fin klubb. Talar som genom en springa i dörren. Fåglar och en gräsklippare.
   "ring/golf-1": ["kund", "Gårdsby Golf. Kölistan är arton år. Var det något annat?"],
   "ring/golf-ko": ["kund", "Jaså, en säljare. Ni har en egen kölista. Den är längre."],
-  "ring/golf-forsta": ["kund", "Din företrädare, ser jag. Vi hade just kommit fram till det numret. Så typiskt."],
+  "ring/golf-forsta": ["kund", "Din föregångare, ser jag. Vi hade just kommit fram till det numret. Så typiskt."],
   "ring/golf-uppsatt": ["kund", "Tack. Då har du nummer fyrahundratolv. Ring inte oss."],
   "ring/golf-2": ["kund", "Förlåt? Vad är det som inte skulle vara något för oss?"],
   "ring/golf-undantag": ["kund", "Så enkelt? Jaha. Nej, då vet jag inte."],

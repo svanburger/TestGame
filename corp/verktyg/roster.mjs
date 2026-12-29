@@ -60,7 +60,7 @@ const REGI = {
   "v5/bort-sexton": "tender and sincere, then matter-of-fact", "v5/bort-penna": "shy, polite", "v5/kvar-1": "congratulating, then efficient", "v5/kvar-makro": "dry, factual, no comfort", "v5/kvar-tack": "flat, final",
   "v3/bef1-dorr": "beaming, conspiratorial", "v3/bef1-forra": "delighted, last word suddenly hollow", "v3/bef2-erbjud": "casual, proud", "v3/bef3-na": "calm, merciless, waiting", "v3/bef4-kort": "very soft, intimate",
   "v3/bef4-erbjud": "soft, warm, trails off uneasily", "v3/bef4-ja": "soft, pleased, slightly chilling", "v3/bef0-jamnt": "cheerful, consoling", "v3/bef0-chef": "heartfelt, then honest by accident",
-  // Företrädaren och sluten
+  // Föregångaren och sluten
   "v6/erb-1": "calm, wind in the background, as if continuing an old conversation", "v6/erb-2": "gentle, knowing", "v6/erb-konto": "quiet, serious, caring", "slut/nytt-for": "calm, gently amused",
   "slut/vd-6": "slow, quiet, devastating", "slut/vd-pernilla": "ecstatic, exactly like the first day", "slut/nytt-2": "ecstatic, warm, a complete stranger", "slut/pen-4": "quiet, at peace", "slut/var-4": "quiet, warm for the first time",
   "slut/brand-4": "quiet, slow", "slut/brand-5": "quiet, gentle, hopeful", "slut/brand-3": "caring, then instantly practical", "slut/brand-chef": "warm, missing you for the wrong reason", "slut/bort-4": "slow, quiet, sad",

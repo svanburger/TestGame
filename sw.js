@@ -55,7 +55,7 @@ const FILER = [
   // Corporate Accounts: rösterna är stora och sparas först när de spelas
   "corp/",
   "dela/kort/corp.jpg",
-  ...["konto.css", "manus.js", "figurer.js", "poker.js", "roster.js", "innehall/grund.js", "innehall/ovrigt.js", "innehall/samtal.js", "innehall/folket.js", "innehall/affarer.js", "innehall/vecka12.js", "innehall/vecka34.js", "innehall/vecka56.js", "varld.js", "moln.js", "game.js", "bakgrund-dag-0.webp", "bakgrund-dag-1.webp", "bakgrund-dag-2.webp", "bakgrund-dag.webp", "bakgrund-kvall.webp", "bakgrund-tom.webp"].map((fil) => "corp/" + fil),
+  ...["konto.css", "manus.js", "figurer.js", "poker.js", "roster.js", "innehall/grund.js", "innehall/ovrigt.js", "innehall/samtal.js", "innehall/folket.js", "innehall/affarer.js", "innehall/vecka12.js", "innehall/vecka34.js", "innehall/vecka56.js", "varld.js", "moln.js", "tavla.js", "game.js", "bakgrund-dag-0.webp", "bakgrund-dag-1.webp", "bakgrund-dag-2.webp", "bakgrund-dag.webp", "bakgrund-kvall.webp", "bakgrund-tom.webp"].map((fil) => "corp/" + fil),
   // 3D-testsidan (finns inte i menyn)
   "test3d/",
   "test3d/test3d.js",

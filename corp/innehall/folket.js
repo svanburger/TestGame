@@ -1,5 +1,5 @@
 // =====================================================================
-//  FOLKET – människorna: fika, lektioner, fler uppgifter, företrädarens
+//  FOLKET – människorna: fika, lektioner, fler uppgifter, föregångarens
 //  mapp, jobbannonser, pokergänget, kvällsraderna och rapporterna.
 //  I fikat är all text ren replik och läses upp av personen, både `text`
 //  och svaret i varje val. Det man bara ser ligger i `gor`. `k` är det
@@ -20,7 +20,7 @@ Object.assign(FIKA, {
       { k: "Tack! Vad god den är.", text: "Visst är den? Åh, vad roligt. Då skriver jag att åtgärden har haft effekt.", e: { F: 1, E: 2 }, r: { pernilla: 1 } },
       { k: "Blev det någon högre lön?", text: "Det blev två sorters bullar! Vi lyssnar verkligen.", e: { F: -1, E: 2 } } ] },
     { fran: 3, till: 10, text: "Vet du, jag älskar det här jobbet. Jag får följa människor hela vägen. Från första dagen till, ja. Hela vägen!", val: [
-      { k: "Hur lång brukar vägen vara?", text: "Åh, det är så olika! Din företrädares var drygt två år. Sedan tog den slut. Ganska tvärt, faktiskt.", e: { E: -2 }, r: { pernilla: 1 } },
+      { k: "Hur lång brukar vägen vara?", text: "Åh, det är så olika! Din föregångares var drygt två år. Sedan tog den slut. Ganska tvärt, faktiskt.", e: { E: -2 }, r: { pernilla: 1 } },
       { k: "Vad fint sagt.", text: "Tack! Det står på en mugg. Det är jag som har skrivit muggen.", e: { F: 1 } } ] },
     { fran: 6, till: 15, om: (S) => S.rel.pernilla >= 1, text: "Vet du vad jag gjorde innan det här? Jag var badvakt! Då fick man springa när någon höll på att drunkna.", val: [
       { k: "Saknar du det?", text: "Nej då! Jo. Varje dag. Här skickar man en enkät.", gor: "Tittar på sina skor.", e: { E: 4 }, r: { pernilla: 1 } },
@@ -53,7 +53,7 @@ Object.assign(FIKA, {
   ], samtal: [
     { fran: 1, till: 5, text: "Superstjärna. Har du sett segelbåten? Tavlan. Den köpte jag åt teamet. Den hänger inne hos mig, så att den inte ska störa.", val: [
       { k: "Seglar du?", text: "Nej. Men jag leder.", e: { F: 1 } },
-      { k: "Fin tavla.", text: "Tack. Tack för att du ser den. Din företrädare tittade också mycket på den. Mot slutet.", e: { E: -2 }, r: { chef: 1 } } ] },
+      { k: "Fin tavla.", text: "Tack. Tack för att du ser den. Din föregångare tittade också mycket på den. Mot slutet.", e: { E: -2 }, r: { chef: 1 } } ] },
     { fran: 4, till: 10, text: "Får jag ge dig ett råd? Säg aldrig nej till ledningen. Säg ja. Och fråga sedan teamet varför det inte gick.", val: [
       { k: "Fungerar det?", text: "Jag har haft sex team. Så, ja.", e: { E: -2 }, r: { chef: 1 } },
       { k: "Och om teamet säger att det inte går?", text: "Då har de inte förstått frågan. Fint att du undrar. Verkligen. Gör det inte för ofta.", e: { F: -1, L: -1 } } ] },
@@ -89,14 +89,14 @@ Object.assign(FIKA, {
     { fran: 1, till: 5, text: "Sätt dig. Du har elva minuter. Jag har räknat ut vad en fika kostar mig.", val: [
       { k: "Vad kostar den?", text: "Trettio licenser om året. Så jag slutade fika. Då höjde de mitt mål med trettio licenser.", e: { E: 2 }, r: { stjarnan: 1 } },
       { k: "Hur blir man bäst?", text: "Man säger att man ska ringa tillbaka. Sedan ringer man tillbaka. Det är nästan ingen konkurrens.", e: { F: 1 }, r: { stjarnan: 1 } } ] },
-    { fran: 2, till: 9, text: "Din företrädare var noggrann. Våra siffror går fortfarande genom något som ligger i den där mappen. Har du öppnat den?", val: [
+    { fran: 2, till: 9, text: "Din föregångare var noggrann. Våra siffror går fortfarande genom något som ligger i den där mappen. Har du öppnat den?", val: [
       { k: "Vad är det för något?", text: "Ett makro. De andra säger systemet. Det låter bättre än en fil som ingen vågar röra.", e: { E: 2 }, r: { stjarnan: 1 } },
       { k: "Jag rör inget jag inte förstår.", text: "Nej. Det säger alla. Det är därför det ligger kvar.", e: { E: 2 }, r: { stjarnan: -1 } } ] },
     { fran: 6, till: 12, om: (S) => S.gjort.v1 && S.gjort.v1 !== "noll", text: "Det du sa i fredags. Hur mycket av det finns?", val: [
       { k: "Ingenting.", text: "Bra. Då vet jag var jag har dig. Säg det inte till någon annan. De blir inte lika lättade.", e: { L: -2, E: 5 }, r: { stjarnan: 2 }, f: { litade_sassa: 1 } },
       { k: "Det mesta.", text: "Okej. Jag har skrivit en siffra på den här servetten. Säg till när du vill se den.", gor: "Viker ihop servetten.", e: { L: 2 }, r: { stjarnan: -2 } },
       { k: "Varför frågar du?", text: "För att jag lägger ihop allas. Någon måste veta vad det blir.", e: { E: -1 } } ] },
-    { fran: 6, till: 12, om: (S) => S.gjort.v1 === "noll", text: "Du sa noll. På ett fredagsmöte. Den enda som har gjort det förut var din företrädare.", val: [
+    { fran: 6, till: 12, om: (S) => S.gjort.v1 === "noll", text: "Du sa noll. På ett fredagsmöte. Den enda som har gjort det förut var din föregångare.", val: [
       { k: "Hur gick det då?", text: "Du sitter i stolen.", e: { E: -3 }, r: { stjarnan: 1 } },
       { k: "Det var ju noll.", text: "Ja. Det var skönt att höra någon räkna.", e: { E: 4 }, r: { stjarnan: 1 }, f: { litade_sassa: 1 } } ] },
     { fran: 11, till: 18, text: "Du pratar med dem som svarar. Prata med den som betalar. Det är sällan en chef. Det är någon på ekonomi, som ingen säljare har hälsat på.", val: [
@@ -210,7 +210,7 @@ Object.assign(FIKA, {
     { fran: 21, till: 24, text: "Adrian undrade vad jag gör. Jag sa att vi kunde stänga av det en timme. Och se.", val: [
       { k: "Vad hände?", text: "Madeleine ringde. Själv.", e: { E: 4 }, r: { dimman: 1 } },
       { k: "Kan du lära mig?", text: "Klockan elva i kväll. Ta med kaffe. Ta inte med Adrian.", e: { E: -6, F: 2 }, r: { dimman: 1 } } ] },
-    { fran: 22, till: 30, om: (S) => S.rel.dimman >= 3, text: "Din företrädare åt lunch med mig. Varje dag. I två år. Vi sa inte så mycket. Jag kunde ha sagt mer.", val: [
+    { fran: 22, till: 30, om: (S) => S.rel.dimman >= 3, text: "Din föregångare åt lunch med mig. Varje dag. I två år. Vi sa inte så mycket. Jag kunde ha sagt mer.", val: [
       { k: "Vad skulle du ha sagt?", text: "Att det var rätt räknat.", e: { E: 4 }, r: { dimman: 1 } },
       { k: "(Säg ingenting)", text: "Här. Ta halva.", gor: "Smörgåsen var redan delad när du kom.", e: { E: 9 }, r: { dimman: 1 } } ] },
     { fran: 26, till: 30, text: "Fjorton år. Nu vet de vad jag heter. Det var bättre förut.", val: [
@@ -347,7 +347,7 @@ Object.assign(FIKA, {
       { k: "Hur slipper man hamna där?", text: "Man säger nej. Det finns ingen kolumn för det. Jag har aldrig behövt någon.", e: { F: 1 }, r: { ekonomi: 1 } } ] },
     { fran: 14, till: 21, om: (S) => S.rel.ekonomi >= 0, text: "Ledningens rapport är högre än min. Åtta kvartal i rad. Och skillnaden växer lika mycket varje gång. Så gör inte fel. Fel hoppar.", val: [
       { k: "Vad är det då?", text: "Något som räknar. Jag har påpekat det uppåt. De tackade för min noggrannhet.", e: { E: 1 }, r: { ekonomi: 1 } },
-      { k: "Vem har du berättat det för?", text: "Din företrädare. Det var en torsdag. På fredagen var det tårta.", e: { E: -4 }, r: { ekonomi: 1 } } ] },
+      { k: "Vem har du berättat det för?", text: "Din föregångare. Det var en torsdag. På fredagen var det tårta.", e: { E: -4 }, r: { ekonomi: 1 } } ] },
     { fran: 18, till: 23, text: "Adrian har fakturerat tjugosex timmar. För i tisdags. Jag frågade hur. Han hade tänkt på oss i bilen också.", val: [
       { k: "Godkände du det?", text: "Ledningen gjorde det. Utan kvitto. Jag gick hem lite tidigare den dagen.", e: { E: 2 }, r: { ekonomi: 1 } },
       { k: "Och mina tolv kronor?", text: "De är kvar. Det är en helt annan fråga. Den här gäller bara pengar.", e: { E: 1 } } ] },
@@ -403,11 +403,11 @@ Object.assign(FIKA, {
   ], samtal: [
     { fran: 1, till: 6, text: "Jaha. Du är den nya. Då får du ett tips. Skriv inget i chatten som du inte vill höra uppläst.", val: [
       { k: "Vem läser den?", text: "Pernilla på onsdagar. Chefen när han är ledsen.", e: { E: -2 }, r: { it: 1 } },
-      { k: "Tack. Hur byter jag lösenord?", text: "Det gör du inte. Du har din företrädares. Jag orkade bara byta skylten på dörren.", e: { E: -2 } } ] },
+      { k: "Tack. Hur byter jag lösenord?", text: "Det gör du inte. Du har din föregångares. Jag orkade bara byta skylten på dörren.", e: { E: -2 } } ] },
     { fran: 3, till: 12, text: "Vi var nio på IT. Sedan var vi sju. Sedan köpte de en app. Nu är det jag och appen. Och den har slutat svara.", val: [
       { k: "Har du semester någon gång?", text: "Jag la ett ärende om det. Det kom till mig. Och jag hade för mycket att göra.", e: { E: 3 }, r: { it: 1 } },
       { k: "Kan jag göra något?", text: "Starta om innan du ringer. Det är som att få blommor, för mig.", e: { E: 1 }, r: { it: 2 } } ] },
-    { fran: 9, till: 18, text: "Din företrädares konto är kvar. Jag stängde det en gång. Då försvann ledningens rapport. Så nu låtsas jag att det är en skrivare.", val: [
+    { fran: 9, till: 18, text: "Din föregångares konto är kvar. Jag stängde det en gång. Då försvann ledningens rapport. Så nu låtsas jag att det är en skrivare.", val: [
       { k: "Är det någon som använder det?", text: "Rapporten. Varje natt. Och någon till, kvart över två. Lösenordet är rätt. Mer vill jag inte veta.", e: { E: -4 }, r: { it: 1 } },
       { k: "Låt det vara kvar.", text: "Ja. Ja, det tänkte jag. Sist jag städade här fick ingen lön.", e: { E: 1 }, r: { it: 1 } } ] },
     { fran: 11, till: 20, om: (S) => S.robot, text: "Du, din robot skriver till mig på nätterna. Den undrade hur min husdjur mådde. Bara så. Min husdjur.", val: [
@@ -706,7 +706,7 @@ LEKTIONER.push(
   // ----- Makrot -----
   { kan: "makro", niva: 1, titel: "Makrot: de första raderna", steg: [
     { fraga: "Dima N. har inte fyllt i något den här veckan. Vad står det i ledningens rapport?", bild: folkKod("säljrapport_makro", ["1  för varje säljare:", "2     hämta siffran från registret", "3     om siffran saknas: använd 0", "4     skriv siffran i ledningens rapport"]), val: [
-      ["Ingenting, raden hoppas över", "", 0, "Rad 3 tar hand om det. Företrädaren hade tänkt på Dima N."],
+      ["Ingenting, raden hoppas över", "", 0, "Rad 3 tar hand om det. Föregångaren hade tänkt på Dima N."],
       ["Förra veckans siffra", "", 0, "Det finns ingen rad som minns förra veckan. Det är därför det är så lätt att tycka om."],
       ["0", "", 1, "Rätt. Rad 3. Ledningen har sett nollan i flera år och trott att det var ett rumsnummer."] ] },
     { fraga: "Vad gör rad 6 med siffrorna?", bild: folkKod("Rader som börjar med ' är anteckningar. Datorn hoppar över dem.", ["5  ' rör inte det som står under JUSTERING", "6  ' förlåt", "7  spara och skicka"]), val: [
@@ -721,7 +721,7 @@ LEKTIONER.push(
       ["12", "", 0, "Då har du räknat dialogerna hela. Rad 23 tar bara halva."] ] },
     { fraga: "Niklas har skrivit ”Förlorat” i stället för ”Förlorad” på en affär värd 5. Vad gör makrot?", bild: folkKod("säljrapport_makro", ["22     om status är ”Förlorad”: hoppa över den", "23     om status är ”Dialog pågår”: lägg till halva", "24     alla andra: lägg till hela"]), val: [
       ["Hoppar över den", "", 0, "Det hade du gjort. Datorn ser ett annat ord och går vidare till rad 24."],
-      ["Stannar och varnar", "", 0, "Det finns ingen rad som varnar. Företrädaren föreslog en. Den ligger hos en arbetsgrupp."],
+      ["Stannar och varnar", "", 0, "Det finns ingen rad som varnar. Föregångaren föreslog en. Den ligger hos en arbetsgrupp."],
       ["Räknar med hela femman", "", 1, "Rätt. Ordet stämmer inte, så den hamnar bland alla andra. Niklas bästa affär är en felstavning."] ] },
     { fraga: "Du vill att dialoger inte ska räknas alls. Allt annat ska vara som förut. Vilken ändring fungerar?", bild: folkKod("säljrapport_makro", ["22     om status är ”Förlorad”: hoppa över den", "23     om status är ”Dialog pågår”: lägg till halva", "24     alla andra: lägg till hela"]), val: [
       ["Rad 22: byt ”Förlorad” mot ”Dialog pågår”", "", 0, "Då försvinner dialogerna, men de förlorade affärerna räknas helt. Det blir en fin vecka."],
@@ -819,12 +819,12 @@ Object.assign(HJALP, {
       ["12", "", 0, "Det är så han har räknat. Eller inte räknat."] ] },
   ], bra: "Oj. Tack. Kan vi säga att det var modellen som kom fram till det? Den har aldrig haft fel förut.", daligt: "Tack! Då låter jag det stå. Det är sällan någon kommer fram till bild trettioett." },
   "h-konto": { titel: "Konton att stänga", steg: [
-    { fraga: "Vilket konto borde redan vara stängt?", bild: folkTabell("Anställning · Senast inloggad", [["Elsa", "Praktik, pågår", "I dag 08.02"], ["Dima N.", "Tills vidare", "Oklart"], ["Din företrädare", "Avslutad", "I natt 02.14"], ["Gunnar", "Tills vidare", "I dag 06.00"]]), val: [
+    { fraga: "Vilket konto borde redan vara stängt?", bild: folkTabell("Anställning · Senast inloggad", [["Elsa", "Praktik, pågår", "I dag 08.02"], ["Dima N.", "Tills vidare", "Oklart"], ["Din föregångare", "Avslutad", "I natt 02.14"], ["Gunnar", "Tills vidare", "I dag 06.00"]]), val: [
       ["Dima N.", "", 0, "Anställningen gäller. Att ingen vet när Dima N. är inloggad är en egenskap, inget fel."],
       ["Elsa", "", 0, "Praktiken pågår. Hon är den enda på listan som använder sitt eget lösenord."],
-      ["Din företrädare", "", 1, "Rätt. Slutade, men loggade in i natt. Tommy säger inget. Du säger inget."] ] },
+      ["Din föregångare", "", 1, "Rätt. Slutade, men loggade in i natt. Tommy säger inget. Du säger inget."] ] },
     { fraga: "Tommy vill stänga det nu. Vad händer då i natt?", bild: "<small>Körs med det här kontot</small>RAPPORTJOBB, varje natt 23.40<br>Hämtar från: registret<br>Skickar till: ledningen", val: [
-      ["Ledningen får ingen rapport", "", 1, "Rätt. Rapporten går på företrädarens konto. Flytta jobbet först, stäng sedan. Tommy väljer att göra ingetdera."],
+      ["Ledningen får ingen rapport", "", 1, "Rätt. Rapporten går på föregångarens konto. Flytta jobbet först, stäng sedan. Tommy väljer att göra ingetdera."],
       ["Ingenting särskilt", "", 0, "Klockan 23.40 händer ingenting. Klockan 08.00 händer det desto mer."],
       ["Registret töms", "", 0, "Jobbet hämtar bara. Registret ligger kvar. Det är det som skickas som uteblir."] ] },
   ], bra: "Bra att du såg det. Då låter jag det vara öppet. Vi säger att det är en skrivare.", daligt: "Jaha. Ledningen ringde klockan åtta. Alla nio. Jag har öppnat det igen." },
@@ -884,7 +884,7 @@ const HJALP_POST = {
   29: [{ id: "hm-styrelse", fran: "Birgitta", amne: "En bild", text: "Styrelsen får den här i morgon. Läs den som om du inte jobbade här. Säg vad som är fel.", hjalp: "h-styrelse" }],
 };
 
-// ---------- 4. Företrädarens mapp, jobben och pokern ----------
+// ---------- 4. Föregångarens mapp, jobben och pokern ----------
 // Hör ihop: raden JUSTERING i makrot, fyra miljoner, klipptiden på torsdagen, stolen, klockan 02.14 och fyren.
 const MAPPEN_FLER = [
   { fran: 6, namn: "att_göra_måndag", text: "1. Ring Nordvik.<br>2. Köp mjölk.<br>3. Fråga vem som har bestämt siffran.<br><br>1 och 2 är överstrukna." },

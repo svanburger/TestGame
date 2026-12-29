@@ -74,7 +74,7 @@ inringt("evert4", "Everts Maskin AB", 20, 24, {
   ["Skriv avtal på det de behöver", { sag: ["du-ja", "ja"], e: { F: 8, E: 4 }, r: { stjarnan: 1 }, f: { evert: 4 }, salt: ["Everts Maskin", 2.4, 24000] }],
   ["Föreslå det dubbla", { sag: ["du-mer", "mer"], e: { F: 4, L: 4 }, salt: ["Everts Maskin", .6, 6000] }]] }], { sen: [1, "evert-brev"], efter: "Evert lämnade ett långt meddelande. Han läste upp sitt nummer två gånger." }, (S) => S.gjort.evert === 3);
 inringt("vaxel", "Växeln", 2, 6, {
-  hej: "Växeln. Jag har en kund som är arg och vill prata med din företrädare. Jag kopplar.",
+  hej: "Växeln. Jag har en kund som är arg och vill prata med din föregångare. Jag kopplar.",
   "du-nej": "Vänta, hen har slutat.",
   nej: "Jag vet. Det är därför de är arga.",
   "du-ja": "Koppla. Jag tar det.",
@@ -82,7 +82,7 @@ inringt("vaxel", "Växeln", 2, 6, {
   "du-jonas": "Koppla till Jonas, han kan det där.",
   jonas: "Jonas har redan fyra. Han låter så glad.",
 }, ["hej", { val: [
-  ["Säg att företrädaren har slutat", { sag: ["du-nej", "nej"], e: { E: -4 } }],
+  ["Säg att föregångaren har slutat", { sag: ["du-nej", "nej"], e: { E: -4 } }],
   ["Ta samtalet", { sag: ["du-ja", "ja"], e: { E: -7, F: 3 }, f: { v1_vaxel: 1 } }],
   ["Koppla till Jonas", { sag: ["du-jonas", "jonas"], r: { jonas: 1 }, e: { E: 1 } }]] }], { e: { F: -2 }, efter: "Växeln skrev: ”Kunden ringde vd i stället.”" });
 inringt("faktura", "Kund, okänt vilken", 3, 9, {

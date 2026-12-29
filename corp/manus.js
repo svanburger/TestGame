@@ -17,7 +17,7 @@ const MANUS = {
   "v1/dorr": ["pernilla", "Hej! Jag knackar inte, för här har vi öppna dörrar."],
   "v1/pernilla": ["pernilla", "Jag heter Pernilla och jobbar med HR. Vad roligt att du är här! Till mig kan du komma med precis allt."],
   "v1/familj": ["pernilla", "Välkommen till Corporate Accounts! Här är vi inte kollegor. Vi är en familj. Det ska bli så spännande att se vad du kan åstadkomma!"],
-  "v1/foretradare": ["pernilla", "Din företrädare har gått vidare mot nya utmaningar. Ganska plötsligt."],
+  "v1/foretradare": ["pernilla", "Din föregångare har gått vidare mot nya utmaningar. Ganska plötsligt."],
   "v1/mar": ["pernilla", "Och hur mår du?"],
   "v1/mar-bra": ["du", "Bara bra, tack!"],
   "v1/mar-bra-svar": ["pernilla", "Vad skönt. Då skriver jag bra."],
@@ -59,7 +59,7 @@ const MANUS = {
   // Vidar skvallrar av omtanke, och allt är i förtroende. Sassa är den enda som faktiskt jobbar: torr, exakt och trött.
   "v1/vidar-hej": ["vidar", "Hej! Vidar. Välkommen hit. Jag har suttit bredvid kaffemaskinen i sju år. Man får höra så mycket då."],
   "v1/vidar-1": ["vidar", "Sassa har redan sålt för fyra miljoner. Jag säger inget. Jag säger det bara till alla."],
-  "v1/vidar-2": ["vidar", "I morgon frågar chefen vad du har. Din företrädare sa sanningen."],
+  "v1/vidar-2": ["vidar", "I morgon frågar chefen vad du har. Din föregångare sa sanningen."],
   "v1/vidar-3": ["vidar", "Det här stannar mellan oss. Det sa Sassa också."],
   "v1/sassa-hej": ["stjarnan", "Hej, och välkommen. Sassa. Jag har varit här i elva år och haft nio chefer. Alla har infört samma nya arbetssätt."],
   "v1/sassa": ["stjarnan", "Jag fick pris som årets säljare. Jag gjorde bara mitt jobb."],
@@ -195,7 +195,7 @@ const MANUS = {
   "ring/plat-2": ["kund", "Då får ni ställa er i kön."],
   "ring/plat-omtanke": ["kund", "Det har ingen frågat förut. Ni får stå längst fram i kön."],
   "ring/gummi-1": ["kund", "Det här är en frisersalong. Ni ringer hit varje kvartal. Ska det vara samma tid som vanligt?"],
-  "ring/gummi-tid": ["kund", "Torsdag klockan tre. Din företrädare kom aldrig."],
+  "ring/gummi-tid": ["kund", "Torsdag klockan tre. Din föregångare kom aldrig."],
   "ring/gummi-skvaller": ["kund", "Varje månad. Firman ska säljas. Men det har du inte hört av mig."],
   "ring/frys-1": ["kund", "Vi har bett er att sluta ringa."],
   "ring/frys-2": ["kund", "Tack. Det var faktiskt proffsigt."],
@@ -265,7 +265,7 @@ const MEJL = {
     { fran: "Niklas", amne: "Padel med chefen", text: "Vi blev fyra ändå. Men kan du boka banan?", svar: "Bokat! Hälsa chefen." },
   ],
   3: [
-    { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din företrädare glömde logga ut.", bara: true },
+    { fran: "Kort & Klöver", amne: "Räcker inte lönen?", text: "Spela poker hos oss! Du är redan inloggad. Din föregångare glömde logga ut.", bara: true },
     { fran: "Vidar", amne: "Jonas", text: "Jag säger inget om Jonas. Men fråga mig gärna.", bara: true },
     { fran: "Niklas", amne: "Jag har sålt! Var är knappen?", text: "Hagby Rör tar tre licenser för 900 kr styck. De har skrivit på! Hur lägger man in det i systemet? Jag har börjat lite själv.", hjalp: "affar" },
     { fran: "Ekonomi", amne: "Kvitto saknas", text: "Vi saknar ett kvitto på 12 kronor. Vi har haft tre möten om det.", svar: "Kan jag få betala de 12 kronorna själv?" },
@@ -342,7 +342,7 @@ const HJALP = {
     { fraga: "40 licenser blir 30 000 kr. Kunden frågar vad 50 skulle kosta.", bild: "<small>Vad kostar det?</small><table><tr><td>1–9 licenser</td><td>900 kr</td></tr><tr><td>10–49 licenser</td><td>750 kr</td></tr><tr><td>50 eller fler</td><td>600 kr</td></tr></table>", val: [
       ["37 500 kr", "", 0, "Kunden räknar om. Sedan räknar kunden bort er."],
       ["30 000 kr. Samma sak.", "", 1, "Det stämmer. Bilden har visats i sju år och du är den första som märker det."],
-      ["Jag återkommer", "", 0, "Kunden har hört det förut. Senast av din företrädare."],
+      ["Jag återkommer", "", 0, "Kunden har hört det förut. Senast av din föregångare."],
     ] },
   ], bra: "Tack. Jag ska inte berätta för någon att du kan sådant här. Bara för några.", daligt: "Tack ändå. Jag sa att det var du som räknade." },
   ark: { titel: "Sassas ark", steg: [
@@ -579,5 +579,5 @@ const POKER_NAMN = { 1: ["Padelkungen_74", "LugnaAnna", "Kvartalet", "Inte_Chefe
 const POKER_MEJL = {
   vann: { fran: "Kort & Klöver", amne: "Du är Guldmedlem!", text: "Grattis till en fin vecka! Du har blivit Guldmedlem. Det betyder att vi vill ha tillbaka pengarna.", bara: true },
   forlorat: { fran: "Kort & Klöver", amne: "Din personliga rådgivare", text: "Vi såg att det gick dåligt förra veckan. Du har fått en egen rådgivare. Den tycker att du ska fortsätta.", bara: true },
-  inget: { fran: "Kort & Klöver", amne: "Vi saknar dig", text: "Du har inte spelat än. Vi är inte arga. Din företrädare spelade varje dag, och du vet hur det gick.", bara: true },
+  inget: { fran: "Kort & Klöver", amne: "Vi saknar dig", text: "Du har inte spelat än. Vi är inte arga. Din föregångare spelade varje dag, och du vet hur det gick.", bara: true },
 };
