@@ -54,7 +54,7 @@ const FALT = { namn: '<input name="namn" type="text" maxlength="12" placeholder=
 // klar(namn) när spelaren är hämtad, klar(null) om man går tillbaka
 function molnHamta(klar) {
   const s = $("skarm"); s.onclick = null;
-  s.innerHTML = `<div class="mitten"><h1>Välkommen tillbaka</h1><p>Skriv ditt namn och dina fyra siffror.</p><form class="kodform">${FALT.namn}${FALT.kod}<button>Hämta</button></form><p class="kodsvar" aria-live="polite"></p><button type="button" class="lank">Tillbaka</button></div>`;
+  s.innerHTML = `<div class="ingang">${LOGGA}<div class="mitten"><h2>Välkommen tillbaka</h2><p>Skriv ditt namn och dina fyra siffror.</p><form class="kodform">${FALT.namn}${FALT.kod}<button>Hämta</button></form><p class="kodsvar" aria-live="polite"></p><button type="button" class="lank">Tillbaka</button></div></div>`;
   const form = s.querySelector("form"), sag_ = (t) => { s.querySelector(".kodsvar").textContent = t; }; let upptagen_ = false, borta = false;
   s.querySelector(".lank").onclick = () => { borta = true; klar(null); };
   form.onsubmit = async (e) => {

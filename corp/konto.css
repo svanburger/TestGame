@@ -127,6 +127,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 .mitten { width: min(480px, 100%); text-align: center; color: #fff; }
 /* Inloggningen: säljtavlan hänger bredvid, eller under på mobilen */
 .ingang { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 34px 70px; width: min(960px, 100%); } .ingang .mitten { flex: 1 1 320px; max-width: 440px; } .konton:empty { display: none; }
+.logga { flex: 1 0 100%; color: #fff; text-align: center; } .logga svg { display: block; width: clamp(76px, 13vh, 116px); margin: 0 auto 10px; } .logga h1 { margin: 0; font-size: clamp(30px, 8vw, 46px); line-height: 1.05; letter-spacing: -.02em; text-shadow: 0 2px 14px #0006; } .logga p { margin: 8px 0 0; font-size: 18px; text-shadow: 0 1px 6px #0009; }
+.ingang .mitten h2 { margin: 0; font-size: 24px; line-height: 1.2; text-shadow: 0 1px 8px #0008; } .ingang .mitten h2 + .konton { margin-top: 16px; }
 .tavla { flex: 0 1 370px; min-width: min(300px, 100%); box-sizing: border-box; padding: 16px 18px 14px; border-radius: 14px; background: #1b242ee6; color: #eef2f5; box-shadow: 0 14px 40px #0005; } .tavla h2 { margin: 0 0 8px; font-size: 20px; }
 #tavlaplats { margin: 14px 0 0; }
 .slut dl + .dov { margin-top: 14px; }
