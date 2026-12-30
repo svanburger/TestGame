@@ -654,7 +654,12 @@ function arbetsdagenSlut() {
 }
 // Chefen har tunga steg och kommer från vänster. Pernilla har klackar och kommer från höger.
 const BESOK = {
-  chef: { varning: "👞 Steg i korridoren …", ljud: LJUD.steg, repliker: [["ovr/ertappad", "ovr/ertappad-svar"], ["ovr/ertappad-2", "ovr/ertappad-2-svar"]], kostar: { F: -8, L: 3 } },
+  chef: { varning: "👞 Steg i korridoren …", ljud: LJUD.steg, repliker: [["ovr/ertappad"], ["ovr/ertappad-2"]], kostar: { F: -8, L: 3 },
+    // Chefen frågar, så då får man svara själv: ljug och få mer luft, eller säg som det är och tappa förtroende
+    svar: [
+      [["En möjlig kund", ["ovr/ertappad-svar", "ovr/ertappad-ljog"], { F: -4, L: 6 }], ["Nej, jag tog en paus", ["ovr/ertappad-sant", "ovr/ertappad-sant-svar"], { F: -8, E: 5 }]],
+      [["Det är en lång process", ["ovr/ertappad-2-svar", "ovr/ertappad-2-ljog"], { F: -5, L: 6 }], ["Det finns ingen kund", ["ovr/ertappad-2-sant", "ovr/ertappad-2-sant-svar"], { F: -9, L: -4, E: 5 }]],
+    ] },
   pernilla: { varning: "👠 Klackar i korridoren …", ljud: LJUD.klackar, repliker: [["ovr/hr-ertappad"], ["ovr/hr-ertappad-2"]], kostar: { F: -4, E: -6 } },
   bastisen: { varning: "👟 Mjuka steg i korridoren …", ljud: LJUD.gympa, repliker: [["ovr/niklas-ertappad"], ["ovr/niklas-ertappad-2"]], kostar: { F: -5 } },
 };
@@ -673,7 +678,11 @@ async function tittarIn(vem, forbi = S.sagt.steg && Math.random() < I.forbi, kol
     // Första gången, andra gången, och sedan räcker en blick
     const ganger = (k) => (S.sagt[k] = (S.sagt[k] || 0) + 1) - 1, eller = async (l) => { if (l) for (const r of l) await sag(r); else await vanta(1600); };
     if (kollar && !tagen) { await eller(vem === "bastisen" ? [] : [["ovr/borta"], ["ovr/lever"]][ganger("borta")]); lampan(false); }
-    else if (tagen) { await eller(b.repliker[ganger("tagen" + vem)]); andra(b.kostar); stang(); LJUD.dalig(); }
+    else if (tagen) {
+      const g = ganger("tagen" + vem), val = b.svar?.[g];
+      if (val) { const [, sager, e] = val[await fraga(b.repliker[g][0], val.map((x, i) => [i, x[0]]))]; andra(e); for (const r of sager) await sag(r); } else { await eller(b.repliker[g]); andra(b.kostar); }
+      stang(); LJUD.dalig();
+    }
     else if (vem === "pernilla" && !S.sagt.hr) { S.sagt.hr = 1; await sag("ovr/hr-kollar"); }
     else await vanta(900);
     await gar();
