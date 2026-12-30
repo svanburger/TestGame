@@ -110,7 +110,7 @@ const affaren = (id) => AFFARER.find((a) => a.id === id);
 const affarKlar = (id) => { const s = S.aff[id]; return !s.slut && s.nar <= S.dag; };
 const antalAffarer = () => Object.keys(S.aff).filter((k) => affaren(k) && affarKlar(k)).length;
 const saknar = (k) => !k ? "" : Object.entries(k.kan || {}).filter(([n, v]) => S.kan[n] < v).map(([n, v]) => `Kräver ${KUNSKAP[n]}, nivå ${v}`)[0] || Object.entries(k.rel || {}).filter(([n, v]) => S.rel[n] < v).map(([n]) => `Kräver att ${NAMN[n].split(",")[0]} litar på dig`)[0] || (k.titel > S.titel ? `Kräver titeln ${V.titlar[k.titel]}` : "");
-function nyAffar(a) { if (S.aff[a.id]) return; S.aff[a.id] = { steg: 0, nar: S.dag, ny: true }; visaIkoner(); LJUD.pling(); notis(`<b>Ny möjlighet: ${a.namn}</b>${a.typ}`, "", 5600, () => { oppenAffar = a.id; oppna("affarer"); }); if (oppet === "affarer") ritaFonster(); }
+function nyAffar(a) { if (S.aff[a.id]) return; S.aff[a.id] = { steg: 0, nar: S.dag, ny: true }; visaIkoner(); LJUD.pling(); notis(`<b>Ny möjlighet: ${a.namn}</b>${a.typ}`, "", 5600, () => { oppenAffar = a.id; oppna("affarer"); }, "affarer"); if (oppet === "affarer") ritaFonster(); }
 let oppenAffar = null, affarSvar = null;
 const SLUTORD = { salt: "Såld", dod: "Borta", luft: "Rapporterad som såld" };
 function ritaAffarer() {
@@ -147,7 +147,7 @@ function affarVal(i) {
 }
 function sald(namn, varde, prov, antal) {
   S.salt += varde; S.konto += prov; S.sma.push({ namn, riktig: true, sald: true, antal: antal || milj(+varde.toFixed(2)) }); S.gjort.sald = (S.gjort.sald || 0) + 1;
-  andra({ F: 3, L: -Math.round(klamma(2 + varde * 4, 2, 14)) }); LJUD.kassa(); notis(`<b>Såld: ${namn}</b>Provision ${kr(prov)}`, "bra", 6000, () => oppna("banken"));
+  andra({ F: 3, L: -Math.round(klamma(2 + varde * 4, 2, 14)) }); LJUD.kassa(); notis(`<b>Såld: ${namn}</b>Provision ${kr(prov)}`, "bra", 6000, () => oppna("banken"), "banken");
 }
 
 // ---------- fikarummet ----------

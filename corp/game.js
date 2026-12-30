@@ -265,7 +265,8 @@ const marke = (k) => k === "mejl" ? ogjorda().length : k === "rapporten" ? rappo
 function visaIkoner() {
   $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0) && (!p.nar || p.nar())).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${marke(k) ? `<b>${marke(k)}</b>` : ""}</button>`).join("");
 }
-function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; if (last_() && k !== "mejl") return; slutaRundtur(); if (k !== oppet) { fikar = fikar?.svar ? null : fikar; affarSvar = null; if (k === "affarer" && oppenAffar && !affarKlar(oppenAffar)) oppenAffar = null; } oppet = k; ritaFonster(); if (k === "poker") pokerStory(); }
+const oppnade = new Set();   // Programmen man har öppnat i dag
+function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; if (last_() && k !== "mejl") return; slutaRundtur(); if (k !== oppet) { fikar = fikar?.svar ? null : fikar; affarSvar = null; if (k === "affarer" && oppenAffar && !affarKlar(oppenAffar)) oppenAffar = null; } oppet = k; oppnade.add(k); $("notiser").querySelectorAll(`[data-till="${k}"]`).forEach((n) => n.remove()); ritaFonster(); if (k === "poker") pokerStory(); }
 function ritaFonster() {
   $("fonster").hidden = !oppet; if (!oppet) return;
   const p = PROGRAM[oppet]; if (oppet === "mejl" && $("fonster").querySelector(".inkorg")) minnsRull();
@@ -389,7 +390,7 @@ const robot = { vem: 0, ton: 0, kvar: 0, skickat: 0, svar: [], nu: null, sant: {
 const femsiffrigt = (n) => Math.round(n).toLocaleString("sv-SE");
 function installeraRobot() {
   if (S.robot) return;
-  S.robot = true; visaIkoner(); LJUD.bra(); notis("<b>Nytt verktyg</b>Säljroboten är installerad. Den når alla.", "", 6000, () => oppna("roboten"));
+  S.robot = true; visaIkoner(); LJUD.bra(); notis("<b>Nytt verktyg</b>Säljroboten är installerad. Den når alla.", "", 6000, () => oppna("roboten"), "roboten");
 }
 function ritaRoboten() {
   if (robot.skickar) return `<div class="utskick"><strong id="antal">${femsiffrigt(robot.skickat)}</strong><span>av 100 000 skickade</span><div class="matt"><i style="width:${robot.skickat / 1000}%"></i></div></div>`;
@@ -411,7 +412,7 @@ async function robotVal(v) {
     robot.skickar = false; if (S.dag !== dag || !S.arbetar) return;
     const ko = robot.ko[robot.vem] ||= blanda(ROBOT_SVAR[robot.vem]); robot.svar = ko.splice(0, 2).map((x) => ({ ...x })); robot.arga = Math.round(ROBOT_TON[robot.ton][2] * slump(.8, 1.2));
     andra({ L: 3, F: 1 }); S.gjort.utskick = (S.gjort.utskick || 0) + 1; if (ROBOT_MEJL[S.gjort.utskick - 1]) S.tillbaka.push(ROBOT_MEJL[S.gjort.utskick - 1]);
-    LJUD.pling(); if (oppet === "roboten") ritaFonster(); else notis("<b>Säljroboten</b>Två har svarat", "", 5000, () => oppna("roboten"));
+    LJUD.pling(); if (oppet === "roboten") ritaFonster(); else notis("<b>Säljroboten</b>Två har svarat", "", 5000, () => oppna("roboten"), "roboten");
     if (S.gjort.utskick === 1) avbrott(() => sag("ovr/b-robot"));
     return;
   }
@@ -439,7 +440,7 @@ async function ringKund(i) {
       const pengar = k.kop[0] * I.provision * (1 + S.titel); S.salt += k.kop[0] * .012; S.gjort.sald = (S.gjort.sald || 0) + 1;
       S.sma.push({ namn: `${CRM[i][0]}, ${k.kop[1]}`, riktig: true, sald: true, antal: k.kop[1] }); S.konto += pengar; LJUD.kassa(); if (k.mejl) S.tillbaka.push(k.mejl === true ? AFFAR_MEJL : k.mejl);
       if (!S.gjort.affar) await sag("ring/b-affar"); S.gjort.affar = true;
-      await gar(); notis(`<b>Såld: ${CRM[i][0]}</b>Provision ${kr(pengar)}`, "bra", 6000, () => oppna("banken"));
+      await gar(); notis(`<b>Såld: ${CRM[i][0]}</b>Provision ${kr(pengar)}`, "bra", 6000, () => oppna("banken"), "banken");
     }
     ritaFonster(); if (Object.keys(ringda).length === CRM.length) installeraRobot();
   });
@@ -553,8 +554,9 @@ const slump = (a, b) => a + Math.random() * (b - a), andrum = () => slump(...I.a
 const kostaOvertid = () => { if (S.overtid) andra({ E: -I.overtid }); };
 let upptagen = false, orord = 0, dagSlut = null, schema = [];
 const avbrott = async (f) => { if (upptagen) return; upptagen = true; await f(); upptagen = false; landa(); orord = 0; lugn = Math.max(lugn, andrum()); if (S.F <= 0) dagSlut?.(); };
-function notis(html, klass = "", tid = 4200, klick) {
-  const b = document.createElement("button"); b.type = "button"; b.className = "notis " + klass; b.innerHTML = html; b.onclick = () => { b.remove(); if (!upptagen) klick?.(); };
+// till: vilket program det gäller. Öppnar man det försvinner notisen, för då har man redan sett det.
+function notis(html, klass = "", tid = 4200, klick, till = "") {
+  const b = document.createElement("button"); b.dataset.till = till; b.type = "button"; b.className = "notis " + klass; b.innerHTML = html; b.onclick = () => { b.remove(); if (!upptagen) klick?.(); };
   $("notiser").append(b); vanta(tid).then(() => b.remove());
 }
 function lampan(borta) { $("lampa").classList.toggle("borta", borta); $("lampa").querySelector("span").textContent = borta ? "Borta" : "Tillgänglig"; $("lampa").setAttribute("aria-label", "Status: " + (borta ? "borta" : "tillgänglig")); }
@@ -582,6 +584,7 @@ function slutaRundtur() {
   rundtur = 0; tystRost(); slackt(); $("turtext").hidden = true; orord = 0;
 }
 
+const gallra = () => { if (schema.some((x) => x.behovs && !x.behovs())) schema = schema.filter((x) => !x.behovs || x.behovs()); };   // En påminnelse om något man redan har gjort är ingen påminnelse
 function tick(dt) {
   if (!S.arbetar || upptagen || rundtur) return;
   if (fokusTick(dt)) { lugn = Math.max(lugn, 3.5); return; }   // Tiden står still medan man svarar
@@ -600,7 +603,7 @@ function tick(dt) {
   // Håller man på med något kommer högst en ny sak under tiden
   const sak = mittI() ? (oppet === "mejl" ? valt : oppet) : null;
   if (sak !== pagaende || !sak) { pagaende = sak; underTiden = 0; }
-  if (lugn <= 0 && schema.length && S.tid >= schema[0].vid && !underTiden) { lugn = andrum(); underTiden++; const x = schema.shift(); if (!(x.besok && S.tid > I.dag * .95)) x.gor(); }   // Ingen börjar gå precis före 17
+  gallra(); if (lugn <= 0 && schema.length && S.tid >= schema[0].vid && !underTiden) { lugn = andrum(); underTiden++; const x = schema.shift(); if (!(x.besok && S.tid > I.dag * .95)) x.gor(); }   // Ingen börjar gå precis före 17
   if ($("lampa").classList.contains("borta")) hagla(dt);
   else if (orord > (oppet ? I.gulLaser : I.gulEfter)) {
     lampan(true); LJUD.dalig(); gulTid = 0; nastaHagel = 1; if (ogjorda().length || rapport) andra({ F: -2 });
@@ -619,7 +622,7 @@ function natten(dt) {
   schema = schema.filter((x) => !x.besok); lugn -= dt;
   // Nästa del av uppgiften kommer när man trodde att man var klar
   if (gjort && n.ko.length) { if ((n.vantar -= dt) <= 0) { n.vantar = 1.6; n.nu = { ...n.ko.shift() }; nyttMejl(n.nu); lugn = 9; } }
-  else if (lugn <= 0 && schema.length) { lugn = 9; schema.shift().gor(); }
+  else if (gallra(), lugn <= 0 && schema.length) { lugn = 9; schema.shift().gor(); }
   const nu = !gjort || rapport || mittI() || ogjorda().some((m) => !m.bara), kvar = nu || n.ko.length || schema.length;
   if (!nu) lugn = Math.min(lugn, 1.5);   // Ingen ska behöva vänta på mer arbete
   n.t += dt * (kvar ? takten() : 9); visaTid();
@@ -639,7 +642,7 @@ function hagla(dt) {
   if (hrPaVag && gulTid > 4) { hrPaVag = false; return void tittarIn("pernilla", false, true); }
   if (nastaHagel > 0) return;
   nastaHagel = slump(...I.hagel);
-  const i = schema.findIndex((s) => !s.besok);
+  gallra(); const i = schema.findIndex((s) => !s.besok);
   if (i >= 0) schema.splice(i, 1)[0].gor();
   else if (haglat < I.hagelMest) {
     haglat++; if (!hagelKo.length) hagelKo = [...HAGEL].sort(() => Math.random() - .5);
@@ -648,7 +651,7 @@ function hagla(dt) {
 }
 function nyttMejl(m) {
   m.tid = klockslag(S.tid); S.mejl.push(m); LJUD.mejl(); visaIkoner();
-  if (oppet === "mejl") ritaFonster(); else notis(`<b>${m.fran}</b>${m.amne}`, "", 4200, () => { valt = m; oppna("mejl"); });
+  if (oppet === "mejl") ritaFonster(); else notis(`<b>${m.fran}</b>${m.amne}`, "", 4200, () => { valt = m; oppna("mejl"); }, "mejl");
 }
 function visaTid() {
   const kvar = Math.max(0, 1 - (S.natt ? S.natt.t / I.natten : S.tid / I.dag));
@@ -726,17 +729,21 @@ async function jobba({ chef = false, hr = false, moteSen = false } = {}) {
   await gar(); S.arbetar = true; S.tid = 0; orord = 0; S.overtid = false; lugn = 0; haglat = 0; underTiden = 0; dagens = { F: S.F, L: S.L, E: S.E, K: S.konto, S: S.salt }; S.natt = null;
   S.fikaKvar = V.fika; S.lektKvar = V.lektioner; fikar = null; affarSvar = null; oppenAffar = null; introOppen = -1; nastaOgon = slump(6, 14);
   $("dagen").hidden = false; $("hem-knapp").classList.remove("nu"); $("hem-knapp").textContent = MOTEN[S.dag] ? "Till mötet" : "Gå hem tidigt"; $("hem-knapp").disabled = false; visaTid();
-  crmTryckt = false; nyRapport(); hjalp = null; robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
+  oppnade.clear(); crmTryckt = false; nyRapport(); hjalp = null; robot.kvar = I.utskick; robot.svar = []; robot.nu = null; if (S.dag > 1) S.robot = true;
   // Dialogerna svalnar av sig själva, så knappen går att trycka på igen
   if (S.dag % 2) crm.forEach((r, i) => { if (r[1] === "Dialog pågår") r[1] = ringda[i] || CRM[i][1]; });
   if (S.fNatt) { andra({ F: S.fNatt }); S.fNatt = 0; }
   schema = nya.map((m, i) => ({ vid: i ? slump(.04, .72) * I.dag : slump(2, 5), gor: () => nyttMejl(m) }));
   affarer.forEach((a) => schema.push({ vid: I.dag * slump(.08, .5), gor: () => nyAffar(a) }));
   scener.forEach((n, i) => schema.push({ vid: I.dag * (slump(.12, .3) + i * .22), besok: true, scen: true, gor: () => avbrott(() => spelaScen(n)) }));
-  if (vantar) schema.push({ vid: slump(5, 9), rapport: true, gor: () => notis(`<b>Affärer</b>${vantar === 1 ? "En affär väntar" : vantar + " affärer väntar"} på dig`, "", 5000, () => oppna("affarer")) });
-  if (rapport) schema.push({ vid: I.dag * slump(.1, .4), rapport: true, gor: () => { LJUD.pling(); notis("<b>Rapporten</b>Summan stämmer inte", "", 5000, () => oppna("rapporten")); } });
-  if (S.dag === 2) schema.push({ vid: I.dag * slump(.1, .5), rapport: true, gor: () => { LJUD.pling(); notis("<b>Tratten</b>8 kunder utan aktivitet", "", 5000, () => oppna("tratten")); } });
-  if ([6, 11, 16, 21].includes(S.dag) && typeof CRM_FLER !== "undefined") schema.push({ vid: I.dag * slump(.1, .3), rapport: true, gor: () => { LJUD.pling(); notis("<b>Tratten</b>Fyra nya kunder att ringa", "", 5000, () => oppna("tratten")); } });
+  // Påminnelserna kommer tidigt, och bara om det fortfarande finns något att göra
+  const paminn = (vid, behovs, text, till, tyst) => schema.push({ vid, rapport: true, behovs, gor: () => { if (!tyst) LJUD.pling(); notis(text(), "", 5000, () => oppna(till), till); } });
+  const pa = () => Object.keys(S.aff).filter((k) => affaren(k) && affarKlar(k)).length, oringda = (l) => l.filter(([, i]) => !ringda[i] && crm[i][1] !== "Dialog pågår").length, tidigt = () => I.dag * slump(.04, .14);
+  const kunder = crm.map((r, i) => [r, i]), nyaKunder = typeof CRM_FLER === "undefined" ? [] : kunder.filter(([r]) => CRM_FLER.some((k) => k.fran === S.dag && k.rad[0] === r[0]));
+  if (vantar) paminn(slump(5, 9), () => pa() && !oppnade.has("affarer"), () => `<b>Affärer</b>${pa() === 1 ? "En affär väntar" : pa() + " affärer väntar"} på dig`, "affarer", true);
+  if (rapport) paminn(tidigt(), () => rapport && oppet !== "rapporten", () => "<b>Rapporten</b>Summan stämmer inte", "rapporten");
+  if (S.dag === 2) paminn(tidigt(), () => oringda(kunder) && !oppnade.has("tratten"), () => `<b>Tratten</b>${oringda(kunder)} ${oringda(kunder) === 1 ? "kund" : "kunder"} utan aktivitet`, "tratten");
+  if (nyaKunder.length) paminn(tidigt(), () => oringda(nyaKunder) && !oppnade.has("tratten"), () => `<b>Tratten</b>${{ 1: "En ny kund", 2: "Två nya kunder", 3: "Tre nya kunder", 4: "Fyra nya kunder" }[oringda(nyaKunder)] || oringda(nyaKunder) + " nya kunder"} att ringa`, "tratten");
   const ringer = blanda(INRINGT.filter((c) => c.fran <= S.dag && c.till >= S.dag && !S.sagt["in" + c.id] && (!c.om || c.om(S)))).sort((a, b) => /^evert/.test(b.id) - /^evert/.test(a.id)).slice(0, S.dag < 2 ? 1 : Math.random() < .45 ? 2 : 1);
   ringer.forEach((c, i) => schema.push({ vid: I.dag * (slump(.2, .4) + i * .35), rapport: true, gor: () => ringerIn(c) }));
   if (!S.robot) schema.push({ vid: I.dag * slump(.3, .45), besok: true, gor: installeraRobot });
