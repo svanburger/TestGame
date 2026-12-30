@@ -168,7 +168,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 
 /* Pausrutan är ett fönster på jobbdatorn */
-#pausmeny { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: #10192099; }
+#krock[hidden] { display: none; } #krock { z-index: 40; } .pausfonster p + .stark { margin-top: 4px; }
+#pausmeny, #krock { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: #10192099; }
 .pausfonster { width: min(380px, 100%); max-height: 100%; overflow: auto; border-radius: 12px; background: var(--blad); color: var(--text); box-shadow: 0 18px 50px #0008; }
 .pausfonster .inne { display: grid; gap: 10px; padding: 16px; }
 .pausfonster p { display: flex; align-items: center; gap: 9px; margin: 0 0 4px; color: var(--dov); font-size: 15px; } .pausfonster p i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gul); }

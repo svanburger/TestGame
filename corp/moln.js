@@ -3,7 +3,8 @@
 //  Samma databas och samma funktioner som i Ett kärl till (../profiler.sql).
 //  Namnet får "konto:" framför sig där, så att spelen inte blandas ihop.
 //
-//  Allt sparas alltid på enheten först. Det som sparades senast gäller.
+//  Allt sparas alltid på enheten först. Det som sparades senast gäller när man loggar in.
+//  Har man spelat vidare på en annan enhet medan spelet är igång här får man välja.
 //  Utan ../topplista.js finns ingen databas, och då syns inga knappar.
 // =====================================================================
 const MOLN = { prefix: "konto:", vanta: 8000, vantaVidStart: 4000 };
@@ -12,7 +13,10 @@ const molnet = (n) => { const a = las("konto-moln", {}); return Object.hasOwn(a,
 const sattMoln = (n, m) => { const a = las("konto-moln", {}); if (m) a[n] = m; else delete a[n]; spara("konto-moln", a); };
 // Riktig tid, inte spelets klocka: den står stilla när menyn är öppen
 const molnAnropa = (funktion, data, ms = MOLN.vanta) => Promise.race([Topplista.anropa(funktion, data), new Promise((_, nej) => setTimeout(() => nej(new Error("för långsamt")), ms))]);
-const molnPaket = (n, tid) => ({ spar: las(sparnyckel(n), null), sluten: las("konto-sluten", []), cv: cvt(n), tavla: las("konto-tavla", {})[n] || null, tid });
+// Varje enhet har ett eget slumpat märke, så att man ser om det var en annan enhet som sparade
+const molnEnhet = () => { let e = las("konto-enhet", null); if (!e) { e = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join(""); spara("konto-enhet", e); } return e; };
+const molnFrammande = (data, m) => data?.enhet ? data.enhet !== molnEnhet() : (data?.tid || 0) > m.tid;
+const molnPaket = (n, tid) => ({ enhet: molnEnhet(), spar: las(sparnyckel(n), null), sluten: las("konto-sluten", []), cv: cvt(n), tavla: las("konto-tavla", {})[n] || null, tid });
 
 // Något har ändrats på den här enheten
 let molnKo = Promise.resolve();
@@ -25,6 +29,7 @@ async function molnSynka(n) {
     const m = molnet(n); if (!m?.osynkat) return;
     const svar = await molnAnropa("spara_profil", { p_spelare: m.id, p_version: m.version, p_data: molnPaket(n, m.tid) }), nu = molnet(n); if (!nu) return;
     if (svar.svar === "saknas") return sattMoln(n, null);
+    if (svar.svar === "nyare" && molnIgang && n === S.namn && molnFrammande(svar.data, m)) return molnFraga(n, svar);   // Skriv aldrig över utan att fråga
     // En annan enhet har sparat senare än så här. Den får gälla tills något nytt händer här.
     const klar = svar.svar === "ok" || (svar.data?.tid || 0) > m.tid;
     sattMoln(n, { ...nu, version: svar.version, osynkat: klar ? nu.tid !== m.tid : true }); if (klar && nu.tid === m.tid) return;
@@ -37,6 +42,28 @@ async function molnTitta(n) {
   if (svar.svar === "saknas") return sattMoln(n, null);
   if (svar.version !== m.version && !(m.osynkat && m.tid >= (svar.data?.tid || 0))) { molnPackaUpp(n, svar.data); return sattMoln(n, { ...m, version: svar.version, tid: svar.data?.tid || 0, osynkat: false }); }
   if (m.osynkat) { sattMoln(n, { ...m, version: svar.version }); molnKo = molnKo.then(() => molnSynka(n)).catch(() => { /* nästa gång */ }); }
+}
+// ---------- man har spelat vidare på en annan enhet medan spelet är igång här ----------
+let molnIgang = false, molnKrock = false;
+// Svarar true om rutan visas. Efter en kort stund får man spela vidare ändå, och rutan kommer när svaret kommer.
+function molnKolla() {
+  const n = S.namn, m = molnet(n); if (molnKrock) return Promise.resolve(true); if (!molnIgang || !m || !molnFinns() || navigator.onLine === false) return Promise.resolve(false);
+  const svar = molnAnropa("spara_profil", { p_spelare: m.id, p_version: -1, p_data: {} }).then((svar) => {
+    const nu = molnet(n); if (!nu || svar.svar !== "nyare" || svar.version === nu.version || !molnFrammande(svar.data, nu)) return false;
+    molnFraga(n, svar); return true;
+  }).catch(() => false);
+  return Promise.race([svar, new Promise((klar) => setTimeout(() => klar(false), 1500))]);
+}
+function molnFraga(n, svar) {
+  if (molnKrock) return; molnKrock = true; if (!paus) { paus = true; lampaFore = $("lampa").classList.contains("borta"); ac?.suspend(); }
+  const dagord = (d) => `${DAGAR[(d - 1) % 5]} vecka ${Math.ceil(d / 5)}`, dar = +svar.data?.spar?.S?.dag, el = $("krock");
+  el.innerHTML = `<div class="pausfonster" role="alertdialog" aria-modal="true" aria-labelledby="krocktitel"><div class="titel" id="krocktitel">Du har spelat på en annan enhet</div><div class="inne"><p>${dar >= 1 ? `Där är du på ${dagord(dar)}. Här är du på ${dagord(S.dag)}.` : `Där har du spelat klart. Här är du på ${dagord(S.dag)}.`}</p><button type="button" class="knapp stark">${dar >= 1 ? "Hämta det spelet" : "Börja ett nytt spel"}</button><button type="button" class="knapp">Fortsätt här i stället</button><p>Fortsätter du här försvinner det du gjorde på den andra enheten.</p></div></div>`;
+  el.hidden = false; const [hamta, har] = el.querySelectorAll("button"); hamta.focus();
+  hamta.onclick = () => {
+    molnPackaUpp(n, svar.data); sattMoln(n, { ...molnet(n), version: svar.version, tid: svar.data?.tid || 0, osynkat: false });
+    try { sessionStorage.setItem("konto-vidare", n); } catch { /* går till inloggningen */ } location.reload();
+  };
+  har.onclick = () => { el.hidden = true; molnKrock = false; sattMoln(n, { ...molnet(n), version: svar.version }); molnSkicka(n); tillbakaTillJobbet(); };
 }
 // Det som hämtas ritas upp i spelet och får därför inte innehålla någon html
 const molnRen = (x) => typeof x === "string" ? x.replaceAll("<", "‹").replaceAll('"', "”") : Array.isArray(x) ? x.map(molnRen) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => !/[<"]|^__proto__$/.test(k)).map(([k, v]) => [k, molnRen(v)])) : x;

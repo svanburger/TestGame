@@ -1005,7 +1005,12 @@ async function rattssalen() { const g = las("konto-senast", { v1: "hogst", antec
 // ---------- paus ----------
 let lampaFore = false;   // Rasten syns på lampan
 function pausa() { if (paus || !$("skarm").hidden) return; paus = true; ac?.suspend(); lampaFore = $("lampa").classList.contains("borta"); lampan(true); $("pausmeny").hidden = false; $("pausmeny").style.zIndex = 20; }
-function fortsatt() { paus = false; molnVisa(false); lampan(lampaFore); ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
+// Har man spelat vidare på en annan enhet under tiden får man välja först
+let kollar = false;
+async function fortsatt() {
+  if (kollar || molnKrock) return; kollar = true; const krock = await molnKolla(); kollar = false; if (!krock && paus) tillbakaTillJobbet();
+}
+function tillbakaTillJobbet() { paus = false; molnVisa(false); lampan(lampaFore); ac?.resume(); $("pausmeny").hidden = true; orord = 0; }
 const ljudText = () => $("ljudKnapp").setAttribute("aria-checked", ljudPa); ljudText();
 let hall = 0; $("klocka").addEventListener("pointerdown", () => { hall = setTimeout(spola, 900); }); for (const h of ["pointerup", "pointerleave", "pointercancel"]) $("klocka").addEventListener(h, () => clearTimeout(hall));
 $("klocka").addEventListener("contextmenu", (e) => e.preventDefault());
@@ -1034,17 +1039,18 @@ function hoppaTill({ dag, gjort, affar, sagt, varld }) {
 const autoText = () => $("autoKnapp").setAttribute("aria-checked", autoPa); autoText();
 $("autoKnapp").onclick = () => { autoPa = !autoPa; spara("konto-auto", autoPa); autoText(); };
 $("ljudKnapp").onclick = () => { ljudPa = !ljudPa; if (ac && S.arbetar) kontoret(ljudPa); spara("konto-ljud", ljudPa); ljudText(); if (ljudPa) forhamtaRoster(); else { rost?.kalla.stop(); if (rundtur) $("turtext").hidden = false; } };   // Texten fortsätter i samma takt, men tyst
-document.addEventListener("visibilitychange", () => { if (document.hidden) { pausa(); ac?.suspend(); } else if (!paus) ac?.resume(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { pausa(); ac?.suspend(); } else { if (!paus) ac?.resume(); molnKolla(); } });
 
 new Image().src = "bakgrund-kvall.webp";   // Hämtas i förväg, så att kvällen inte blinkar till
 (async function spela() {
   visaMatare(); visaIkoner();
   if (new URLSearchParams(location.search).has("ratten") || location.hash === "#ratten") return rattssalen();
   let om = null; try { om = sessionStorage.getItem("konto-om"); sessionStorage.removeItem("konto-om"); } catch { /* privat läge */ }
-  if (om) S.namn = om; else await loggaIn();
+  let vidare_ = null; try { vidare_ = sessionStorage.getItem("konto-vidare"); sessionStorage.removeItem("konto-vidare"); } catch { /* privat läge */ }   // Just hämtat från en annan enhet
+  if (om || vidare_) S.namn = om || vidare_; else await loggaIn();
   let fran = om ? 1 : laddaSpelet(S.namn) || 1; try { const h = JSON.parse(sessionStorage.getItem("konto-dag")); sessionStorage.removeItem("konto-dag"); if (h && om) fran = hoppaTill(h); } catch { /* börjar på måndag */ }
-  if (om) await loggaInIgen(fran);
-  visaMatare();
+  if (om || vidare_) await loggaInIgen(fran);
+  visaMatare(); molnIgang = true;
   for (S.dag = fran; S.dag <= SISTA; S.dag++) {
     if (S.dag > fran) { S.E = Math.min(100, S.E + I.natt + (S.L < I.rentLuft ? I.sovGott : 0)); S.F = Math.max(S.F > 12 ? 12 : S.F, S.F - I.glom[vecka()]); S.L = Math.max(0, S.L - 2); visaMatare(); }
     tavlaDag(); sparaSpelet();
