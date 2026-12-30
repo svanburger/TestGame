@@ -68,7 +68,7 @@ samma sak om, en nivå upp.
   att man lever. **[A]** Har man något framme dröjer det längre, för då kanske
   man läser. **[F]**
 - **Dagen** fylls från vänster till höger fram till klockan 17. Sedan går man
-  hem av sig själv, ett par sekunder efter att man är klar med det man håller
+  hem av sig själv, fem sekunder efter att man är klar med det man håller
   på med. Man blir aldrig avbruten mitt i ett mejl. **[A]** Börjar man på något
   nytt efter klockan 17 kostar det energi. Knappen ”Gå hem” räknar ner. **[F]**
 - **Tempot:** ju mer som händer, desto längre är dagen. Första veckan hinner

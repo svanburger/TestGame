@@ -15,7 +15,7 @@ const INSTALLNINGAR = {
   // Första veckan hinner man tänka. Andra veckan är det tätare.
   dagslangd: [48, 10], langst: 165,
   dag: 80,             // Räknas ut varje morgon med raden ovanför
-  hemEfter: 2.5,       // Sekunder från att man blir klar med något efter klockan 17 tills man går hem
+  hemEfter: 5,         // Sekunder från att man blir klar med något efter klockan 17 tills man går hem
   toning: 1100,        // Millisekunder för skärmen att mörkna mellan dag, kväll och morgon
   hemSenast: 20,       // Så länge får man sitta kvar mitt i ett mejl, en affär eller Rapporten utan att röra det
   hemTank: 45,         // Längre när man måste tänka: en lektion, en affär eller Rapporten
