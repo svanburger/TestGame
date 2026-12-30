@@ -432,14 +432,14 @@ async function ringKund(i) {
       if (k.tur && Math.random() > k.tur) k = k.miss;
     }
     await sag("ring/" + k.svar);
-    $("prat").hidden = true; fx("lagt-pa"); $("samtal").lastChild.textContent = "Samtalet avslutades"; k.kop ? LJUD.bra() : LJUD.dalig(); await vanta(800); lagtPa();
+    $("prat").hidden = true; fx("lagt-pa"); $("samtal").lastChild.textContent = "Samtalet avslutades"; if (!k.kop) LJUD.dalig(); await vanta(800); lagtPa();
     underTiden = 0; ringda[i] = crm[i][1] = k.efter; S.tid += 3; S.gjort.ringt = (S.gjort.ringt || 0) + 1;
     andra({ E: -4 + S.kan.system, L: -2 }); if (k.ger) andra(k.ger);
     if (k.kop) {
       const pengar = k.kop[0] * I.provision * (1 + S.titel); S.salt += k.kop[0] * .012; S.gjort.sald = (S.gjort.sald || 0) + 1;
-      S.sma.push({ namn: `${CRM[i][0]}, ${k.kop[1]}`, riktig: true, sald: true, antal: k.kop[1] }); S.konto += pengar; if (k.mejl) S.tillbaka.push(k.mejl === true ? AFFAR_MEJL : k.mejl);
+      S.sma.push({ namn: `${CRM[i][0]}, ${k.kop[1]}`, riktig: true, sald: true, antal: k.kop[1] }); S.konto += pengar; LJUD.kassa(); if (k.mejl) S.tillbaka.push(k.mejl === true ? AFFAR_MEJL : k.mejl);
       if (!S.gjort.affar) await sag("ring/b-affar"); S.gjort.affar = true;
-      await gar(); notis(`<b>Banken</b>Provision: ${kr(pengar)}`, "", 6000, () => oppna("banken"));
+      await gar(); notis(`<b>Såld: ${CRM[i][0]}</b>Provision ${kr(pengar)}`, "bra", 6000, () => oppna("banken"));
     }
     ritaFonster(); if (Object.keys(ringda).length === CRM.length) installeraRobot();
   });
