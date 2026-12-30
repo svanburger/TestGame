@@ -261,13 +261,21 @@ const PROGRAM = {
 };
 const rapportDag = (d) => RAPPORTER[d] || (typeof RAPPORTER_FLER === "undefined" ? undefined : RAPPORTER_FLER[d]);
 const jobben = () => [...JOBBEN, ...(typeof JOBBEN_FLER === "undefined" ? [] : JOBBEN_FLER.filter((x) => x.fran <= S.dag).map((x) => [x.namn, x.text, x.tillsatt || /^(Chef|Fyrvaktare)/.test(x.namn)]))];
-const marke = (k) => k === "mejl" ? ogjorda().length : k === "rapporten" ? rapport && "!" : k === "affarer" ? antalAffarer() : k === "intro" ? INTRO().filter((x, i) => x.dag <= S.dag && !S.intro[i]).length : 0;
+const marke = (k) => k === "mejl" ? ogjorda().filter((m) => !(m.bara && m.last)).length : k === "rapporten" ? rapport && "!" : k === "affarer" ? antalAffarer() : k === "intro" ? INTRO().filter((x, i) => x.dag <= S.dag && !S.intro[i]).length : 0;
 function visaIkoner() {
   $("ikoner").innerHTML = Object.entries(PROGRAM).filter(([, p]) => S.dag >= (p.fran || 0) && (!p.nar || p.nar())).map(([k, p]) => `<button type="button" class="ikon" data-p="${k}" ${S.arbetar ? "" : "disabled"}><span>${p.ikon}</span>${p.kort || p.namn}${marke(k) ? `<b>${marke(k)}</b>` : ""}</button>`).join("");
 }
+// Siffrorna följer med direkt när något blir gjort. Bara det som har ändrats ritas om.
+function marken() {
+  for (const b of $("ikoner").children) {
+    const n = String(marke(b.dataset.p) || ""), nu = b.querySelector("b"); if ((nu?.textContent || "") === n) continue;
+    if (!n) nu.remove(); else if (nu) nu.textContent = n; else b.insertAdjacentHTML("beforeend", `<b>${n}</b>`);
+  }
+}
 const oppnade = new Set();   // Programmen man har öppnat i dag
 function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; if (last_() && k !== "mejl") return; slutaRundtur(); if (k !== oppet) { fikar = fikar?.svar ? null : fikar; affarSvar = null; if (k === "affarer" && oppenAffar && !affarKlar(oppenAffar)) oppenAffar = null; } oppet = k; oppnade.add(k); $("notiser").querySelectorAll(`[data-till="${k}"]`).forEach((n) => n.remove()); ritaFonster(); if (k === "poker") pokerStory(); }
-function ritaFonster() {
+function ritaFonster() { ritaInnehall(); marken(); }
+function ritaInnehall() {
   $("fonster").hidden = !oppet; if (!oppet) return;
   const p = PROGRAM[oppet]; if (oppet === "mejl" && $("fonster").querySelector(".inkorg")) minnsRull();
   const rullat = $("fonster").querySelector(".inne." + oppet)?.scrollTop || 0;
@@ -586,6 +594,7 @@ function slutaRundtur() {
 
 const gallra = () => { if (schema.some((x) => x.behovs && !x.behovs())) schema = schema.filter((x) => !x.behovs || x.behovs()); };   // En påminnelse om något man redan har gjort är ingen påminnelse
 function tick(dt) {
+  marken();
   if (!S.arbetar || upptagen || rundtur) return;
   if (fokusTick(dt)) { lugn = Math.max(lugn, 3.5); return; }   // Tiden står still medan man svarar
   pulsen(dt);
