@@ -123,9 +123,13 @@ function ritaAffarer() {
     if (s.nar > S.dag) return topp + `<p class="utfall">${s.sist}</p><p class="dov">Nästa steg ${valdag(s.nar)}.</p>`;
     return topp + `${s.steg ? "" : `<p class="dov">${a.hur}</p>`}<p>${steg.text}</p><div class="alternativ">${steg.val.map((v, i) => { const l = saknar(v.kraver); return `<button class="knapp" data-affarval="${i}" ${l || S.E < 3 ? "disabled" : ""}>${v.k}${l ? `<small>🔒 ${l}</small>` : ""}</button>`; }).join("")}</div>${S.E < 3 ? '<p class="dov">Du orkar inte fatta några beslut.</p>' : ""}`;
   }
-  const rad = (id) => { const x = affaren(id), t = S.aff[id]; return `<button class="affarrad ${t.slut || ""}" data-affar="${id}"><span><b>${x.namn}</b><small>${t.slut ? SLUTORD[t.slut] : t.nar > S.dag ? "Hör av sig " + valdag(t.nar) : t.ny ? "Ny · " + x.typ : "Väntar på dig"}</small></span><em>${milj(t.varde || x.varde)}</em></button>`; };
-  const ord = [...idn].sort((x, y) => (!!S.aff[x].slut - !!S.aff[y].slut) || (affarKlar(y) - affarKlar(x)));
-  return `<dl class="siffror"><dt>Sålt på riktigt</dt><dd>${milj(+S.salt.toFixed(2))}</dd></dl><p></p>${ord.map(rad).join("") || '<p class="dov">Inga affärer än. De brukar komma från håll man inte väntar sig.</p>'}`;
+  // Tre högar: det man kan göra något åt nu, det som ligger hos kunden och det som är avgjort
+  const rad = (id) => { const x = affaren(id), t = S.aff[id], min = !t.slut && affarKlar(id); return `<button class="affarrad ${t.slut || (min ? "min" : "vantar")}" data-affar="${id}"><span><b>${x.namn}</b><small>${t.slut ? SLUTORD[t.slut] : !min ? "Hör av sig " + valdag(t.nar) : t.ny ? "Ny · " + x.typ : "Väntar på ditt beslut"}</small></span><em>${milj(t.varde || x.varde)}</em></button>`; };
+  const hog = (namn, l, tomt = "") => l.length || tomt ? `<h4 class="hog">${namn}${l.length ? `<i>${l.length}</i>` : ""}</h4>${l.map(rad).join("") || `<p class="dov">${tomt}</p>`}` : "";
+  const aktiva = idn.filter((k) => !S.aff[k].slut), slutna = ["salt", "luft", "dod"].flatMap((t) => idn.filter((k) => S.aff[k].slut === t));
+  const annat = +(S.salt - slutna.reduce((n, k) => n + (S.aff[k].slut === "salt" ? S.aff[k].varde || 0 : 0), 0)).toFixed(2);
+  return `<dl class="siffror"><dt>Sålt på riktigt</dt><dd>${milj(+S.salt.toFixed(2))}</dd></dl>${annat >= .01 ? `<p class="dov varav">Varav ${milj(annat)} via Tratten, telefonen och teamet</p>` : ""}` +
+    (idn.length ? hog("Din tur", aktiva.filter(affarKlar), "Inget att göra här just nu.") + hog("Kundens tur", aktiva.filter((k) => !affarKlar(k)).sort((x, y) => S.aff[x].nar - S.aff[y].nar)) + hog("Avgjorda", slutna) : '<p class="dov">Inga affärer än. De brukar komma från håll man inte väntar sig.</p>');
 }
 function affarVal(i) {
   const a = affaren(oppenAffar), s = S.aff[a.id], v = a.steg[s.steg].val[i]; if (affarSvar || saknar(v.kraver) || S.E < 3) return;
