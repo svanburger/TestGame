@@ -537,7 +537,8 @@ Object.assign(SENARE, {
 
 // ---------- 2. Lektioner ----------
 // Två små hjälpare för att slippa skriva samma taggar överallt.
-const folkTabell = (rubrik, rader) => `<small>${rubrik}</small><table>${rader.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+// Flera rubriker med " · " emellan hamnar över var sin kolumn. Den första kolumnen är namnen och behöver ingen.
+const folkTabell = (rubrik, rader) => `${rubrik.includes(" · ") ? "" : `<small>${rubrik}</small>`}<table>${rubrik.includes(" · ") ? `<tr><td></td>${rubrik.split(" · ").map((r) => `<th scope="col">${r}</th>`).join("")}</tr>` : ""}${rader.map((r) => `<tr>${r.map((c) => `<td>${c.replace(/(\d) (?=\d{3}|kr|%)/g, "$1\u00a0")}</td>`).join("")}</tr>`).join("")}</table>`;
 const folkKod = (rubrik, rader) => `<small>${rubrik}</small><code style="display:block;text-align:left;white-space:pre-wrap">${rader.join("\n")}</code>`;
 
 LEKTIONER.push(
@@ -575,7 +576,7 @@ LEKTIONER.push(
       ["Fem offerter till, ur samma möten", "", 1, "Rätt. Tio offerter ger fyra affärer. Ingen ny behöver bli uppringd."],
       ["Hundra kontakter till", "", 0, "Det ger en affär till. Det är också det alla alltid föreslår."],
       ["Tio möten till", "", 0, "Tio möten ger en offert. En offert ger inte ens en halv affär."] ] },
-    { fraga: "Prognosen ska vägas: värdet gånger chansen. Vad blir den?", bild: folkTabell("Miljoner", [["Nordvik Industri", "10", "10 %"], ["Kvarnby Hiss", "2", "50 %"], ["Tallmo Trä", "1", "100 %"]]), val: [
+    { fraga: "Prognosen ska vägas: värdet gånger chansen. Vad blir den?", bild: folkTabell("Miljoner · Chans", [["Nordvik Industri", "10", "10 %"], ["Kvarnby Hiss", "2", "50 %"], ["Tallmo Trä", "1", "100 %"]]), val: [
       ["13 miljoner", "", 0, "Det är allt ni hoppas på. Det är den siffran som brukar hamna på första bilden."],
       ["3 miljoner", "", 1, "Rätt. En från varje. Den lilla affären väger lika mycket som den stora drömmen."],
       ["1 miljon", "", 0, "Det är bara det säkra. Så räknar Gunnar hemma."] ] },
