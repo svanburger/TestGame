@@ -62,7 +62,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 
 /* ---------- mejlen ---------- */
 #fonster:has(.mejl) { width: min(800px, calc(100% - 240px)); }
-.inne.mejl { padding: 0; } .inkorg { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); min-height: 330px; }
+/* Listan och mejlet rullar var för sig */
+.inne.mejl { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; } .inkorg { flex: 0 1 auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 270px) minmax(0, 1fr); min-height: min(330px, 45vh); }
+.inkorg nav, .brevet { min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .inkorg nav { background: #f1f3f4; border-right: 1px solid var(--linje); }
 .post { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--linje); background: none; text-align: left; font-size: 14px; }
 .post span { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .post b, .post strong, .post small { font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .post strong, .post small { grid-column: 1 / -1; } .post small, .post time, .brevet time, .brevet header small { color: var(--dov); font-size: 13px; }
@@ -151,7 +153,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #69b7ff; outline-offs
 
 @media (max-width: 700px) {
   .raden { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .raden figure { height: 62px; } .raden figure svg { width: 62px; margin-top: -2px; } #mote .raden figcaption { left: 0; right: 0; bottom: 0; max-width: none; padding: 0 2px; border-radius: 0; font-size: 11px; text-align: center; } .raden .kamera-av { width: 32px; height: 32px; margin-top: 7px; font-size: 16px; } #mote { padding: 8px 6px; } #mote .scen svg { height: calc(100% - 150px); } .inspelning { top: 84px; right: 16px; }
-  #fonster:has(.mejl) { width: auto; } .inkorg { display: block; min-height: 0; } .inkorg nav { border: 0; } .inkorg:not(.last) .brevet, .inkorg.last nav { display: none; } .post { padding: 13px 16px; font-size: 15px; }
+  #fonster:has(.mejl) { width: auto; } .inkorg { grid-template-columns: minmax(0, 1fr); min-height: 0; } .inkorg nav { border: 0; } .inkorg:not(.last) .brevet, .inkorg.last nav { display: none; } .post { padding: 13px 16px; font-size: 15px; }
   .brevet { padding: 0 18px; } .verktyg { margin: 0 -18px; padding: 0; justify-content: space-between; } .verktyg button { flex: 1; min-height: 58px; padding: 6px 2px; font-size: 13px; line-height: 1.2; } .verktyg span { display: block; margin: 0 0 2px; font-size: 19px; } .tillbaka { display: block; align-self: flex-start; height: 44px; margin-left: -6px; padding: 0 6px; border: 0; background: none; color: var(--petrol); font-weight: 700; }
   #list { gap: 4px; flex-wrap: wrap; } #lampa { padding: 0 2px; } #matare { order: 5; width: 100%; margin: 0; padding: 0 6px 5px; box-sizing: border-box; gap: 12px; } .mat { flex: 1; width: auto; font-size: 13px; } #klocka { margin-left: auto; padding-right: 4px; }
   #ikoner { left: 0; right: 0; top: 8px; grid-template-columns: repeat(4, minmax(0, 80px)); justify-content: center; justify-items: center; gap: 2px; } .ikon { width: 74px; }

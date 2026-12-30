@@ -268,9 +268,10 @@ function visaIkoner() {
 function oppna(k) { if (!S.arbetar || !PROGRAM[k]) return; if (last_() && k !== "mejl") return; slutaRundtur(); if (k !== oppet) { fikar = fikar?.svar ? null : fikar; affarSvar = null; if (k === "affarer" && oppenAffar && !affarKlar(oppenAffar)) oppenAffar = null; } oppet = k; ritaFonster(); if (k === "poker") pokerStory(); }
 function ritaFonster() {
   $("fonster").hidden = !oppet; if (!oppet) return;
-  const p = PROGRAM[oppet];
+  const p = PROGRAM[oppet]; if (oppet === "mejl" && $("fonster").querySelector(".inkorg")) minnsRull();
   const rullat = $("fonster").querySelector(".inne." + oppet)?.scrollTop || 0;
   $("fonster").innerHTML = `<div class="titel">${p.namn}<button type="button" data-stang>${p.jobb ? "Stäng" : "Göm"}</button></div><div class="inne ${oppet}">${p.rita()}</div>`;
+  if (oppet === "mejl") return rullaMejl();
   const inne = $("fonster").querySelector(".inne"); inne.scrollTop = inne.querySelector(".svaret, .robotsvar, .utfall, .beslut:not(.vantar)") ? inne.scrollHeight : rullat;
 }
 const stang = () => { document.body.classList.remove("fokus"); oppet = null; ritaFonster(); };
@@ -278,6 +279,15 @@ $("ikoner").addEventListener("click", (e) => { const b = e.target.closest("[data
 
 // Inkorgen till vänster och mejlet till höger. På mobil visas en sak i taget.
 let valt = null;
+// Fönstret ritas om ofta. Listan står kvar där man var, och ett nytt mejl börjar alltid högst upp.
+const rull = { lista: 0, brev: 0, visat: null };
+function minnsRull() { const n = $("fonster").querySelector(".inkorg nav"), b = $("fonster").querySelector(".brevet"); if (n.offsetHeight) rull.lista = n.scrollTop; if (b.offsetHeight) rull.brev = b.scrollTop; }
+function rullaMejl() {
+  const n = $("fonster").querySelector(".inkorg nav"), b = $("fonster").querySelector(".brevet"), nytt = valt !== rull.visat;
+  n.scrollTop = rull.lista; if (nytt) n.querySelector(".vald")?.scrollIntoView({ block: "nearest" });
+  b.scrollTop = b.querySelector(".svaret.skrivs, .beslut:not(.vantar)") || !nytt && b.querySelector(".svaret, .efterat") ? b.scrollHeight : nytt ? 0 : rull.brev;
+  rull.visat = valt;
+}
 const ogjorda = () => S.mejl.filter((m) => !m.klar);
 const smal = () => matchMedia("(max-width: 700px)").matches;
 const klockslag = (t) => { const m = S.natt ? S.natt.fran + (1440 - S.natt.fran) * Math.min(1, S.natt.t / I.natten) : 9 * 60 + Math.min(1, t / I.dag) * 480; return `${String(m / 60 | 0).padStart(2, "0")}.${String(Math.floor(m % 60 / 10) * 10).padStart(2, "0")}`; };
