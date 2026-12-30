@@ -423,3 +423,4 @@ skrivs. **[A]**
 - **Forecastmötet är fredag klockan 9**, direkt på morgonen, innan man har hunnit förbereda sig. Sedan är det en vanlig arbetsdag. **[A]** Månadsmötet med Madeleine (dag 15) och styrelsen (dag 30) är klockan 17. Det står i en notis på morgonen, och knappen heter ”Till mötet”. **[F]**
 - **Klackar och steg** betyder att någon är på väg till ens rum (eller går förbi). Klockan 17 väntar tills de har kommit fram. Ett möte börjar aldrig med steg. **[A]**
 - **Två enheter:** har man spelat vidare på en annan enhet medan spelet är igång här får man välja: hämta det spelet eller fortsätta här. Det kollas när man går tillbaka från pausen, när fliken syns igen och innan något sparas. Vid inloggningen hämtas det nyaste, men har båda enheterna något som den andra saknar visas samma ruta. Utan internet spelar man som vanligt. **[A]**
+- **Titeln** står alltid längst upp, ovanför "Tillgänglig". Den blinkar till när man får en ny. **[A]**

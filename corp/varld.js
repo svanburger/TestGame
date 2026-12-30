@@ -242,7 +242,7 @@ async function befordran() {
   const t = kvalar(S.titel + 2) && S.titel < 3 ? S.titel + 2 : S.titel + 1;
   if (t > 4) return; if (!kvalar(t)) { if (S.titel || S.dag < 15 || S.sagt.ingenBef) return; S.sagt.ingenBef = 1; return spelaScen("ingen-befordran"); }
   delete S.gjort.tackade; await spelaScen("befordran-" + t);
-  if (S.gjort.tackade !== "nej") { S.titel = t; if (t > 2) { S.aktier += [0, 0, 0, 400, 1200][t]; } for (const p of ["vidar", "bastisen", "stjarnan"]) if (S.rel[p] < 3) S.rel[p] = klamma(S.rel[p] - 1, -5, 5); LJUD.bra(); notis(`<b>Ny titel</b>${V.titlar[t]}`, "bra", 6000); visaIkoner(); }
+  if (S.gjort.tackade !== "nej") { S.titel = t; visaTitel(true); if (t > 2) { S.aktier += [0, 0, 0, 400, 1200][t]; } for (const p of ["vidar", "bastisen", "stjarnan"]) if (S.rel[p] < 3) S.rel[p] = klamma(S.rel[p] - 1, -5, 5); LJUD.bra(); notis(`<b>Ny titel</b>${V.titlar[t]}`, "bra", 6000); visaIkoner(); }
   else S.gjort.nejtack = (S.gjort.nejtack || 0) + 1;
 }
 // Varslet: den som någon behöver får vara kvar

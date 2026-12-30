@@ -121,7 +121,12 @@ for (const h of ["pointerdown", "keydown"]) addEventListener(h, () => { try { if
 // ---------- mätarna ----------
 const MATARE = { F: "Förtroende", L: "Luft", E: "Energi" };
 $("matare").innerHTML = Object.entries(MATARE).map(([k, n]) => `<div class="mat ${k}" id="m${k}">${n}<div><i></i></div></div>`).join("");
-function visaMatare() { for (const k in MATARE) { $("m" + k).querySelector("i").style.width = S[k] + "%"; $("m" + k).classList.toggle("lag", k === "L" ? S.L > 70 : S[k] < 25); } }
+// Titeln står alltid ovanför statusen, och blinkar till när man får en ny
+function visaTitel(befordrad = false) {
+  const t = $("titeln"), ny = V.titlar[S.titel] || V.titlar[0]; if (t.textContent === ny) return;
+  t.textContent = ny; t.classList.toggle("ny", befordrad); lampan($("lampa").classList.contains("borta"));
+}
+function visaMatare() { visaTitel(); for (const k in MATARE) { $("m" + k).querySelector("i").style.width = S[k] + "%"; $("m" + k).classList.toggle("lag", k === "L" ? S.L > 70 : S[k] < 25); } }
 function andra(o) {
   for (const k in o) {
     // Ju högre förtroende man har, desto mindre imponerar man
@@ -567,7 +572,7 @@ function notis(html, klass = "", tid = 4200, klick, till = "") {
   const b = document.createElement("button"); b.dataset.till = till; b.type = "button"; b.className = "notis " + klass; b.innerHTML = html; b.onclick = () => { b.remove(); if (!upptagen) klick?.(); };
   $("notiser").append(b); vanta(tid).then(() => b.remove());
 }
-function lampan(borta) { $("lampa").classList.toggle("borta", borta); $("lampa").querySelector("span").textContent = borta ? "Borta" : "Tillgänglig"; $("lampa").setAttribute("aria-label", "Status: " + (borta ? "borta" : "tillgänglig")); }
+function lampan(borta) { $("lampa").classList.toggle("borta", borta); $("lampa").querySelector("span").textContent = borta ? "Borta" : "Tillgänglig"; $("lampa").setAttribute("aria-label", `${$("titeln").textContent}. Status: ${borta ? "borta" : "tillgänglig"}`); }
 for (const h of ["pointerdown", "pointermove", "keydown"]) addEventListener(h, () => { if (paus) return; orord = 0; if ($("lampa").classList.contains("borta") && !upptagen) lampan(false); });
 // ---------- rundturen första morgonen ----------
 // Berättaren visar skrivbordet medan det han pratar om lyser. Dagen börjar först när han är klar,
