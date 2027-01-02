@@ -1,10 +1,14 @@
 // =====================================================================
 //  FLYTTLASSET – provversion
 //
-//  Stapla saker på biltaket, kör lagom och kom fram med så mycket som
-//  möjligt. Varje sak som kommer fram ger mynt, så ju mer man vågar
-//  lasta desto mer kan man vinna. Sedan står bilen på rastplatsen, och
-//  där kan någon annan lasta på mer och ta den vidare.
+//  Man har en egen bil. På rastplatsen lastar man på så mycket man
+//  vågar, och sedan kör man till nästa rastplats. Allt som kommer fram
+//  ger mynt, och trick på vägen ger extra. En sak som klarar en resa
+//  blir värd ett mynt mer, så gamla lass är värdefulla.
+//
+//  Man kan byta hela lasset mot ett som någon annan har ställt av, och
+//  allt som folk tappar hamnar på second hand, där vem som helst kan
+//  ta det. Mynten går till att bygga ut den egna bilen.
 //
 //  Allt sparas än så länge bara på den här telefonen.
 //
@@ -13,24 +17,43 @@
 // =====================================================================
 
 const INSTALLNINGAR = {
-  saker: 10,            // Så många saker får man lasta från början
-  sakerPaAnnans: 5,     // Så många får man lägga till när man tar över en bil
-  maxBilar: 11,         // Så många bilar får plats på rastplatsen
+  saker: 10,            // Så många saker får man lasta när taket är tomt
+  sakerIgen: 5,         // Så många får man lägga till på varje ny rastplats
+  hylla: 5,             // Så många saker syns att välja på
   elaktVarde: 3,        // Mynt för en knepig sak (en vanlig ger 1)
-  maxSkrap: 4,          // Så många tappade saker ligger kvar på varje väg
+  trick: {
+    hopp: 0.33,         // Sekunder i luften för att det ska räknas
+    stegring: 0.4,      // Sekunder med framhjulen i luften
+    racerfart: 11.5,    // Meter per sekund, i tre sekunder
+    lugn: 1.1,          // Så länge efteråt får inget trilla av
+  },
+  // Uppgraderingarna. Varje steg ändrar FYSIK lite grann.
+  priser: [12, 30, 60, 110, 180],
+  uppgraderingar: {
+    motor: { ikon: "🔥", namn: t("Motor", "Engine"), ger: (n) => ({ toppfart: 12 + n * 1.3, gasKraft: 2.3 + n * 0.45 }) },
+    fjadring: { ikon: "🛞", namn: t("Fjädring", "Suspension"), ger: (n) => ({ dampning: 0.55 + n * 0.08, fjadring: 2.3 - n * 0.07 }) },
+    racke: { ikon: "🪜", namn: t("Takräcke", "Roof rack"), ger: (n) => ({ extraKant: n * 0.08, friktion: 0.85 + n * 0.06 }) },
+  },
   farger: ["#e4572e", "#2e86ab", "#f2b134", "#5b8e4a", "#9b5de5", "#ef6f9a"],
-  // Våra egna bilar, så att rastplatsen aldrig är tom
-  startbilar: [
-    { namn: t("Flyttgubben", "Mover Morris"), resor: 1, farg: 1, lass: [["soffa", -0.765, 1.541, 0], ["tv", -1.041, 2.195, -0.221], ["lada", 0.849, 1.702, -1.345]] },
-    { namn: t("Tant Tung", "Aunt Anvil"), resor: 3, farg: 2, lass: [["piano", -1.017, 1.716, 0], ["kyl", 0.661, 1.994, 0], ["badkar", -0.83, 2.756, 0], ["lada", -0.627, 3.327, 0.462], ["vaxt", 0.709, 3.563, 0]] },
-    { namn: t("Kusin Kaos", "Cousin Chaos"), resor: 6, farg: 4, lass: [["badkar", -0.907, 1.44, 0], ["tvatt", 0.714, 1.643, 0.239], ["ko", -0.702, 2.302, 0.344], ["tv", -0.759, 3.325, 0.56]] },
+  // Lass som står på rastplatsen från början. Varje rad är en sak: var
+  // den ligger på taket, och sist vad den är värd.
+  startlass: [
+    { namn: t("Flyttgubben", "Mover Morris"), resor: 1, farg: 1, lass: [["soffa", -0.765, 1.541, 0, 2], ["tv", -1.041, 2.195, -0.221, 2], ["lada", 0.849, 1.702, -1.345, 2]] },
+    { namn: t("Tant Tung", "Aunt Anvil"), resor: 3, farg: 2, lass: [["piano", -1.017, 1.716, 0, 6], ["kyl", 0.661, 1.994, 0, 4], ["badkar", -0.83, 2.756, 0, 3], ["lada", -0.627, 3.327, 0.462, 2], ["vaxt", 0.709, 3.563, 0, 5]] },
+    { namn: t("Kusin Kaos", "Cousin Chaos"), resor: 6, farg: 4, lass: [["badkar", -0.907, 1.44, 0, 7], ["tvatt", 0.714, 1.643, 0.239, 6], ["ko", -0.702, 2.302, 0.344, 9], ["tv", -0.759, 3.325, 0.56, 4]] },
+  ],
+  startSecondhand: [
+    { typ: "lampa", varde: 5, namn: t("Tant Tung", "Aunt Anvil") },
+    { typ: "soffa", varde: 4, namn: t("Kusin Kaos", "Cousin Chaos") },
+    { typ: "boll", varde: 4, namn: t("Flyttgubben", "Mover Morris") },
   ],
 };
 
 const { BIL, SAKER, SNALLA, ELAKA, byggVag, Varld, slump } = Fysik;
 const DT = 1 / 60;
 const duk = document.getElementById("spel");
-const c = duk.getContext("2d");
+let c = duk.getContext("2d");
+function rityta(k) { c = k; }
 const $ = (id) => document.getElementById(id);
 const TYPSNITT = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif';
 
@@ -60,32 +83,51 @@ function las(namn, standard) {
 function skriv(namn, varde) {
   try { localStorage.setItem("flytt-" + namn, JSON.stringify(varde)); } catch (e) { /* Privat läge: det gäller tills sidan stängs */ }
 }
-let bilar = las("bilar", []);
-let skrap = las("skrap", {});
+let lassen = las("lassen", null) || INSTALLNINGAR.startlass.map((l) => ({ ...l, lass: l.lass.map((rad) => rad.slice()) }));
+let secondhand = las("secondhand", null) || INSTALLNINGAR.startSecondhand.slice();
+let minBil = { farg: 0, resor: 0, lass: [], motor: 0, fjadring: 0, racke: 0, ...las("minbil", {}) };
+let mynt = las("mynt", 0);
 let mittNamn = las("namn", t("Du", "You"));
 let ljudPa = las("ljud", "pa") === "pa";
 
-function fyllRastplatsen() {
-  for (const s of INSTALLNINGAR.startbilar) {
-    if (bilar.length >= 3) break;
-    if (!bilar.some((b) => b.namn === s.namn)) bilar.push({ id: nyttId(), namn: s.namn, resor: s.resor, farg: s.farg, lass: s.lass.map((r) => r.slice()) });
-  }
+function sparaAllt() {
+  skriv("lassen", lassen);
+  skriv("secondhand", secondhand);
+  skriv("minbil", minBil);
+  skriv("mynt", mynt);
 }
-function nyttId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function sparaBilar() { skriv("bilar", bilar); }
-fyllRastplatsen();
 
 // ---------------------------------------------------------------------
 //  Ljuden görs i koden, så det finns inga ljudfiler
 // ---------------------------------------------------------------------
+function tystFil() {
+  // En halv sekunds tystnad som wav-fil
+  const n = 4000, b = new DataView(new ArrayBuffer(44 + n * 2));
+  const ord = (i, o) => [...o].forEach((z, j) => b.setUint8(i + j, z.charCodeAt(0)));
+  ord(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); ord(8, "WAVEfmt ");
+  b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true);
+  ord(36, "data"); b.setUint32(40, n * 2, true);
+  let s = "";
+  for (const z of new Uint8Array(b.buffer)) s += String.fromCharCode(z);
+  return "data:audio/wav;base64," + btoa(s);
+}
+
 const ljud = {
   ctx: null,
   start() {
-    if (this.ctx) { if (this.ctx.state !== "running") this.ctx.resume(); return; }
+    // iPhone stänger av ljudet när telefonen står på ljudlöst. Två saker behövs:
+    // att säga att det här är uppspelning, och en tyst ljudfil som går hela tiden.
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* Äldre telefon */ }
+    if (!this.tyst) {
+      this.tyst = new Audio(tystFil());
+      this.tyst.loop = true;
+      this.tyst.setAttribute("playsinline", "");
+    }
+    if (this.tyst.paused) this.tyst.play().catch(() => {});
+    if (this.ctx) { if (this.ctx.state !== "running") this.ctx.resume().catch(() => {}); return; }
     const A = window.AudioContext || window.webkitAudioContext;
     if (!A) return;
-    // Utan det här är spelet tyst på iPhone när ringreglaget står på ljudlöst
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* Äldre telefon */ }
     const a = this.ctx = new A();
     this.ut = a.createGain();
     this.ut.gain.value = ljudPa ? 1 : 0;
@@ -273,7 +315,8 @@ function ritaHjul(x, y, vinkel) {
 }
 
 // Bilen ser mer plågad ut ju mer den har på taket (oro 0–1)
-function ritaKaross(farg, oro, tid) {
+function ritaKaross(farg, oro, tid, extraKant) {
+  const ek = extraKant || 0;
   const b = BIL;
   form(farg, () => {
     c.moveTo(b.vanster + 0.15, b.botten);
@@ -296,8 +339,8 @@ function ritaKaross(farg, oro, tid) {
   bit("#ffffff", -0.4, 0.12, 2.6, 0.13, 0.05, true);
   // Takräcket
   bit("#77838c", (b.vanster + b.takHoger) / 2 + 0.03, b.tak, b.takHoger - b.vanster - 0.06, 0.08, 0.04);
-  bit("#77838c", b.vanster + 0.11, b.tak + 0.1, 0.12, 0.22, 0.04);
-  bit("#77838c", b.takHoger - 0.06, b.tak + 0.1, 0.12, 0.22, 0.04);
+  bit("#77838c", b.vanster + 0.11, b.tak + 0.1 + ek / 2, 0.12, 0.22 + ek, 0.04);
+  bit("#77838c", b.takHoger - 0.06, b.tak + 0.1 + ek / 2, 0.12, 0.22 + ek, 0.04);
   // Ögat tittar upp mot lasset, och munnen blir ledsen
   prick("#ffffff", 1.82, 0.2, 0.2, 0.2);
   prick(STRECK, 1.84 - oro * 0.05, 0.2 + oro * 0.1, 0.09, 0.09, true);
@@ -356,6 +399,21 @@ function ritaHimmel(tema) {
   });
 }
 
+// Second hand-affären på rastplatsen
+function ritaAffaren(x, y) {
+  c.save();
+  c.translate(x, y);
+  c.scale(kam.s, -kam.s);
+  bit("#f6e3c0", 0, 1.35, 4.4, 2.8, 0.06);
+  bit("#8fd0e0", -1.15, 1.2, 1.5, 1.1, 0.06);
+  bit("#a4503c", 1.1, 0.95, 1, 1.9, 0.06);
+  for (let i = 0; i < 8; i++) form(i % 2 ? "#ffffff" : "#e4572e", () => { const a = -2.3 + i * 0.575; c.moveTo(a, 2.7); c.lineTo(a + 0.575, 2.7); c.lineTo(a + 0.575, 2.15); c.arc(a + 0.2875, 2.15, 0.2875, 0, Math.PI, true); c.closePath(); });
+  bit("#2b3a4a", 0, 3.1, 3.9, 0.62, 0.1);
+  c.scale(1, -1);
+  text("SECOND HAND", 0, -3.08, 0.46, "#ffd95e");
+  c.restore();
+}
+
 function ritaVag(vag, tema) {
   const x0 = kam.x - (W * kam.fx) / kam.s - 1, x1 = kam.x + (W * (1 - kam.fx)) / kam.s + 1;
   // Träd och hus bakom vägen, alltid på samma ställen
@@ -397,6 +455,7 @@ function ritaVag(vag, tema) {
     c.lineWidth = tjock * kam.s;
     c.stroke();
   }
+  for (const x of [4.2, vag.mal + 12]) if (x > x0 - 5 && x < x1 + 5) ritaAffaren(skarmX(x), skarmY(vag.hojd(Math.max(0, x))));
   if (vag.mal < x1 + 8) {
     // Målet: en flagga vid rastplatsen
     c.save();
@@ -411,148 +470,326 @@ function ritaVag(vag, tema) {
 // ---------------------------------------------------------------------
 //  SPELET
 //
-//  lage: "plats"  rastplatsen        "lasta"   stapla på taket
-//        "kor"    köra               "framme"  räkna det som är kvar
-//        "klar"   parkerad           "slut"    allt föll av
+//  lage: "stopp"   på rastplatsen: lasta, byt lass, bygg ut bilen
+//        "byta"    rutorna med lass som andra har ställt av
+//        "kor"     köra
+//        "framme"  räkna det som är kvar, och sedan kvittot
 // ---------------------------------------------------------------------
-let lage = "plats", lageTid = 0, klocka = 0, pausad = false;
-let varld = null, vag = null, bil = null, nyBil = false;
-let partiklar = [], skak = 0, langsamt = 0, knakTid = 0;
-let ko = [], dragen = 0, harSlappt = false;
-let plingat = 0, vunnet = 0, resultat = null;
-let mynt = las("mynt", 0);
+let lage = "stopp", lageTid = 0, klocka = 0, pausad = false;
+let varld = null, vag = null;
+let partiklar = [], skyltar = [], skak = 0, langsamt = 0, knakTid = 0;
+let hylla = [], kvarAttLasta = 0, kan = las("kan", false);
+let satsat = [], trick = [], plingat = 0, resultat = null, tomTid = 0;
+let luft = null, steg = null, racer = 0;
 let rulla = 0, rullaMax = 0;
 
 function byt(nytt) { lage = nytt; lageTid = 0; visaKnappar(); }
 function visaKnappar() {
-  $("paus").hidden = lage === "plats" || pausad;
-  $("hem").hidden = lage !== "plats";
-  $("namn").hidden = lage !== "plats";
-  $("namn").textContent = "✏️ " + mittNamn;
+  const stopp = lage === "stopp" && !pausad;
+  $("hem").hidden = !stopp;
+  $("namn").hidden = !stopp;
+  $("paus").hidden = lage !== "kor" || pausad;
+  $("namn").textContent = mittNamn;
+  $("hogtalare").textContent = ljudPa ? "🔊" : "🔇";
+  $("hogtalare").hidden = lage === "kor" || pausad;
 }
 
-function tillPlatsen() {
-  varld = null;
+const knepig = (typ) => ELAKA.includes(typ) && !SNALLA.includes(typ);
+const grundvarde = (typ) => (knepig(typ) ? INSTALLNINGAR.elaktVarde : 1);
+const summa = (lista) => lista.reduce((a, s) => a + s.varde, 0);
+
+function minFysik() {
+  const ut = {};
+  for (const [namn, u] of Object.entries(INSTALLNINGAR.uppgraderingar)) Object.assign(ut, u.ger(minBil[namn]));
+  return ut;
+}
+
+// ---- Rastplatsen ------------------------------------------------------
+// Bilen står i början av nästa väg, så man kan köra precis när man vill
+function inPaRastplatsen() {
   ljud.tystMotor();
-  fyllRastplatsen();
-  sparaBilar();
-  byt("plats");
+  if (!minBil.lass.length) minBil.resor = 0;
+  sparaAllt();
+  byggVarlden();
+  kvarAttLasta = minBil.lass.length ? INSTALLNINGAR.sakerIgen : INSTALLNINGAR.saker;
+  // Hyllan: först sådant som folk har tappat, sedan nya saker
+  hylla = [];
+  const tappat = secondhand.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+  for (const sh of tappat) hylla.push({ typ: sh.typ, varde: sh.varde, sh, vinkel: 0 });
+  while (hylla.length < INSTALLNINGAR.hylla) hylla.push(nySak());
+  hylla.sort(() => Math.random() - 0.5);
+  byt("stopp");
 }
 
-function borja(vald) {
-  nyBil = !vald;
-  bil = vald || { id: nyttId(), namn: mittNamn, resor: 0, farg: Math.floor(Math.random() * INSTALLNINGAR.farger.length), lass: [] };
-  vag = byggVag(bil.resor + 1);
-  varld = new Varld(vag, 8);
+function byggVarlden() {
+  vag = byggVag(minBil.resor + 1);
+  varld = new Varld(vag, 9.5, minFysik());
   varld.parkerad = true;
-  varld.laddaLass(bil.lass);
-  varld.last.forEach((s, i) => { s.rad = bil.lass[i]; });
-  varld.laggSkrap(skrap[vag.nr] || []);
+  varld.laddaLass(minBil.lass).forEach((s, i) => {
+    s.varde = minBil.lass[i][4] || grundvarde(s.typ);
+    s.agare = minBil.lass[i][5];
+  });
   partiklar = [];
+  skyltar = [];
   langsamt = skak = 0;
   kam.fx = 0.5;
   kam.fy = 0.72;
   kam.x = varld.x;
   kam.y = 0;
   kam.s = Math.min(W / 7.5, H / 13);
-  // Snälla saker först, och några knepigare på slutet
-  const blanda = (l) => l.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
-  ko = vald
-    ? blanda([...blanda(SNALLA).slice(0, 2), ...blanda(ELAKA)]).slice(0, INSTALLNINGAR.sakerPaAnnans)
-    : [...blanda(SNALLA).slice(0, 7), ...blanda(ELAKA)].slice(0, INSTALLNINGAR.saker);
-  harSlappt = las("kan", false);
-  dragen = 0;
-  byt("lasta");
-  nastaSak();
 }
 
-const vardet = (typ) => (ELAKA.includes(typ) && !SNALLA.includes(typ) ? INSTALLNINGAR.elaktVarde : 1);
-
-function taktopp() { return varld.kaross.getPosition().y + BIL.tak + varld.hojd; }
-
-function nastaSak() {
-  if (!ko.length || lage !== "lasta") return;
-  const typ = ko.shift(), y = taktopp() + 1.5 + SAKER[typ].h / 2;
-  varld.hall(varld.laggTill(typ, varld.x - 0.4, y, 0), varld.x - 0.4, y);
-  dragen = 0;
+function nySak() {
+  const finns = hylla.filter(Boolean).map((h) => h.typ);
+  const urval = (Math.random() < 0.6 ? SNALLA : ELAKA).filter((typ) => !finns.includes(typ));
+  const typ = urval[Math.floor(Math.random() * urval.length)];
+  return { typ, varde: grundvarde(typ), vinkel: 0 };
 }
 
-function slappSaken() {
-  varld.slapp();
-  harSlappt = true;
-  skriv("kan", true);
-  ljud.ton(400, 260, 0.08, 0.15);
-  dragen = -0.75;
+const rad = (s, g) => [...g, s.varde, s.agare];
+function sparaLasset() {
+  const last = varld.last;
+  minBil.lass = varld.spara().map((g, i) => rad(last[i], g));
 }
 
-function kanKora() { return lage === "lasta" && varld.last.length > 0; }
+// Det som tappas hamnar på second hand och tappar halva värdet
+function tillSecondhand(sak) {
+  secondhand.unshift({ typ: sak.typ, varde: Math.max(grundvarde(sak.typ), Math.floor(sak.varde / 2)), namn: mittNamn });
+  secondhand.length = Math.min(secondhand.length, 12);
+}
+
+function bytLass(i) {
+  // Ditt lass blir kvar här med ditt namn på, och du får det andra
+  sparaLasset();
+  const annat = lassen[i];
+  if (minBil.lass.length) lassen[i] = { namn: mittNamn, resor: minBil.resor, farg: minBil.farg, lass: minBil.lass };
+  else lassen.splice(i, 1);
+  minBil.lass = annat.lass;
+  minBil.resor = annat.resor;
+  // Rastplatsen ska aldrig bli tom
+  for (const l of INSTALLNINGAR.startlass) {
+    if (lassen.length >= 3) break;
+    if (!lassen.some((x) => x.namn === l.namn)) lassen.push({ ...l, lass: l.lass.map((q) => q.slice()) });
+  }
+  const kvar = kvarAttLasta;
+  sparaAllt();
+  byggVarlden();
+  kvarAttLasta = Math.min(kvar, INSTALLNINGAR.sakerIgen);
+  ljud.fanfar();
+  byt("stopp");
+}
+
+// ---- Köra -------------------------------------------------------------
+function kanKora() { return lage === "stopp" && varld.last.length > 0; }
 
 function kor() {
-  if (varld.hallen) varld.taBort(varld.hallen);
-  // Från och med nu räknas allt. Det som trillar av är borta, även om man laddar om sidan.
-  for (const s of varld.saker.slice()) if (s.tappad && !s.skrap) varld.taBort(s);
-  const last = varld.last;
-  bil.lass = varld.spara();
-  last.forEach((s, i) => { s.rad = bil.lass[i]; });
-  bilar = [bil, ...bilar.filter((b) => b.id !== bil.id)];
-  // Blir det fullt åker den bil som har åkt kortast
-  while (bilar.length > INSTALLNINGAR.maxBilar) {
-    const bort = bilar.slice(1).reduce((a, b) => (b.resor < a.resor ? b : a));
-    bilar.splice(bilar.indexOf(bort), 1);
+  for (const s of varld.saker.slice()) if (s.tappad) varld.taBort(s);
+  // Nu är det på riktigt. Det som trillar av är borta, även om man laddar om sidan.
+  for (const s of varld.last) {
+    if (s.sh) secondhand = secondhand.filter((x) => x !== s.sh);
+    s.ny = false;
   }
-  sparaBilar();
+  sparaLasset();
+  varld.last.forEach((s, i) => { s.rad = minBil.lass[i]; });
+  satsat = varld.last.slice();
+  sparaAllt();
+  trick = [];
+  luft = steg = null;
+  racer = tomTid = 0;
   ljud.tuta();
   byt("kor");
 }
 
+function damm(x, y, n) {
+  for (let i = 0; i < n; i++) partiklar.push({ x, y, vx: (Math.random() - 0.3) * 6, vy: Math.random() * 5, liv: 0.5 + Math.random() * 0.5, farg: ["#e9dcc4", "#c9b79a", "#ffffff"][i % 3], r: 0.08 + Math.random() * 0.12 });
+}
+
 function tappade(sak) {
   const p = sak.kropp.getPosition();
-  for (let i = 0; i < 12; i++) partiklar.push({ x: p.x, y: p.y - 0.2, vx: (Math.random() - 0.3) * 6, vy: Math.random() * 5, liv: 0.5 + Math.random() * 0.5, farg: ["#e9dcc4", "#c9b79a", "#ffffff"][i % 3], r: 0.08 + Math.random() * 0.12 });
+  damm(p.x, p.y - 0.2, 12);
   ljud.kras();
   skak = 0.35;
-  if (lage === "lasta") return;
-  if (langsamt <= -2) langsamt = 0.45;
-  const i = bil.lass.indexOf(sak.rad);
-  if (i >= 0) { bil.lass.splice(i, 1); sparaBilar(); }
-}
-
-function sparaSkrap() {
-  const lista = [];
-  for (const s of varld.saker) {
-    const x = s.kropp.getPosition().x;
-    if (s.tappad && x > 22 && x < vag.mal - 4) lista.push([s.typ, Math.round(x * 10) / 10, Math.round(s.kropp.getAngle() * 10) / 10]);
+  if (lage === "stopp") {
+    // Ramlar en ny sak i marken får man ta en annan i stället
+    if (sak.ny) kvarAttLasta++;
+    else { tillSecondhand(sak); sparaLasset(); sparaAllt(); }
+    return;
   }
-  skrap[vag.nr] = lista.slice(-INSTALLNINGAR.maxSkrap);
-  skriv("skrap", skrap);
+  if (langsamt <= -2) langsamt = 0.45;
+  skyltar.push({ text: "−" + sak.varde, farg: "#ff7a59", x: p.x, y: p.y + 0.6, liv: 1.4 });
+  const i = minBil.lass.indexOf(sak.rad);
+  if (i >= 0) minBil.lass.splice(i, 1);
+  tillSecondhand(sak);
+  sparaAllt();
+  // Ett trick räknas bara om allt ligger kvar efteråt
+  for (const q of trick) if (q.vantar > 0) { q.vantar = 0; q.misslyckat = true; }
 }
 
-function alltBorta() {
-  sparaSkrap();
-  bilar = bilar.filter((b) => b.id !== bil.id);
-  sparaBilar();
-  ljud.tystMotor();
-  ljud.trist();
-  resultat = { resor: bil.resor, antal: 0 };
-  byt("slut");
+function gjortTrick(typ, text_, mynt_) {
+  const n = varld.last.length;
+  if (!n) return;
+  // Ju mer man har på taket, desto mer är tricket värt
+  const q = { typ, text: text_, mynt: mynt_ * (1 + Math.floor(n / 4)), vantar: INSTALLNINGAR.trick.lugn };
+  trick.push(q);
+  skyltar.push({ text: text_, farg: "#ffffff", bil: true, y: varld.hojd + 1.9, liv: 1.3 });
 }
 
-function parkera() {
-  varld.parkerad = true;
-  bil.lass = varld.spara();
-  if (!bil.lass.length) { alltBorta(); return; }
-  bil.resor++;
-  bil.namn = mittNamn;
-  mynt += vunnet;
-  skriv("mynt", mynt);
-  const rekord = las("rekord", { resor: 0, hojd: 0 });
-  resultat = { resor: bil.resor, antal: bil.lass.length, hojd: varld.hojd, vunnet, nytt: bil.resor > rekord.resor || varld.hojd > rekord.hojd + 0.05 };
-  skriv("rekord", { resor: Math.max(rekord.resor, bil.resor), hojd: Math.max(rekord.hojd, varld.hojd) });
-  bilar = [bil, ...bilar.filter((b) => b.id !== bil.id)];
-  sparaBilar();
-  sparaSkrap();
-  ljud.fanfar();
-  byt("klar");
+function kollaTrick(dt) {
+  const T = INSTALLNINGAR.trick, [bak, fram] = varld.hjulIMarken;
+  for (const q of trick) {
+    if (q.vantar > 0 && (q.vantar -= dt) <= 0) {
+      q.klart = true;
+      ljud.pling(4);
+      ljud.pling(6);
+      skyltar.push({ text: "+" + q.mynt, farg: "#ffcf3f", bil: true, y: varld.hojd + 1.6, liv: 1.2 });
+    }
+  }
+  if (!bak && !fram) {
+    if (!luft) luft = { tid: 0, x: varld.x };
+    luft.tid += dt;
+  } else if (luft) {
+    const m = varld.x - luft.x;
+    if (luft.tid > T.hopp) gjortTrick("hopp", t("Hopp", "Jump") + " " + Math.round(m) + " m", 1 + Math.floor((luft.tid - T.hopp) / 0.25));
+    luft = null;
+  }
+  if (bak && !fram && varld.fart > 1) {
+    steg = (steg || 0) + dt;
+  } else {
+    if (steg > T.stegring && fram) gjortTrick("stegring", t("Stegring", "Wheelie"), 2);
+    steg = null;
+  }
+  racer = varld.fart > T.racerfart ? racer + dt : 0;
+  if (racer > 3) { gjortTrick("racer", t("Racerfart", "Top speed"), 2); racer = -4; }
 }
+
+// ---- Framme -----------------------------------------------------------
+function raknaKlart() {
+  const kvar = varld.last, klara = trick.filter((q) => q.klart || (q.vantar > 0 && !q.misslyckat));
+  const vinst = kvar.length ? summa(kvar) + klara.reduce((a, q) => a + q.mynt, 0) : 0;
+  resultat = {
+    satsat: satsat.map((s) => ({ typ: s.typ, varde: s.varde, kvar: kvar.includes(s) })),
+    trick: kvar.length ? trick.filter((q) => klara.includes(q)) : [],
+    missade: kvar.length ? trick.length - klara.length : trick.length,
+    vinst,
+  };
+  sparaLasset();
+  if (kvar.length) {
+    minBil.resor++;
+    // Det som klarade resan blir värt ett mynt mer
+    for (const q of minBil.lass) q[4]++;
+  } else minBil.resor = 0;
+  resultat.resor = minBil.resor;
+  mynt += vinst;
+  sparaAllt();
+  if (kvar.length) ljud.fanfar(); else ljud.trist();
+  visaKvitto();
+}
+
+function prylbild(typ) {
+  const d = document.createElement("canvas");
+  d.width = 100;
+  d.height = 84;
+  const k = d.getContext("2d"), m = SAKER[typ], s = Math.min(84 / m.b, 70 / m.h), c0 = c;
+  k.translate(50, 42);
+  k.scale(s, -s);
+  rityta(k);
+  RITA[typ]();
+  rityta(c0);
+  return d;
+}
+
+function visaKvitto() {
+  const r = resultat, box = $("kvittorader");
+  box.textContent = "";
+  $("kvittotitel").textContent = r.resor ? "🏁 " + t("Resa ", "Trip ") + r.resor : "💥 " + t("Allt rasade", "All gone");
+  const nyRad = (vad, tal, klass) => {
+    const el = document.createElement("div");
+    el.className = "rad " + (klass || "");
+    const a = document.createElement("span"), b = document.createElement("b");
+    a.textContent = vad;
+    b.textContent = tal;
+    el.append(a, b);
+    box.append(el);
+    return b;
+  };
+  const fram = r.satsat.filter((s) => s.kvar), bort = r.satsat.filter((s) => !s.kvar);
+  nyRad(t("Satsade", "Staked"), summa(r.satsat));
+  const prylar = document.createElement("div");
+  prylar.className = "prylar";
+  for (const s of [...fram, ...bort]) {
+    const el = document.createElement("div");
+    el.className = "pryl" + (s.kvar ? "" : " tappad");
+    el.append(prylbild(s.typ), document.createTextNode(s.varde));
+    prylar.append(el);
+  }
+  box.append(prylar);
+  if (bort.length) nyRad(t("Tappade på vägen", "Lost on the way"), "−" + summa(bort), "borta");
+  nyRad(t("Kom fram", "Delivered"), "+" + summa(fram), "plus");
+  // Samma sorts trick på en rad
+  for (const typ of ["hopp", "stegring", "racer"]) {
+    const l = r.trick.filter((q) => q.typ === typ);
+    if (!l.length) continue;
+    const bast = typ === "hopp" ? l.map((q) => q.text).sort((a, b) => parseInt(b.match(/\d+/)) - parseInt(a.match(/\d+/)))[0] : l[0].text;
+    nyRad("⭐ " + bast + (l.length > 1 ? " ×" + l.length : ""), "+" + l.reduce((a, q) => a + q.mynt, 0), "plus");
+  }
+  if (r.missade) nyRad(t("Trick där något trillade av", "Tricks that lost cargo") + " ×" + r.missade, "0", "borta");
+  const b = nyRad(t("Du tjänade", "You earned"), "0", "summa");
+  // Räkna upp slutsumman
+  let n = 0;
+  const hopp = Math.max(1, Math.ceil(r.vinst / 18));
+  const tick = setInterval(() => {
+    n = Math.min(r.vinst, n + hopp);
+    b.textContent = "+" + n;
+    if (r.vinst) ljud.pling(Math.floor(n / hopp) % 11);
+    if (n >= r.vinst) clearInterval(tick);
+  }, 70);
+  $("kvitto").hidden = false;
+  $("kvittoOk").onclick = () => { clearInterval(tick); $("kvitto").hidden = true; inPaRastplatsen(); };
+}
+
+// ---- Verkstaden -------------------------------------------------------
+function visaVerkstad() {
+  const box = $("delar");
+  box.textContent = "";
+  $("verkstadstitel").textContent = "🔧 " + mynt + " " + t("mynt", "coins");
+  for (const [namn, u] of Object.entries(INSTALLNINGAR.uppgraderingar)) {
+    const n = minBil[namn], pris = INSTALLNINGAR.priser[n];
+    const el = document.createElement("div");
+    el.className = "del";
+    const a = document.createElement("span");
+    a.textContent = u.ikon + " " + u.namn;
+    const kop = document.createElement("button");
+    kop.type = "button";
+    kop.className = "menyknapp kop";
+    kop.textContent = pris ? pris + " " + t("mynt", "coins") : "MAX";
+    kop.disabled = !pris || pris > mynt;
+    kop.onclick = () => { mynt -= pris; minBil[namn]++; sparaAllt(); ljud.fanfar(); visaVerkstad(); };
+    const st = document.createElement("div");
+    st.className = "steg";
+    for (let i = 0; i < INSTALLNINGAR.priser.length; i++) { const p = document.createElement("i"); if (i < n) p.className = "pa"; st.append(p); }
+    el.append(a, kop, st);
+    box.append(el);
+  }
+  const f = $("farger");
+  f.textContent = "";
+  INSTALLNINGAR.farger.forEach((farg, i) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.style.background = farg;
+    el.setAttribute("aria-label", t("Färg ", "Colour ") + (i + 1));
+    if (i === minBil.farg) el.className = "vald";
+    el.onclick = () => { minBil.farg = i; sparaAllt(); visaVerkstad(); };
+    f.append(el);
+  });
+  $("verkstad").hidden = false;
+}
+$("verkstadKlar").addEventListener("click", () => {
+  $("verkstad").hidden = true;
+  // Bygg om bilen med de nya delarna, med samma lass på taket
+  sparaLasset();
+  byggVarlden();
+  sparaAllt();
+});
 
 // ---------------------------------------------------------------------
 //  Varje bild
@@ -564,7 +801,9 @@ function uppdatera(dt) {
   langsamt -= dt;
   partiklar = partiklar.filter((p) => (p.liv -= dt) > 0);
   for (const p of partiklar) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 12 * dt; }
-  if (!varld) return;
+  skyltar = skyltar.filter((p) => (p.liv -= dt) > 0);
+  for (const p of skyltar) p.y += dt * 0.9;
+  if (lage === "byta") return;
 
   varld.gasar = lage === "kor" && gasar();
   const bromsadeNyss = varld.bromsar;
@@ -584,36 +823,25 @@ function uppdatera(dt) {
   const gung = Math.abs(varld.kaross.getAngularVelocity()) + Math.abs(varld.kaross.getLinearVelocity().y) * 0.3;
   if (knakTid < 0 && gung > 0.35 && varld.last.length > 1) { ljud.knak(); knakTid = 0.12 + Math.random() * 0.5; }
 
-  if (lage === "lasta") {
-    if (dragen < 0) {
-      dragen += dt;
-      if (dragen >= 0) nastaSak();
-    }
-    for (const s of varld.saker.slice()) if (s.tappad && !s.skrap && varld.tid - s.tappadTid > 0.7) varld.taBort(s);
+  if (lage === "stopp") {
+    for (const s of varld.saker.slice()) if (s.tappad && varld.tid - s.tappadTid > 0.7) varld.taBort(s);
   } else if (lage === "kor") {
     ljud.brum(varld.gas, varld.fart);
-    if (!varld.last.length) { if (!varld.tomTid) varld.tomTid = varld.tid; if (varld.tid - varld.tomTid > 1.1) alltBorta(); }
-    else if (varld.x > vag.mal) { ljud.tystMotor(); plingat = vunnet = 0; byt("framme"); }
-  } else if (lage === "framme") {
-    if (Math.abs(varld.fart) < 0.1 && lageTid > 0.8) {
-      const last = varld.last;
-      if (!last.length) { alltBorta(); return; }
-      if (lageTid > 1000) lageTid = 1000;
-      varld.raknare = (varld.raknare || 0) + dt;
-      if (varld.raknare > 0.22) {
-        varld.raknare = 0;
-        if (plingat < last.length) { last[plingat].blink = klocka; vunnet += vardet(last[plingat].typ); ljud.pling(plingat++); }
-        else parkera();
-      }
-    }
+    kollaTrick(dt);
+    if (!varld.last.length) tomTid += dt;
+    if (tomTid > 1.2) { ljud.tystMotor(); byt("framme"); raknaKlart(); }
+    else if (varld.x > vag.mal) { ljud.tystMotor(); plingat = 0; byt("framme"); }
+  } else if (lage === "framme" && $("kvitto").hidden && Math.abs(varld.fart) < 0.1 && lageTid > 0.8 + plingat * 0.16) {
+    const last = varld.last;
+    if (plingat < last.length) { last[plingat].blink = klocka; ljud.pling(plingat++); } else raknaKlart();
   }
 
   // Kameran
-  const korande = lage === "kor" || lage === "framme";
+  const korande = lage !== "stopp";
   const hojd = lage === "kor" ? Math.max(0, varld.hojd - 3) : Math.max(0, varld.hojd - 2);
   const mal = korande
     ? { s: Math.min(W / (9.6 + Math.abs(varld.fart) * 0.35), H / (15 + hojd)), fx: 0.5 - Math.min(0.2, 130 / W), fy: 0.66 }
-    : { s: Math.min(W / 7.5, H / (13 + hojd * 1.3)), fx: 0.5, fy: 0.72 };
+    : { s: Math.min(W / 7.5, H / (13 + hojd * 1.6)), fx: 0.5, fy: 0.72 };
   const k = 1 - Math.exp(-dt * 2.5);
   kam.s += (mal.s - kam.s) * k;
   kam.fx += (mal.fx - kam.fx) * k;
@@ -648,97 +876,6 @@ function ritaMynt(x, y, px, siffra) {
   text(siffra, x0 + r * 2 + px * 0.2, y + px * 0.04, px, "#ffffff", STRECK, "left");
 }
 
-// ---- Rastplatsen ----------------------------------------------------
-function rutnat() {
-  const kol = Math.max(2, Math.min(4, Math.floor(W / 200))), b = Math.min(W / kol, 280), h = 236;
-  const x0 = (W - b * kol) / 2, y0 = topp + 96;
-  rullaMax = Math.max(0, y0 + Math.ceil((bilar.length + 1) / kol) * h + botten + 20 - H);
-  return [null, ...bilar].map((bil, i) => ({ bil, x: x0 + (i % kol) * b, y: y0 + Math.floor(i / kol) * h - rulla, b, h }));
-}
-
-function ritaPlatsen() {
-  c.fillStyle = "#59616f";
-  c.fillRect(0, 0, W, H);
-  const rutor = rutnat();
-  for (const r of rutor) {
-    if (r.y > H || r.y + r.h < 0) continue;
-    const mark = r.y + r.h - 54;
-    c.strokeStyle = "#e9edf0";
-    c.lineWidth = 4;
-    c.strokeRect(r.x + 5, r.y + 2, r.b - 10, r.h - 8);
-    let lasshojd = r.bil ? 2 : 3.2;
-    if (r.bil) for (const [typ, , y] of r.bil.lass) lasshojd = Math.max(lasshojd, y + Math.max(SAKER[typ].h, SAKER[typ].b) / 2);
-    const s = Math.min((r.b - 26) / 4.7, (r.h - 76) / (lasshojd + 0.75));
-    c.save();
-    c.translate(r.x + r.b / 2, mark);
-    c.scale(s, -s);
-    prick("rgba(0,0,0,0.25)", 0, 0, 2.3, 0.16, true);
-    ritaHjul(-BIL.axel, BIL.hjul, 0);
-    ritaHjul(BIL.axel, BIL.hjul, 0);
-    c.translate(0, 0.68);
-    const g = r.bil ? r.bil.lass.length : 0;
-    c.rotate(Math.sin(klocka * 2.1 + r.x + r.y * 0.01) * 0.006 * Math.min(4, g));
-    ritaKaross(r.bil ? INSTALLNINGAR.farger[r.bil.farg] : "#e9edf0", r.bil ? Math.min(1, g / 6) : 0, klocka + r.x);
-    if (r.bil) for (const [typ, x, y, v] of r.bil.lass) ritaSak(typ, x, y, v);
-    c.restore();
-    if (r.bil) {
-      c.fillStyle = "#ffd95e";
-      c.beginPath();
-      c.roundRect(r.x + 14, mark + 10, r.b - 28, 30, 7);
-      c.fill();
-      const txt = "🏁" + r.bil.resor;
-      text(txt, r.x + r.b - 22, mark + 26, 15, STRECK, null, "right");
-      const plats = r.b - 50 - c.measureText(txt).width;
-      let n = r.bil.namn;
-      c.font = `800 15px ${TYPSNITT}`;
-      while (n.length > 1 && c.measureText(n).width > plats) n = n.slice(0, -2) + "…";
-      text(n, r.x + 22, mark + 26, 15, STRECK, null, "left");
-    } else {
-      const p = 1 + Math.sin(klocka * 4) * 0.06;
-      c.fillStyle = "#5bbf6a";
-      c.beginPath();
-      c.arc(r.x + r.b / 2, mark - s * 2.9, 27 * p, 0, 7);
-      c.fill();
-      text("+", r.x + r.b / 2, mark - s * 2.9, 44 * p, "#ffffff");
-    }
-  }
-  c.fillStyle = "#59616f";
-  c.fillRect(0, 0, W, topp + 84);
-  ritaMynt(W / 2 - 18, topp + 41, 28, String(mynt));
-}
-
-// ---- Vägen ------------------------------------------------------------
-function ritaVarlden() {
-  const tema = TEMAN[(vag.nr - 1) % TEMAN.length];
-  c.save();
-  if (skak > 0) c.translate((Math.random() - 0.5) * skak * 22, (Math.random() - 0.5) * skak * 22);
-  ritaHimmel(tema);
-  ritaVag(vag, tema);
-  const last = varld.last, oro = Math.min(1, last.length / 7 + Math.abs(varld.kaross.getAngle()) * 1.2);
-  c.save();
-  c.translate(skarmX(0), skarmY(0));
-  c.scale(kam.s, -kam.s);
-  for (const h of varld.hjul) { const p = h.kropp.getPosition(); ritaHjul(p.x, p.y, h.kropp.getAngle()); }
-  c.save();
-  const p = varld.kaross.getPosition();
-  c.translate(p.x, p.y);
-  c.rotate(varld.kaross.getAngle());
-  ritaKaross(INSTALLNINGAR.farger[bil.farg], oro, klocka);
-  c.restore();
-  for (const s of varld.saker) {
-    const q = s.kropp.getPosition();
-    if (Math.abs(q.x - varld.x) > 30) continue;
-    const blink = s.blink ? Math.max(0, 1 - (klocka - s.blink) * 4) : 0;
-    c.globalAlpha = s.ofarlig ? 0.75 : 1;
-    ritaSak(s.typ, q.x, q.y, s.kropp.getAngle(), 1 + blink * 0.25);
-  }
-  c.globalAlpha = 1;
-  for (const d of partiklar) { c.globalAlpha = Math.min(1, d.liv * 2); prick(d.farg, d.x, d.y, d.r, d.r, true); }
-  c.globalAlpha = 1;
-  c.restore();
-  c.restore();
-}
-
 // Vägen i smått högst upp, så att man ser vad som väntar
 function ritaKarta() {
   const x0 = 88, x1 = W - 22, y = topp + 46, sx = (x1 - x0) / (vag.mal - 8);
@@ -754,7 +891,7 @@ function ritaKarta() {
   c.stroke();
   text("🏁", x1 - 2, y - vag.hojd(vag.mal) * 5 - 15, 19, "#000");
   const bx = Math.min(vag.mal, varld.x);
-  c.fillStyle = INSTALLNINGAR.farger[bil.farg];
+  c.fillStyle = INSTALLNINGAR.farger[minBil.farg];
   c.strokeStyle = "#ffffff";
   c.lineWidth = 3;
   c.beginPath();
@@ -785,25 +922,171 @@ function ritaPedal(vilken, nere, pulsar) {
   c.fill();
 }
 
-function rita() {
-  c.clearRect(0, 0, W, H);
-  if (lage === "plats") { ritaPlatsen(); return; }
-  ritaVarlden();
 
-  if (lage === "lasta") {
-    // Hur många saker som är kvar att lasta
-    for (let i = 0; i < ko.length + (varld.hallen ? 1 : 0); i++) {
-      c.fillStyle = "#ffffff";
-      c.strokeStyle = STRECK;
-      c.lineWidth = 2;
-      c.beginPath();
-      c.roundRect(W - 30 - i * 17, topp + 30, 13, 13, 3);
-      c.fill();
+// ---- Lassen man kan byta till -----------------------------------------
+function rutnat() {
+  const kol = Math.max(2, Math.min(4, Math.floor(W / 200))), b = Math.min(W / kol, 280), h = 236;
+  const x0 = (W - b * kol) / 2, y0 = topp + 96;
+  rullaMax = Math.max(0, y0 + Math.ceil((lassen.length + 1) / kol) * h + botten + 20 - H);
+  // Först ditt eget lass, som man trycker på för att behålla det
+  const mitt = { namn: mittNamn, resor: minBil.resor, farg: minBil.farg, lass: minBil.lass, mitt: true };
+  return [mitt, ...lassen].map((l, i) => ({ l, i: i - 1, x: x0 + (i % kol) * b, y: y0 + Math.floor(i / kol) * h - rulla, b, h }));
+}
+
+function ritaLassen() {
+  c.fillStyle = "#59616f";
+  c.fillRect(0, 0, W, H);
+  for (const r of rutnat()) {
+    if (r.y > H || r.y + r.h < 0) continue;
+    const mark = r.y + r.h - 54, g = r.l.lass.length;
+    c.fillStyle = r.l.mitt ? "#727c8c" : "#59616f";
+    c.fillRect(r.x + 5, r.y + 2, r.b - 10, r.h - 8);
+    c.strokeStyle = r.l.mitt ? "#ffd95e" : "#e9edf0";
+    c.lineWidth = 4;
+    c.strokeRect(r.x + 5, r.y + 2, r.b - 10, r.h - 8);
+    let hojd = 2;
+    for (const [typ, , y] of r.l.lass) hojd = Math.max(hojd, y + Math.max(SAKER[typ].h, SAKER[typ].b) / 2);
+    const s = Math.min((r.b - 26) / 4.7, (r.h - 104) / (hojd + 0.75));
+    c.save();
+    c.translate(r.x + r.b / 2, mark);
+    c.scale(s, -s);
+    prick("rgba(0,0,0,0.25)", 0, 0, 2.3, 0.16, true);
+    ritaHjul(-BIL.axel, BIL.hjul, 0);
+    ritaHjul(BIL.axel, BIL.hjul, 0);
+    c.translate(0, 0.68);
+    c.rotate(Math.sin(klocka * 2.1 + r.x + r.i) * 0.006 * Math.min(4, g));
+    ritaKaross(INSTALLNINGAR.farger[r.l.farg], Math.min(1, g / 6), klocka + r.x);
+    for (const [typ, x, y, v] of r.l.lass) ritaSak(typ, x, y, v);
+    c.restore();
+    ritaMynt(r.x + r.b / 2, r.y + 23, 23, String(r.l.lass.reduce((a, q) => a + (q[4] || 1), 0)));
+    c.fillStyle = "#ffd95e";
+    c.beginPath();
+    c.roundRect(r.x + 14, mark + 10, r.b - 28, 30, 7);
+    c.fill();
+    const txt = "🏁" + r.l.resor;
+    text(txt, r.x + r.b - 22, mark + 26, 15, STRECK, null, "right");
+    const plats = r.b - 50 - c.measureText(txt).width;
+    let n = r.l.namn;
+    c.font = `800 15px ${TYPSNITT}`;
+    while (n.length > 1 && c.measureText(n).width > plats) n = n.slice(0, -2) + "…";
+    text(n, r.x + 22, mark + 26, 15, STRECK, null, "left");
+  }
+  c.fillStyle = "#59616f";
+  c.fillRect(0, 0, W, topp + 84);
+  text("🔁 " + t("Byt lass", "Swap load"), W / 2, topp + 42, 26, "#ffffff");
+}
+
+// ---- Vägen ------------------------------------------------------------
+function ritaVarlden() {
+  const tema = TEMAN[(vag.nr - 1) % TEMAN.length];
+  c.save();
+  if (skak > 0) c.translate((Math.random() - 0.5) * skak * 22, (Math.random() - 0.5) * skak * 22);
+  ritaHimmel(tema);
+  ritaVag(vag, tema);
+  const last = varld.last, oro = Math.min(1, last.length / 7 + Math.abs(varld.kaross.getAngle()) * 1.2);
+  c.save();
+  c.translate(skarmX(0), skarmY(0));
+  c.scale(kam.s, -kam.s);
+  for (const h of varld.hjul) { const p = h.kropp.getPosition(); ritaHjul(p.x, p.y, h.kropp.getAngle()); }
+  c.save();
+  const p = varld.kaross.getPosition();
+  c.translate(p.x, p.y);
+  c.rotate(varld.kaross.getAngle());
+  ritaKaross(INSTALLNINGAR.farger[minBil.farg], oro, klocka, minBil.racke * 0.08);
+  c.restore();
+  for (const s of varld.saker) {
+    const q = s.kropp.getPosition();
+    if (Math.abs(q.x - varld.x) > 30) continue;
+    const blink = s.blink ? Math.max(0, 1 - (klocka - s.blink) * 4) : 0;
+    c.globalAlpha = s.ofarlig ? 0.75 : 1;
+    ritaSak(s.typ, q.x, q.y, s.kropp.getAngle(), 1 + blink * 0.25);
+  }
+  c.globalAlpha = 1;
+  for (const d of partiklar) { c.globalAlpha = Math.min(1, d.liv * 2); prick(d.farg, d.x, d.y, d.r, d.r, true); }
+  c.globalAlpha = 1;
+  c.restore();
+  for (const q of skyltar) {
+    c.globalAlpha = Math.min(1, q.liv * 2.5);
+    const x = q.bil ? varld.x : q.x, y = q.bil ? p.y + BIL.tak + q.y : q.y;
+    text(q.text, Math.max(70, Math.min(W - 70, skarmX(x))), Math.max(topp + 90, skarmY(y)), 30, q.farg, STRECK);
+  }
+  c.globalAlpha = 1;
+  c.restore();
+}
+
+// ---- Hyllan med saker att lasta ----------------------------------------
+function hyllplatser() {
+  const b = Math.min(84, (W - 16) / INSTALLNINGAR.hylla);
+  return hylla.map((h, i) => ({ h, i, x: W / 2 + (i - (INSTALLNINGAR.hylla - 1) / 2) * b, y: topp + 128, r: b / 2 - 3 }));
+}
+
+function ritaHyllan() {
+  if (kvarAttLasta <= 0 && !varld.hallen) return;
+  c.globalAlpha = kvarAttLasta > 0 ? 1 : 0.35;
+  for (const q of hyllplatser()) {
+    c.fillStyle = "rgba(255,255,255,0.9)";
+    c.beginPath();
+    c.arc(q.x, q.y, q.r, 0, 7);
+    c.fill();
+    if (!q.h) continue;
+    if (q.h.sh) {
+      // Något som någon har tappat: gul kant och namnet under
+      c.strokeStyle = "#ffcf3f";
+      c.lineWidth = 4;
       c.stroke();
     }
+    const m = SAKER[q.h.typ], s = (q.r * 1.3) / Math.max(m.b, m.h);
+    c.save();
+    c.translate(q.x, q.y);
+    c.scale(s, -s);
+    c.rotate(q.h.vinkel);
+    RITA[q.h.typ]();
+    c.restore();
+    ritaMynt(q.x, q.y + q.r + 13, 19, String(q.h.varde));
+    if (q.h.sh) {
+      c.font = `800 11px ${TYPSNITT}`;
+      let n = q.h.sh.namn;
+      while (n.length > 1 && c.measureText(n).width > q.r * 2 + 2) n = n.slice(0, -2) + "…";
+      text(n, q.x, q.y + q.r + 32, 11, "#ffffff", STRECK);
+    }
+  }
+  c.globalAlpha = 1;
+  // Hur många man får ta till
+  for (let i = 0; i < kvarAttLasta; i++) {
+    c.fillStyle = "#ffffff";
+    c.strokeStyle = STRECK;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.roundRect(W / 2 + (i - (kvarAttLasta - 1) / 2) * 15 - 5.5, topp + 74, 11, 11, 3);
+    c.fill();
+    c.stroke();
+  }
+}
+
+const knappLage = () => ({
+  verkstad: { x: Math.min(60, W * 0.15), y: H - botten - 74, r: 36, ikon: "🔧", farg: "#ffd95e" },
+  byta: { x: Math.min(60, W * 0.15) + 84, y: H - botten - 74, r: 36, ikon: "🔁", farg: "#ffffff" },
+});
+
+function rita() {
+  c.clearRect(0, 0, W, H);
+  if (lage === "byta") { ritaLassen(); return; }
+  ritaVarlden();
+  if (lage === "stopp") {
+    ritaHyllan();
+    ritaMynt(W / 2 - 26, topp + 41, 26, String(mynt));
+    const rad_ = INSTALLNINGAR.uppgraderingar, harRad = Object.keys(rad_).some((n) => INSTALLNINGAR.priser[minBil[n]] <= mynt);
+    for (const [namn, k] of Object.entries(knappLage())) {
+      c.fillStyle = "rgba(0,0,0,0.25)";
+      c.beginPath(); c.arc(k.x, k.y + 5, k.r, 0, 7); c.fill();
+      c.fillStyle = k.farg;
+      c.beginPath(); c.arc(k.x, k.y, k.r, 0, 7); c.fill();
+      text(k.ikon, k.x, k.y + 2, 34, "#000");
+      if (namn === "verkstad" && harRad) { c.fillStyle = "#e4572e"; c.beginPath(); c.arc(k.x + 25, k.y - 25, 9 + Math.sin(klocka * 5), 0, 7); c.fill(); }
+    }
     if (varld.hallen) {
-      const p = varld.hallen.kropp.getPosition();
       // Streckad linje rakt ner: här landar den
+      const p = varld.hallen.kropp.getPosition();
       c.setLineDash([5, 8]);
       c.strokeStyle = "rgba(43,58,74,0.45)";
       c.lineWidth = 3;
@@ -812,47 +1095,30 @@ function rita() {
       c.lineTo(skarmX(p.x), skarmY(varld.kaross.getPosition().y + BIL.tak));
       c.stroke();
       c.setLineDash([]);
-      // Vad saken är värd om den kommer fram
-      ritaMynt(skarmX(p.x), skarmY(p.y + Math.max(SAKER[varld.hallen.typ].h, SAKER[varld.hallen.typ].b) / 2) - 20, 22, String(vardet(varld.hallen.typ)));
-      if (!harSlappt && !finger) {
-        // En hand som visar hur man gör, tills man har släppt första saken
-        const u = (lageTid * 0.6) % 1, e = u < 0.7 ? u / 0.7 : 1;
-        c.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1;
-        text("👆", skarmX(p.x) + 14 + Math.sin(e * 3.1) * 26, skarmY(p.y) + 20 + e * kam.s * 1.3, 54, "#000");
-        c.globalAlpha = 1;
-      }
+    } else if (!kan) {
+      // En hand som visar hur man gör, tills man har lastat första saken
+      const u = (lageTid * 0.5) % 1, e = Math.min(1, u / 0.7), q = hyllplatser()[1];
+      c.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1;
+      text("👆", q.x + 12 + (W / 2 - q.x) * e, q.y + 24 + (skarmY(varld.kaross.getPosition().y + 1.6) - q.y) * e, 54, "#000");
+      c.globalAlpha = 1;
     }
-    if (kanKora()) ritaPedal("gas", false, !finger);
+    if (kanKora()) {
+      ritaPedal("gas", false, !finger);
+      // Det man har på spel just nu
+      const g = pedal("gas");
+      ritaMynt(g.x, g.y - g.r - 22, 26, String(summa(varld.last.map((s) => ({ varde: s.varde })))));
+    }
   } else if (lage === "kor") {
     ritaKarta();
     ritaPedal("broms", bromsar());
-    ritaPedal("gas", gasar() && !bromsar(), varld.x < 10);
-  } else if (lage === "framme") {
-    if (plingat) ritaMynt(W / 2, topp + 110, 46, "+" + vunnet);
-  } else if (lage === "klar" || lage === "slut") {
-    const in_ = Math.min(1, lageTid * 3), y = topp + 110 + (1 - in_) * -60;
-    c.globalAlpha = in_;
-    if (lage === "klar") {
-      text("🏁 " + resultat.resor, W / 2, y, 62, "#ffffff", STRECK);
-      ritaMynt(W / 2, y + 66, 40, "+" + resultat.vunnet);
-      if (resultat.nytt) text("⭐", W / 2 + 92, y - 26, 40, "#000");
-    } else {
-      text("💥", W / 2, y, 72, "#000");
-      if (resultat.resor) text("🏁 " + resultat.resor, W / 2, y + 70, 40, "#ffffff", STRECK);
-    }
-    c.globalAlpha = 1;
-    if (lageTid > 0.9) {
-      const p = pedal();
-      c.fillStyle = "#ffd95e";
-      c.beginPath(); c.arc(p.x, p.y, 46 + Math.sin(klocka * 5) * 2, 0, 7); c.fill();
-      text("P", p.x, p.y + 2, 50, STRECK);
-    }
+    ritaPedal("gas", gasar() && !bromsar(), varld.x < 11);
   }
 }
 
 // ---------------------------------------------------------------------
-//  Fingret. Man drar var som helst på skärmen och saken följer med, så
-//  att fingret inte är i vägen. Ett kort tryck vrider saken ett kvarts varv.
+//  Fingret. Man drar en sak från hyllan till taket. Saken hänger en bit
+//  ovanför fingret, så att man ser den. Ett kort tryck på en sak i
+//  hyllan vrider den ett kvarts varv.
 // ---------------------------------------------------------------------
 let finger = null, tangentGas = false, tangentBroms = false;
 const pedaler = new Map();   // Vilket finger som står på vilken pedal
@@ -860,6 +1126,7 @@ const nere = (vilken) => [...pedaler.values()].includes(vilken);
 function gasar() { return tangentGas || nere("gas"); }
 function bromsar() { return tangentBroms || nere("broms"); }
 function slappAllt() { tangentGas = tangentBroms = false; pedaler.clear(); }
+const traff = (e, k, extra) => Math.hypot(e.clientX - k.x, e.clientY - k.y) < k.r + (extra || 0);
 
 // Ljudet får bara starta när man rör skärmen, och iPhone kräver att fingret lyfts
 for (const typ of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(typ, () => ljud.start(), { capture: true });
@@ -869,23 +1136,34 @@ duk.addEventListener("pointerdown", (e) => {
   // Under körningen är vänster halva broms och höger halva gas
   if (lage === "kor") { pedaler.set(e.pointerId, e.clientX < W / 2 ? "broms" : "gas"); return; }
   if (finger) return;
-  finger = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, tid: performance.now(), rort: 0, rulla0: rulla };
+  finger = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, rort: 0, rulla0: rulla };
   try { duk.setPointerCapture(e.pointerId); } catch (fel) { /* Testverktyg har inga riktiga fingrar */ }
-  const p = pedal("gas"), paPedal = Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.r + 16;
-  if (lage === "lasta" && paPedal && kanKora()) { finger = null; kor(); pedaler.set(e.pointerId, "gas"); return; }
-  if (varld && varld.hallen) { finger.g0 = { x: varld.grepp.x, y: varld.grepp.y }; }
-  else if (lage === "lasta") finger.dod = true;
+  if (lage !== "stopp") return;
+  if (kanKora() && traff(e, pedal("gas"), 14)) { finger = null; kor(); pedaler.set(e.pointerId, "gas"); return; }
+  if (kvarAttLasta > 0) finger.plats = hyllplatser().find((q) => q.h && traff(e, { x: q.x, y: q.y + 8, r: q.r }, 6));
 });
+
+const OVANFOR = 46;   // Så många bildpunkter ovanför fingret hänger saken
+function varFingret() {
+  const x = varld.x + (finger.x - skarmX(varld.x)) / kam.s, y = (skarmY(0) - finger.y + OVANFOR) / kam.s;
+  return [Math.max(varld.x - 3.6, Math.min(varld.x + 3.6, x)), Math.max(0.7, y)];
+}
 
 duk.addEventListener("pointermove", (e) => {
   if (!finger || finger.id !== e.pointerId) return;
   finger.x = e.clientX;
   finger.y = e.clientY;
   finger.rort = Math.max(finger.rort, Math.hypot(finger.x - finger.x0, finger.y - finger.y0));
-  if (lage === "plats") rulla = Math.max(0, Math.min(rullaMax, finger.rulla0 - (finger.y - finger.y0)));
-  else if (finger.g0 && varld && varld.hallen) {
-    const x = finger.g0.x + (finger.x - finger.x0) / kam.s, y = finger.g0.y - (finger.y - finger.y0) / kam.s;
-    varld.flytta(Math.max(varld.x - 3.4, Math.min(varld.x + 3.4, x)), Math.max(0.6, y));
+  if (lage === "byta") rulla = Math.max(0, Math.min(rullaMax, finger.rulla0 - (finger.y - finger.y0)));
+  else if (lage === "stopp" && varld.hallen) varld.flytta(...varFingret());
+  else if (lage === "stopp" && finger.plats && finger.rort > 10) {
+    // Lyft ner saken från hyllan
+    const { h, i } = finger.plats, [x, y] = varFingret();
+    const sak = varld.laggTill(h.typ, x, y, h.vinkel);
+    Object.assign(sak, { varde: h.varde, sh: h.sh, agare: h.sh && h.sh.namn, ny: true, hyllsak: h });
+    varld.hall(sak, x, y);
+    hylla[i] = null;
+    kvarAttLasta--;
   }
 });
 
@@ -894,58 +1172,69 @@ function slapptFinger(e) {
   if (!finger || finger.id !== e.pointerId) return;
   const f = finger;
   finger = null;
-  if (f.dod || pausad) return;
+  if (pausad) return;
   const tryck = f.rort < 10 && e.type === "pointerup";
-  if (lage === "plats") {
-    if (!tryck || f.y < topp + 84) return;
-    const r = rutnat().find((q) => f.x > q.x && f.x < q.x + q.b && f.y > q.y && f.y < q.y + q.h);
-    if (r) borja(r.bil);
-  } else if (f.g0 && varld && varld.hallen) {
-    if (f.rort < 10) { varld.vrid(); ljud.ton(400, 520, 0.06, 0.08); } else slappSaken();
-  } else if ((lage === "klar" || lage === "slut") && lageTid > 0.9) tillPlatsen();
+  if (lage === "byta") {
+    if (!tryck) return;
+    const r = f.y > topp + 84 && rutnat().find((q) => f.x > q.x && f.x < q.x + q.b && f.y > q.y && f.y < q.y + q.h);
+    if (r && r.i >= 0) bytLass(r.i); else byt("stopp");
+  } else if (lage === "stopp" && varld.hallen) {
+    const sak = varld.hallen, { i, h } = f.plats || { i: hylla.indexOf(null), h: sak.hyllsak };
+    if (f.y < topp + 185) {
+      // Tillbaka på hyllan
+      varld.taBort(sak);
+      hylla[i] = h;
+      kvarAttLasta++;
+    } else {
+      varld.slapp();
+      hylla[i] = nySak();
+      kan = true;
+      skriv("kan", true);
+      ljud.ton(400, 260, 0.08, 0.15);
+    }
+  } else if (lage === "stopp" && tryck) {
+    const k = knappLage();
+    if (f.plats) { f.plats.h.vinkel -= Math.PI / 2; ljud.ton(400, 520, 0.06, 0.12); }
+    else if (traff(e, k.verkstad, 6)) visaVerkstad();
+    else if (traff(e, k.byta, 6)) { sparaLasset(); rulla = 0; byt("byta"); }
+  }
 }
 duk.addEventListener("pointerup", slapptFinger);
 duk.addEventListener("pointercancel", slapptFinger);
-duk.addEventListener("wheel", (e) => { if (lage === "plats") rulla = Math.max(0, Math.min(rullaMax, rulla + e.deltaY)); }, { passive: true });
+duk.addEventListener("wheel", (e) => { if (lage === "byta") rulla = Math.max(0, Math.min(rullaMax, rulla + e.deltaY)); }, { passive: true });
 document.addEventListener("contextmenu", (e) => e.preventDefault());
 
 const GASTANGENTER = [" ", "ArrowRight", "ArrowUp"], BROMSTANGENTER = ["ArrowLeft", "ArrowDown"];
+const rutaUppe = () => !$("kvitto").hidden || !$("verkstad").hidden || !$("namnmeny").hidden;
 window.addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT") return;
+  if (e.target.tagName === "INPUT" || rutaUppe()) return;
   if (e.key === "Escape" || e.key === "p" || e.key === "P") { satPaus(!pausad); return; }
   if (BROMSTANGENTER.includes(e.key) && !pausad) { e.preventDefault(); tangentBroms = true; return; }
-  if (!GASTANGENTER.includes(e.key) || e.repeat || pausad || /BUTTON|INPUT/.test(e.target.tagName)) return;
+  if (!GASTANGENTER.includes(e.key) || e.repeat || pausad || e.target.tagName === "BUTTON") return;
   e.preventDefault();
-  if (kanKora()) kor();
+  if (kanKora() && !varld.hallen) kor();
   tangentGas = true;
 });
 window.addEventListener("keyup", (e) => { if (GASTANGENTER.includes(e.key)) tangentGas = false; if (BROMSTANGENTER.includes(e.key)) tangentBroms = false; });
 
 // ---- Paus och knappar -------------------------------------------------
 function satPaus(pa) {
-  if (lage === "plats") pa = false;
+  if (lage !== "kor") pa = false;
   pausad = pa;
   slappAllt();
   $("pausmeny").hidden = !pa;
-  $("ljudKnapp").textContent = ljudPa ? t("🔊 Ljud: på", "🔊 Sound: on") : t("🔇 Ljud: av", "🔇 Sound: off");
   if (pa) ljud.tystMotor();
   visaKnappar();
 }
 $("paus").addEventListener("click", () => satPaus(true));
 $("fortsatt").addEventListener("click", () => satPaus(false));
-$("ljudKnapp").addEventListener("click", () => { ljud.start(); ljud.satt(!ljudPa); satPaus(true); });
-$("lamna").addEventListener("click", () => {
-  satPaus(false);
-  // Det man har tappat på vägen är redan borttaget ur lasset, så man vinner inget på att ge upp
-  if (lage === "kor") sparaSkrap();
-  // Är man framme räknas resan
-  if (lage === "framme") {
-    vunnet = varld.last.reduce((summa, s) => summa + vardet(s.typ), 0);
-    if (varld.last.length) parkera(); else alltBorta();
-  }
-  bilar = bilar.filter((b) => b.lass.length);
-  tillPlatsen();
+$("hogtalare").addEventListener("click", () => {
+  ljud.satt(!ljudPa);
+  if (ljudPa) ljud.tuta();
+  visaKnappar();
 });
+// Ger man upp är det man har tappat redan borta, och man får inga mynt för resan
+$("lamna").addEventListener("click", () => { satPaus(false); inPaRastplatsen(); });
 $("namn").addEventListener("click", () => {
   $("namnFalt").value = mittNamn;
   $("namnmeny").hidden = false;
@@ -974,5 +1263,5 @@ function bild(nu) {
   }
   rita();
 }
-visaKnappar();
+inPaRastplatsen();
 requestAnimationFrame(bild);

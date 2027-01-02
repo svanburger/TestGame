@@ -92,7 +92,7 @@
       ner: () => { const h = mellan(1.8, 2.6) + svar * 1.5; del(h * (8 - svar * 2.5), (u) => -h * mjuk(u), -h); },
       // En ramp och ett dike. Med fart flyger man över, annars får man skumpa igenom.
       hopp: () => {
-        const h = 0.35 + svar * 0.3;
+        const h = 0.65 + svar * 0.3;
         del(6, (u) => h * u * u);
         hopp.push(y.length * STEG);
         const d = 0.2 + svar * 0.3;
@@ -135,9 +135,11 @@
   const MARK = 1, BILEN = 2, SAK = 4, VAGG = 8;
 
   class Varld {
-    constructor(vag, startX) {
+    // andrat är det som uppgraderingarna ändrar i FYSIK, till exempel { toppfart: 14 }
+    constructor(vag, startX, andrat) {
+      this.f = { ...FYSIK, ...andrat };
       this.vag = vag;
-      this.varld = new pl.World({ gravity: V(0, -FYSIK.tyngdkraft), allowSleep: true });
+      this.varld = new pl.World({ gravity: V(0, -this.f.tyngdkraft), allowSleep: true });
       this.saker = [];
       this.gas = 0;
       this.gasar = false;
@@ -153,7 +155,7 @@
 
       const x = startX || 8;
       const y = vag.hojd(x) + 0.95;
-      const b = BIL;
+      const b = { ...BIL, kant: BIL.kant + (this.f.extraKant || 0) };
       this.kaross = this.varld.createBody({ type: "dynamic", position: V(x, y), angularDamping: 3 });
       const kf = { friction: 0.75, filterCategoryBits: BILEN };
       const ruta = (x0, y0, x1, y1, tathet) => this.kaross.createFixture(new pl.Box((x1 - x0) / 2, (y1 - y0) / 2, V((x0 + x1) / 2, (y0 + y1) / 2), 0), { ...kf, density: tathet });
@@ -168,7 +170,7 @@
         h.createFixture(new pl.Circle(b.hjul), { density: 2.2, friction: 1.5, filterCategoryBits: BILEN });
         const led = this.varld.createJoint(new pl.WheelJoint({
           enableMotor: true, motorSpeed: 0, maxMotorTorque: 20,
-          frequencyHz: FYSIK.fjadring, dampingRatio: FYSIK.dampning,
+          frequencyHz: this.f.fjadring, dampingRatio: this.f.dampning,
         }, this.kaross, h, h.getPosition(), V(0, 1)));
         return { kropp: h, led };
       });
@@ -188,20 +190,19 @@
 
     iMarken(kropp) {
       const sak = kropp.getUserData();
-      if (!sak || sak.tappad || sak.skrap) return;
+      if (!sak || sak.tappad) return;
       sak.tappad = true;
       sak.tappadTid = this.tid;
       this.handelser.push({ typ: "tappad", sak });
     }
 
-    laggTill(typ, x, y, vinkel, skrap) {
+    laggTill(typ, x, y, vinkel) {
       const m = SAKER[typ];
       const kropp = this.varld.createBody({ type: "dynamic", position: V(x, y), angle: vinkel || 0, angularDamping: 0.3 });
-      // Saker som ligger på vägen väger lite, så att bilen kan putta undan dem
-      const f = { density: m.vikt * (skrap ? 0.35 : 1), friction: m.rund ? 0.5 : FYSIK.friktion, restitution: m.rund ? 0.35 : 0.02, filterCategoryBits: SAK };
+      const f = { density: m.vikt, friction: m.rund ? 0.5 : this.f.friktion, restitution: m.rund ? 0.35 : 0.02, filterCategoryBits: SAK };
       if (m.rund) kropp.createFixture(new pl.Circle(m.b / 2), f);
       else for (const [dx, dy, b, h] of m.delar || [[0, 0, m.b, m.h]]) kropp.createFixture(new pl.Box(b / 2, h / 2, V(dx, dy), 0), f);
-      const sak = { typ, kropp, tappad: !!skrap, skrap: !!skrap };
+      const sak = { typ, kropp, tappad: false };
       kropp.setUserData(sak);
       this.saker.push(sak);
       return sak;
@@ -244,9 +245,9 @@
       this.tid += dt;
       const bromsa = this.bromsar || this.parkerad;
       const mal = this.gasar && !bromsa ? 1 : 0;
-      const d = dt / FYSIK.gasTid;
+      const d = dt / this.f.gasTid;
       this.gas = mal > this.gas ? Math.min(mal, this.gas + d) : Math.max(mal, this.gas - d * 1.5);
-      this.broms = bromsa ? Math.min(1, (this.broms || 0) + dt / FYSIK.bromsTid) : 0;
+      this.broms = bromsa ? Math.min(1, (this.broms || 0) + dt / this.f.bromsTid) : 0;
       // Motorn orkar alltid lasset och backen, så att gasen känns likadan hela tiden.
       // Står man och gasar utan att komma någonstans tar den i mer och mer.
       let massa = this.kaross.getMass() + 2;
@@ -254,11 +255,11 @@
       const lut = Math.atan((this.vag.hojd(this.x + 1.2) - this.vag.hojd(this.x - 1.2)) / 2.4);
       this.seg = this.gas > 0.9 && this.fart < 0.6 ? Math.min(6, (this.seg || 0) + dt * 4) : Math.max(0, (this.seg || 0) - dt * 6);
       const acc = this.gas > 0
-        ? Math.max(0.5, FYSIK.gasKraft * this.gas + FYSIK.tyngdkraft * Math.sin(lut) + this.seg)
-        : FYSIK.rull + this.broms * (FYSIK.bromsKraft + Math.abs(FYSIK.tyngdkraft * Math.sin(lut)) * 1.1);
+        ? Math.max(0.5, this.f.gasKraft * this.gas + this.f.tyngdkraft * Math.sin(lut) + this.seg)
+        : this.f.rull + this.broms * (this.f.bromsKraft + Math.abs(this.f.tyngdkraft * Math.sin(lut)) * 1.1);
       const moment = massa * acc * BIL.hjul / 2;
       for (const h of this.hjul) {
-        h.led.setMotorSpeed(this.gas > 0 ? -(FYSIK.toppfart / BIL.hjul) : 0);
+        h.led.setMotorSpeed(this.gas > 0 ? -(this.f.toppfart / BIL.hjul) : 0);
         h.led.setMaxMotorTorque(moment);
       }
       if (this.hallen) {
@@ -272,12 +273,8 @@
       this.varld.step(dt, 10, 6);
 
       // Det man har tappat ska inte kila fast sig under bilen: efter en liten
-      // stund går bilen igenom det. Gammalt skräp på vägen är i vägen på
-      // riktigt, men ger sig om man står och gasar mot det.
-      for (const s of this.saker) {
-        if (s.ofarlig || !s.tappad) continue;
-        if (s.skrap ? this.seg > 4 && Math.abs(s.kropp.getPosition().x - this.x) < 5 : this.tid - s.tappadTid > 0.5) this.gorOfarlig(s);
-      }
+      // stund går bilen igenom det.
+      for (const s of this.saker) if (s.tappad && !s.ofarlig && this.tid - s.tappadTid > 0.5) this.gorOfarlig(s);
     }
 
     get x() { return this.kaross.getPosition().x; }
@@ -311,9 +308,10 @@
     laddaLass(lass) {
       // Låt bilen ställa sig på fjädrarna först
       for (let i = 0; i < 60; i++) this.steg(1 / 60);
+      const ut = [];
       for (const [typ, x, y, v] of lass) {
         const p = this.kaross.getWorldPoint(V(x, y));
-        this.laggTill(typ, p.x, p.y + 0.01, v + this.kaross.getAngle());
+        ut.push(this.laggTill(typ, p.x, p.y + 0.01, v + this.kaross.getAngle()));
       }
       // och låt lasset sätta sig, med lite extra broms så att det inte skakar isär
       for (let i = 0; i < 90; i++) {
@@ -324,13 +322,15 @@
         }
       }
       this.handelser.length = 0;
+      return ut;
     }
 
-    laggSkrap(lista) {
-      for (const [typ, x, v] of lista) {
-        const m = SAKER[typ];
-        this.laggTill(typ, x, this.vag.hojd(x) + Math.max(m.b, m.h) / 2 + 0.1, v, true);
-      }
+    // Är något av hjulen i marken? [bak, fram]
+    get hjulIMarken() {
+      return this.hjul.map((h) => {
+        for (let c = h.kropp.getContactList(); c; c = c.next) if (c.other === this.mark && c.contact.isTouching()) return true;
+        return false;
+      });
     }
   }
 

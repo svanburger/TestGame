@@ -18,11 +18,16 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../spel.css">
   <style>
-    .namnskylt {
+    .hogerknappar {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 18px);
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
       right: calc(env(safe-area-inset-right, 0px) + 12px);
-      max-width: 45vw;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .namnskylt {
+      max-width: 32vw;
       min-height: 44px;
       padding: 8px 16px;
       overflow: hidden;
@@ -35,6 +40,27 @@
       background: #ffd95e;
       touch-action: manipulation;
     }
+    .kvitto { max-height: calc(100% - 20px); box-sizing: border-box; overflow-y: auto; touch-action: pan-y; gap: 10px; padding: 20px; }
+    .rad { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 1.1rem; font-weight: 700; text-align: left; }
+    .rad b { white-space: nowrap; font-size: 1.25rem; }
+    .rad.summa { margin-top: 4px; border-top: 3px dashed #2b3a4a; font-size: 1.35rem; }
+    .rad.summa b { font-size: 1.7rem; }
+    .borta { color: #b33f1e; }
+    .plus { color: #2d7f3c; }
+    .prylar { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }
+    .pryl { position: relative; width: 50px; border-radius: 10px; background: #e3f4e5; font-size: 0.95rem; font-weight: 800; text-align: center; }
+    .pryl.tappad { background: #f9dfd8; color: #b33f1e; text-decoration: line-through; }
+    .pryl canvas { width: 50px; height: 42px; }
+    .pryl.tappad canvas { opacity: 0.45; }
+    .del { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 8px 0; text-align: left; font-size: 1.1rem; font-weight: 800; }
+    .steg { display: flex; gap: 4px; }
+    .steg i { width: 20px; height: 9px; border-radius: 3px; background: #d5dde6; }
+    .steg i.pa { background: #5bbf6a; }
+    .kop { grid-row: 1 / 3; grid-column: 2; min-width: 86px; padding: 11px 12px; font-size: 1.05rem; }
+    .kop:disabled { opacity: 0.4; }
+    #farger { display: flex; justify-content: space-between; }
+    #farger button { width: 40px; height: 40px; border: 4px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 2px #c5ced8; }
+    #farger button.vald { box-shadow: 0 0 0 4px #2b3a4a; }
     #namntitel { font-size: 1.3rem; font-weight: 800; }
     .namnfalt {
       box-sizing: border-box;
@@ -60,13 +86,30 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
     </button>
   </div>
-  <button id="namn" class="namnskylt" type="button" aria-label="Byt namn" data-en-aria-label="Change name" hidden></button>
+  <div class="hogerknappar">
+    <button id="namn" class="namnskylt" type="button" aria-label="Byt namn" data-en-aria-label="Change name" hidden></button>
+    <button id="hogtalare" class="rund-knapp" type="button" aria-label="Ljud av eller på" data-en-aria-label="Sound on or off">🔊</button>
+  </div>
+  <div id="kvitto" class="pausmeny" hidden>
+    <div class="pausruta kvitto" role="dialog" aria-labelledby="kvittotitel">
+      <h2 id="kvittotitel"></h2>
+      <div id="kvittorader"></div>
+      <button id="kvittoOk" class="menyknapp" type="button" data-en="🅿️ To the lay-by">🅿️ In på rastplatsen</button>
+    </div>
+  </div>
+  <div id="verkstad" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="verkstadstitel">
+      <h2 id="verkstadstitel"></h2>
+      <div id="delar"></div>
+      <div id="farger"></div>
+      <button id="verkstadKlar" class="menyknapp" type="button" data-en="Done">Klar</button>
+    </div>
+  </div>
   <div id="pausmeny" class="pausmeny" hidden>
     <div class="pausruta" role="dialog" aria-labelledby="paustitel">
       <h2 id="paustitel" data-en="Paused">Paus</h2>
       <button id="fortsatt" class="menyknapp" type="button" data-en="▶ Continue">▶ Fortsätt</button>
-      <button id="lamna" class="menyknapp sekundar" type="button" data-en="🅿️ To the lay-by">🅿️ Till rastplatsen</button>
-      <button id="ljudKnapp" class="menyknapp sekundar" type="button">🔊</button>
+      <button id="lamna" class="menyknapp sekundar" type="button" data-en="🅿️ Back to the lay-by">🅿️ Tillbaka till rastplatsen</button>
       <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
     </div>
   </div>
