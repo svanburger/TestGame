@@ -902,8 +902,9 @@ document.addEventListener("contextmenu", (e) => e.preventDefault());
 
 const GASTANGENTER = [" ", "ArrowRight", "ArrowUp"];
 window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
   if (e.key === "Escape" || e.key === "p" || e.key === "P") { satPaus(!pausad); return; }
-  if (!GASTANGENTER.includes(e.key) || e.repeat || pausad || e.target.tagName === "BUTTON") return;
+  if (!GASTANGENTER.includes(e.key) || e.repeat || pausad || /BUTTON|INPUT/.test(e.target.tagName)) return;
   e.preventDefault();
   if (kanKora()) kor();
   tangent = true;
@@ -936,8 +937,17 @@ $("lamna").addEventListener("click", () => {
   tillPlatsen();
 });
 $("namn").addEventListener("click", () => {
-  const n = window.prompt(t("Vad ska det stå på skylten?", "What should the sign say?"), mittNamn);
-  if (n && n.trim()) { mittNamn = n.trim().slice(0, 14); skriv("namn", mittNamn); visaKnappar(); }
+  $("namnFalt").value = mittNamn;
+  $("namnmeny").hidden = false;
+  $("namnFalt").select();
+});
+$("namnmeny").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const n = $("namnFalt").value.trim();
+  if (n) { mittNamn = n.slice(0, 14); skriv("namn", mittNamn); }
+  $("namnmeny").hidden = true;
+  $("namnFalt").blur();
+  visaKnappar();
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) satPaus(true); });
 window.addEventListener("blur", () => { tangent = gasFinger = false; });

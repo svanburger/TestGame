@@ -35,6 +35,20 @@
       background: #ffd95e;
       touch-action: manipulation;
     }
+    #namntitel { font-size: 1.3rem; font-weight: 800; }
+    .namnfalt {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      border: 3px solid #2b3a4a;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      -webkit-user-select: text;
+      user-select: text;
+    }
     .namnskylt[hidden] { display: none; }
   </style>
 </head>
@@ -56,6 +70,13 @@
       <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
     </div>
   </div>
+  <form id="namnmeny" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="namntitel">
+      <label id="namntitel" for="namnFalt" data-en="What should the sign say?">Vad ska det stå på skylten?</label>
+      <input id="namnFalt" class="namnfalt" type="text" maxlength="14" autocomplete="off" enterkeyhint="done">
+      <button class="menyknapp" type="submit">OK</button>
+    </div>
+  </form>
   <script src="../sprak.js"></script>
   <script src="../offline.js"></script>
   <script src="lib/planck.min.js"></script>
