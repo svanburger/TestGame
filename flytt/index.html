@@ -11,7 +11,6 @@
   <meta name="apple-mobile-web-app-title" content="Flyttlasset" data-en-content="Moving Day">
   <meta name="theme-color" content="#8fd3f0">
   <title data-en="Moving Day">Flyttlasset</title>
-  <meta name="robots" content="noindex">
   <meta name="description" content="Stapla, gasa lagom och lämna över lasset.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../favicon.png" sizes="64x64" type="image/png">
@@ -39,6 +38,13 @@
       color: #2b3a4a;
       background: #ffd95e;
       touch-action: manipulation;
+    }
+    /* En liggande telefon är för låg: be om att få den vänd */
+    .vand { display: none; }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .vand { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #8fd3f0; font-size: 110px; }
+      .vand span { animation: vand 2.4s ease-in-out infinite; }
+      @keyframes vand { 0%, 25% { transform: rotate(90deg); } 65%, 100% { transform: rotate(0deg); } }
     }
     .kvitto { max-height: calc(100% - 20px); box-sizing: border-box; overflow-y: auto; touch-action: pan-y; gap: 10px; padding: 20px; }
     .rad { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 1.1rem; font-weight: 700; text-align: left; }
@@ -120,6 +126,7 @@
       <button class="menyknapp" type="submit">OK</button>
     </div>
   </form>
+  <div class="vand" role="img" aria-label="Vänd telefonen" data-en-aria-label="Turn your phone"><span>📱</span></div>
   <script src="../sprak.js"></script>
   <script src="../offline.js"></script>
   <script src="lib/planck.min.js"></script>

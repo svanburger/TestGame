@@ -29,7 +29,7 @@ const FILER = [
   "apple-touch-icon.png",
   "ikon-192.png",
   "ikon-512.png",
-  ...["stjarnor", "parkour", "pappa", "hund", "fis", "bord", "godis", "aventyr", "bajsbyn", "matte", "skidor", "jul"].flatMap((spel) => [spel + "/", spel + "/game.js", "dela/kort/" + spel + ".jpg"]),
+  ...["stjarnor", "parkour", "pappa", "hund", "fis", "bord", "godis", "aventyr", "bajsbyn", "matte", "skidor", "jul", "flytt"].flatMap((spel) => [spel + "/", spel + "/game.js", "dela/kort/" + spel + ".jpg"]),
   "dela/kort/sopbil.jpg",
   // Tomtens verkstad har fyra filer till (ljudfilerna med röster sparas när de spelas)
   "jul/texter.js",
@@ -56,6 +56,9 @@ const FILER = [
   "corp/",
   "dela/kort/corp.jpg",
   ...["konto.css", "manus.js", "figurer.js", "poker.js", "roster.js", "innehall/grund.js", "innehall/ovrigt.js", "innehall/samtal.js", "innehall/folket.js", "innehall/affarer.js", "innehall/vecka12.js", "innehall/vecka34.js", "innehall/vecka56.js", "varld.js", "moln.js", "tavla.js", "game.js", "bakgrund-dag-0.webp", "bakgrund-dag-1.webp", "bakgrund-dag-2.webp", "bakgrund-dag.webp", "bakgrund-kvall.webp", "bakgrund-tom.webp"].map((fil) => "corp/" + fil),
+  // Flyttlasset har två filer till
+  "flytt/fysik.js",
+  "flytt/lib/planck.min.js",
   // 3D-testsidan (finns inte i menyn)
   "test3d/",
   "test3d/test3d.js",

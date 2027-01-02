@@ -54,6 +54,18 @@ const DT = 1 / 60;
 const duk = document.getElementById("spel");
 let c = duk.getContext("2d");
 function rityta(k) { c = k; }
+// Äldre iPads (före iOS 16) kan inte rita rundade rutor själva
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, b, h, r) {
+    const q = Math.min(r || 0, b / 2, h / 2);
+    this.moveTo(x + q, y);
+    this.arcTo(x + b, y, x + b, y + h, q);
+    this.arcTo(x + b, y + h, x, y + h, q);
+    this.arcTo(x, y + h, x, y, q);
+    this.arcTo(x, y, x + b, y, q);
+    this.closePath();
+  };
+}
 const $ = (id) => document.getElementById(id);
 const TYPSNITT = 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif';
 
