@@ -31,6 +31,8 @@ export const FORARE = {
     return v.fart < Math.max(3, Math.min(7.5, Math.sqrt(3.2 / krok)));
   },
 };
+// Den duktiga bromsar bara när det går för fort, de andra låter bilen rulla
+const bromsa = (namn, v) => namn === "duktig" && v.fart > 4 && FORARE.duktig({ ...v, vag: v.vag, x: v.x, fart: v.fart - 1.2 }) === false;
 if (process.argv[1].endsWith("provkor.mjs")) {
   const resor = process.argv[2] ? [Number(process.argv[2])] : [1, 6];
   for (const nr of resor) {
@@ -46,7 +48,7 @@ if (process.argv[1].endsWith("provkor.mjs")) {
           lasta(v, lass, 0.25, r);
           start += v.last.length;
           const t0 = v.tid;
-          while (v.x < vag.mal && v.tid - t0 < 75) { v.gasar = gasa(v); v.steg(DT); }
+          while (v.x < vag.mal && v.tid - t0 < 75) { v.gasar = gasa(v); v.bromsar = !v.gasar && bromsa(f, v); v.steg(DT); }
           if (v.x < vag.mal) fast++;
           kvar += v.last.length; tid += v.tid - t0;
         }

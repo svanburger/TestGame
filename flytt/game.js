@@ -1,9 +1,10 @@
 // =====================================================================
 //  FLYTTLASSET – provversion
 //
-//  Stapla saker på biltaket, gasa lagom och kom fram med så mycket som
-//  möjligt. Ställ sedan dit en sak till, gärna något elakt, och lämna
-//  bilen på rastplatsen. Där tar någon annan den vidare.
+//  Stapla saker på biltaket, kör lagom och kom fram med så mycket som
+//  möjligt. Varje sak som kommer fram ger mynt, så ju mer man vågar
+//  lasta desto mer kan man vinna. Sedan står bilen på rastplatsen, och
+//  där kan någon annan lasta på mer och ta den vidare.
 //
 //  Allt sparas än så länge bara på den här telefonen.
 //
@@ -13,8 +14,9 @@
 
 const INSTALLNINGAR = {
   saker: 10,            // Så många saker får man lasta från början
-  stillaTid: 3,         // Sekunder den elaka saken måste stå still
+  sakerPaAnnans: 5,     // Så många får man lägga till när man tar över en bil
   maxBilar: 11,         // Så många bilar får plats på rastplatsen
+  elaktVarde: 3,        // Mynt för en knepig sak (en vanlig ger 1)
   maxSkrap: 4,          // Så många tappade saker ligger kvar på varje väg
   farger: ["#e4572e", "#2e86ab", "#f2b134", "#5b8e4a", "#9b5de5", "#ef6f9a"],
   // Våra egna bilar, så att rastplatsen aldrig är tom
@@ -82,10 +84,14 @@ const ljud = {
     if (this.ctx) { if (this.ctx.state !== "running") this.ctx.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext;
     if (!A) return;
+    // Utan det här är spelet tyst på iPhone när ringreglaget står på ljudlöst
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* Äldre telefon */ }
     const a = this.ctx = new A();
     this.ut = a.createGain();
-    this.ut.gain.value = ljudPa ? 0.7 : 0;
-    this.ut.connect(a.destination);
+    this.ut.gain.value = ljudPa ? 1 : 0;
+    const tak = a.createDynamicsCompressor();
+    this.ut.connect(tak).connect(a.destination);
+    if (a.state !== "running") a.resume();
     const n = a.createBuffer(1, a.sampleRate, a.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.brus = n;
@@ -101,14 +107,14 @@ const ljud = {
   satt(pa) {
     ljudPa = pa;
     skriv("ljud", pa ? "pa" : "av");
-    if (this.ctx) this.ut.gain.value = pa ? 0.7 : 0;
+    if (this.ctx) this.ut.gain.value = pa ? 1 : 0;
   },
   brum(gas, fart) {
     if (!this.ctx) return;
     const nu = this.ctx.currentTime;
-    this.motor.frequency.setTargetAtTime(38 + Math.abs(fart) * 7 + gas * 22, nu, 0.08);
-    this.motorFilter.frequency.setTargetAtTime(180 + gas * 420, nu, 0.1);
-    this.motorVol.gain.setTargetAtTime(0.05 + gas * 0.07, nu, 0.1);
+    this.motor.frequency.setTargetAtTime(75 + Math.abs(fart) * 11 + gas * 35, nu, 0.08);
+    this.motorFilter.frequency.setTargetAtTime(700 + gas * 1100, nu, 0.1);
+    this.motorVol.gain.setTargetAtTime(0.07 + gas * 0.1, nu, 0.1);
   },
   tystMotor() { if (this.ctx) this.motorVol.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1); },
   ton(f0, f1, tid, vol, typ, vanta) {
@@ -134,12 +140,13 @@ const ljud = {
     b.connect(f).connect(g).connect(this.ut);
     b.start(nu, Math.random() * 0.5, tid);
   },
-  duns(kraft) { const v = Math.min(0.5, kraft / 40); this.ton(120, 50, 0.16, v, "sine"); this.skrall(500, 0.07, v * 0.5); },
-  knak() { const f = 180 + Math.random() * 160; this.ton(f, f * 1.5, 0.12, 0.05, "sawtooth"); },
-  kras() { this.skrall(2600, 0.4, 0.5); this.skrall(800, 0.25, 0.5); this.ton(160, 45, 0.25, 0.4); },
+  duns(kraft) { const v = Math.min(0.5, kraft / 40); this.ton(260, 90, 0.16, v, "triangle"); this.skrall(900, 0.08, v); },
+  knak() { const f = 320 + Math.random() * 260; this.ton(f, f * 1.5, 0.12, 0.11, "sawtooth"); },
+  kras() { this.skrall(2600, 0.4, 0.5); this.skrall(800, 0.25, 0.5); this.ton(320, 80, 0.25, 0.5, "triangle"); },
   pling(n) { const f = 520 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][n % 11] / 12); this.ton(f, f, 0.35, 0.22, "triangle"); },
   fanfar() { [0, 4, 7, 12].forEach((s, i) => { const f = 392 * Math.pow(2, s / 12); this.ton(f, f, 0.4, 0.2, "triangle", i * 0.11); }); },
   trist() { [0, -2, -4, -7].forEach((s, i) => { const f = 300 * Math.pow(2, s / 12); this.ton(f, f * 0.94, 0.4, 0.2, "triangle", i * 0.2); }); },
+  skrik() { this.ton(1500 + Math.random() * 200, 1100, 0.3, 0.05, "sawtooth"); },
   tuta() { this.ton(350, 345, 0.22, 0.12, "square"); this.ton(440, 435, 0.22, 0.12, "square"); },
 };
 
@@ -406,14 +413,14 @@ function ritaVag(vag, tema) {
 //
 //  lage: "plats"  rastplatsen        "lasta"   stapla på taket
 //        "kor"    köra               "framme"  räkna det som är kvar
-//        "elak"   ställ dit en sak   "vila"    står den still i tre sekunder?
 //        "klar"   parkerad           "slut"    allt föll av
 // ---------------------------------------------------------------------
 let lage = "plats", lageTid = 0, klocka = 0, pausad = false;
 let varld = null, vag = null, bil = null, nyBil = false;
 let partiklar = [], skak = 0, langsamt = 0, knakTid = 0;
 let ko = [], dragen = 0, harSlappt = false;
-let val = [], antalKvar = 0, plingat = 0, resultat = null, vilaTid = 0;
+let plingat = 0, vunnet = 0, resultat = null;
+let mynt = las("mynt", 0);
 let rulla = 0, rullaMax = 0;
 
 function byt(nytt) { lage = nytt; lageTid = 0; visaKnappar(); }
@@ -448,15 +455,18 @@ function borja(vald) {
   kam.x = varld.x;
   kam.y = 0;
   kam.s = Math.min(W / 7.5, H / 13);
-  if (vald) { ljud.tuta(); byt("kor"); return; }
   // Snälla saker först, och några knepigare på slutet
   const blanda = (l) => l.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
-  ko = [...blanda(SNALLA).slice(0, 7), ...blanda(ELAKA).slice(0, 3)].slice(0, INSTALLNINGAR.saker);
-  harSlappt = false;
+  ko = vald
+    ? blanda([...blanda(SNALLA).slice(0, 2), ...blanda(ELAKA)]).slice(0, INSTALLNINGAR.sakerPaAnnans)
+    : [...blanda(SNALLA).slice(0, 7), ...blanda(ELAKA)].slice(0, INSTALLNINGAR.saker);
+  harSlappt = las("kan", false);
   dragen = 0;
   byt("lasta");
   nastaSak();
 }
+
+const vardet = (typ) => (ELAKA.includes(typ) && !SNALLA.includes(typ) ? INSTALLNINGAR.elaktVarde : 1);
 
 function taktopp() { return varld.kaross.getPosition().y + BIL.tak + varld.hojd; }
 
@@ -470,8 +480,9 @@ function nastaSak() {
 function slappSaken() {
   varld.slapp();
   harSlappt = true;
-  ljud.ton(300, 200, 0.08, 0.08);
-  if (lage === "lasta") { dragen = -0.75; } else { byt("vila"); vilaTid = 0; }
+  skriv("kan", true);
+  ljud.ton(400, 260, 0.08, 0.15);
+  dragen = -0.75;
 }
 
 function kanKora() { return lage === "lasta" && varld.last.length > 0; }
@@ -483,7 +494,7 @@ function kor() {
   const last = varld.last;
   bil.lass = varld.spara();
   last.forEach((s, i) => { s.rad = bil.lass[i]; });
-  bilar.unshift(bil);
+  bilar = [bil, ...bilar.filter((b) => b.id !== bil.id)];
   // Blir det fullt åker den bil som har åkt kortast
   while (bilar.length > INSTALLNINGAR.maxBilar) {
     const bort = bilar.slice(1).reduce((a, b) => (b.resor < a.resor ? b : a));
@@ -531,8 +542,10 @@ function parkera() {
   if (!bil.lass.length) { alltBorta(); return; }
   bil.resor++;
   bil.namn = mittNamn;
+  mynt += vunnet;
+  skriv("mynt", mynt);
   const rekord = las("rekord", { resor: 0, hojd: 0 });
-  resultat = { resor: bil.resor, antal: bil.lass.length, hojd: varld.hojd, nytt: bil.resor > rekord.resor || varld.hojd > rekord.hojd + 0.05 };
+  resultat = { resor: bil.resor, antal: bil.lass.length, hojd: varld.hojd, vunnet, nytt: bil.resor > rekord.resor || varld.hojd > rekord.hojd + 0.05 };
   skriv("rekord", { resor: Math.max(rekord.resor, bil.resor), hojd: Math.max(rekord.hojd, varld.hojd) });
   bilar = [bil, ...bilar.filter((b) => b.id !== bil.id)];
   sparaBilar();
@@ -554,6 +567,9 @@ function uppdatera(dt) {
   if (!varld) return;
 
   varld.gasar = lage === "kor" && gasar();
+  const bromsadeNyss = varld.bromsar;
+  varld.bromsar = lage === "kor" && bromsar();
+  if (varld.bromsar && !bromsadeNyss && varld.fart > 4) ljud.skrik();
   varld.parkerad = lage !== "kor";
   varld.steg(dt);
   let duns = 0;
@@ -577,7 +593,7 @@ function uppdatera(dt) {
   } else if (lage === "kor") {
     ljud.brum(varld.gas, varld.fart);
     if (!varld.last.length) { if (!varld.tomTid) varld.tomTid = varld.tid; if (varld.tid - varld.tomTid > 1.1) alltBorta(); }
-    else if (varld.x > vag.mal) { ljud.tystMotor(); plingat = 0; byt("framme"); }
+    else if (varld.x > vag.mal) { ljud.tystMotor(); plingat = vunnet = 0; byt("framme"); }
   } else if (lage === "framme") {
     if (Math.abs(varld.fart) < 0.1 && lageTid > 0.8) {
       const last = varld.last;
@@ -586,17 +602,10 @@ function uppdatera(dt) {
       varld.raknare = (varld.raknare || 0) + dt;
       if (varld.raknare > 0.22) {
         varld.raknare = 0;
-        if (plingat < last.length) { last[plingat].blink = klocka; ljud.pling(plingat++); }
-        else {
-          const r = ELAKA.slice().sort(() => Math.random() - 0.5);
-          val = r.slice(0, 3);
-          byt("elak");
-        }
+        if (plingat < last.length) { last[plingat].blink = klocka; vunnet += vardet(last[plingat].typ); ljud.pling(plingat++); }
+        else parkera();
       }
     }
-  } else if (lage === "vila") {
-    vilaTid = varld.stilla ? vilaTid + dt : Math.max(0, vilaTid - dt * 0.5);
-    if (vilaTid >= INSTALLNINGAR.stillaTid || lageTid > 15) parkera();
   }
 
   // Kameran
@@ -620,6 +629,23 @@ function text(s, x, y, px, farg, kant, just) {
   if (kant) { c.lineWidth = px * 0.22; c.lineJoin = "round"; c.strokeStyle = kant; c.strokeText(s, x, y); }
   c.fillStyle = farg;
   c.fillText(s, x, y);
+}
+
+function ritaMynt(x, y, px, siffra) {
+  c.font = `800 ${px}px ${TYPSNITT}`;
+  const b = c.measureText(siffra).width, r = px * 0.42, x0 = x - (b + r * 2 + px * 0.2) / 2;
+  c.beginPath();
+  c.arc(x0 + r, y, r, 0, 7);
+  c.fillStyle = "#ffcf3f";
+  c.fill();
+  c.strokeStyle = STRECK;
+  c.lineWidth = px * 0.09;
+  c.stroke();
+  c.beginPath();
+  c.arc(x0 + r, y, r * 0.55, 0, 7);
+  c.strokeStyle = "#d99a1c";
+  c.stroke();
+  text(siffra, x0 + r * 2 + px * 0.2, y + px * 0.04, px, "#ffffff", STRECK, "left");
 }
 
 // ---- Rastplatsen ----------------------------------------------------
@@ -678,6 +704,7 @@ function ritaPlatsen() {
   }
   c.fillStyle = "#59616f";
   c.fillRect(0, 0, W, topp + 84);
+  ritaMynt(W / 2 - 18, topp + 41, 28, String(mynt));
 }
 
 // ---- Vägen ------------------------------------------------------------
@@ -736,27 +763,26 @@ function ritaKarta() {
   c.stroke();
 }
 
-const pedal = () => ({ x: W / 2, y: H - botten - 74, r: 50 });
-function ritaPedal(stark) {
-  const p = pedal(), nere = lage === "kor" && gasar();
-  const r = p.r * (nere ? 0.92 : stark ? 1 + Math.sin(klocka * 5) * 0.06 : 1);
+const pedal = (vilken) => ({ x: vilken === "gas" ? W - Math.min(82, W * 0.21) : vilken === "broms" ? Math.min(82, W * 0.21) : W / 2, y: H - botten - 74, r: 50 });
+function ritaPedal(vilken, nere, pulsar) {
+  const p = pedal(vilken), r = p.r * (nere ? 0.9 : pulsar ? 1 + Math.sin(klocka * 5) * 0.06 : 1);
+  const [farg, mork] = vilken === "gas" ? ["#5bbf6a", "#3f9a4f"] : ["#e4572e", "#b33f1e"];
   c.fillStyle = "rgba(0,0,0,0.25)";
   c.beginPath(); c.arc(p.x, p.y + 6, p.r, 0, 7); c.fill();
-  c.fillStyle = nere ? "#3f9a4f" : "#5bbf6a";
+  c.fillStyle = nere ? mork : farg;
   c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
   c.strokeStyle = "#ffffff"; c.lineWidth = 5; c.stroke();
   c.fillStyle = "#ffffff";
   c.beginPath();
-  c.moveTo(p.x - r * 0.28, p.y - r * 0.42);
-  c.lineTo(p.x + r * 0.5, p.y);
-  c.lineTo(p.x - r * 0.28, p.y + r * 0.42);
-  c.closePath();
+  if (vilken === "gas") {
+    c.moveTo(p.x - r * 0.28, p.y - r * 0.42);
+    c.lineTo(p.x + r * 0.5, p.y);
+    c.lineTo(p.x - r * 0.28, p.y + r * 0.42);
+    c.closePath();
+  } else {
+    c.roundRect(p.x - r * 0.36, p.y - r * 0.36, r * 0.72, r * 0.72, 6);
+  }
   c.fill();
-}
-
-function valRutor() {
-  const b = Math.min(112, (W - 40) / 3);
-  return val.map((typ, i) => ({ typ, x: W / 2 + (i - 1) * (b + 6), y: topp + 130, r: b / 2 }));
 }
 
 function rita() {
@@ -786,6 +812,8 @@ function rita() {
       c.lineTo(skarmX(p.x), skarmY(varld.kaross.getPosition().y + BIL.tak));
       c.stroke();
       c.setLineDash([]);
+      // Vad saken är värd om den kommer fram
+      ritaMynt(skarmX(p.x), skarmY(p.y + Math.max(SAKER[varld.hallen.typ].h, SAKER[varld.hallen.typ].b) / 2) - 20, 22, String(vardet(varld.hallen.typ)));
       if (!harSlappt && !finger) {
         // En hand som visar hur man gör, tills man har släppt första saken
         const u = (lageTid * 0.6) % 1, e = u < 0.7 ? u / 0.7 : 1;
@@ -794,39 +822,19 @@ function rita() {
         c.globalAlpha = 1;
       }
     }
-    if (kanKora()) ritaPedal(!finger && varld.last.length >= 3);
+    if (kanKora()) ritaPedal("gas", false, !finger);
   } else if (lage === "kor") {
     ritaKarta();
-    ritaPedal(varld.x < 10);
-  } else if (lage === "elak") {
-    for (const r of valRutor()) {
-      const m = SAKER[r.typ], s = (r.r * 1.35) / Math.max(m.b, m.h);
-      c.fillStyle = "rgba(255,255,255,0.9)";
-      c.beginPath();
-      c.arc(r.x, r.y + Math.sin(klocka * 3 + r.x) * 4, r.r, 0, 7);
-      c.fill();
-      c.save();
-      c.translate(r.x, r.y + Math.sin(klocka * 3 + r.x) * 4);
-      c.scale(s, -s);
-      RITA[r.typ]();
-      c.restore();
-    }
-    if (lageTid > 1.2 && !varld.hallen) text("👆", W / 2 + 12, topp + 130 + 50 + ((lageTid * 0.7) % 1) * 70, 50, "#000");
-  } else if (lage === "vila") {
-    const u = vilaTid / INSTALLNINGAR.stillaTid, y = topp + 130;
-    c.lineWidth = 14;
-    c.lineCap = "round";
-    c.strokeStyle = "rgba(255,255,255,0.6)";
-    c.beginPath(); c.arc(W / 2, y, 44, 0, 7); c.stroke();
-    c.strokeStyle = "#5bbf6a";
-    c.beginPath(); c.arc(W / 2, y, 44, -Math.PI / 2, -Math.PI / 2 + Math.max(0.01, u) * Math.PI * 2); c.stroke();
-    text(String(Math.max(1, Math.ceil(INSTALLNINGAR.stillaTid - vilaTid))), W / 2, y + 2, 44, "#ffffff", STRECK);
+    ritaPedal("broms", bromsar());
+    ritaPedal("gas", gasar() && !bromsar(), varld.x < 10);
+  } else if (lage === "framme") {
+    if (plingat) ritaMynt(W / 2, topp + 110, 46, "+" + vunnet);
   } else if (lage === "klar" || lage === "slut") {
     const in_ = Math.min(1, lageTid * 3), y = topp + 110 + (1 - in_) * -60;
     c.globalAlpha = in_;
     if (lage === "klar") {
       text("🏁 " + resultat.resor, W / 2, y, 62, "#ffffff", STRECK);
-      text(`📦 ${resultat.antal}   ↕ ${resultat.hojd.toFixed(1).replace(".", t(",", "."))} m`, W / 2, y + 62, 30, "#ffffff", STRECK);
+      ritaMynt(W / 2, y + 66, 40, "+" + resultat.vunnet);
       if (resultat.nytt) text("⭐", W / 2 + 92, y - 26, 40, "#000");
     } else {
       text("💥", W / 2, y, 72, "#000");
@@ -846,24 +854,25 @@ function rita() {
 //  Fingret. Man drar var som helst på skärmen och saken följer med, så
 //  att fingret inte är i vägen. Ett kort tryck vrider saken ett kvarts varv.
 // ---------------------------------------------------------------------
-let finger = null, tangent = false, gasFinger = false;
-function gasar() { return tangent || gasFinger; }
+let finger = null, tangentGas = false, tangentBroms = false;
+const pedaler = new Map();   // Vilket finger som står på vilken pedal
+const nere = (vilken) => [...pedaler.values()].includes(vilken);
+function gasar() { return tangentGas || nere("gas"); }
+function bromsar() { return tangentBroms || nere("broms"); }
+function slappAllt() { tangentGas = tangentBroms = false; pedaler.clear(); }
+
+// Ljudet får bara starta när man rör skärmen, och iPhone kräver att fingret lyfts
+for (const typ of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(typ, () => ljud.start(), { capture: true });
 
 duk.addEventListener("pointerdown", (e) => {
-  ljud.start();
-  if (finger || pausad) return;
+  if (pausad) return;
+  // Under körningen är vänster halva broms och höger halva gas
+  if (lage === "kor") { pedaler.set(e.pointerId, e.clientX < W / 2 ? "broms" : "gas"); return; }
+  if (finger) return;
   finger = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, tid: performance.now(), rort: 0, rulla0: rulla };
   try { duk.setPointerCapture(e.pointerId); } catch (fel) { /* Testverktyg har inga riktiga fingrar */ }
-  const p = pedal(), paPedal = Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.r + 16;
-  if (lage === "lasta" && paPedal && kanKora()) { kor(); gasFinger = true; return; }
-  if (lage === "kor") { gasFinger = true; return; }
-  if (lage === "elak" && !varld.hallen) {
-    const r = valRutor().find((q) => Math.hypot(e.clientX - q.x, e.clientY - q.y) < q.r + 4);
-    if (!r) { finger.dod = true; return; }
-    const x = varld.x + (r.x - skarmX(varld.x)) / kam.s, y = Math.max(taktopp() + SAKER[r.typ].h / 2 + 0.4, (skarmY(0) - r.y) / kam.s);
-    varld.hall(varld.laggTill(r.typ, x, y, 0), x, y);
-    val = val.filter((v) => v === r.typ).slice(0, 1);
-  }
+  const p = pedal("gas"), paPedal = Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.r + 16;
+  if (lage === "lasta" && paPedal && kanKora()) { finger = null; kor(); pedaler.set(e.pointerId, "gas"); return; }
   if (varld && varld.hallen) { finger.g0 = { x: varld.grepp.x, y: varld.grepp.y }; }
   else if (lage === "lasta") finger.dod = true;
 });
@@ -881,10 +890,10 @@ duk.addEventListener("pointermove", (e) => {
 });
 
 function slapptFinger(e) {
+  pedaler.delete(e.pointerId);
   if (!finger || finger.id !== e.pointerId) return;
   const f = finger;
   finger = null;
-  gasFinger = false;
   if (f.dod || pausad) return;
   const tryck = f.rort < 10 && e.type === "pointerup";
   if (lage === "plats") {
@@ -900,22 +909,23 @@ duk.addEventListener("pointercancel", slapptFinger);
 duk.addEventListener("wheel", (e) => { if (lage === "plats") rulla = Math.max(0, Math.min(rullaMax, rulla + e.deltaY)); }, { passive: true });
 document.addEventListener("contextmenu", (e) => e.preventDefault());
 
-const GASTANGENTER = [" ", "ArrowRight", "ArrowUp"];
+const GASTANGENTER = [" ", "ArrowRight", "ArrowUp"], BROMSTANGENTER = ["ArrowLeft", "ArrowDown"];
 window.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   if (e.key === "Escape" || e.key === "p" || e.key === "P") { satPaus(!pausad); return; }
+  if (BROMSTANGENTER.includes(e.key) && !pausad) { e.preventDefault(); tangentBroms = true; return; }
   if (!GASTANGENTER.includes(e.key) || e.repeat || pausad || /BUTTON|INPUT/.test(e.target.tagName)) return;
   e.preventDefault();
   if (kanKora()) kor();
-  tangent = true;
+  tangentGas = true;
 });
-window.addEventListener("keyup", (e) => { if (GASTANGENTER.includes(e.key)) tangent = false; });
+window.addEventListener("keyup", (e) => { if (GASTANGENTER.includes(e.key)) tangentGas = false; if (BROMSTANGENTER.includes(e.key)) tangentBroms = false; });
 
 // ---- Paus och knappar -------------------------------------------------
 function satPaus(pa) {
   if (lage === "plats") pa = false;
   pausad = pa;
-  tangent = gasFinger = false;
+  slappAllt();
   $("pausmeny").hidden = !pa;
   $("ljudKnapp").textContent = ljudPa ? t("🔊 Ljud: på", "🔊 Sound: on") : t("🔇 Ljud: av", "🔇 Sound: off");
   if (pa) ljud.tystMotor();
@@ -928,9 +938,9 @@ $("lamna").addEventListener("click", () => {
   satPaus(false);
   // Det man har tappat på vägen är redan borttaget ur lasset, så man vinner inget på att ge upp
   if (lage === "kor") sparaSkrap();
-  // Är man framme räknas resan, även om man hoppar över den elaka saken
-  if (lage === "framme" || lage === "elak" || lage === "vila") {
-    if (varld.hallen) varld.taBort(varld.hallen);
+  // Är man framme räknas resan
+  if (lage === "framme") {
+    vunnet = varld.last.reduce((summa, s) => summa + vardet(s.typ), 0);
     if (varld.last.length) parkera(); else alltBorta();
   }
   bilar = bilar.filter((b) => b.lass.length);
@@ -950,7 +960,7 @@ $("namnmeny").addEventListener("submit", (e) => {
   visaKnappar();
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) satPaus(true); });
-window.addEventListener("blur", () => { tangent = gasFinger = false; });
+window.addEventListener("blur", slappAllt);
 
 // ---- Klockan ------------------------------------------------------------
 let forra = 0, rest = 0;

@@ -16,8 +16,9 @@
     tyngdkraft: 10,
     toppfart: 12,          // Meter per sekund
     gasKraft: 2.3,         // Hur fort bilen ökar farten (lika för lätta och tunga lass)
-    bromsTid: 1.3,         // Sekunder man rullar innan bromsen tar helt
-    bromsKraft: 2.6,       // Hur hårt den bromsar när man släpper
+    bromsTid: 0.6,         // Sekunder tills bromsen tar helt
+    rull: 0.35,            // Hur mycket bilen saktar in när man bara låter den rulla
+    bromsKraft: 4.0,       // Hur hårt bromsen tar
     gasTid: 0.5,           // Sekunder tills gasen är helt nere
     fjadring: 2.3,         // Lägre = mjukare och gungigare
     dampning: 0.55,        // Lägre = gungar längre
@@ -140,6 +141,7 @@
       this.saker = [];
       this.gas = 0;
       this.gasar = false;
+      this.bromsar = false;
       this.parkerad = false;
       this.tid = 0;
       this.handelser = [];     // Det som har hänt sedan sist, för ljud och effekter
@@ -240,10 +242,11 @@
 
     steg(dt) {
       this.tid += dt;
-      const mal = this.gasar && !this.parkerad ? 1 : 0;
+      const bromsa = this.bromsar || this.parkerad;
+      const mal = this.gasar && !bromsa ? 1 : 0;
       const d = dt / FYSIK.gasTid;
       this.gas = mal > this.gas ? Math.min(mal, this.gas + d) : Math.max(mal, this.gas - d * 1.5);
-      this.broms = mal ? 0 : Math.min(1, (this.broms || 0) + dt / (this.parkerad ? 0.5 : FYSIK.bromsTid));
+      this.broms = bromsa ? Math.min(1, (this.broms || 0) + dt / FYSIK.bromsTid) : 0;
       // Motorn orkar alltid lasset och backen, så att gasen känns likadan hela tiden.
       // Står man och gasar utan att komma någonstans tar den i mer och mer.
       let massa = this.kaross.getMass() + 2;
@@ -252,7 +255,7 @@
       this.seg = this.gas > 0.9 && this.fart < 0.6 ? Math.min(6, (this.seg || 0) + dt * 4) : Math.max(0, (this.seg || 0) - dt * 6);
       const acc = this.gas > 0
         ? Math.max(0.5, FYSIK.gasKraft * this.gas + FYSIK.tyngdkraft * Math.sin(lut) + this.seg)
-        : 0.25 + FYSIK.bromsKraft * this.broms * this.broms + this.broms * Math.abs(FYSIK.tyngdkraft * Math.sin(lut)) * 1.1 + (this.parkerad ? 1 : 0);
+        : FYSIK.rull + this.broms * (FYSIK.bromsKraft + Math.abs(FYSIK.tyngdkraft * Math.sin(lut)) * 1.1);
       const moment = massa * acc * BIL.hjul / 2;
       for (const h of this.hjul) {
         h.led.setMotorSpeed(this.gas > 0 ? -(FYSIK.toppfart / BIL.hjul) : 0);
