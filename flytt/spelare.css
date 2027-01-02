@@ -1,0 +1,27 @@
+/* Spelarvalet i Flyttlasset (se spelare.js) */
+#vem [hidden], #kodruta [hidden] { display: none !important; }
+#vem { z-index: 6; }
+#kodruta { z-index: 7; }
+#nyForm { display: grid; gap: 12px; }
+#vem .pausruta, #kodruta .pausruta { max-height: calc(100% - 20px); box-sizing: border-box; overflow-y: auto; touch-action: pan-y; gap: 12px; }
+#vemlista { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+.vemknapp { padding: 8px 6px 10px; border: 3px solid #1d2440; border-radius: 16px; background: #fff3c4; color: #1d2440; font: inherit; font-size: 1.15rem; font-weight: 800; line-height: 1.2; touch-action: manipulation; }
+.vemknapp.vald { background: #ffd23f; box-shadow: 0 0 0 4px #ffffff, 0 0 0 7px #1d2440; }
+.vemknapp:active { transform: scale(0.97); }
+.vemknapp canvas { display: block; width: 100px; height: 62px; margin: 0 auto 4px; }
+.vemknapp small { display: block; font-weight: 700; opacity: 0.75; }
+.textknapp { padding: 12px; border: 0; background: none; color: #1d2440; font: inherit; font-weight: 700; text-decoration: underline; touch-action: manipulation; }
+.namnforslag { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.namnforslag button { padding: 11px 16px; border: 3px solid #1d2440; border-radius: 12px; background: #ffffff; color: #1d2440; font: inherit; font-weight: 800; }
+.kodfalt { letter-spacing: 0.4em; text-align: center; }
+.svar { min-height: 1.3em; margin: 0; font-weight: 700; }
+.vemtext { margin: 0; line-height: 1.35; }
+
+/* Kvittot kan bli långt: knappen sitter kvar längst ner */
+#kvitto .rad { padding: 4px 0; }
+#kvitto .kvitto { padding-bottom: 0; }
+#kvittoOk { position: sticky; bottom: 0; margin-bottom: 18px; flex-shrink: 0; }
+#kvitto .summa { position: sticky; bottom: 58px; padding: 8px 0 20px; background: #fffaec; }
+#kvitto .pryl, #kvitto .pryl canvas { width: 43px; }
+#kvitto .pryl canvas { height: 36px; }
+#kvitto .prylar { gap: 5px; }

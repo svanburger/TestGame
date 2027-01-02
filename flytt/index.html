@@ -25,18 +25,30 @@
       align-items: center;
       gap: 10px;
     }
+    /* Serietidningsstil: kontur, papper och hård skugga */
+    .ikon { width: 1em; height: 1em; vertical-align: -0.16em; overflow: visible; }
+    .rund-knapp { box-sizing: border-box; border: 3px solid #1d2440; color: #1d2440; background: #2f8fd8; box-shadow: 2px 4px 0 #1d2440; }
+    .rund-knapp svg.ikon { width: 32px; height: 32px; fill: none; }
+    .rund-knapp:active { transform: translateY(3px); box-shadow: 1px 1px 0 #1d2440; }
+    .pausmeny { background: rgba(29, 36, 64, 0.72); }
+    .pausruta { border: 4px solid #1d2440; border-radius: 16px; color: #1d2440; background: #fffaf0 radial-gradient(rgba(255, 210, 63, 0.3) 24%, transparent 26%) 0 0 / 12px 12px; box-shadow: 6px 8px 0 #1d2440; }
+    .pausruta h2 { font-weight: 900; }
+    .menyknapp { border: 3px solid #1d2440; border-radius: 14px; font-weight: 800; color: #1d2440; background: #ffd23f; box-shadow: 2px 4px 0 #1d2440; }
+    .menyknapp.sekundar { background: #ffffff; }
+    .menyknapp:active { transform: translateY(3px); box-shadow: 1px 1px 0 #1d2440; }
     .namnskylt {
       max-width: 32vw;
       min-height: 44px;
       padding: 8px 16px;
       overflow: hidden;
-      border: 3px solid #2b3a4a;
+      border: 3px solid #1d2440;
       border-radius: 10px;
       font: 800 17px ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #2b3a4a;
-      background: #ffd95e;
+      color: #1d2440;
+      background: #ffd23f;
+      box-shadow: 2px 4px 0 #1d2440;
       touch-action: manipulation;
     }
     /* En liggande telefon är för låg: be om att få den vänd */
@@ -49,30 +61,30 @@
     .kvitto { max-height: calc(100% - 20px); box-sizing: border-box; overflow-y: auto; touch-action: pan-y; gap: 10px; padding: 20px; }
     .rad { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 1.1rem; font-weight: 700; text-align: left; }
     .rad b { white-space: nowrap; font-size: 1.25rem; }
-    .rad.summa { margin-top: 4px; border-top: 3px dashed #2b3a4a; font-size: 1.35rem; }
+    .rad.summa { margin-top: 4px; border-top: 3px dashed #1d2440; font-size: 1.35rem; }
     .rad.summa b { font-size: 1.7rem; }
-    .borta { color: #b33f1e; }
+    .borta { color: #c8321f; }
     .plus { color: #2d7f3c; }
     .prylar { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }
-    .pryl { position: relative; width: 50px; border-radius: 10px; background: #e3f4e5; font-size: 0.95rem; font-weight: 800; text-align: center; }
-    .pryl.tappad { background: #f9dfd8; color: #b33f1e; text-decoration: line-through; }
+    .pryl { position: relative; width: 52px; border: 2.5px solid #1d2440; border-radius: 8px; background: #d5f5d3; font-size: 0.95rem; font-weight: 800; text-align: center; }
+    .pryl.tappad { background: #ffd3c9; color: #c8321f; text-decoration: line-through; }
     .pryl canvas { width: 50px; height: 42px; }
     .pryl.tappad canvas { opacity: 0.45; }
     .del { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 8px 0; text-align: left; font-size: 1.1rem; font-weight: 800; }
     .steg { display: flex; gap: 4px; }
-    .steg i { width: 20px; height: 9px; border-radius: 3px; background: #d5dde6; }
-    .steg i.pa { background: #5bbf6a; }
+    .steg i { box-sizing: border-box; width: 21px; height: 12px; border: 2px solid #1d2440; border-radius: 3px; background: #ffffff; }
+    .steg i.pa { background: #4cb963; }
     .kop { grid-row: 1 / 3; grid-column: 2; min-width: 86px; padding: 11px 12px; font-size: 1.05rem; }
-    .kop:disabled { opacity: 0.4; }
+    .kop:disabled { color: #7d829a; background: #e4e3df; box-shadow: none; }
     #farger { display: flex; justify-content: space-between; }
-    #farger button { width: 40px; height: 40px; border: 4px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 2px #c5ced8; }
-    #farger button.vald { box-shadow: 0 0 0 4px #2b3a4a; }
+    #farger button { width: 40px; height: 40px; border: 3px solid #1d2440; border-radius: 50%; }
+    #farger button.vald { box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px #1d2440; }
     #namntitel { font-size: 1.3rem; font-weight: 800; }
     .namnfalt {
       box-sizing: border-box;
       width: 100%;
       padding: 12px;
-      border: 3px solid #2b3a4a;
+      border: 3px solid #1d2440;
       border-radius: 12px;
       font: inherit;
       font-size: 1.4rem;
@@ -83,24 +95,23 @@
     }
     .namnskylt[hidden] { display: none; }
   </style>
+  <link rel="stylesheet" href="spelare.css">
 </head>
 <body>
   <canvas id="spel"></canvas>
   <div class="knappar">
-    <a id="hem" class="rund-knapp" href="../" aria-label="Till menyn" data-en-aria-label="Back to the menu">🏠</a>
-    <button id="paus" class="rund-knapp" type="button" aria-label="Pausa" data-en-aria-label="Pause" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
-    </button>
+    <a id="hem" class="rund-knapp" href="../" aria-label="Till menyn" data-en-aria-label="Back to the menu" data-ikon="hem"></a>
+    <button id="paus" class="rund-knapp" type="button" aria-label="Pausa" data-en-aria-label="Pause" data-ikon="paus" hidden></button>
   </div>
   <div class="hogerknappar">
     <button id="namn" class="namnskylt" type="button" aria-label="Byt namn" data-en-aria-label="Change name" hidden></button>
-    <button id="hogtalare" class="rund-knapp" type="button" aria-label="Ljud av eller på" data-en-aria-label="Sound on or off">🔊</button>
+    <button id="hogtalare" class="rund-knapp" type="button" aria-label="Ljud av eller på" data-en-aria-label="Sound on or off" data-ikon="ljud"></button>
   </div>
   <div id="kvitto" class="pausmeny" hidden>
     <div class="pausruta kvitto" role="dialog" aria-labelledby="kvittotitel">
       <h2 id="kvittotitel"></h2>
       <div id="kvittorader"></div>
-      <button id="kvittoOk" class="menyknapp" type="button" data-en="🅿️ To the lay-by">🅿️ In på rastplatsen</button>
+      <button id="kvittoOk" class="menyknapp" type="button"><i data-ikon="parkering"></i> <span data-en="To the lay-by">In på rastplatsen</span></button>
     </div>
   </div>
   <div id="verkstad" class="pausmeny" hidden>
@@ -114,23 +125,50 @@
   <div id="pausmeny" class="pausmeny" hidden>
     <div class="pausruta" role="dialog" aria-labelledby="paustitel">
       <h2 id="paustitel" data-en="Paused">Paus</h2>
-      <button id="fortsatt" class="menyknapp" type="button" data-en="▶ Continue">▶ Fortsätt</button>
-      <button id="lamna" class="menyknapp sekundar" type="button" data-en="🅿️ Back to the lay-by">🅿️ Tillbaka till rastplatsen</button>
-      <a class="menyknapp sekundar" href="../" data-en="🏠 Back to menu">🏠 Till menyn</a>
+      <button id="fortsatt" class="menyknapp" type="button"><i data-ikon="spela"></i> <span data-en="Continue">Fortsätt</span></button>
+      <button id="lamna" class="menyknapp sekundar" type="button"><i data-ikon="parkering"></i> <span data-en="Back to the lay-by">Tillbaka till rastplatsen</span></button>
+      <button id="musikKnapp" class="menyknapp sekundar" type="button"></button>
+      <a class="menyknapp sekundar" href="../"><i data-ikon="hem"></i> <span data-en="Back to menu">Till menyn</span></a>
     </div>
   </div>
-  <form id="namnmeny" class="pausmeny" hidden>
-    <div class="pausruta" role="dialog" aria-labelledby="namntitel">
-      <label id="namntitel" for="namnFalt" data-en="What should the sign say?">Vad ska det stå på skylten?</label>
-      <input id="namnFalt" class="namnfalt" type="text" maxlength="14" autocomplete="off" enterkeyhint="done">
-      <button class="menyknapp" type="submit">OK</button>
+  <div id="vem" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="vemtitel">
+      <h2 id="vemtitel" data-en="Who's playing?">Vem spelar?</h2>
+      <div id="vemlista"></div>
+      <form id="nyForm" hidden>
+        <input id="nyNamn" class="namnfalt" type="text" maxlength="12" autocomplete="nickname" name="smeknamn" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Förnamn" aria-label="Förnamn" data-en-aria-label="First name">
+        <p class="vemtext" data-en="Everyone who plays sees the name in the high scores.">Alla som spelar ser namnet på topplistan.</p>
+        <div id="namnforslag" class="namnforslag"></div>
+        <button class="menyknapp" type="submit" data-en="Play">Spela</button>
+      </form>
+      <button id="nyKnapp" class="menyknapp" type="button" ><span data-ikon="plus"></span> <span data-en="New player">Ny spelare</span></button>
+      <button id="topplistaKnapp" class="menyknapp sekundar" type="button" data-topplista="flytt" ><span data-ikon="pokal"></span> <span data-en="High scores">Topplista</span></button>
+      <button id="bytEnhet" class="textknapp" type="button" data-en="Continue on another device">Fortsätt på en annan enhet</button>
+      <button id="harKod" class="textknapp" type="button" data-en="I have a code">Jag har en kod</button>
+      <button id="utanNamn" class="textknapp" type="button" data-en="Play without a name">Spela utan namn</button>
+    </div>
+  </div>
+  <form id="kodruta" class="pausmeny" hidden>
+    <div class="pausruta" role="dialog" aria-labelledby="kodtitel">
+      <h2 id="kodtitel"></h2>
+      <p id="kodtext" class="vemtext"></p>
+      <input id="kodNamn" class="namnfalt" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Förnamn" aria-label="Förnamn" data-en-aria-label="First name">
+      <input id="kodSiffror" class="namnfalt kodfalt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Fyra siffror" data-en-aria-label="Four digits">
+      <p id="kodsvar" class="svar" role="status"></p>
+      <button class="menyknapp" type="submit" data-en="Done">Klar</button>
+      <button id="kodstang" class="textknapp" type="button" data-en="Close">Stäng</button>
     </div>
   </form>
-  <div class="vand" role="img" aria-label="Vänd telefonen" data-en-aria-label="Turn your phone"><span>📱</span></div>
+  <div class="vand" role="img" aria-label="Vänd telefonen" data-en-aria-label="Turn your phone"><span data-ikon="telefon"></span></div>
   <script src="../sprak.js"></script>
   <script src="../offline.js"></script>
+  <script src="../topplista.js"></script>
   <script src="lib/planck.min.js"></script>
   <script src="fysik.js"></script>
+  <script src="grund.js"></script>
+  <script src="ljud.js"></script>
+  <script src="grafik.js"></script>
+  <script src="spelare.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

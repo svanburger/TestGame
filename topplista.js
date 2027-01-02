@@ -63,6 +63,7 @@
     { id: "bajsbanor", ikon: "🗺️", namn: t("Bajsbyn – Banor", "Poop Village – Levels"), enhet: "⭐" },
     { id: "bajsjakt", ikon: "⏱️", namn: t("Bajsbyn – Jakten", "Poop Village – The Hunt") },
     { id: "bajskedja", ikon: "🔗", namn: t("Bajsbyn – Kedjan", "Poop Village – The Chain"), enhet: "🔗" },
+    { id: "flytt", ikon: "🚚", bild: "flytt/bil.png", namn: t("Flyttlasset – bästa resan", "Moving Day – best trip"), enhet: t("mynt", "coins") },
     { id: "skidor", ikon: "⛷️", namn: t("Det går utför med Morfar – Backarna", "Grandpa's Going Downhill – The Slopes") },
     { id: "skidoandlig", ikon: "♾️", namn: t("Det går utför med Morfar – Oändliga backen", "Grandpa's Going Downhill – The Endless Slope") },
     // Ett kärl till: en lista för alla gator ihop och en per gata

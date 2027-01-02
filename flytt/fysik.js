@@ -23,6 +23,7 @@
     fjadring: 2.3,         // Lägre = mjukare och gungigare
     dampning: 0.55,        // Lägre = gungar längre
     friktion: 0.85,        // Hur bra sakerna ligger kvar
+    handkraft: 130,      // Hur starkt fingret håller i en sak
   };
 
   // Bilens mått. Taket är platt, med en liten kant i varje ände.
@@ -267,8 +268,17 @@
         const v = V((this.grepp.x - p.x) * 14, (this.grepp.y - p.y) * 14);
         const fart = v.length();
         if (fart > 12) v.mul(12 / fart);
-        k.setLinearVelocity(v);
-        k.setAwake(true);
+        // Handen är stark nog att flytta saken, men inte att skjuta undan bilen
+        const nu = k.getLinearVelocity(), kraft = V((v.x - nu.x) * k.getMass() / dt, (v.y - nu.y) * k.getMass() / dt);
+        const mest = this.f.handkraft * k.getMass();
+        if (kraft.length() > mest) kraft.mul(mest / kraft.length());
+        k.applyForceToCenter(kraft, true);
+      }
+      // På rastplatsen står bilen i ett osynligt gummiband: den vaggar när man
+      // knuffar på den, men kommer alltid tillbaka
+      if (this.platsen !== undefined) {
+        const m = massa * 9, d = this.platsen - this.x;
+        this.kaross.applyForceToCenter(V(m * Math.max(-3, Math.min(3, d * 5)) - m * this.fart, 0), true);
       }
       this.varld.step(dt, 10, 6);
 
